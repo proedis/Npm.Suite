@@ -107,7 +107,8 @@ Every constraint is `undefined` when absent, never `null`: Zod's own accessors a
 | Field | Present for | Meaning |
 | --- | --- | --- |
 | `kind` | always | `string` `number` `bigint` `boolean` `date` `enum` `literal` `file` `array` `object` `unknown` |
-| `label` | when `.describe()`d | Zod's closest thing to a label |
+| `label` | when titled or described | The `title` of `.meta()`, or else the `description` that `.describe()` writes |
+| `description` | when titled **and** described | The line under the name. Without a `title` the description is the `label`, so a `.describe()` keeps meaning what it always meant |
 | `required` | always | Not optional, not nullable, no default — the flag a control turns into its marker |
 | `optional` / `nullable` | always | Kept separate from `required`: "clearable" and "required" are different questions |
 | `readOnly` | always | From `z.readonly()` |
@@ -136,9 +137,13 @@ Three shapes that a naive walker gets wrong, and that real schemas are full of:
 - **`.transform()` is not a wrapper**, it is a `pipe`. The walk follows the pipe's *input* side —
   what the user types — so a validator like `z.string().trim().transform(v => v || null).nullable()`
   still describes itself as a nullable string.
-- **`.describe()` lands on the level it was called on.** Both
+- **`.describe()` and `.meta()` land on the level they were called on.** Both
   `z.string().describe('x').nullable()` and `z.string().nullable().describe('x')` are common; the
-  first description found from the outside wins.
+  first title and the first description found from the outside win.
+
+⚠️ Before zod 4.3 a check written after them drops them: `z.string().meta({ title: 'Plate' }).min(1)`
+has no title on 4.0 to 4.2, measured, and the same goes for `.describe()`. Write them last,
+`z.string().min(1).meta({ … })`, and every 4.x reads the same thing.
 - **`z.union([ z.string(), z.null() ])`** is a nullable string, not an `unknown`: the value-carrying
   member decides the kind, and the `null` / `undefined` members fold into `nullable` / `optional`.
 

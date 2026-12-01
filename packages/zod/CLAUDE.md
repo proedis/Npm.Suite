@@ -69,6 +69,12 @@ to the rollup input, which the root config derives from the same field.
   carries a `.regex()` pattern.
 - **`pipe` is followed on its `in` side.** A form describes what the user types, not what the schema
   outputs. Following `out` makes every `.transform()`ed validator report `kind: 'unknown'`.
+- **The name is the `title` of `.meta()`, the description its `description`, and `.describe()` alone
+  stays a label** (Matteo, 2026-12-01). Zod 3, the ancestor's, had only `.describe()`, which is why it
+  meant the label; in Zod 4 it writes `{ description }` into the global registry, next to the `title`
+  that JSON Schema and OpenAPI use for a name. Read through `schema.meta()`, no runtime import. Zod 4.3
+  is where metadata started surviving a clone: on 4.0 to 4.2 a check after `.meta()` or `.describe()`
+  drops it, measured on 4.0.0, 4.0.17, 4.1.0, 4.1.5, 4.2.0 and 4.3.0. The docs say to write them last.
 - **Absent means `undefined`, never `null`.** Zod answers `null` for "no bound"; spread onto props,
   `null` is a value and overrides a component default.
 - **`required`, `optional` and `nullable` stay three separate flags.** A control needs "show the

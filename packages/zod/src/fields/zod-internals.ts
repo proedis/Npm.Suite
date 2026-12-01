@@ -56,6 +56,13 @@ export interface ZodTypeLike {
   def: ZodDefLike;
   description?: string;
 
+  /**
+   * The metadata of the global registry, `.meta()` called with no argument. `.describe(x)` writes
+   * `{ description: x }` there, `.meta({ title })` the title: both survive a clone (`.min()` after
+   * them), not a wrapper (`.optional()` around them), whose inner level the walk reaches anyway.
+   */
+  meta?: () => { title?: unknown; description?: unknown } | undefined;
+
   /** Public accessors Zod exposes on the relevant types. Absent ones simply stay `undefined` */
   isInt?: boolean;
   maxDate?: Date | null;

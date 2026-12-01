@@ -154,14 +154,22 @@ export function describeSchema(schema: z.ZodType | ZodTypeLike): FieldDescriptor
   // ----
   // Descriptor
   // ----
+  const title = unwrapped.title ?? resolved.title;
+  const description = unwrapped.description ?? resolved.description;
+
   const descriptor: FieldDescriptor = {
     kind    : toKind(resolved.schema.def.type),
-    label   : unwrapped.description ?? resolved.description,
+    label   : title ?? description,
     nullable: unwrapped.nullable || resolved.nullable || !!union?.nullable,
     optional: unwrapped.optional || resolved.optional || !!union?.optional,
     readOnly: unwrapped.readOnly || resolved.readOnly,
     required: false
   };
+
+  /** With a title the description is a line of its own; without one it already named the field */
+  if (title !== undefined && description !== undefined) {
+    descriptor.description = description;
+  }
 
   const hasDefault = unwrapped.hasDefault || resolved.hasDefault;
 
