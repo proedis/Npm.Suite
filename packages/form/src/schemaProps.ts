@@ -8,8 +8,8 @@ import type { FieldDescriptor } from '@proedis/zod';
 
 /** What a schema says about one field, split between the field around a control and the control */
 export interface SchemaProps {
-  /** For the `Field`: its label and whether it is required */
-  readonly field: { label?: string; required?: boolean };
+  /** For the `Field`: its label, its description and whether it is required */
+  readonly field: { label?: string; description?: string; required?: boolean };
 
   /** For the control, by the kind of its value: bounds, a step, a number of files */
   readonly control: Readonly<Record<string, unknown>>;
@@ -40,11 +40,20 @@ function toDateOnly(date: Date): string {
 }
 
 /**
+ * Whether a pattern refuses the empty string, tried on a copy without `g` and `y`: with either flag a
+ * `RegExp` remembers where its last match ended, and the schema's own instance would answer from there.
+ */
+function refusesEmpty(pattern: RegExp): boolean {
+  return !new RegExp(pattern.source, pattern.flags.replace(/[gy]/g, '')).test('');
+}
+
+/**
  * Whether the asterisk tells the truth, from what the control holds when it is empty. `describeField`
  * calls a field required when it is neither optional, nor nullable, nor defaulted, and for a text that
  * is not enough: a cleared text control holds `''`, which `z.string()` accepts, and an asterisk on it
  * promises a refusal that never comes. A text is required when it rejects the empty string: a minimum
- * length, or a format. A choice or a date that is empty holds `null`, which a plain `z.string()` does
+ * length, a format, or a pattern that does not match `''` (`/^[A-Z]{2}\d{3}$/` does not, `/^\d*$/`
+ * does, and stays optional). A choice or a date that is empty holds `null`, which a plain `z.string()` does
  * refuse. A boolean is required only as a literal, `z.literal(true)`: a box that must be ticked.
  */
 function isRequired(descriptor: FieldDescriptor, kind: BindingKind): boolean {
@@ -56,7 +65,8 @@ function isRequired(descriptor: FieldDescriptor, kind: BindingKind): boolean {
     case 'string':
       return kind !== 'text'
         || (descriptor.minLength ?? 0) >= 1
-        || (descriptor.format !== undefined && FORMATS_REJECTING_EMPTY.has(descriptor.format));
+        || (descriptor.format !== undefined && FORMATS_REJECTING_EMPTY.has(descriptor.format))
+        || (descriptor.pattern !== undefined && refusesEmpty(descriptor.pattern));
     case 'boolean':
       return false;
     case 'literal':
@@ -84,7 +94,7 @@ export function schemaProps(descriptor: FieldDescriptor | null, kind: BindingKin
     return { field: {}, control: {} };
   }
 
-  const field = { label: descriptor.label, required: isRequired(descriptor, kind) };
+  const field = { label: descriptor.label, description: descriptor.description, required: isRequired(descriptor, kind) };
 
   switch (kind) {
     case 'text':

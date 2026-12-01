@@ -30,6 +30,13 @@ export interface StrictBoundFieldProps<TValues extends FieldValues> {
 
   /** An error of yours, in place of the one of the form: an answer of the server you keep apart */
   error?: React.ReactNode;
+
+  /**
+   * The count of the characters, under the control. Off unless asked: `counter` alone counts the value
+   * against the `.max(n)` of the schema (`12 / 40`, red past it), a node is shown as written. A field the
+   * schema does not limit counts nothing with `counter` alone
+   */
+  counter?: React.ReactNode | true;
 }
 
 export type BoundFieldProps<TValues extends FieldValues = FieldValues> = StrictBoundFieldProps<TValues>
@@ -81,9 +88,11 @@ function defined(values: Readonly<Record<string, unknown>>): Record<string, unkn
  * ```
  *
  * The name is the whole contract. From it the field reads its value and its error from the form, and,
- * when the form has a schema, its label, whether it is required, and the bounds of its control: the
- * length of a text (its counter), the bounds and the step of a number, the first and the last day of a
- * date, the number of files of an upload. Every prop of `Field` is accepted, and wins over the schema.
+ * when the form has a schema, its label and its description (`.meta({ title, description })`, or the
+ * label alone from `.describe()`), whether it is required, and the bounds of its control: the
+ * length of a text (its counter, shown with `counter`), the bounds and the step of a number, the first and the last day of a
+ * date, the number of files of an upload. Every prop of `Field` is accepted, and wins over the schema:
+ * `description={null}` drops the schema's.
  *
  * The control binds itself: every control of `@proedis/ui` declares how (`TextInput.binding`), so the
  * field hands it the value, the change, the blur and the ref in the shape it takes. A prop written on
@@ -101,6 +110,7 @@ export function BoundField<TValues extends FieldValues = FieldValues>(props: Bou
     children,
     counter,
     counterExceeded,
+    description,
     disabled,
     error,
     label,
@@ -163,9 +173,10 @@ export function BoundField<TValues extends FieldValues = FieldValues>(props: Bou
     ref: handleRef
   });
 
-  /* A text the schema limits counts its characters, unless the caller writes the counter */
+  /* A text the schema limits counts its characters when asked to, with `counter` alone */
   const length = typeof field.value === 'string' ? field.value.length : 0;
-  const countsItself = counter === undefined && kind === 'text' && derived.maxLength !== undefined;
+  const countsItself = counter === true && kind === 'text' && derived.maxLength !== undefined;
+  const ownCounter = counter === true ? undefined : counter;
 
 
   // ----
@@ -176,10 +187,11 @@ export function BoundField<TValues extends FieldValues = FieldValues>(props: Bou
       {...fieldProps}
       name={name}
       label={label ?? derived.field.label}
+      description={description !== undefined ? description : derived.field.description}
       required={required ?? derived.field.required}
       disabled={disabled ?? field.disabled}
       error={error !== undefined ? error : fieldState.error?.message}
-      counter={countsItself ? `${length} / ${derived.maxLength}` : counter}
+      counter={countsItself ? `${length} / ${derived.maxLength}` : ownCounter}
       counterExceeded={countsItself ? length > (derived.maxLength ?? Infinity) : counterExceeded}
     >
       {boundControl}
