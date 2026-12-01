@@ -54,7 +54,7 @@ export default function Example(): React.ReactNode {
         <BoundField name={'name'}><TextInput /></BoundField>
         <BoundField name={'code'}><PasswordInput autoComplete={'new-password'} labels={{ show: 'Show the code', hide: 'Hide the code' }} /></BoundField>
         <BoundField name={'stops'} span={2}><NumberInput /></BoundField>
-        <BoundField name={'notes'} span={6}><Textarea /></BoundField>
+        <BoundField name={'notes'} span={6} counter><Textarea /></BoundField>
       </Form.Section>
 
       <Form.Section title={'Lists and dates'}>

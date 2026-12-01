@@ -14,6 +14,7 @@ import { tsx } from '@/docs/snippet';
 import { SlotsInspector } from '@/docs/SlotsInspector';
 import { DocTable, PropsTable } from '@/docs/Tables';
 import basic from '@/examples/forms/checkbox-grid/basic.tsx?example';
+import itemBoxes from '@/examples/forms/checkbox-grid/item-boxes.tsx?example';
 import labels from '@/examples/forms/checkbox-grid/labels.ts?source';
 import permissions from '@/examples/forms/checkbox-grid/permissions.ts?source';
 import readOnly from '@/examples/forms/checkbox-grid/read-only.tsx?example';
@@ -96,6 +97,22 @@ function CheckboxGridPage(): React.ReactNode {
         />
 
         <Section
+          title={'A box per item'}
+          lead={(
+            <React.Fragment>
+              <InlineCode>itemBoxes</InlineCode> puts a box at the head of every item: the parent box of a row instead of
+              a column. It is full, partial or empty over the editable columns of the item; a click on an empty or
+              partial one grants them all, on a full one takes them away, and a click on the name does the same. It goes
+              through <InlineCode>resolve</InlineCode> and around the locked boxes, and it is announced with{' '}
+              <InlineCode>labels.itemBoxToggled</InlineCode>. With it, <InlineCode>labels.itemBox</InlineCode>, its name
+              and tooltip, is required too.
+            </React.Fragment>
+          )}
+        >
+          <Example of={itemBoxes} />
+        </Section>
+
+        <Section
           title={'Rules between the columns'}
           lead={(
             <React.Fragment>
@@ -173,7 +190,7 @@ function CheckboxGridPage(): React.ReactNode {
               [ <InlineCode key={'k'}>Tab</InlineCode>, 'From one group header to the next; into an open grid with one stop.' ],
               [ <InlineCode key={'k'}>Arrows</InlineCode>, 'Move between the boxes of the grid.' ],
               [ <InlineCode key={'k'}>Space</InlineCode>, 'Ticks or clears the box.' ],
-              [ <InlineCode key={'k'}>Home</InlineCode>, 'The first box of the row. End, the last.' ],
+              [ <InlineCode key={'k'}>Home</InlineCode>, 'The first box of the row, the one of the item with itemBoxes. End, the last.' ],
               [ <InlineCode key={'k'}>Ctrl Home</InlineCode>, 'The first row. Ctrl End, the last.' ]
             ]}
           />
@@ -184,7 +201,7 @@ function CheckboxGridPage(): React.ReactNode {
         <Section title={'Slots and data attributes'}>
           <SlotsInspector of={basic}
             rows={[
-              { slot: 'checkbox-grid', part: 'The grid', attributes: [ 'data-read-only', 'data-searching' ] },
+              { slot: 'checkbox-grid', part: 'The grid', attributes: [ 'data-read-only', 'data-searching', 'data-item-boxes' ] },
               { slot: 'checkbox-grid-header', part: 'The header of the columns, which stays put while the grid scrolls' },
               { slot: 'checkbox-grid-column-header', part: 'A column title' },
               { slot: 'checkbox-grid-groups', part: 'The groups, an Accordion with inset' },
@@ -194,7 +211,7 @@ function CheckboxGridPage(): React.ReactNode {
               { slot: 'checkbox-grid-all', part: 'The row of the parent boxes' },
               { slot: 'checkbox-grid-item', part: 'The row of an item' },
               { slot: 'checkbox-grid-item-name', part: 'Its name' },
-              { slot: 'checkbox-grid-cell', part: 'A cell', attributes: [ 'data-parent', 'data-locked', 'data-changed' ] },
+              { slot: 'checkbox-grid-cell', part: 'A cell', attributes: [ 'data-parent', 'data-item-box', 'data-locked', 'data-changed' ] },
               { slot: 'checkbox-grid-box', part: 'The box, which takes the focus', attributes: [ 'data-checked', 'data-indeterminate' ] },
               { slot: 'checkbox-grid-indicator', part: 'The tick or the dash' },
               { slot: 'checkbox-grid-changed', part: 'The dot of a box that differs from the saved value' },
@@ -223,7 +240,8 @@ function CheckboxGridPage(): React.ReactNode {
               announces them.
             </Guidance>
             <Guidance kind={'dont'} title={'A third level'}>
-              Group and item, two levels. A deeper tree is a different screen, not a grid with more indentation.
+              Group and item, two levels: a parent box per column, a box per item with itemBoxes. A deeper tree is a
+              different screen, not a grid with more indentation.
             </Guidance>
             <Guidance kind={'do'} title={'Pass the saved value'}>
               Before a Save, the user wants to see what they changed. The dots and the “modified” cost one prop.

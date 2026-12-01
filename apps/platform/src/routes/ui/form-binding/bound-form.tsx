@@ -15,6 +15,7 @@ import basic from '@/examples/forms/bound/basic.tsx?example';
 import fromSchema from '@/examples/forms/bound/from-schema.tsx?example';
 import inDialog from '@/examples/forms/bound/in-dialog.tsx?example';
 import serverErrors from '@/examples/forms/bound/server-errors.tsx?example';
+import watch from '@/examples/forms/bound/watch.tsx?example';
 import { pageAt } from '@/nav';
 
 
@@ -133,6 +134,20 @@ function BoundFormPage(): React.ReactNode {
           )}
         >
           <Example of={fromSchema} />
+        </Section>
+
+        <Section
+          title={'A field that depends on another'}
+          lead={(
+            <React.Fragment>
+              <InlineCode>useWatch</InlineCode> reads a field while the form is filled, and comes from this package, so
+              an application can keep react-hook-form behind it. Inside a BoundForm the form is found on its own;
+              next to <InlineCode>useSchemaForm</InlineCode>, pass <InlineCode>control: form.control</InlineCode>. Only
+              the component that calls it re-renders: call it where the value is used, not at the top of the form.
+            </React.Fragment>
+          )}
+        >
+          <Example of={watch} />
         </Section>
 
         <Section

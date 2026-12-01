@@ -58,7 +58,8 @@ function LabeledContentPage(): React.ReactNode {
           lead={(
             <React.Fragment>
               <InlineCode>inline</InlineCode> puts the label and the value on one line, the value pushed to the end: the
-              shape of a settings row or a summary row. The label takes the room and wraps, the value never shrinks.
+              shape of a settings row or a summary row. The label takes the room and wraps, keeping at least a third of
+              the row; a value too long for the rest wraps between its words, still at the end.
             </React.Fragment>
           )}
         >

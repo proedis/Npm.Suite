@@ -266,8 +266,11 @@ export interface TableLabels<TData> {
   /** The close button of the columns panel */
   readonly close: string;
 
-  /** The accessible name of "—" */
+  /** The accessible name of an empty cell, read in place of `noValueMark` */
   readonly noValue: string;
+
+  /** What an empty cell shows, hidden from a screen reader. Defaults to `-` */
+  readonly noValueMark?: string;
   readonly yes: string;
   readonly no: string;
 

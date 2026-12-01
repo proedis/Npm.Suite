@@ -364,7 +364,7 @@ const DurationInputBase = React.forwardRef<HTMLSpanElement, DurationInputProps>(
       disabled={isDisabled}
       readOnly={readOnly}
       leading={leading}
-      className={cn('w-auto', baseClasses, className)}
+      className={cn('w-auto justify-self-start', baseClasses, className)}
     >
       <Stack
         {...rest}

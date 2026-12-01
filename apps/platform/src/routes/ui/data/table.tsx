@@ -123,7 +123,8 @@ function TablePage(): React.ReactNode {
           <Prose>
             <p>
               A value that is not there, <InlineCode>null</InlineCode>, <InlineCode>undefined</InlineCode> or an empty
-              string, reads as a quiet dash named with <InlineCode>labels.noValue</InlineCode>, in every kind but{' '}
+              string, reads as a quiet <InlineCode>-</InlineCode> named with <InlineCode>labels.noValue</InlineCode>{' '}
+              (<InlineCode>labels.noValueMark</InlineCode> shows another mark), in every kind but{' '}
               <InlineCode>boolean</InlineCode> and <InlineCode>custom</InlineCode>. The value is read from the key
               named like the <InlineCode>id</InlineCode>, or from <InlineCode>accessor</InlineCode>: a key, or a
               function for a value the row does not hold as it is, as the driver above.

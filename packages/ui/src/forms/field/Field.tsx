@@ -264,8 +264,13 @@ const PART_PLACEMENT = [
  * The line under the control, the same for a hint and for the message of every status: one size, one
  * line height, and a mark in a box as tall as that line. A hint that turns into an error moves
  * nothing, which is the whole point of writing it once.
+ *
+ * It never widens its field either (`contain-inline-size`): a message longer than the control wraps
+ * under it. Without it a field with no width of its own grew to the length of its error the
+ * moment one appeared, moving the layout sideways and stretching the frame of the control with it
+ * (Matteo, 2026-12-01, on a TimeRangePicker). A field with a width, in a form section, is unchanged.
  */
-const MESSAGE = 'self-start text-xs leading-snug';
+const MESSAGE = 'self-start text-xs leading-snug contain-inline-size';
 
 const MESSAGE_INK: Readonly<Record<FieldStatus | 'hint', string>> = {
   hint   : 'text-muted-foreground',

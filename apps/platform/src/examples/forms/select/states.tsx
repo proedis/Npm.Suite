@@ -26,6 +26,10 @@ export default function Example(): React.ReactNode {
       <Field label={'Loading'} description={'Keeps its value, does not open.'}>
         <Select options={[]} placeholder={'Select'} loading loadingLabel={'Loading the depots'} labels={labels} />
       </Field>
+
+      <Field label={'No options'} description={'It opens on the line of noResults.'}>
+        <Select options={[]} placeholder={'Select'} labels={labels} />
+      </Field>
     </Stack>
   );
 }

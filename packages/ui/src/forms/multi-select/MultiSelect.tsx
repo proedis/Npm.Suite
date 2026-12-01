@@ -312,7 +312,7 @@ const MultiSelectBase = React.forwardRef<HTMLButtonElement, MultiSelectProps>((p
     'aria-invalid'      : isInvalid || undefined,
     'data-slot'         : 'multi-select-trigger',
     'data-field-control': '',
-    className           : 'absolute inset-0 cursor-default rounded-md outline-none'
+    className           : 'absolute inset-0 cursor-pointer data-readonly:cursor-default disabled:cursor-not-allowed data-disabled:cursor-not-allowed rounded-control outline-none'
   };
 
   const summary = (
@@ -394,6 +394,13 @@ const MultiSelectBase = React.forwardRef<HTMLButtonElement, MultiSelectProps>((p
             className={LIST_POSITIONER}
           >
             <SelectPrimitive.Popup data-slot={'multi-select-panel'} render={LIST_PANEL_LAYOUT} className={LIST_PANEL}>
+              {/* Base UI's Select has no empty line of its own: without it a list of no options opens blank */}
+              {options.length === 0 && (
+                <div role={'status'} aria-live={'polite'} aria-atomic data-slot={'multi-select-empty'} className={LIST_MESSAGE}>
+                  {labels.noResults}
+                </div>
+              )}
+
               <SelectPrimitive.List className={LIST_ITEMS}>
                 {options.map((option) => (
                   <SelectPrimitive.Item
@@ -409,7 +416,8 @@ const MultiSelectBase = React.forwardRef<HTMLButtonElement, MultiSelectProps>((p
                   </SelectPrimitive.Item>
                 ))}
               </SelectPrimitive.List>
-              {footer}
+              {/* Nothing to select or clear: two disabled buttons would only be noise under the empty line */}
+              {options.length > 0 && footer}
             </SelectPrimitive.Popup>
           </SelectPrimitive.Positioner>
         </SelectPrimitive.Portal>

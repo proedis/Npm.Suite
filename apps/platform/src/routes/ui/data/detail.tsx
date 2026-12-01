@@ -78,7 +78,8 @@ function DetailPage(): React.ReactNode {
           <Prose>
             <p>
               <InlineCode>null</InlineCode>, <InlineCode>undefined</InlineCode> and the empty string are the value that
-              is not there: a quiet dash, named for a screen reader with <InlineCode>labels.empty</InlineCode>. A
+              is not there: a quiet <InlineCode>-</InlineCode>, named for a screen reader with{' '}
+              <InlineCode>labels.empty</InlineCode>; <InlineCode>labels.emptyMark</InlineCode> shows another mark. A
               boolean written as <InlineCode>&#123;true&#125;</InlineCode> or <InlineCode>&#123;false&#125;</InlineCode>{' '}
               reads as <InlineCode>labels.yes</InlineCode> and <InlineCode>labels.no</InlineCode>.
             </p>

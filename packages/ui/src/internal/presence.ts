@@ -7,6 +7,19 @@ import type * as React from 'react';
 
 
 /* --------
+ * Constants
+ * -------- */
+
+/**
+ * What a value that is not there shows, where a label of the component does not name another: a plain
+ * hyphen (Matteo Ballarini, 2026-12-01). It used to be an em dash written in the code, the one visible
+ * text the package wrote itself, and a mark products read as the tell of generated text. `Detail` and
+ * the cells of `Table` take their own through `labels`, next to the text a screen reader reads instead.
+ */
+export const EMPTY_MARK = '-';
+
+
+/* --------
  * Helpers
  * -------- */
 

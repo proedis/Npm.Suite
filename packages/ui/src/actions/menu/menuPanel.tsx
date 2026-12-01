@@ -36,7 +36,10 @@ const PANEL = [
 
 export const [ MenuContext, useMenuContext ] = optionalContextBuilder<MenuContextValue>('Menu', { afterClose: (action) => action() });
 
-/** The corner of a menu: the theme's (`--list-panel-radius`, `md` undeclared), or a step. Its items follow it */
+/**
+ * The corner of a menu: the theme's (`--list-panel-radius`; undeclared, a control's corner plus 4px), or a step.
+ * Its items follow it
+ */
 export type MenuRadius = 'default' | 'none' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 
 const RADIUS: Readonly<Record<MenuRadius, string | undefined>> = {

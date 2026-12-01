@@ -176,7 +176,8 @@ function MenuPage(): React.ReactNode {
               <InlineCode>radius</InlineCode> sets the corner of the menu and of its submenus; the items sit 4px inside it
               and take its corner less those 4px, so the two stay concentric. <InlineCode>default</InlineCode> is the
               theme’s <InlineCode>--list-panel-radius</InlineCode>, the corner of every floating list of the package,
-              the lists of Select and Combobox included.
+              the lists of Select and Combobox included. Undeclared, an item has the corner of a control and the panel
+              that corner plus 4px, so a highlighted item is the same shape as the buttons and fields around the menu.
             </React.Fragment>
           )}
         >

@@ -13,7 +13,7 @@ import { Stack } from '../../layout/Stack';
 import { Label } from '../../primitives/Label';
 
 import { ToneGlyph } from '../../internal/glyphs';
-import { isPresent } from '../../internal/presence';
+import { EMPTY_MARK, isPresent } from '../../internal/presence';
 
 import { Button } from '../../actions/button/Button';
 import { Tooltip } from '../../actions/tooltip/Tooltip';
@@ -51,8 +51,11 @@ export type DetailValueType =
 
 /** Every text of service a detail shows. The package writes none */
 export interface DetailLabels {
-  /** The accessible name of "—", the value that is not there */
+  /** The accessible name of the value that is not there, read in place of `emptyMark` */
   empty: string;
+
+  /** What the value that is not there shows, hidden from a screen reader. Defaults to `-` */
+  emptyMark?: string;
 
   /** A `true` and a `false` of a `boolean` value */
   yes: string;
@@ -500,7 +503,9 @@ const DetailItem = React.forwardRef<HTMLDivElement, DetailItemProps>((props, ref
     if (empty) {
       return (
         <React.Fragment>
-          <span data-slot={'detail-empty'} aria-hidden={'true'} className={'text-muted-foreground'}>—</span>
+          <span data-slot={'detail-empty'} aria-hidden={'true'} className={'text-muted-foreground'}>
+            {labels.emptyMark ?? EMPTY_MARK}
+          </span>
           <span className={'sr-only'}>{labels.empty}</span>
         </React.Fragment>
       );

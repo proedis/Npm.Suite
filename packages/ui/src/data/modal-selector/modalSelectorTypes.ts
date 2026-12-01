@@ -58,8 +58,11 @@ export interface ModalSelectorLabels {
   /** Name and tooltip of the x of that filter */
   readonly removeOnlySelected: string;
 
-  /** What a cell reads: the accessible name of "—", and the two booleans */
+  /** What a cell reads: the accessible name of an empty cell, and the two booleans */
   readonly noValue: string;
+
+  /** What an empty cell shows, hidden from a screen reader. Defaults to `-` */
+  readonly noValueMark?: string;
   readonly yes: string;
   readonly no: string;
 

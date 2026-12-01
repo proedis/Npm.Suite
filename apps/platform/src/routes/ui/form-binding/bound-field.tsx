@@ -83,8 +83,10 @@ function BoundFieldPage(): React.ReactNode {
           lead={(
             <React.Fragment>
               Inside a <Link to={'/ui/form-binding/bound-form'} className={LINK}>BoundForm</Link> with a schema, each field
-              reads its part of it. Not one label, asterisk, counter or bound below is written on a field: the schema
-              under the form says all of it, once. Submit the form empty for the summary.
+              reads its part of it. Not one label, asterisk or bound below is written on a field: the schema under the
+              form says all of it, once. The counter is the one thing a field asks for, with{' '}
+              <InlineCode>counter</InlineCode>: a count under every limited text would be noise. Submit the form empty
+              for the summary.
             </React.Fragment>
           )}
         >
@@ -93,9 +95,14 @@ function BoundFieldPage(): React.ReactNode {
           <DocTable
             head={[ 'In the schema', 'On the field', 'On the control' ]}
             rows={[
-              [ <InlineCode key={'k'}>{'.describe(\'Plate\')'}</InlineCode>, 'label', '' ],
+              [ <InlineCode key={'k'}>{'.describe(\'Model\')'}</InlineCode>, 'label', '' ],
+              [
+                <InlineCode key={'k'}>{'.meta({ title, description })'}</InlineCode>,
+                <React.Fragment key={'k'}>label, description</React.Fragment>,
+                ''
+              ],
               [ 'not optional, not nullable, no default', <React.Fragment key={'k'}>required, the asterisk</React.Fragment>, '' ],
-              [ <InlineCode key={'k'}>.max(40)</InlineCode>, <React.Fragment key={'k'}>counter, <InlineCode>12 / 40</InlineCode></React.Fragment>, '' ],
+              [ <InlineCode key={'k'}>.max(40)</InlineCode>, <React.Fragment key={'k'}>counter, <InlineCode>12 / 40</InlineCode>, with <InlineCode>counter</InlineCode></React.Fragment>, '' ],
               [ <InlineCode key={'k'}>.min(500).max(26000).int()</InlineCode>, '', <InlineCode key={'k'}>min, max, step</InlineCode> ],
               [ 'a minimum and a maximum date', '', <InlineCode key={'k'}>min, max</InlineCode> ],
               [ <InlineCode key={'k'}>z.array(…).max(5)</InlineCode>, '', <React.Fragment key={'k'}><InlineCode>maxFiles</InlineCode> of an upload</React.Fragment> ],
@@ -106,7 +113,9 @@ function BoundFieldPage(): React.ReactNode {
             <p>
               The asterisk tells the truth, and that takes a rule. A field is required when the schema refuses it
               empty: a <InlineCode>z.string()</InlineCode> alone accepts the empty string a cleared input holds, so it
-              is required only with a minimum length or a format (<InlineCode>z.email()</InlineCode>); a boolean only
+              is required only with a minimum length, a format (<InlineCode>z.email()</InlineCode>) or a pattern that
+              refuses the empty string (the plate above; <InlineCode>{'/^\\d*$/'}</InlineCode> accepts it, and stays
+              optional); a boolean only
               as <InlineCode>z.literal(true)</InlineCode>, a box that must be ticked; a list with a minimum of one.
             </p>
             <p>
@@ -214,8 +223,8 @@ function BoundFieldPage(): React.ReactNode {
               The binding writes them. A handler of yours runs before the form&apos;s; a value of yours is replaced.
             </Guidance>
             <Guidance kind={'do'} title={'Translate on the field'}>
-              <InlineCode>.describe()</InlineCode> is one language. A page in another passes{' '}
-              <InlineCode>label</InlineCode>, and the schema keeps the rules.
+              The title and the description of a schema are one language. A page in another passes{' '}
+              <InlineCode>label</InlineCode> and <InlineCode>description</InlineCode>, and the schema keeps the rules.
             </Guidance>
             <Guidance kind={'dont'} title={'A Field inside a BoundForm'}>
               A plain Field sits there unbound, silently: its control edits nothing of the form. Every field of a

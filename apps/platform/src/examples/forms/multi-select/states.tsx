@@ -34,6 +34,10 @@ export default function Example(): React.ReactNode {
       <Field label={'Loading'} description={'It does not open until the options arrive.'}>
         <MultiSelect options={[]} placeholder={'Select'} loading loadingLabel={'Loading the kinds of waste'} labels={labels} />
       </Field>
+
+      <Field label={'No options'} description={'It opens on the line of noResults, with no footer.'}>
+        <MultiSelect options={[]} placeholder={'Select'} labels={labels} />
+      </Field>
     </Stack>
   );
 }
