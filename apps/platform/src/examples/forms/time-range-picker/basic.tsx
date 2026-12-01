@@ -23,7 +23,7 @@ export default function Example(): React.ReactNode {
   const error = errors.from ?? errors.to;
 
   return (
-    <Field label={'Time slot'} hint={`${slot.from ?? '–'} → ${slot.to ?? '–'}`} error={error ? MESSAGES[error.code] : undefined}>
+    <Field label={'Time slot'} hint={`${slot.from ?? '-'} → ${slot.to ?? '-'}`} error={error ? MESSAGES[error.code] : undefined}>
       <TimeRangePicker
         value={slot}
         onValueChange={setSlot}

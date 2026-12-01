@@ -179,7 +179,7 @@ export function PropsTable(props: PropsTableProps): React.ReactNode {
             </Stack>,
             formatDefault(prop)
               ? <code key={'default'} className={'font-mono text-xs whitespace-nowrap text-foreground'}>{formatDefault(prop)}</code>
-              : <span key={'default'} aria-label={'none'}>–</span>
+              : <span key={'default'} aria-label={'none'}>-</span>
           ])}
         />
       )}
@@ -239,7 +239,7 @@ export function SlotsTable(props: { rows: readonly SlotRow[] }): React.ReactNode
               {row.attributes.map((attribute) => <InlineCode key={attribute} className={'text-xs'}>{attribute}</InlineCode>)}
             </Cluster>
           )
-          : <span key={'attributes'} aria-label={'none'}>–</span>
+          : <span key={'attributes'} aria-label={'none'}>-</span>
       ])}
     />
   );

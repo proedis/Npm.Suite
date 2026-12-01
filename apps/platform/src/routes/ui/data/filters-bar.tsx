@@ -147,7 +147,7 @@ function FiltersBarPage(): React.ReactNode {
               <InlineCode>isDateUnavailable</InlineCode> rules days out, <InlineCode>dayMeta</InlineCode> mutes a day and
               names it on hover, as the holidays of Date above. The names of the months and the first day of the week
               follow <InlineCode>locale</InlineCode>, which dayjs must have loaded: the reason dayjs is a peer of this
-              subpath. How the active value reads, “09/11–20/11/2026” or “from 01/11/2026”, is{' '}
+              subpath. How the active value reads, “09/11-20/11/2026” or “from 01/11/2026”, is{' '}
               <InlineCode>labels.date.value</InlineCode>, the application’s.
             </p>
           </Prose>

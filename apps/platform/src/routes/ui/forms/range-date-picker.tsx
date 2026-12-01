@@ -38,7 +38,7 @@ function RangeDatePickerPage(): React.ReactNode {
         page={PAGE}
         lead={(
           <React.Fragment>
-            A period in one field, “09/11/2026 – 22/11/2026”, typed one date after the other without stopping or picked
+            A period in one field, “09/11/2026 - 22/11/2026”, typed one date after the other without stopping or picked
             on one calendar. It is the field of <InlineCode>DatePicker</InlineCode> with a period in it: the typing, the
             limits, the holidays, the language, the states and the sizes are the same, and documented there.
           </React.Fragment>

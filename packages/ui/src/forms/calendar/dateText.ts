@@ -79,16 +79,31 @@ export function dateOrderOf(locale: string | undefined): DateOrder {
 }
 
 
-/** Between the two dates of a period in one field: "09/11/2026 – 22/11/2026" */
-export const RANGE_SEPARATOR = ' – ';
+/**
+ * Between the two dates of a period in one field: "09/11/2026 - 22/11/2026". The hyphen, never a long
+ * dash (Matteo, 2026-12-01), with a space on each side: a date may hold hyphens of its own, "9-11-2026"
+ * in Dutch, and only the spaces tell the dash of the period apart
+ */
+export const RANGE_SEPARATOR = ' - ';
 
-const RANGE_DASH = '–';
+const RANGE_DASH = '-';
+
+/** The dash of a period: between two spaces, or first, for a period open at its start */
+const PERIOD_DASH = /(^|\s)-(?=\s|$)/;
+
+
+/** Where the dash of a period is in its text, `-1` without one */
+export function rangeDashIndex(text: string): number {
+  const match = PERIOD_DASH.exec(text);
+
+  return match ? match.index + match[1].length : -1;
+}
 
 
 /**
  * The parts of one or two dates typed one after the other, with the separators written on their own.
  * The period starts its end with the first digit after a full year, so it is typed without stopping.
- * A text that starts with a dash, `-` or `–`, has no start: a period open on that side.
+ * A text that starts with a dash has no start: a period open on that side.
  */
 function maskParts(raw: string, { order, separator }: DateOrder, deleting: boolean, dates: 1 | 2): string {
   const total = dates * 3;
@@ -96,7 +111,7 @@ function maskParts(raw: string, { order, separator }: DateOrder, deleting: boole
   const closed: boolean[] = Array.from({ length: total }, () => false);
 
   /* A dash, typed or written, before any digit: the period has no start */
-  const openStart = dates === 2 && /^\s*[–-]/.test(raw);
+  const openStart = dates === 2 && /^\s*-/.test(raw);
 
   let index = openStart ? 3 : 0;
 
@@ -118,7 +133,7 @@ function maskParts(raw: string, { order, separator }: DateOrder, deleting: boole
         index += 1;
       }
     }
-    else if ((CLOSERS.test(char) || char === RANGE_DASH) && parts[index] !== '') {
+    else if (CLOSERS.test(char) && parts[index] !== '') {
       if (kind !== 'year' && parts[index].length === 1) {
         parts[index] = `0${parts[index]}`;
       }
@@ -238,7 +253,7 @@ export function writeDate(iso: string | null, { order, separator }: DateOrder): 
 
 /** The text of a period field read as its two dates: the end is what follows the dash */
 export function readRange(text: string, dateOrder: DateOrder, today = new Date()): { from: DateReading; to: DateReading } {
-  const dash = text.indexOf(RANGE_DASH);
+  const dash = rangeDashIndex(text);
 
   if (dash < 0) {
     return { from: readDate(text, dateOrder, today), to: { status: 'empty' } };

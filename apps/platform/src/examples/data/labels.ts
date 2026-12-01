@@ -137,14 +137,14 @@ export function tableLabels<TData>(
     invalidView          : 'This view cannot be shown',
     invalidViewHint      : 'A filter in the address is not valid any more.',
     count                : plural,
-    range                : (from, to, total) => `${INTEGER.format(from)}–${INTEGER.format(to)} of ${INTEGER.format(total)}`,
+    range                : (from, to, total) => `${INTEGER.format(from)}-${INTEGER.format(to)} of ${INTEGER.format(total)}`,
     selected             : (count) => `${plural(count)} selected`,
     selectAll            : (count) => `Select all ${INTEGER.format(count)}`,
     allSelected          : (count, excluded) => `${plural(count)} selected${excluded ? `, all but ${INTEGER.format(excluded)}` : ''}`,
     sortedBy             : (column, direction) => `Sorted by ${column}, ${direction === 'asc' ? 'ascending' : 'descending'}`,
     sortPriority         : (position, direction) => `${position === 2 ? 'second' : `${position}th`} sort, ${direction === 'asc' ? 'ascending' : 'descending'}`,
     columnsChanged       : (count) => `${count} changed`,
-    rowsError            : (from, to) => `Rows ${from}–${to} did not arrive.`
+    rowsError            : (from, to) => `Rows ${from}-${to} did not arrive.`
   };
 }
 
@@ -185,7 +185,7 @@ export const filtersBarLabels: FiltersBarLabels = {
     until        : 'Until this date',
     value        : (range) => {
       if (range.from && range.to) {
-        return `${DAY_MONTH.format(new Date(range.from))}–${day(range.to)}`;
+        return `${DAY_MONTH.format(new Date(range.from))}-${day(range.to)}`;
       }
 
       return range.from ? `from ${day(range.from)}` : `until ${day(range.to ?? '')}`;

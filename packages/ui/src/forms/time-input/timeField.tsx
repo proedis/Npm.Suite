@@ -10,6 +10,7 @@ import { cn } from '../../core/cn';
 import { Stack } from '../../layout/Stack';
 
 import { ClearGlyph } from '../../internal/glyphs';
+import { EMPTY_MARK } from '../../internal/presence';
 
 import { IconButton } from '../../actions/button/IconButton';
 import { LIST_POSITIONER, LIST_SIDE_OFFSET } from '../../actions/list-panel/listPanel';
@@ -160,6 +161,9 @@ type Ends = Readonly<Record<End, TimeParts>>;
 /* --------
  * Constants Definition
  * -------- */
+
+/** An empty segment: two marks of a value missing, the hyphen of every empty value, never a long dash */
+const EMPTY_SEGMENT = `${EMPTY_MARK}${EMPTY_MARK}`;
 
 const DEFAULT_STEP = 15;
 
@@ -642,7 +646,7 @@ export function TimeField(props: TimeFieldProps): React.ReactNode {
   const renderSegment = (segment: Segment): React.ReactNode => {
     const [ end, unit ] = segment.split('.') as [ End, Unit ];
     const current = parts[end][unit];
-    const shown = typing?.segment === segment ? typing.text : (current === null ? '––' : String(current).padStart(2, '0'));
+    const shown = typing?.segment === segment ? typing.text : (current === null ? EMPTY_SEGMENT : String(current).padStart(2, '0'));
 
     return (
       <span

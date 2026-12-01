@@ -20,7 +20,18 @@ import { IconButton } from '../../actions/button/IconButton';
 import { LIST_POSITIONER, LIST_SIDE_OFFSET } from '../../actions/list-panel/listPanel';
 
 import { Calendar } from '../calendar/Calendar';
-import { dateOrderOf, maskDate, maskRange, RANGE_SEPARATOR, readDate, readPastedDates, readRange, writeDate, writeRange } from '../calendar/dateText';
+import {
+  dateOrderOf,
+  maskDate,
+  maskRange,
+  RANGE_SEPARATOR,
+  rangeDashIndex,
+  readDate,
+  readPastedDates,
+  readRange,
+  writeDate,
+  writeRange
+} from '../calendar/dateText';
 import { useFieldControl, useNonNativeFieldLabel } from '../field/fieldContext';
 import { FieldShell } from '../field-shell/FieldShell';
 import { TEXT_CONTROL_TEXT } from '../text-control/textControl';
@@ -430,7 +441,7 @@ export const DatePickerField = React.forwardRef<HTMLInputElement, DatePickerFiel
 
     /* One date goes to the half the caret is in: after the dash, or after a whole start, it is the end */
     const readings = readRange(text, dateOrder);
-    const dash = text.indexOf(RANGE_SEPARATOR.trim());
+    const dash = rangeDashIndex(text);
     const caret = event.currentTarget.selectionStart ?? text.length;
     const isEnd = dash >= 0 ? caret > dash : readings.from.status === 'valid' && caret >= text.length;
 

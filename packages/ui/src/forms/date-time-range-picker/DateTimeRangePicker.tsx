@@ -162,7 +162,7 @@ function DateTimeRangePickerBase(props: DateTimeRangePickerProps): React.ReactNo
         max={max}
       />
 
-      {/* The dash goes with the end, so a row too narrow for the period wraps before it and reads "– end" */}
+      {/* The dash goes with the end, so a row too narrow for the period wraps before it and reads "- end" */}
       <Stack data-slot={'date-time-range-picker-end'} direction={'horizontal'} align={'center'} gap={2}>
         <span aria-hidden data-slot={'date-time-range-picker-separator'} className={'h-px w-2 shrink-0 bg-muted-foreground'} />
 

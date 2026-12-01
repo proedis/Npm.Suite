@@ -144,6 +144,13 @@ weighed and left out: shortcut props, a `role="alert"` error, a state icon on th
   whole code, or a form validating on blur would report an incomplete code at the second digit. Bound as
   `text` (empty `''`); the counter of `BoundField` is opt-in, so none appears under the boxes.
 
+- **No long dash on screen, ever** (Matteo, 2026-12-01). An empty segment of TimeInput, TimeRangePicker
+  and DurationInput is `--`, two `EMPTY_MARK`; the dash of a period (dates, times, a range slider) is
+  `' - '`, the hyphen between two spaces. The spaces are load-bearing: a date may hold hyphens of its own
+  (`9-11-2026` in Dutch), so `rangeDashIndex` reads the dash of a period only between spaces or first, for
+  a period open at its start. Measured on the module: Italian and Dutch, typed, read and written, the open
+  start included.
+
 Two engines under one look, on purpose: `Select` and `MultiSelect` run on Base UI's `Select` up to
 `searchThreshold` and on its `Combobox` past it, because a Select cannot hold a search. Never switch
 engine while a list is open.

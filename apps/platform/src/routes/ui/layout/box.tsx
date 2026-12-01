@@ -141,8 +141,8 @@ function BoxPage(): React.ReactNode {
             head={[ 'Prop', 'Type', 'Default' ]}
             rows={[
               [ <InlineCode key={'p'}>as</InlineCode>, <InlineCode key={'t'}>React.ElementType</InlineCode>, <InlineCode key={'d'}>{'\'div\''}</InlineCode> ],
-              [ <InlineCode key={'p'}>hideBelow</InlineCode>, <InlineCode key={'t'}>MediaBreakpoint</InlineCode>, '–' ],
-              [ <InlineCode key={'p'}>hideFrom</InlineCode>, <InlineCode key={'t'}>MediaBreakpoint</InlineCode>, '–' ]
+              [ <InlineCode key={'p'}>hideBelow</InlineCode>, <InlineCode key={'t'}>MediaBreakpoint</InlineCode>, '-' ],
+              [ <InlineCode key={'p'}>hideFrom</InlineCode>, <InlineCode key={'t'}>MediaBreakpoint</InlineCode>, '-' ]
             ]}
           />
           <Prose>
