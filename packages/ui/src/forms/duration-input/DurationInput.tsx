@@ -8,6 +8,8 @@ import { cn } from '../../core/cn';
 
 import { Stack } from '../../layout/Stack';
 
+import { EMPTY_MARK } from '../../internal/presence';
+
 import { useFieldControl, useNonNativeFieldLabel } from '../field/fieldContext';
 import { FieldShell } from '../field-shell/FieldShell';
 
@@ -83,6 +85,9 @@ interface Segments {
  * -------- */
 
 const EMPTY: Segments = { hours: null, minutes: null, seconds: null };
+
+/** An empty segment: two marks of a value missing, the hyphen of every empty value, never a long dash */
+const EMPTY_SEGMENT = `${EMPTY_MARK}${EMPTY_MARK}`;
 
 /** Two digits of hours unless `max` asks for more: 99 hours is four days, plenty for a task */
 const DEFAULT_MAX_HOURS = 99;
@@ -385,7 +390,7 @@ const DurationInputBase = React.forwardRef<HTMLSpanElement, DurationInputProps>(
           const current = segments[unit];
           const shown = typing?.unit === unit
             ? typing.text
-            : (current === null ? '––' : String(current).padStart(2, '0'));
+            : (current === null ? EMPTY_SEGMENT : String(current).padStart(2, '0'));
 
           return (
             <React.Fragment key={unit}>

@@ -390,7 +390,7 @@ function LiveSlotsInspector(props: SlotsInspectorProps): React.ReactNode {
                             );
                           })}
                         </Cluster>
-                      ) : <span aria-label={'none'} className={'text-muted-foreground'}>–</span>}
+                      ) : <span aria-label={'none'} className={'text-muted-foreground'}>-</span>}
                     </td>
                   </tr>
                 );

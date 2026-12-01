@@ -109,7 +109,8 @@ export interface SliderFieldProps extends CommonSliderProps {
 /** Twelve steps or fewer: a scale a reader can count, so each step is a dot */
 const COUNTABLE_STEPS = 12;
 
-const RANGE_SEPARATOR = ' – ';
+/** The hyphen between the two values of a range, never a long dash */
+const RANGE_SEPARATOR = ' - ';
 
 /** The thickness of the line and the size of the thumb of a `track` */
 const TRACK_SIZES: Readonly<Record<ControlSize, { readonly line: string; readonly thumb: string }>> = {

@@ -484,7 +484,7 @@ export function Calendar(props: CalendarProps): React.ReactNode {
       {view === 'years' && (
         <React.Fragment>
           <CalendarHeader
-            title={`${yearBlockStart} – ${yearBlockStart + 11}`}
+            title={`${yearBlockStart} - ${yearBlockStart + 11}`}
             titleLabel={labels.chooseYear}
             onTitle={() => setView('months')}
             onPrevious={() => setMonth(month.subtract(12, 'year'))}

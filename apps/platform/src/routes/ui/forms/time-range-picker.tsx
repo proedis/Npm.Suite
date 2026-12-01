@@ -37,7 +37,7 @@ function TimeRangePickerPage(): React.ReactNode {
         page={PAGE}
         lead={(
           <React.Fragment>
-            A period of a day in one field, “08:00 – 18:00”: the time slot of a service, an opening window. Typed one
+            A period of a day in one field, “08:00 - 18:00”: the time slot of a service, an opening window. Typed one
             time after the other, or picked from two columns of times. The value is{' '}
             <InlineCode>{'{ from, to }'}</InlineCode>, each <InlineCode>&quot;08:00&quot;</InlineCode> or{' '}
             <InlineCode>null</InlineCode>.
