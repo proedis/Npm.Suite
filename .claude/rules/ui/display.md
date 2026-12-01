@@ -75,7 +75,10 @@ Choices in this section that look improvable and are not:
   which is what lets a section go `flush`. A part right under another in the same column does not repeat
   its top padding (a section under the header, a footer of actions under a section), except inside a
   divided group, where the line wants room on both sides: an arbitrary variant on the part,
-  `[:not([data-divided])>[data-slot=surface-header]+&]:pt-0`. A group under the header keeps its full
+  `[:not([data-divided])>[data-slot=surface-header]+&]:pt-0`. A part under a `flush` section keeps its
+  top padding too (`[data-slot=surface-section]:not([data-flush])+&`): the flush section has no room
+  below to stand in for it, and a footer of actions used to touch the last row of the grid above it
+  (CD Next, `[M3-24]`, 2026-12-01). A group under the header keeps its full
   room on purpose: collapsing its first child would leave a horizontal group with its first section
   higher than the second.
 - **The chrome of a card is the theme's, and the docs default is a hairline.** `border` (a boolean;
@@ -96,7 +99,11 @@ Choices in this section that look improvable and are not:
   a glyph size — which is an `IconBox` written by hand before `IconBox` existed. Both are gone: the
   icon and the row belong to `Item`, whose plumbing grows a `[data-slot='labeled-content']` exactly as
   it grows a `[data-slot='heading']`. `inline` stayed, because putting the label and the value on one
-  line is an arrangement of the pair itself and not of a row around it.
+  line is an arrangement of the pair itself and not of a row around it. Inline, the label keeps a third
+  of the row (`min-w-1/3`) and the value shrinks to its longest word (`min-w-min`) and wraps, still at the
+  end (Matteo, 2026-12-01): the value used to be `shrink-0`, and one wider than the row squeezed the
+  label to nothing with the two texts drawn over each other. Not `wrap-anywhere`: it lowers the value's
+  minimum to one letter, and a short value beside a long label would then break mid-word.
 - **A size shared by the parts of a compound travels as variables.** `Heading` takes one `size` for
   its three texts (Marco, 2026-11-25: they are in proportion, and a size per part let a large title sit
   over a list row's description). The two obvious ways to share it are both wrong, and that is why each

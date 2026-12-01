@@ -51,8 +51,18 @@ export interface FieldDescriptor {
   /** What kind of control this field wants */
   kind: FieldKind;
 
-  /** The `.describe()` text, the closest thing Zod has to a label */
+  /**
+   * The name of the field: the `title` of `.meta()`, or else its `description`, which is what
+   * `.describe()` writes. A schema that only describes itself is named by that description, as it was
+   * before titles were read
+   */
   label?: string;
+
+  /**
+   * The line that explains the field, under its name: the `description` of `.meta()` (or
+   * `.describe()`), only when a `title` names the field. Without one the description is the label
+   */
+  description?: string;
 
   /** `true` when the schema accepts `undefined` */
   optional: boolean;

@@ -83,6 +83,21 @@ export interface CheckboxGridBulkArgs extends CheckboxGridGroupArgs {
   readonly cascaded: number;
 }
 
+export interface CheckboxGridItemBoxArgs extends CheckboxGridGroupArgs {
+  readonly item: CheckboxGridItem;
+
+  /** The box at the head of the item, over its editable columns: all of them, some, none */
+  readonly state: 'checked' | 'mixed' | 'unchecked';
+}
+
+export interface CheckboxGridItemBoxToggledArgs extends CheckboxGridGroupArgs {
+  readonly item: CheckboxGridItem;
+  readonly checked: boolean;
+
+  /** The editable columns the box granted or took away */
+  readonly columns: readonly CheckboxGridColumn[];
+}
+
 export interface CheckboxGridToggledArgs {
   readonly item: CheckboxGridItem;
   readonly column: CheckboxGridColumn;
@@ -124,6 +139,12 @@ export interface CheckboxGridLabels {
 
   /** Why a locked box cannot change: "Read always granted, not editable" */
   locked: string;
+
+  /** With `itemBoxes`, the accessible name and the tooltip of the box at the head of an item: "Every permission of Vehicles" */
+  itemBox?: (args: CheckboxGridItemBoxArgs) => string;
+
+  /** With `itemBoxes`, announced after that box changed its item: "Every permission granted to Vehicles" */
+  itemBoxToggled?: (args: CheckboxGridItemBoxToggledArgs) => string;
 
   /** In read only, the checked columns of an item as text, an empty list included */
   readOnlyValue?: (item: CheckboxGridItem, checked: readonly CheckboxGridColumn[]) => React.ReactNode;
@@ -171,7 +192,20 @@ export interface StrictCheckboxGridProps extends BaseProps {
 
   labels: CheckboxGridLabels;
 }
-export type CheckboxGridProps = StrictCheckboxGridProps & Omit<React.ComponentProps<'div'>, keyof StrictCheckboxGridProps | 'defaultValue' | 'onChange'>;
+/**
+ * A box at the head of every item, full, partial or empty over its editable columns: a click on an
+ * empty or partial one grants them all, on a full one takes them away, through `resolve` and around the
+ * locked ones; a click on the name of the item does the same. Its two texts are required with it: the
+ * name and tooltip of the box, and what is announced once it changed an item.
+ */
+export type CheckboxGridItemBoxesProps =
+  | { itemBoxes?: false }
+  | { itemBoxes: true; labels: CheckboxGridLabels & Required<Pick<CheckboxGridLabels, 'itemBox' | 'itemBoxToggled'>> };
+
+export type CheckboxGridProps = StrictCheckboxGridProps & CheckboxGridItemBoxesProps & Omit<
+  React.ComponentProps<'div'>,
+  keyof StrictCheckboxGridProps | 'itemBoxes' | 'defaultValue' | 'onChange'
+>;
 
 
 interface RowModel {
@@ -193,6 +227,12 @@ const COLUMN_WIDTH = '6rem';
 
 /** In read only, the width of the column with the checked columns as text */
 const TEXT_WIDTH = '24rem';
+
+/** With `itemBoxes`, the track of the box at the head of an item: the indent of the names, which it fills */
+const ITEM_BOX_WIDTH = '3rem';
+
+/** The column of the box at the head of an item, before the first column of choices */
+const ITEM_BOX_COLUMN = -1;
 
 /*
  * A row and the header of the columns are grids whose tracks come from the data, as an inline
@@ -255,6 +295,25 @@ function parentState(group: CheckboxGridGroup, columnId: string, value: Checkbox
 }
 
 
+/** The state of the box at the head of an item, from its editable columns only */
+function itemBoxState(item: CheckboxGridItem, columns: readonly CheckboxGridColumn[], value: CheckboxGridValue): {
+  checked: boolean;
+  mixed: boolean;
+  locked: boolean;
+  editable: readonly CheckboxGridColumn[];
+} {
+  const editable = columns.filter((column) => !isLocked(item, column.id));
+  const count = editable.filter((column) => isChecked(value, item.id, column.id)).length;
+
+  return {
+    checked: editable.length > 0 && count === editable.length,
+    mixed  : count > 0 && count < editable.length,
+    locked : editable.length === 0,
+    editable
+  };
+}
+
+
 /** The items with at least one box ticked by hand */
 function selectedCount(group: CheckboxGridGroup, columns: readonly CheckboxGridColumn[], value: CheckboxGridValue): number {
   return group.items
@@ -310,14 +369,20 @@ function withColumn(value: CheckboxGridValue, itemIds: readonly string[], column
  * announced in the `status` region with `labels.bulk` and `labels.toggled`. Two levels, group and item:
  * no box in the header of the columns. A closed group has no parent boxes: to act on it, open it.
  *
+ * `itemBoxes` adds a box at the head of every item, the same over the columns of one item: full,
+ * partial or empty over its editable columns, a click (or a click on the name) granting them all or
+ * taking them away, announced with `labels.itemBoxToggled`. It is the first column of the grid for the
+ * keyboard: Home goes to it, and from the row of the parent boxes, which has none, the arrows land on
+ * the first parent box.
+ *
  * The header of the columns and the header of an open group stay put while the grid scrolls, inside
  * the nearest scrolling ancestor.
  *
- * Slots: `checkbox-grid` (with `data-read-only`, `data-searching`), `checkbox-grid-header`,
+ * Slots: `checkbox-grid` (with `data-read-only`, `data-searching`, `data-item-boxes`), `checkbox-grid-header`,
  * `checkbox-grid-column-header`, `checkbox-grid-groups` (the `Accordion`), each group an `accordion-item`
  * (with `data-modified`),
  * `checkbox-grid-modified`, `checkbox-grid-body`, `checkbox-grid-all`, `checkbox-grid-item`,
- * `checkbox-grid-item-name`, `checkbox-grid-cell` (with `data-parent`, `data-locked`, `data-changed`),
+ * `checkbox-grid-item-name`, `checkbox-grid-cell` (with `data-parent`, `data-item-box`, `data-locked`, `data-changed`),
  * `checkbox-grid-box`, `checkbox-grid-indicator`, `checkbox-grid-changed`, `checkbox-grid-text`, `checkbox-grid-status`.
  */
 export function CheckboxGrid(props: CheckboxGridProps): React.ReactNode {
@@ -332,6 +397,7 @@ export function CheckboxGrid(props: CheckboxGridProps): React.ReactNode {
     defaultValue,
     groups,
     headingLevel = 3,
+    itemBoxes = false,
     labels,
     onOpenGroupsChange,
     onValueChange,
@@ -425,6 +491,20 @@ export function CheckboxGrid(props: CheckboxGridProps): React.ReactNode {
     }));
   };
 
+  const toggleItemBox = (group: CheckboxGridGroup, item: CheckboxGridItem): void => {
+    const state = itemBoxState(item, columns, currentValue);
+
+    if (state.locked) {
+      return;
+    }
+
+    const checked = !state.checked;
+    const next = state.editable.reduce((current, column) => withColumn(current, [ item.id ], column.id, checked), currentValue);
+
+    commit(next);
+    announce(labels.itemBoxToggled?.({ group, item, checked, columns: state.editable }));
+  };
+
   const toggleParent = (group: CheckboxGridGroup, column: CheckboxGridColumn): void => {
     const state = parentState(group, column.id, currentValue);
     const checked = !state.checked;
@@ -456,11 +536,15 @@ export function CheckboxGrid(props: CheckboxGridProps): React.ReactNode {
     .filter((entry) => !searching || entry.items.length > 0);
 
   const hasHeader = columns.length > 1 && !readOnly;
+  const withItemBoxes = itemBoxes && !readOnly;
   const template = {
     gridTemplateColumns: readOnly
       ? `minmax(0, 1fr) ${TEXT_WIDTH}`
-      : `minmax(0, 1fr) repeat(${columns.length}, ${COLUMN_WIDTH})`
+      : `${withItemBoxes ? `${ITEM_BOX_WIDTH} ` : ''}minmax(0, 1fr) repeat(${columns.length}, ${COLUMN_WIDTH})`
   };
+
+  /** The names are indented under the title of their group; with the item boxes, their track is the indent */
+  const nameIndent = withItemBoxes ? 'ps-0' : 'ps-12';
 
   const changed = (itemId: string, columnId: string): boolean => (
     savedValue !== undefined && isChecked(currentValue, itemId, columnId) !== isChecked(savedValue, itemId, columnId)
@@ -494,32 +578,38 @@ export function CheckboxGrid(props: CheckboxGridProps): React.ReactNode {
       const [ , rowKey, columnText ] = key.split('|');
       const column = Number(columnText);
       const rowIndex = rows.findIndex((row) => row.key === rowKey);
+      const first = withItemBoxes ? ITEM_BOX_COLUMN : 0;
       const last = columns.length - 1;
       let target: string | null = null;
 
+      /* The row of the parent boxes has no box at its head: a move into that column lands on its first box */
+      const at = (row: string, to: number): string => (
+        cellKey(groupId, row, to === ITEM_BOX_COLUMN && row === 'all' ? 0 : to)
+      );
+
       switch (event.key) {
         case 'ArrowDown':
-          target = rows[rowIndex + 1] ? cellKey(groupId, rows[rowIndex + 1].key, column) : key;
+          target = rows[rowIndex + 1] ? at(rows[rowIndex + 1].key, column) : key;
           break;
 
         case 'ArrowUp':
-          target = rows[rowIndex - 1] ? cellKey(groupId, rows[rowIndex - 1].key, column) : key;
+          target = rows[rowIndex - 1] ? at(rows[rowIndex - 1].key, column) : key;
           break;
 
         case 'ArrowRight':
-          target = cellKey(groupId, rowKey, Math.min(column + 1, last));
+          target = at(rowKey, Math.min(column + 1, last));
           break;
 
         case 'ArrowLeft':
-          target = cellKey(groupId, rowKey, Math.max(column - 1, 0));
+          target = at(rowKey, Math.max(column - 1, first));
           break;
 
         case 'Home':
-          target = event.ctrlKey ? cellKey(groupId, rows[0].key, column) : cellKey(groupId, rowKey, 0);
+          target = event.ctrlKey ? at(rows[0].key, column) : at(rowKey, first);
           break;
 
         case 'End':
-          target = event.ctrlKey ? cellKey(groupId, rows[rows.length - 1].key, column) : cellKey(groupId, rowKey, last);
+          target = event.ctrlKey ? at(rows[rows.length - 1].key, column) : at(rowKey, last);
           break;
 
         case 'Enter':
@@ -551,7 +641,8 @@ export function CheckboxGrid(props: CheckboxGridProps): React.ReactNode {
   const renderBox = (options: {
     cell: string;
     tabbable: boolean;
-    labelledBy: string;
+    labelledBy?: string;
+    label?: string;
     checked: boolean;
     mixed?: boolean;
     locked: boolean;
@@ -567,6 +658,7 @@ export function CheckboxGrid(props: CheckboxGridProps): React.ReactNode {
       readOnly={options.locked}
       onCheckedChange={options.onChange}
       aria-labelledby={options.labelledBy}
+      aria-label={options.label}
       aria-describedby={options.describedBy}
       data-slot={'checkbox-grid-box'}
       render={<Stack gap={0} as={'span'} inline direction={'horizontal'} align={'center'} justify={'center'} />}
@@ -606,13 +698,62 @@ export function CheckboxGrid(props: CheckboxGridProps): React.ReactNode {
       ...(complete ? [ { key: 'all', item: null } ] : []),
       ...items.map((item) => ({ key: `i:${item.id}`, item }))
     ];
-    const known = new Set(rows.flatMap((row) => columns.map((_, column) => cellKey(group.id, row.key, column))));
+    const known = new Set(rows.flatMap((row) => [
+      ...(withItemBoxes && row.item ? [ cellKey(group.id, row.key, ITEM_BOX_COLUMN) ] : []),
+      ...columns.map((_, column) => cellKey(group.id, row.key, column))
+    ]));
     const remembered = activeCells[group.id];
     const tabbable = remembered && known.has(remembered) ? remembered : cellKey(group.id, rows[0].key, 0);
+
+    /* The box at the head of an item; the row of the parent boxes keeps the cell, empty, so the tracks line up */
+    const renderItemBoxCell = (row: RowModel): React.ReactNode => {
+      const { item } = row;
+
+      if (!item) {
+        return <span role={'gridcell'} data-slot={'checkbox-grid-cell'} data-item-box={''} />;
+      }
+
+      const cell = cellKey(group.id, row.key, ITEM_BOX_COLUMN);
+      const state = itemBoxState(item, columns, currentValue);
+      const name = labels.itemBox?.({
+        group,
+        item,
+        state: state.checked ? 'checked' : (state.mixed ? 'mixed' : 'unchecked')
+      });
+      const box = renderBox({
+        cell,
+        tabbable   : cell === tabbable,
+        label      : name,
+        checked    : state.checked,
+        mixed      : state.mixed,
+        locked     : state.locked,
+        describedBy: state.locked ? lockedId : undefined,
+        onChange   : () => toggleItemBox(group, item)
+      });
+      const tip = state.locked ? labels.locked : name;
+
+      return (
+        <Stack
+          gap={0}
+          as={'span'}
+          role={'gridcell'}
+          data-slot={'checkbox-grid-cell'}
+          data-item-box={''}
+          data-locked={state.locked || undefined}
+          direction={'horizontal'}
+          align={'center'}
+          justify={'end'}
+          className={cn('group/choice relative pe-2', CELL_FOCUS)}
+        >
+          {tip ? <Tooltip content={tip}>{box}</Tooltip> : box}
+        </Stack>
+      );
+    };
 
     const renderRow = (row: RowModel): React.ReactNode => {
       const { item } = row;
       const rowName = nameId(group.id, row.key);
+      const nameToggles = withItemBoxes && item !== null && !itemBoxState(item, columns, currentValue).locked;
 
       return (
         <div
@@ -627,6 +768,8 @@ export function CheckboxGrid(props: CheckboxGridProps): React.ReactNode {
               : 'border-b border-input font-medium text-muted-foreground'
           )}
         >
+          {withItemBoxes && renderItemBoxCell(row)}
+
           <Stack
             gap={0}
             as={'span'}
@@ -635,7 +778,11 @@ export function CheckboxGrid(props: CheckboxGridProps): React.ReactNode {
             data-slot={'checkbox-grid-item-name'}
             direction={'horizontal'}
             align={'center'}
-            className={'min-w-0 py-1.5 ps-12 pe-2'}
+            onClick={nameToggles ? () => {
+              toggleItemBox(group, item);
+              focusCell(cellKey(group.id, row.key, ITEM_BOX_COLUMN));
+            } : undefined}
+            className={cn('min-w-0 py-1.5 pe-2', nameIndent, nameToggles && 'cursor-pointer select-none')}
           >
             {item ? item.label : labels.allItems}
           </Stack>
@@ -733,6 +880,7 @@ export function CheckboxGrid(props: CheckboxGridProps): React.ReactNode {
         onKeyDown={handleGridKeyDown(group.id, rows)}
       >
         <div role={'row'} className={'sr-only'}>
+          {withItemBoxes && <span role={'columnheader'} />}
           <span role={'columnheader'}>{labels.itemsHeader}</span>
           {columns.map((column) => (
             <span key={column.id} role={'columnheader'} id={columnHeaderId(group.id, column)}>{column.label}</span>
@@ -755,6 +903,7 @@ export function CheckboxGrid(props: CheckboxGridProps): React.ReactNode {
       data-slot={'checkbox-grid'}
       data-read-only={readOnly || undefined}
       data-searching={searching || undefined}
+      data-item-boxes={withItemBoxes || undefined}
       className={cn('relative text-sm text-foreground', baseClasses, className)}
     >
       {hasHeader && (
@@ -764,7 +913,8 @@ export function CheckboxGrid(props: CheckboxGridProps): React.ReactNode {
           style={template}
           className={HEADER_TRACKS}
         >
-          <span data-slot={'checkbox-grid-column-header'} className={'ps-12'}>{labels.itemsHeader}</span>
+          {withItemBoxes && <span data-slot={'checkbox-grid-column-header'} data-item-box={''} />}
+          <span data-slot={'checkbox-grid-column-header'} className={nameIndent}>{labels.itemsHeader}</span>
           {columns.map((column) => (
             <span key={column.id} data-slot={'checkbox-grid-column-header'} className={'text-center'}>
               {column.label}

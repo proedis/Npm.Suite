@@ -23,6 +23,10 @@ import { EmptyState } from './src/feedback/empty-state';
 import { Meter, ProgressBar } from './src/feedback/progress-bar';
 import { Drawer } from './src/overlays/drawer';
 import { Checkbox, CheckboxGroup } from './src/forms/checkbox';
+import { CheckboxGrid } from './src/forms/checkbox-grid';
+import { ColorPicker } from './src/forms/color-picker';
+import { DateTimeRangePicker } from './src/forms/date-time-range-picker';
+import { OtpInput } from './src/forms/otp-input';
 import { Combobox } from './src/forms/combobox';
 import { DatePicker } from './src/forms/date-picker';
 import { Detail } from './src/data/detail';
@@ -40,6 +44,7 @@ import { Toggle, ToggleGroup } from './src/actions/toggle';
 
 import type { StackProps } from './src';
 import type { FiltersBarLabels } from './src/data/filters-bar';
+import type { CheckboxGridLabels } from './src/forms/checkbox-grid';
 
 /*
  * The parts of a compound are reachable through the dot and nowhere else, so this import has to fail.
@@ -654,6 +659,67 @@ const namelessThumbs = <RangeSlider />;
 
 
 /* --------
+ * CheckboxGrid: the box at the head of an item brings its two texts with it
+ * -------- */
+const gridLabels: CheckboxGridLabels = {
+  allItems : 'Whole area',
+  groupMeta: () => '',
+  groupGrid: () => '',
+  modified : 'modified',
+  mixed    : () => '',
+  bulk     : () => '',
+  locked   : 'Not editable'
+};
+
+const gridWithoutItemBoxes = <CheckboxGrid groups={[]} columns={[]} labels={gridLabels} />;
+
+const gridWithItemBoxes = (
+  <CheckboxGrid groups={[]} columns={[]} itemBoxes labels={{ ...gridLabels, itemBox: () => 'All', itemBoxToggled: () => 'Granted' }} />
+);
+
+/** @ts-expect-error `itemBoxes` asks for `labels.itemBox` and `labels.itemBoxToggled` */
+const gridItemBoxesWithoutNames = <CheckboxGrid groups={[]} columns={[]} itemBoxes labels={gridLabels} />;
+
+
+/* --------
+ * ColorPicker: a typed colour brings the name it is read with
+ * -------- */
+const colorLabels = { search: 'Search', noResults: 'None', clear: 'Clear' };
+
+const paletteOnly = <ColorPicker options={[]} labels={colorLabels} />;
+
+const customColor = <ColorPicker options={[]} allowCustom labels={{ ...colorLabels, custom: (hex: string) => hex }} />;
+
+/** @ts-expect-error `allowCustom` asks for `labels.custom` */
+const customColorWithoutName = <ColorPicker options={[]} allowCustom labels={colorLabels} />;
+
+
+/* --------
+ * OtpInput: the length is the server's, never a default
+ * -------- */
+const otpLabels = { character: (position: number, length: number) => `Digit ${position} of ${length}` };
+
+const sixDigits = <OtpInput length={6} labels={otpLabels} />;
+
+/** @ts-expect-error `length` is required */
+const otpWithoutLength = <OtpInput labels={otpLabels} />;
+
+/** @ts-expect-error only digits or alphanumeric */
+const otpLetters = <OtpInput length={8} characters={'alpha'} labels={otpLabels} />;
+
+
+/* --------
+ * DateTimeRangePicker: each end has a name
+ * -------- */
+declare const dateTimeLabels: React.ComponentProps<typeof DateTimeRangePicker>['labels'];
+
+const namedEnds = <DateTimeRangePicker labels={dateTimeLabels} />;
+
+/** @ts-expect-error `start` and `end` name the two ends */
+const namelessEnds = <DateTimeRangePicker labels={{ date: dateTimeLabels.date, time: dateTimeLabels.time }} />;
+
+
+/* --------
  * Keep the compiler from pruning the assertions
  * -------- */
 export const CHECKED = [
@@ -683,5 +749,9 @@ export const CHECKED = [
   filtersBarRoot, filtersBarChildren, singlePendingEnter, multiplePendingEnter,
   namedSteps, unknownStep, unknownStepResponsive, controlsAtLarge, controlOffTheScale,
   oneDate, period, dateWithMode, periodWithoutFooter,
-  checkedPassword, silentRules, namedThumbs, namelessThumbs
+  checkedPassword, silentRules, namedThumbs, namelessThumbs,
+  gridWithoutItemBoxes, gridWithItemBoxes, gridItemBoxesWithoutNames,
+  paletteOnly, customColor, customColorWithoutName,
+  sixDigits, otpWithoutLength, otpLetters,
+  namedEnds, namelessEnds
 ];

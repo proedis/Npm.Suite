@@ -33,11 +33,13 @@ const PADDING_CLASS = 'p-surface';
 /**
  * A part right under another in the same column does not repeat its top padding: a section under the
  * header, a footer of actions under a section. Twice the room read as two cards. Not inside a divided
- * group (`data-divided`), where the line wants room on both sides.
+ * group (`data-divided`), where the line wants room on both sides. Nor under a `flush` section, which
+ * has no padding of its own to stand in for the part's: a footer of actions under a flush table or
+ * grid would touch its last row.
  */
 const FOLLOWS_HEADER = '[:not([data-divided])>[data-slot=surface-header]+&]:pt-0';
 
-const FOLLOWS_SECTION = '[:not([data-divided])>[data-slot=surface-section]+&]:pt-0';
+const FOLLOWS_SECTION = '[:not([data-divided])>[data-slot=surface-section]:not([data-flush])+&]:pt-0';
 
 
 /* --------

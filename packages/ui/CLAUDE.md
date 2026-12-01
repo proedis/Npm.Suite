@@ -617,6 +617,22 @@ narrower stylesheet is the one you have to ask for.
   defaults every value is the one it replaced: 6px and 4px, measured. `cn` knows the three names
   (`radius` in its twMerge theme), or a `rounded-full` in a `className` would not replace them.
 
+- **One visible text ships in the package: the mark of an empty value, `-`** (`EMPTY_MARK` in
+  `internal/presence.ts`; Matteo, 2026-12-01). It is a symbol, not a word of any language, which is the
+  condition: `Detail`, `Table` and `ModalSelector` read it only when `labels.emptyMark` /
+  `labels.noValueMark` is not given, next to the accessible text, which stays required. It replaced an em
+  dash written inline in two places, the tell of generated text to a product (CD Next). A word or a
+  sentence never gets this treatment: it is a label, and a label is a prop.
+- **One rule of the stylesheet reaches elements that are not the package's: the hand cursor** (Matteo,
+  2026-12-01, from CD Next). `theme.css` ends with `cursor: pointer` on `button`, `a[href]`, `summary`,
+  `select`, `label[for]` and the roles that are pressed (`button`, `link`, `tab`, `option`, `menuitem*`,
+  `checkbox`, `radio`, `switch`), the disabled states excluded: Tailwind 4 gave a button the arrow, and an
+  application's own buttons and every trigger on Base UI kept it. ⚠️ It is allowed because it weighs
+  nothing, and that is the condition for any second one: `@layer base` and `:where()`, so every class
+  wins and a product undoes it with one rule. It is **not** a precedent for global styles. The components
+  keep their own `cursor-pointer`, so they keep the hand in a product that undid the rule; a field that
+  opens a list (Select, MultiSelect, the multiple Combobox) is pressed too and has the hand, the arrow only
+  when read only.
 - **`muted` is the neutral tone and writes with the standard ink** on its solid and soft fills (Marco,
   2026-11-25): `bg-muted text-foreground`, where grey on grey read as a disabled control. Its plain row
   keeps the quiet ink. In the neutral defaults it looks like `secondary`, and that is intended:

@@ -35,12 +35,28 @@ function SidebarItem(props: { item: NavItem; active: boolean; onNavigate?: () =>
     );
   }
 
+  /*
+   * A click with the pointer gives the focus back: Chrome keeps it on the link, and the first key pressed
+   * to scroll the page then turns on its focus-visible look, the entry left lit after the click. Enter from
+   * the keyboard (`detail` 0) keeps it, so a keyboard reader stays where it was in the list.
+   */
+  const handleClick = (event: React.MouseEvent<HTMLAnchorElement>): void => {
+    if (event.detail > 0) {
+      event.currentTarget.blur();
+    }
+
+    onNavigate?.();
+  };
+
   return (
     <Stack
       as={Link}
       to={item.to as never}
-      onClick={onNavigate}
+      /* Exact, as `active` is: the router's own match is by prefix, and would make `/ui` the current page everywhere */
+      activeOptions={{ exact: true }}
+      onClick={handleClick}
       aria-current={active ? 'page' : undefined}
+      data-current={active || undefined}
       direction={'horizontal'}
       align={'center'}
       gap={2.5}
@@ -91,7 +107,7 @@ export function Sidebar(props: { groups: readonly NavGroup[]; onNavigate?: () =>
   React.useEffect(() => {
     const nav = navRef.current;
     const scroller = nav?.closest<HTMLElement>('[data-slot="scroll-area"]');
-    const entry = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    const entry = nav?.querySelector<HTMLElement>('[data-current]');
 
     if (!scroller || !entry) {
       return;

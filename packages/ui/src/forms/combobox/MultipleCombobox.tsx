@@ -259,7 +259,7 @@ export const MultipleCombobox = React.forwardRef<HTMLButtonElement, MultipleComb
           aria-invalid={isInvalid || undefined}
           data-slot={'combobox-trigger'}
           data-field-control={''}
-          className={'absolute inset-0 cursor-default rounded-md outline-none'}
+          className={'absolute inset-0 cursor-pointer data-readonly:cursor-default disabled:cursor-not-allowed data-disabled:cursor-not-allowed rounded-control outline-none'}
         >
           {summary}
         </ComboboxPrimitive.Trigger>

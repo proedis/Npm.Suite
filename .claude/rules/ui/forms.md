@@ -59,7 +59,12 @@ weighed and left out: shortcut props, a `role="alert"` error, a state icon on th
   something, so a field with no hint opens a line at its first error; a hint reserves it.
   `status` is `error` (from `error`, which wins), `warning` or `success`: only `error` makes the control
   `aria-invalid` and keeps the double border; the other two colour the frame (`data-status` on
-  `FieldShell` and `Textarea`) and the line with the ink of their tone. Tones like `primary` were asked
+  `FieldShell` and `Textarea`) and the line with the ink of their tone. The line never widens its field
+  (`contain-inline-size`, Matteo, 2026-12-01): a field with no width of its own used to grow to the
+  length of an error the moment one appeared, moving the layout sideways; now the message wraps under
+  the control. The controls as wide as their content (DatePicker, DurationInput, TimeInput,
+  TimeRangePicker) keep that width inside a wider field (`justify-self-start` on the frame, or a row
+  around it for DatePicker), so their buttons stay at the end of what they hold. Tones like `primary` were asked
   for and left out on purpose: a field has a status, not a brand colour.
 - **`optional`** takes its word from the caller, and is not shown with `required`.
 - **`Field` `orientation`** is ignored in a `Form.Section` (`FormSectionContext`), whose rows of
@@ -85,6 +90,59 @@ weighed and left out: shortcut props, a `role="alert"` error, a state icon on th
   caller keeps. The search is the caller's (`visibleItems`): the labels are nodes,
   and only the caller knows their text. The grid template is an inline style, a free measure: its
   number of columns comes from the data.
+  `itemBoxes` (Matteo, 2026-12-01, from CD Next `[M3-24]`, the grid of the permissions of a profile in
+  Orbit.Web) is the same parent box turned on its side: one per item, over its editable columns, through
+  `resolve`, announced, a click on the name doing the same. It is a cell of the grid and not a box inside
+  the name: the name is the `rowheader` every box of the row is labelled by, and a checkbox inside it
+  would leak its own name into every one of them. For the keyboard it is column `-1`, before the
+  choices; the row of the parent boxes has no box there, and a move into that column lands on its first
+  parent box. Opt in, with its two labels required by the type (`CheckboxGridItemBoxesProps`, a fragment
+  the strict-props check knows by its suffix).
+
+- **`ColorPicker` and `IconPicker` are one private field, `forms/swatch-field`, and always a Combobox**
+  (Matteo, 2026-12-01, for the colour and the icon of a type in CD Next, `[M3-17]`, `[M3-26]`). Base UI's
+  `Combobox` in its `grid` mode gives the two-dimensional arrows and `role="grid"`; its documentation asks
+  for a Select wherever no input is rendered, and a Select has no grid, so the search is always there,
+  even over six colours. The rows are chunked by hand (`columns`), since the grid reads its rows from the
+  DOM, and the last row is padded with empty places so a swatch is never stretched. A swatch has no text:
+  each cell carries its label for a screen reader, and the foot shows the highlighted name for the eye.
+  The colour of a swatch is an inline style, a value from the data. `renderIcon` instead of icon
+  elements in the options, with `maxResults`: the list of lucide is 2,410 names, and elements would be
+  2,410 components at the opening; measured, 64 drawn. `allowCustom` on the ColorPicker (Matteo,
+  2026-12-01, asked while reviewing it) reads the search as a hex as well, through two hooks of the
+  field: `typedOption` offers the typed value first (the option of the palette with that hex, when there
+  is one) and `outsideOption` shows a saved value that is not in the palette. Saved `#RRGGBB`, uppercase,
+  which is what Orbit.Web already saves; opt in, because Orbit.Web disallowed typing on purpose.
+
+- **`TimeInput` and `TimeRangePicker` are one private field, `forms/time-input/timeField`** (Matteo,
+  2026-12-01, for the time slots of the services in CD Next, `ServiceDayTimeShift`, two `TimeSpan` in one
+  day). Segments like `DurationInput`, not the masked text of `DatePicker`: a time has two parts of fixed
+  width, and a spinbutton per part gives the arrows a meaning. `DurationInput` was left alone on purpose:
+  a duration carries and is not capped at a day, and sharing its code would have put both behaviours
+  behind flags. On the arrows the minutes go to the next multiple of `step` and stop at the last one of
+  the hour (30 with a step of 30, measured, not 59). The list opens on the chosen time or the first after
+  it (08:47 opens on 09:00). Bound as `date`, because the empty value is `null`: a plain `z.string()` is
+  required, as on a date.
+
+- **`DateTimePicker` is a `DatePicker` and a `TimeInput`, side by side, and its value an instant in UTC**
+  (Matteo, 2026-12-01, for the instants of Orbit's API in CD Next). `"2026-12-01T07:30:00.000Z"` in and
+  out, the local date and time on screen: a value without its zone, converted at the edge like the TimeSpan
+  of a `TimeInput`, was weighed and left out, because forgetting the conversion sends the wrong hour to
+  .NET without an error. Two frames and not one, so each part keeps its calendar or list and its keyboard,
+  already verified. The parts live in a draft, since half an instant has no value: `null` until both are
+  there, a date picked alone taking `defaultTime` (`00:00`, Matteo's choice over a report), a time alone or
+  an emptied time reported `incomplete` on leaving. `min` / `max` are instants: the days of the calendar,
+  and the times of the boundary days. `DateTimeRangePicker` is two of them, the end starting at the start,
+  `order` on leaving; the dash goes with the end, so a narrow row wraps before it and reads "– end".
+
+- **`OtpInput` is Base UI's `OTPField`, each box a `FieldShell`** (Matteo, 2026-12-01, for the code of
+  the sign-in and of the second factor in CD Next). The box is the frame of every control, so its border,
+  its states and its focus are theirs, squared with `aspect-square` on the control height. `length` is
+  required and has no default: it is the server's, and a wrong default fills an SMS autofill short in
+  silence. `alphanumeric` normalises to uppercase (a recovery code read aloud). The dash of a group is
+  drawn, not written, so no visible string ships. The blur reaches a form only when the focus leaves the
+  whole code, or a form validating on blur would report an incomplete code at the second digit. Bound as
+  `text` (empty `''`); the counter of `BoundField` is opt-in, so none appears under the boxes.
 
 Two engines under one look, on purpose: `Select` and `MultiSelect` run on Base UI's `Select` up to
 `searchThreshold` and on its `Combobox` past it, because a Select cannot hold a search. Never switch

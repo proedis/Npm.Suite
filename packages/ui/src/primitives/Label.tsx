@@ -182,9 +182,16 @@ export function Label<E extends React.ElementType = 'span'>(props: LabelProps<E>
 
   const Description: React.ElementType = descriptionAs ?? 'span';
 
+  /*
+   * `htmlFor` only when given: an `undefined` written on the element would replace the one a field's
+   * library computes for its own label (Base UI's `Field.Label` points it at the control it registered),
+   * and a click on the name would focus nothing
+   */
+  const target = htmlFor === undefined ? undefined : { htmlFor };
+
   /* No name element with nothing in it: a description alone stays a description */
   const name = (isShown(children) || required || showOptional) && (
-    <Text {...textProps} id={textId} htmlFor={htmlFor} data-slot={'label-text'} className={'min-w-0'}>
+    <Text {...textProps} {...target} id={textId} data-slot={'label-text'} className={'min-w-0'}>
       {children}
 
       {required && (

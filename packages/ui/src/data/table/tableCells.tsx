@@ -7,6 +7,8 @@ import { linkProps } from '../../core/link';
 
 import { Stack } from '../../layout/Stack';
 
+import { EMPTY_MARK } from '../../internal/presence';
+
 import { useLinkNavigate } from '../../actions/link/LinkProvider';
 
 import { Badge } from '../../display/badge/Badge';
@@ -25,7 +27,7 @@ import type { TableColumn, TableColumnWidth, TableLabels, TablePersonValue } fro
  * -------- */
 
 /** The texts a cell reads: the empty value and the two booleans */
-export type TableCellLabels = Pick<TableLabels<unknown>, 'yes' | 'no' | 'noValue'>;
+export type TableCellLabels = Pick<TableLabels<unknown>, 'yes' | 'no' | 'noValue' | 'noValueMark'>;
 
 
 /* --------
@@ -169,7 +171,7 @@ function Truncated(props: { children: React.ReactNode; className?: string }): Re
 function Absent(props: { labels: TableCellLabels }): React.ReactNode {
   return (
     <span data-slot={'table-cell-empty'} className={'text-muted-foreground'}>
-      <span aria-hidden>—</span>
+      <span aria-hidden>{props.labels.noValueMark ?? EMPTY_MARK}</span>
       <span className={'sr-only'}>{props.labels.noValue}</span>
     </span>
   );

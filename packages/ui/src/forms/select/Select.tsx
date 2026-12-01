@@ -127,7 +127,7 @@ export type SelectProps = StrictSelectProps & SelectLoadingProps & Omit<
 const DEFAULT_THRESHOLD = 8;
 
 /** The button that opens the list, a row through `render` (`TRIGGER_LAYOUT`) */
-const TRIGGER = 'h-full min-w-0 flex-1 cursor-default bg-transparent text-start outline-none';
+const TRIGGER = 'h-full min-w-0 flex-1 cursor-pointer data-readonly:cursor-default disabled:cursor-not-allowed data-disabled:cursor-not-allowed bg-transparent text-start outline-none';
 
 const TRIGGER_LAYOUT = <Stack gap={0} as={'button'} direction={'horizontal'} align={'center'} />;
 
@@ -436,6 +436,13 @@ const SelectBase = React.forwardRef<HTMLButtonElement, SelectProps>((props, forw
             className={LIST_POSITIONER}
           >
             <SelectPrimitive.Popup ref={popupRef} data-slot={'select-panel'} render={LIST_PANEL_LAYOUT} className={LIST_PANEL}>
+              {/* Base UI's Select has no empty line of its own: without it a list of no options opens blank */}
+              {options.length === 0 && (
+                <div role={'status'} aria-live={'polite'} aria-atomic data-slot={'select-empty'} className={LIST_MESSAGE}>
+                  {labels.noResults}
+                </div>
+              )}
+
               <SelectPrimitive.List className={LIST_ITEMS}>
                 {options.map((option) => (
                   <SelectPrimitive.Item

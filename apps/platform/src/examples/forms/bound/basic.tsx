@@ -11,7 +11,7 @@ import { EMPTY_VEHICLE, vehicleSchema } from './vehicle';
 import type { Vehicle } from './vehicle';
 
 
-/** A name per field: the schema gives the label, the asterisk, the counter and the bounds */
+/** A name per field: the schema gives the label, the asterisk and the bounds, and the counter of the model when asked */
 export default function Example(): React.ReactNode {
   const form = useSchemaForm(vehicleSchema.pick({ plate: true, model: true, capacity: true }), { defaultValues: EMPTY_VEHICLE });
   const [ submitted, setSubmitted ] = React.useState<Partial<Vehicle>>();
@@ -22,7 +22,7 @@ export default function Example(): React.ReactNode {
         <BoundField name={'plate'} span={2}>
           <TextInput width={'code'} />
         </BoundField>
-        <BoundField name={'model'} span={4}>
+        <BoundField name={'model'} span={4} counter>
           <TextInput />
         </BoundField>
         <BoundField name={'capacity'} span={3} hint={'The legal payload, not the tare'}>

@@ -18,8 +18,9 @@ import type { Vehicle } from './vehicle';
 
 
 /**
- * The whole vehicle: not one label, asterisk, counter or bound is written below. Submit it empty for
- * the summary, then fill it: the notes and the axles left empty arrive as `null`.
+ * The whole vehicle: not one label, asterisk or bound is written below, and the counter of the notes is
+ * only asked for. Submit it empty for the summary, then fill it: the notes and the axles left empty
+ * arrive as `null`.
  */
 export default function Example(): React.ReactNode {
   const form = useSchemaForm(vehicleSchema, { defaultValues: EMPTY_VEHICLE });
@@ -39,7 +40,7 @@ export default function Example(): React.ReactNode {
       <Form.Section title={'Service'} description={'Where it works from, and since when'}>
         <BoundField name={'depot'} span={3}><Select options={DEPOTS} placeholder={'Select'} labels={selectLabels} /></BoundField>
         <BoundField name={'inService'} span={3}><DatePicker locale={'en-GB'} labels={dateLabels} /></BoundField>
-        <BoundField name={'notes'} span={6}><Textarea /></BoundField>
+        <BoundField name={'notes'} span={6} counter><Textarea /></BoundField>
       </Form.Section>
 
       <Form.Footer>

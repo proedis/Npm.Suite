@@ -166,14 +166,17 @@ export function LabeledContent<E extends React.ElementType = 'div'>(
   // ----
 
   /**
-   * The inline arrangement pushes the value to the end and lets the label take the room, which is the
-   * mirror of the plumbing in `Item`: the growing half is the one that may truncate, the other never
-   * shrinks. Declared as descendant classes so no caller has to write them, at the known cost that
-   * their specificity beats the part's own `className`.
+   * The inline arrangement pushes the value to the end and lets the label take the room. Both halves
+   * give way when the row is short, and neither disappears (Matteo Ballarini, 2026-12-01): the label
+   * keeps a third of the row whatever it says, the value shrinks no further than its longest word, so it
+   * wraps between words, still at the end. The value used to never shrink, and a value wider than the
+   * row squeezed the label to nothing, one text drawn over the other (CD Next, the name of an
+   * application in a narrow card). Declared as descendant classes so no caller has to write them, at
+   * the known cost that their specificity beats the part's own `className`.
    */
   const arrangement = inline && cn(
-    '[&>[data-slot=labeled-content-label]]:grow',
-    '[&>[data-slot=labeled-content-value]]:shrink-0 [&>[data-slot=labeled-content-value]]:text-right'
+    '[&>[data-slot=labeled-content-label]]:grow [&>[data-slot=labeled-content-label]]:min-w-1/3',
+    '[&>[data-slot=labeled-content-value]]:min-w-min [&>[data-slot=labeled-content-value]]:text-right'
   );
 
 

@@ -2,8 +2,8 @@
 
 # `@proedis/form`
 
-**A field gives its name. The schema gives the label, the asterisk, the counter and the bounds. The
-control binds itself.** 🔗
+**A field gives its name. The schema gives the label, the asterisk and the bounds, and the counter when
+asked. The control binds itself.** 🔗
 
 [![npm](https://img.shields.io/npm/v/@proedis/form.svg?style=flat-square&color=cb3837&logo=npm)](https://www.npmjs.com/package/@proedis/form)
 [![license](https://img.shields.io/npm/l/@proedis/form.svg?style=flat-square&color=blue)](https://github.com/proedis/Npm.Suite/blob/master/LICENSE)
@@ -21,7 +21,8 @@ library; this one is the binding, and nothing else.
 | --- | --- |
 | `useSchemaForm(schema, options)` | `useForm` with the schema as its resolver, and the schema remembered for the form it builds |
 | `BoundForm` | The `Form` of `@proedis/ui` bound to a form: it submits through `handleSubmit` and hands the form its state |
-| `BoundField` | A `Field` of `@proedis/ui` bound by name: value and error from the form, label, requiredness and bounds from the schema |
+| `BoundField` | A `Field` of `@proedis/ui` bound by name: value and error from the form, label, description, requiredness and bounds from the schema |
+| `useWatch` | react-hook-form's own, re-exported: read a field while the form is filled without importing react-hook-form |
 | `schemaProps(descriptor, kind)` | The mapping a `BoundField` uses, from a field descriptor of `@proedis/zod` to the props of a field and its control |
 
 ## 📦 Installation
@@ -61,7 +62,7 @@ function VehicleForm(): React.ReactNode {
   return (
     <BoundForm form={form} onSubmit={(vehicle) => api.saveVehicle(vehicle)}>
       <Form.Section>
-        <BoundField name={'plate'} span={2}><TextInput width={'code'} /></BoundField>
+        <BoundField name={'plate'} span={2} counter><TextInput width={'code'} /></BoundField>
         <BoundField name={'capacity'} span={3}><NumberInput suffix={'kg'} /></BoundField>
       </Form.Section>
 
@@ -74,7 +75,7 @@ function VehicleForm(): React.ReactNode {
 }
 ```
 
-`Plate` with its asterisk and a `0 / 10` counter, `Capacity` with its asterisk and `min`, `max` and a
+`Plate` with its asterisk and a `0 / 10` counter (asked with `counter`, the one prop written here), `Capacity` with its asterisk and `min`, `max` and a
 `step` of 1 on the NumberInput: none of it is written on a field. `onSubmit` receives the output of
 the schema, and returning its promise keeps the form sent until it settles.
 
@@ -129,16 +130,29 @@ What the schema gives, by the kind of value the control declares:
 | In the schema | Gives |
 | --- | --- |
 | `.describe('Plate')` | the `label` |
+| `.meta({ title: 'Plate', description: 'As on the papers' })` | the `label` and the `description` |
 | refusing the empty value | `required`, the asterisk |
-| `.max(n)` on a text | the counter, `12 / n`, red past `n` |
+| `.max(n)` on a text | the counter, `12 / n`, red past `n`, on a field that asks for it with `counter` |
 | `.min()`, `.max()`, `.int()`, `.multipleOf()` on a number | `min`, `max`, `step` on the control |
 | a minimum and a maximum date | `min`, `max` on the DatePicker |
 | `z.array(…).max(n)` of files | `maxFiles` on the FileUpload |
 | every message | the `error` under the control and in the summary |
 
 ⚠️ The asterisk has to tell the truth, so a text is required only when it refuses the empty string a
-cleared control holds: a minimum length or a format. `z.string()` alone accepts `''`, and gets no
-asterisk; a choice or a date, whose empty is `null`, does.
+cleared control holds: a minimum length, a format, or a pattern that refuses `''`. `z.string()` alone
+accepts `''`, and gets no asterisk, nor does `.regex(/^\d*$/)`; `.regex(/^[A-Z]{2}\d{3}$/)` does, and so
+does a choice or a date, whose empty is `null`.
+
+### `useWatch`
+
+```tsx
+const kind = useWatch({ control: form.control, name: 'kind' });   // next to useSchemaForm
+const kind = useWatch({ name: 'kind' });                          // inside a BoundForm
+```
+
+react-hook-form's own hook, re-exported so an application can keep react-hook-form behind this package
+and still show a field that depends on another. Inside a `BoundForm` the form is found on its own. It
+re-renders the component that calls it, and only that one: call it where the value is used.
 
 ### Binding a control
 
@@ -160,11 +174,18 @@ For a control you cannot touch, pass the same object as `binding` on the `BoundF
 
 - A `BoundField` sits inside a `BoundForm`. A plain `Field` inside one is unbound, silently: its
   control edits nothing of the form.
-- The labels of `.describe()` are one language. A page in another passes `label` on the field.
+- The titles and descriptions of a schema are one language. A page in another passes `label` and
+  `description` on the field.
+- ⚠️ Write `.meta()` and `.describe()` after the checks. Before zod 4.3 a check that follows them
+  drops them, and the field loses its label without an error.
 
-## 🔀 Migrating
+## 🔀 Migrating to 1.1
 
-`0.1.0` is the first release: nothing to migrate from.
+One change of behaviour, asked for by the one application that uses the package, which updates with it.
+
+| 1.0 | 1.1 |
+| --- | --- |
+| A text the schema limits with `.max(n)` showed its `0 / n` counter on its own | the counter is asked for: `<BoundField name={'notes'} counter>`. A node in `counter` is shown as written, as before |
 
 ## 🤝 Compatibility
 

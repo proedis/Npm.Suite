@@ -449,10 +449,17 @@
  * The corner of every floating list (a menu, the list of a Select, a Combobox, a filter) and of its
  * items, which sit 4px inside it and take its corner less those 4px: the two stay concentric whatever
  * the theme declares. `list-panel-radius-*` sets it for one panel, its items following.
+ *
+ * Undeclared, the panel is drawn from the item rather than the other way round (Matteo Ballarini,
+ * 2026-12-01): the highlight of an item has the corner of a control (`--control-radius`), so it reads as
+ * the same shape as the buttons and fields beside it, and the panel takes that corner plus the 4px of
+ * its padding. At the defaults that is 6px and 10px; the old default, the panel at `md` and its items at
+ * 2px, read as square. The control's corner is capped at `2xl` here, or a theme with pill controls
+ * (`--control-radius: var(--radius-full)`) would turn every menu into a stadium.
  */
 @theme inline {
-  --radius-list-panel: var(--list-panel-radius, var(--radius-md));
-  --radius-list-item: max(0px, calc(var(--list-panel-radius, var(--radius-md)) - 4px));
+  --radius-list-panel: var(--list-panel-radius, calc(min(var(--control-radius, var(--radius-md)), var(--radius-2xl)) + 4px));
+  --radius-list-item: max(0px, calc(var(--list-panel-radius, calc(min(var(--control-radius, var(--radius-md)), var(--radius-2xl)) + 4px)) - 4px));
 }
 
 @utility list-panel-radius-* {
@@ -866,4 +873,45 @@
   --tooltip: var(--color-zinc-700);
   --tooltip-foreground: var(--color-zinc-50);
   --tooltip-muted-foreground: var(--color-zinc-300);
+}
+
+/* ============================================================
+ * The base
+ * ============================================================ */
+
+/*
+ * The hand on everything that is pressed (Matteo Ballarini, 2026-12-01, from CD Next `[M3-19]`, where it
+ * was a rule of the product's theme first). Tailwind 4 gave a `<button>` the arrow back; the package put
+ * the hand on its own components one by one, and everything else kept the arrow: a trigger written on
+ * Base UI, an item of a list, a button the application writes itself. A control that does not look
+ * pressable is a control nobody presses. This is the snippet Tailwind's upgrade guide gives to keep the
+ * cursor of version 3, widened to the roles that are pressed without being a `<button>`.
+ *
+ * ⚠️ The one rule of the package that reaches elements which are not its own, and it is allowed for that
+ * reason only: it is weightless. `@layer base` puts it under every utility, `:where()` gives it zero
+ * specificity, so any class wins, the `cursor-not-allowed` of a disabled control first of all, and a
+ * product that does not want it undoes it with one rule of its own. The disabled states are left out
+ * here as well, for what is disabled without a class. The components keep their own `cursor-pointer`:
+ * they must not lose the hand where a product has undone this rule.
+ */
+@layer base {
+  :where(
+    button,
+    a[href],
+    summary,
+    select,
+    label[for],
+    [role='button'],
+    [role='link'],
+    [role='tab'],
+    [role='option'],
+    [role='menuitem'],
+    [role='menuitemradio'],
+    [role='menuitemcheckbox'],
+    [role='checkbox'],
+    [role='radio'],
+    [role='switch']
+  ):not(:disabled, [aria-disabled='true'], [data-disabled]) {
+    cursor: pointer;
+  }
 }

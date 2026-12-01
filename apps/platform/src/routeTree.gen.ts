@@ -45,15 +45,20 @@ import { Route as UiFormBindingBoundFieldRouteImport } from './routes/ui/form-bi
 import { Route as UiFormBindingBoundFormRouteImport } from './routes/ui/form-binding/bound-form'
 import { Route as UiFormsCheckboxRouteImport } from './routes/ui/forms/checkbox'
 import { Route as UiFormsCheckboxGridRouteImport } from './routes/ui/forms/checkbox-grid'
+import { Route as UiFormsColorPickerRouteImport } from './routes/ui/forms/color-picker'
 import { Route as UiFormsComboboxRouteImport } from './routes/ui/forms/combobox'
 import { Route as UiFormsDatePickerRouteImport } from './routes/ui/forms/date-picker'
+import { Route as UiFormsDateTimePickerRouteImport } from './routes/ui/forms/date-time-picker'
+import { Route as UiFormsDateTimeRangePickerRouteImport } from './routes/ui/forms/date-time-range-picker'
 import { Route as UiFormsDurationInputRouteImport } from './routes/ui/forms/duration-input'
 import { Route as UiFormsFieldRouteImport } from './routes/ui/forms/field'
 import { Route as UiFormsFieldShellRouteImport } from './routes/ui/forms/field-shell'
 import { Route as UiFormsFileUploadRouteImport } from './routes/ui/forms/file-upload'
 import { Route as UiFormsFormRouteImport } from './routes/ui/forms/form'
+import { Route as UiFormsIconPickerRouteImport } from './routes/ui/forms/icon-picker'
 import { Route as UiFormsMultiSelectRouteImport } from './routes/ui/forms/multi-select'
 import { Route as UiFormsNumberInputRouteImport } from './routes/ui/forms/number-input'
+import { Route as UiFormsOtpInputRouteImport } from './routes/ui/forms/otp-input'
 import { Route as UiFormsOverviewRouteImport } from './routes/ui/forms/overview'
 import { Route as UiFormsPasswordInputRouteImport } from './routes/ui/forms/password-input'
 import { Route as UiFormsRadioRouteImport } from './routes/ui/forms/radio'
@@ -65,6 +70,8 @@ import { Route as UiFormsSliderRouteImport } from './routes/ui/forms/slider'
 import { Route as UiFormsSwitchRouteImport } from './routes/ui/forms/switch'
 import { Route as UiFormsTextInputRouteImport } from './routes/ui/forms/text-input'
 import { Route as UiFormsTextareaRouteImport } from './routes/ui/forms/textarea'
+import { Route as UiFormsTimeInputRouteImport } from './routes/ui/forms/time-input'
+import { Route as UiFormsTimeRangePickerRouteImport } from './routes/ui/forms/time-range-picker'
 import { Route as UiFoundationsCustomizationRouteImport } from './routes/ui/foundations/customization'
 import { Route as UiFoundationsPolymorphismRouteImport } from './routes/ui/foundations/polymorphism'
 import { Route as UiFoundationsResponsiveRouteImport } from './routes/ui/foundations/responsive'
@@ -286,6 +293,11 @@ const UiFormsCheckboxGridRoute = UiFormsCheckboxGridRouteImport.update({
   path: '/forms/checkbox-grid',
   getParentRoute: () => UiRouteRoute,
 } as any)
+const UiFormsColorPickerRoute = UiFormsColorPickerRouteImport.update({
+  id: '/forms/color-picker',
+  path: '/forms/color-picker',
+  getParentRoute: () => UiRouteRoute,
+} as any)
 const UiFormsComboboxRoute = UiFormsComboboxRouteImport.update({
   id: '/forms/combobox',
   path: '/forms/combobox',
@@ -296,6 +308,17 @@ const UiFormsDatePickerRoute = UiFormsDatePickerRouteImport.update({
   path: '/forms/date-picker',
   getParentRoute: () => UiRouteRoute,
 } as any)
+const UiFormsDateTimePickerRoute = UiFormsDateTimePickerRouteImport.update({
+  id: '/forms/date-time-picker',
+  path: '/forms/date-time-picker',
+  getParentRoute: () => UiRouteRoute,
+} as any)
+const UiFormsDateTimeRangePickerRoute =
+  UiFormsDateTimeRangePickerRouteImport.update({
+    id: '/forms/date-time-range-picker',
+    path: '/forms/date-time-range-picker',
+    getParentRoute: () => UiRouteRoute,
+  } as any)
 const UiFormsDurationInputRoute = UiFormsDurationInputRouteImport.update({
   id: '/forms/duration-input',
   path: '/forms/duration-input',
@@ -321,6 +344,11 @@ const UiFormsFormRoute = UiFormsFormRouteImport.update({
   path: '/forms/form',
   getParentRoute: () => UiRouteRoute,
 } as any)
+const UiFormsIconPickerRoute = UiFormsIconPickerRouteImport.update({
+  id: '/forms/icon-picker',
+  path: '/forms/icon-picker',
+  getParentRoute: () => UiRouteRoute,
+} as any)
 const UiFormsMultiSelectRoute = UiFormsMultiSelectRouteImport.update({
   id: '/forms/multi-select',
   path: '/forms/multi-select',
@@ -329,6 +357,11 @@ const UiFormsMultiSelectRoute = UiFormsMultiSelectRouteImport.update({
 const UiFormsNumberInputRoute = UiFormsNumberInputRouteImport.update({
   id: '/forms/number-input',
   path: '/forms/number-input',
+  getParentRoute: () => UiRouteRoute,
+} as any)
+const UiFormsOtpInputRoute = UiFormsOtpInputRouteImport.update({
+  id: '/forms/otp-input',
+  path: '/forms/otp-input',
   getParentRoute: () => UiRouteRoute,
 } as any)
 const UiFormsOverviewRoute = UiFormsOverviewRouteImport.update({
@@ -384,6 +417,16 @@ const UiFormsTextInputRoute = UiFormsTextInputRouteImport.update({
 const UiFormsTextareaRoute = UiFormsTextareaRouteImport.update({
   id: '/forms/textarea',
   path: '/forms/textarea',
+  getParentRoute: () => UiRouteRoute,
+} as any)
+const UiFormsTimeInputRoute = UiFormsTimeInputRouteImport.update({
+  id: '/forms/time-input',
+  path: '/forms/time-input',
+  getParentRoute: () => UiRouteRoute,
+} as any)
+const UiFormsTimeRangePickerRoute = UiFormsTimeRangePickerRouteImport.update({
+  id: '/forms/time-range-picker',
+  path: '/forms/time-range-picker',
   getParentRoute: () => UiRouteRoute,
 } as any)
 const UiFoundationsCustomizationRoute =
@@ -624,15 +667,20 @@ export interface FileRoutesByFullPath {
   '/ui/form-binding/bound-form': typeof UiFormBindingBoundFormRoute
   '/ui/forms/checkbox': typeof UiFormsCheckboxRoute
   '/ui/forms/checkbox-grid': typeof UiFormsCheckboxGridRoute
+  '/ui/forms/color-picker': typeof UiFormsColorPickerRoute
   '/ui/forms/combobox': typeof UiFormsComboboxRoute
   '/ui/forms/date-picker': typeof UiFormsDatePickerRoute
+  '/ui/forms/date-time-picker': typeof UiFormsDateTimePickerRoute
+  '/ui/forms/date-time-range-picker': typeof UiFormsDateTimeRangePickerRoute
   '/ui/forms/duration-input': typeof UiFormsDurationInputRoute
   '/ui/forms/field': typeof UiFormsFieldRoute
   '/ui/forms/field-shell': typeof UiFormsFieldShellRoute
   '/ui/forms/file-upload': typeof UiFormsFileUploadRoute
   '/ui/forms/form': typeof UiFormsFormRoute
+  '/ui/forms/icon-picker': typeof UiFormsIconPickerRoute
   '/ui/forms/multi-select': typeof UiFormsMultiSelectRoute
   '/ui/forms/number-input': typeof UiFormsNumberInputRoute
+  '/ui/forms/otp-input': typeof UiFormsOtpInputRoute
   '/ui/forms/overview': typeof UiFormsOverviewRoute
   '/ui/forms/password-input': typeof UiFormsPasswordInputRoute
   '/ui/forms/radio': typeof UiFormsRadioRoute
@@ -644,6 +692,8 @@ export interface FileRoutesByFullPath {
   '/ui/forms/switch': typeof UiFormsSwitchRoute
   '/ui/forms/text-input': typeof UiFormsTextInputRoute
   '/ui/forms/textarea': typeof UiFormsTextareaRoute
+  '/ui/forms/time-input': typeof UiFormsTimeInputRoute
+  '/ui/forms/time-range-picker': typeof UiFormsTimeRangePickerRoute
   '/ui/foundations/customization': typeof UiFoundationsCustomizationRoute
   '/ui/foundations/polymorphism': typeof UiFoundationsPolymorphismRoute
   '/ui/foundations/responsive': typeof UiFoundationsResponsiveRoute
@@ -720,15 +770,20 @@ export interface FileRoutesByTo {
   '/ui/form-binding/bound-form': typeof UiFormBindingBoundFormRoute
   '/ui/forms/checkbox': typeof UiFormsCheckboxRoute
   '/ui/forms/checkbox-grid': typeof UiFormsCheckboxGridRoute
+  '/ui/forms/color-picker': typeof UiFormsColorPickerRoute
   '/ui/forms/combobox': typeof UiFormsComboboxRoute
   '/ui/forms/date-picker': typeof UiFormsDatePickerRoute
+  '/ui/forms/date-time-picker': typeof UiFormsDateTimePickerRoute
+  '/ui/forms/date-time-range-picker': typeof UiFormsDateTimeRangePickerRoute
   '/ui/forms/duration-input': typeof UiFormsDurationInputRoute
   '/ui/forms/field': typeof UiFormsFieldRoute
   '/ui/forms/field-shell': typeof UiFormsFieldShellRoute
   '/ui/forms/file-upload': typeof UiFormsFileUploadRoute
   '/ui/forms/form': typeof UiFormsFormRoute
+  '/ui/forms/icon-picker': typeof UiFormsIconPickerRoute
   '/ui/forms/multi-select': typeof UiFormsMultiSelectRoute
   '/ui/forms/number-input': typeof UiFormsNumberInputRoute
+  '/ui/forms/otp-input': typeof UiFormsOtpInputRoute
   '/ui/forms/overview': typeof UiFormsOverviewRoute
   '/ui/forms/password-input': typeof UiFormsPasswordInputRoute
   '/ui/forms/radio': typeof UiFormsRadioRoute
@@ -740,6 +795,8 @@ export interface FileRoutesByTo {
   '/ui/forms/switch': typeof UiFormsSwitchRoute
   '/ui/forms/text-input': typeof UiFormsTextInputRoute
   '/ui/forms/textarea': typeof UiFormsTextareaRoute
+  '/ui/forms/time-input': typeof UiFormsTimeInputRoute
+  '/ui/forms/time-range-picker': typeof UiFormsTimeRangePickerRoute
   '/ui/foundations/customization': typeof UiFoundationsCustomizationRoute
   '/ui/foundations/polymorphism': typeof UiFoundationsPolymorphismRoute
   '/ui/foundations/responsive': typeof UiFoundationsResponsiveRoute
@@ -818,15 +875,20 @@ export interface FileRoutesById {
   '/ui/form-binding/bound-form': typeof UiFormBindingBoundFormRoute
   '/ui/forms/checkbox': typeof UiFormsCheckboxRoute
   '/ui/forms/checkbox-grid': typeof UiFormsCheckboxGridRoute
+  '/ui/forms/color-picker': typeof UiFormsColorPickerRoute
   '/ui/forms/combobox': typeof UiFormsComboboxRoute
   '/ui/forms/date-picker': typeof UiFormsDatePickerRoute
+  '/ui/forms/date-time-picker': typeof UiFormsDateTimePickerRoute
+  '/ui/forms/date-time-range-picker': typeof UiFormsDateTimeRangePickerRoute
   '/ui/forms/duration-input': typeof UiFormsDurationInputRoute
   '/ui/forms/field': typeof UiFormsFieldRoute
   '/ui/forms/field-shell': typeof UiFormsFieldShellRoute
   '/ui/forms/file-upload': typeof UiFormsFileUploadRoute
   '/ui/forms/form': typeof UiFormsFormRoute
+  '/ui/forms/icon-picker': typeof UiFormsIconPickerRoute
   '/ui/forms/multi-select': typeof UiFormsMultiSelectRoute
   '/ui/forms/number-input': typeof UiFormsNumberInputRoute
+  '/ui/forms/otp-input': typeof UiFormsOtpInputRoute
   '/ui/forms/overview': typeof UiFormsOverviewRoute
   '/ui/forms/password-input': typeof UiFormsPasswordInputRoute
   '/ui/forms/radio': typeof UiFormsRadioRoute
@@ -838,6 +900,8 @@ export interface FileRoutesById {
   '/ui/forms/switch': typeof UiFormsSwitchRoute
   '/ui/forms/text-input': typeof UiFormsTextInputRoute
   '/ui/forms/textarea': typeof UiFormsTextareaRoute
+  '/ui/forms/time-input': typeof UiFormsTimeInputRoute
+  '/ui/forms/time-range-picker': typeof UiFormsTimeRangePickerRoute
   '/ui/foundations/customization': typeof UiFoundationsCustomizationRoute
   '/ui/foundations/polymorphism': typeof UiFoundationsPolymorphismRoute
   '/ui/foundations/responsive': typeof UiFoundationsResponsiveRoute
@@ -917,15 +981,20 @@ export interface FileRouteTypes {
     | '/ui/form-binding/bound-form'
     | '/ui/forms/checkbox'
     | '/ui/forms/checkbox-grid'
+    | '/ui/forms/color-picker'
     | '/ui/forms/combobox'
     | '/ui/forms/date-picker'
+    | '/ui/forms/date-time-picker'
+    | '/ui/forms/date-time-range-picker'
     | '/ui/forms/duration-input'
     | '/ui/forms/field'
     | '/ui/forms/field-shell'
     | '/ui/forms/file-upload'
     | '/ui/forms/form'
+    | '/ui/forms/icon-picker'
     | '/ui/forms/multi-select'
     | '/ui/forms/number-input'
+    | '/ui/forms/otp-input'
     | '/ui/forms/overview'
     | '/ui/forms/password-input'
     | '/ui/forms/radio'
@@ -937,6 +1006,8 @@ export interface FileRouteTypes {
     | '/ui/forms/switch'
     | '/ui/forms/text-input'
     | '/ui/forms/textarea'
+    | '/ui/forms/time-input'
+    | '/ui/forms/time-range-picker'
     | '/ui/foundations/customization'
     | '/ui/foundations/polymorphism'
     | '/ui/foundations/responsive'
@@ -1013,15 +1084,20 @@ export interface FileRouteTypes {
     | '/ui/form-binding/bound-form'
     | '/ui/forms/checkbox'
     | '/ui/forms/checkbox-grid'
+    | '/ui/forms/color-picker'
     | '/ui/forms/combobox'
     | '/ui/forms/date-picker'
+    | '/ui/forms/date-time-picker'
+    | '/ui/forms/date-time-range-picker'
     | '/ui/forms/duration-input'
     | '/ui/forms/field'
     | '/ui/forms/field-shell'
     | '/ui/forms/file-upload'
     | '/ui/forms/form'
+    | '/ui/forms/icon-picker'
     | '/ui/forms/multi-select'
     | '/ui/forms/number-input'
+    | '/ui/forms/otp-input'
     | '/ui/forms/overview'
     | '/ui/forms/password-input'
     | '/ui/forms/radio'
@@ -1033,6 +1109,8 @@ export interface FileRouteTypes {
     | '/ui/forms/switch'
     | '/ui/forms/text-input'
     | '/ui/forms/textarea'
+    | '/ui/forms/time-input'
+    | '/ui/forms/time-range-picker'
     | '/ui/foundations/customization'
     | '/ui/foundations/polymorphism'
     | '/ui/foundations/responsive'
@@ -1110,15 +1188,20 @@ export interface FileRouteTypes {
     | '/ui/form-binding/bound-form'
     | '/ui/forms/checkbox'
     | '/ui/forms/checkbox-grid'
+    | '/ui/forms/color-picker'
     | '/ui/forms/combobox'
     | '/ui/forms/date-picker'
+    | '/ui/forms/date-time-picker'
+    | '/ui/forms/date-time-range-picker'
     | '/ui/forms/duration-input'
     | '/ui/forms/field'
     | '/ui/forms/field-shell'
     | '/ui/forms/file-upload'
     | '/ui/forms/form'
+    | '/ui/forms/icon-picker'
     | '/ui/forms/multi-select'
     | '/ui/forms/number-input'
+    | '/ui/forms/otp-input'
     | '/ui/forms/overview'
     | '/ui/forms/password-input'
     | '/ui/forms/radio'
@@ -1130,6 +1213,8 @@ export interface FileRouteTypes {
     | '/ui/forms/switch'
     | '/ui/forms/text-input'
     | '/ui/forms/textarea'
+    | '/ui/forms/time-input'
+    | '/ui/forms/time-range-picker'
     | '/ui/foundations/customization'
     | '/ui/foundations/polymorphism'
     | '/ui/foundations/responsive'
@@ -1431,6 +1516,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UiFormsCheckboxGridRouteImport
       parentRoute: typeof UiRouteRoute
     }
+    '/ui/forms/color-picker': {
+      id: '/ui/forms/color-picker'
+      path: '/forms/color-picker'
+      fullPath: '/ui/forms/color-picker'
+      preLoaderRoute: typeof UiFormsColorPickerRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
     '/ui/forms/combobox': {
       id: '/ui/forms/combobox'
       path: '/forms/combobox'
@@ -1443,6 +1535,20 @@ declare module '@tanstack/react-router' {
       path: '/forms/date-picker'
       fullPath: '/ui/forms/date-picker'
       preLoaderRoute: typeof UiFormsDatePickerRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
+    '/ui/forms/date-time-picker': {
+      id: '/ui/forms/date-time-picker'
+      path: '/forms/date-time-picker'
+      fullPath: '/ui/forms/date-time-picker'
+      preLoaderRoute: typeof UiFormsDateTimePickerRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
+    '/ui/forms/date-time-range-picker': {
+      id: '/ui/forms/date-time-range-picker'
+      path: '/forms/date-time-range-picker'
+      fullPath: '/ui/forms/date-time-range-picker'
+      preLoaderRoute: typeof UiFormsDateTimeRangePickerRouteImport
       parentRoute: typeof UiRouteRoute
     }
     '/ui/forms/duration-input': {
@@ -1480,6 +1586,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UiFormsFormRouteImport
       parentRoute: typeof UiRouteRoute
     }
+    '/ui/forms/icon-picker': {
+      id: '/ui/forms/icon-picker'
+      path: '/forms/icon-picker'
+      fullPath: '/ui/forms/icon-picker'
+      preLoaderRoute: typeof UiFormsIconPickerRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
     '/ui/forms/multi-select': {
       id: '/ui/forms/multi-select'
       path: '/forms/multi-select'
@@ -1492,6 +1605,13 @@ declare module '@tanstack/react-router' {
       path: '/forms/number-input'
       fullPath: '/ui/forms/number-input'
       preLoaderRoute: typeof UiFormsNumberInputRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
+    '/ui/forms/otp-input': {
+      id: '/ui/forms/otp-input'
+      path: '/forms/otp-input'
+      fullPath: '/ui/forms/otp-input'
+      preLoaderRoute: typeof UiFormsOtpInputRouteImport
       parentRoute: typeof UiRouteRoute
     }
     '/ui/forms/overview': {
@@ -1569,6 +1689,20 @@ declare module '@tanstack/react-router' {
       path: '/forms/textarea'
       fullPath: '/ui/forms/textarea'
       preLoaderRoute: typeof UiFormsTextareaRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
+    '/ui/forms/time-input': {
+      id: '/ui/forms/time-input'
+      path: '/forms/time-input'
+      fullPath: '/ui/forms/time-input'
+      preLoaderRoute: typeof UiFormsTimeInputRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
+    '/ui/forms/time-range-picker': {
+      id: '/ui/forms/time-range-picker'
+      path: '/forms/time-range-picker'
+      fullPath: '/ui/forms/time-range-picker'
+      preLoaderRoute: typeof UiFormsTimeRangePickerRouteImport
       parentRoute: typeof UiRouteRoute
     }
     '/ui/foundations/customization': {
@@ -1881,15 +2015,20 @@ interface UiRouteRouteChildren {
   UiFormBindingBoundFormRoute: typeof UiFormBindingBoundFormRoute
   UiFormsCheckboxRoute: typeof UiFormsCheckboxRoute
   UiFormsCheckboxGridRoute: typeof UiFormsCheckboxGridRoute
+  UiFormsColorPickerRoute: typeof UiFormsColorPickerRoute
   UiFormsComboboxRoute: typeof UiFormsComboboxRoute
   UiFormsDatePickerRoute: typeof UiFormsDatePickerRoute
+  UiFormsDateTimePickerRoute: typeof UiFormsDateTimePickerRoute
+  UiFormsDateTimeRangePickerRoute: typeof UiFormsDateTimeRangePickerRoute
   UiFormsDurationInputRoute: typeof UiFormsDurationInputRoute
   UiFormsFieldRoute: typeof UiFormsFieldRoute
   UiFormsFieldShellRoute: typeof UiFormsFieldShellRoute
   UiFormsFileUploadRoute: typeof UiFormsFileUploadRoute
   UiFormsFormRoute: typeof UiFormsFormRoute
+  UiFormsIconPickerRoute: typeof UiFormsIconPickerRoute
   UiFormsMultiSelectRoute: typeof UiFormsMultiSelectRoute
   UiFormsNumberInputRoute: typeof UiFormsNumberInputRoute
+  UiFormsOtpInputRoute: typeof UiFormsOtpInputRoute
   UiFormsOverviewRoute: typeof UiFormsOverviewRoute
   UiFormsPasswordInputRoute: typeof UiFormsPasswordInputRoute
   UiFormsRadioRoute: typeof UiFormsRadioRoute
@@ -1901,6 +2040,8 @@ interface UiRouteRouteChildren {
   UiFormsSwitchRoute: typeof UiFormsSwitchRoute
   UiFormsTextInputRoute: typeof UiFormsTextInputRoute
   UiFormsTextareaRoute: typeof UiFormsTextareaRoute
+  UiFormsTimeInputRoute: typeof UiFormsTimeInputRoute
+  UiFormsTimeRangePickerRoute: typeof UiFormsTimeRangePickerRoute
   UiFoundationsCustomizationRoute: typeof UiFoundationsCustomizationRoute
   UiFoundationsPolymorphismRoute: typeof UiFoundationsPolymorphismRoute
   UiFoundationsResponsiveRoute: typeof UiFoundationsResponsiveRoute
@@ -1976,15 +2117,20 @@ const UiRouteRouteChildren: UiRouteRouteChildren = {
   UiFormBindingBoundFormRoute: UiFormBindingBoundFormRoute,
   UiFormsCheckboxRoute: UiFormsCheckboxRoute,
   UiFormsCheckboxGridRoute: UiFormsCheckboxGridRoute,
+  UiFormsColorPickerRoute: UiFormsColorPickerRoute,
   UiFormsComboboxRoute: UiFormsComboboxRoute,
   UiFormsDatePickerRoute: UiFormsDatePickerRoute,
+  UiFormsDateTimePickerRoute: UiFormsDateTimePickerRoute,
+  UiFormsDateTimeRangePickerRoute: UiFormsDateTimeRangePickerRoute,
   UiFormsDurationInputRoute: UiFormsDurationInputRoute,
   UiFormsFieldRoute: UiFormsFieldRoute,
   UiFormsFieldShellRoute: UiFormsFieldShellRoute,
   UiFormsFileUploadRoute: UiFormsFileUploadRoute,
   UiFormsFormRoute: UiFormsFormRoute,
+  UiFormsIconPickerRoute: UiFormsIconPickerRoute,
   UiFormsMultiSelectRoute: UiFormsMultiSelectRoute,
   UiFormsNumberInputRoute: UiFormsNumberInputRoute,
+  UiFormsOtpInputRoute: UiFormsOtpInputRoute,
   UiFormsOverviewRoute: UiFormsOverviewRoute,
   UiFormsPasswordInputRoute: UiFormsPasswordInputRoute,
   UiFormsRadioRoute: UiFormsRadioRoute,
@@ -1996,6 +2142,8 @@ const UiRouteRouteChildren: UiRouteRouteChildren = {
   UiFormsSwitchRoute: UiFormsSwitchRoute,
   UiFormsTextInputRoute: UiFormsTextInputRoute,
   UiFormsTextareaRoute: UiFormsTextareaRoute,
+  UiFormsTimeInputRoute: UiFormsTimeInputRoute,
+  UiFormsTimeRangePickerRoute: UiFormsTimeRangePickerRoute,
   UiFoundationsCustomizationRoute: UiFoundationsCustomizationRoute,
   UiFoundationsPolymorphismRoute: UiFoundationsPolymorphismRoute,
   UiFoundationsResponsiveRoute: UiFoundationsResponsiveRoute,

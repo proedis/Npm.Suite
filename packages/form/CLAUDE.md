@@ -43,7 +43,9 @@ derived per control is derived here once, from `@proedis/zod`.
 - **The asterisk tells the truth, from what the control holds empty** (`isRequired` in `schemaProps`).
   `describeField.required` is "neither optional, nor nullable, nor defaulted", which over-promises for a
   text: a cleared text control holds `''`, which `z.string()` accepts. So a string is required under a
-  text control only with a minimum length or a format; under a choice or a date control, whose empty
+  text control only with a minimum length, a format, or a pattern that refuses `''` (tried on a copy
+  without `g` / `y`, which keep state between calls; Matteo, 2026-12-01: a bare `.regex()` used to show no
+  asterisk while refusing the empty field); under a choice or a date control, whose empty
   is `null`, a plain `z.string()` is required. A literal (`z.literal(true)`, a box that must be ticked)
   is required; any other boolean is not. Measured on the built artifacts, every case.
 - **`onSubmit` errors are never swallowed.** `BoundForm` hands `handleSubmit`'s promise back to the
@@ -53,6 +55,16 @@ derived per control is derived here once, from `@proedis/zod`.
   `Form.Submit` and reports to the Dialog or Drawer around it. Nothing here knows about overlays.
 - **A native reset is replaced by `form.reset()`**: the browser's reset would empty the inputs behind
   react-hook-form's back.
+- **`useWatch` is react-hook-form's, re-exported, not wrapped** (Matteo, 2026-12-01). It is already
+  typed by the form it reads; a wrapper would restate its overloads to add nothing. It exists so an
+  application can import react-hook-form only through this package (CD Next enforces it with a lint
+  rule). A module holding only re-exports is elided by rollup: the name lives on in `index.js`.
+- **The counter is asked for, never given** (Matteo, 2026-12-01). `counter` alone on a `BoundField`
+  counts the value against the `.max(n)` of a text; a node is shown as written; without the prop there
+  is none. It used to appear under every text the schema limited, which put a `0 / 16` under a field
+  whose limit is a safety bound (a code, a name) and not something to count down to.
+- **The description comes from the schema like the label**, and an explicit `description` on the
+  `BoundField` wins, `null` included (to drop the schema's).
 
 ## The in-repo subpath imports
 

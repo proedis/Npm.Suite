@@ -66,9 +66,13 @@ page load; a `LinkDestination`'s own `go` always wins. Verified on the site: a s
 document kept, the long form runs its `go`.
 
 - **A floating list has one corner, and its items are concentric with it.** `rounded-list-panel` is
-  `var(--list-panel-radius, var(--radius-md))` on the panel of a menu and of every list (Select, Combobox,
+  `var(--list-panel-radius, <undeclared>)` on the panel of a menu and of every list (Select, Combobox,
   the filters), `rounded-list-item` the same less the 4px of the panel's padding, so the two stay
-  concentric whatever the theme declares. `Menu.radius` sets it per menu through `list-panel-radius-*`,
+  concentric whatever the theme declares. Undeclared, the panel is drawn from the item (Matteo, 2026-12-01):
+  the item has the corner of a control, `--control-radius` capped at `2xl`, and the panel that plus 4px,
+  6px and 10px at the defaults. The old default, the panel at `md` and its items at 2px, made a highlighted
+  item read as square beside every button and field. The cap keeps a theme with pill controls from
+  turning every menu into a stadium. `Menu.radius` sets it per menu through `list-panel-radius-*`,
   and a context carries it to the submenus, which render in a portal the panel's variable does not reach.
   The items take the pointer cursor (Marco, 2026-11-25), `not-allowed` when disabled.
 

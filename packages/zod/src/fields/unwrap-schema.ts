@@ -25,8 +25,11 @@ export interface UnwrappedSchema {
   /** `true` when a default was declared, even when that default is `undefined` */
   hasDefault: boolean;
 
-  /** The first `.describe()` found, walking outside in */
+  /** The first `.describe()` (or `.meta({ description })`) found, walking outside in */
   description?: string;
+
+  /** The first `.meta({ title })` found, walking outside in */
+  title?: string;
 
   /**
    * The refinement a validator of this package left on a level of the walk, `nullableString(s =>
@@ -81,6 +84,14 @@ export function unwrapSchema(schema: ZodTypeLike): UnwrappedSchema {
 
     if (result.description === undefined && current.description !== undefined) {
       result.description = current.description;
+    }
+
+    if (result.title === undefined) {
+      const title = typeof current.meta === 'function' ? current.meta()?.title : undefined;
+
+      if (typeof title === 'string') {
+        result.title = title;
+      }
     }
 
     const { type } = current.def;

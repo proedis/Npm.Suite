@@ -85,8 +85,12 @@ export const LIST_SEARCH_INPUT = 'h-lh min-w-0 flex-1 bg-transparent outline-non
 /** A line of text in the panel: no results, the hint, a status. Never an empty list */
 export const LIST_MESSAGE = 'px-2 py-1.5 text-muted-foreground';
 
-/** The footer of actions: a rule above it, out of the scrolling area. A centred row, its ends apart, with a gap of 1 */
-export const LIST_FOOTER = '-mx-1 -mb-1 mt-1 h-9 shrink-0 border-t border-border px-0.5';
+/**
+ * The footer of actions: a rule above it, out of the scrolling area. A centred row, its ends apart, with a
+ * gap of 1. Its buttons sit 4px from the border on every side, the inset of the items above them, so the
+ * surface of a hovered one keeps the corner of the panel (Matteo, 2026-12-01: at 2px it touched the border)
+ */
+export const LIST_FOOTER = '-mx-1 -mb-1 mt-1 box-content h-8 shrink-0 border-t border-border p-1';
 
 /** The box of an option of a multiple list, filled with `primary` when the option is chosen. Inline, its mark centred */
 export const LIST_OPTION_BOX = [

@@ -94,6 +94,18 @@ One or the other, never both: the full sheet imports the narrow one itself. See
 ⚠️ The stylesheet uses Tailwind directives. Loaded as a plain `<link>` it does nothing — it has to be
 imported where Tailwind compiles.
 
+The stylesheet carries one rule for elements that are not the package's: the hand cursor on everything
+that is pressed (`button`, `a[href]`, `summary`, `select`, `label[for]`, and the roles `button`, `link`,
+`tab`, `option`, `menuitem*`, `checkbox`, `radio`, `switch`), the disabled ones excluded. Tailwind 4 gave
+a button the arrow; this gives the hand back to the buttons of your application too. It weighs nothing
+(`@layer base`, inside `:where()`), so any class wins, and one rule of your own undoes it:
+
+```css
+@layer base {
+  :where(button, [role='button']) { cursor: default; }
+}
+```
+
 ## 🚀 Quick start
 
 ```tsx
@@ -783,6 +795,7 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | `forms/field` | `Field`, `FIELD_SPAN`, `useFieldControl`, the types `FieldStatus` and `FieldControlState` |
 | `forms/field-shell` | `FieldShell`, the frame of every bordered control, the package's and yours |
 | `forms/text-input` | `TextInput` (`.Action`, `.Copy`) |
+| `forms/otp-input` | `OtpInput`, a one-time code in boxes of a `length` the caller fixes, digits or alphanumeric, in `groups`, with `onComplete` and `autoSubmit` |
 | `forms/password-input` | `PasswordInput`, with its `rules` and `strength`; `passwordRules`, `checkPassword` |
 | `forms/search-input` | `SearchInput` |
 | `forms/number-input` | `NumberInput` |
@@ -793,10 +806,16 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | `forms/multi-select` | `MultiSelect`, and the `SelectOption` type its options take |
 | `forms/combobox` | `Combobox`, one record or several (`multiple`) among results from the server |
 | `forms/date-picker` | `DatePicker`, a date typed or picked; needs `dayjs` |
+| `forms/date-time-picker` | `DateTimePicker`, an instant as the UTC ISO string of an API, a DatePicker and a TimeInput side by side in local time, `defaultTime` |
+| `forms/date-time-range-picker` | `DateTimeRangePicker`, two instants `{ from, to }` across days, `order` reported on leaving |
 | `forms/range-date-picker` | `RangeDatePicker`, a period in one field; needs `dayjs` |
+| `forms/color-picker` | `ColorPicker`, one colour among the product's, from a grid of swatches; the `ColorOption` type |
+| `forms/icon-picker` | `IconPicker`, one icon by name, drawn by the application's `renderIcon`; the `IconOption` type |
 | `forms/duration-input` | `DurationInput`, a duration in hours, minutes and seconds, as seconds; `durationFromTimeSpan`, `durationToTimeSpan` |
+| `forms/time-input` | `TimeInput`, a time of day as `"08:30"`, typed in two segments or picked from a list; `timeFromTimeSpan`, `timeToTimeSpan` |
+| `forms/time-range-picker` | `TimeRangePicker`, a period of a day as `{ from, to }` in one field, the same two functions |
 | `forms/checkbox` | `Checkbox`, `CheckboxGroup` (with a computed parent box) |
-| `forms/checkbox-grid` | `CheckboxGrid`: boxes in sections that open and close, a row of parent boxes in each open group |
+| `forms/checkbox-grid` | `CheckboxGrid`: boxes in sections that open and close, a row of parent boxes in each open group, a box per item on request |
 | `forms/radio` | `RadioGroup`, `Radio` (classic or `variant="card"`) |
 | `forms/switch` | `Switch` |
 | `forms/file-upload` | `FileUpload`, `AttachmentList`, `validateFiles`, `acceptsFile` |
@@ -963,7 +982,8 @@ What is worth knowing before using them:
   control is taller than a line of text. `span` and `breakBefore` follow
   the contract of the `Field` ones, a value per breakpoint included, so an override holds in both
   modes; a map without `base` starts from the type's columns. A value that is not there reads
-  "—" with `labels.empty` as its name; `copyable` adds a button that copies the text of the value and
+  `-` (or `labels.emptyMark`) with `labels.empty` as its name; the cells of `Table` and
+  `ModalSelector` do the same with `labels.noValue` and `labels.noValueMark`; `copyable` adds a button that copies the text of the value and
   announces it. A section that arrives from a call of its own takes `loading`, or `error` and
   `onRetry`, and the rest of the detail stays.
 - **A section that closes is a heading with a button.** `Accordion` takes its `Accordion.Item`s, closed
@@ -975,12 +995,27 @@ What is worth knowing before using them:
   (`--accordion-radius`, `--accordion-gap` and four surfaces). The body opens on its height, at once
   with reduced motion. `keepMounted` keeps a body of fields mounted while closed; `inset` runs the
   headers edge to edge of a card. A single section is an Accordion with one item.
+- **A time of day is not a duration.** `TimeInput` and `TimeRangePicker` share one field: two segments
+  per time, spinbuttons as in `DurationInput`, but stopping at 23:59 with nothing carrying into the hours;
+  the minutes step by `step` (15) on the arrows, and the clock opens the times every `step` minutes inside
+  `min` and `max`. The value is `"08:30"`, or `{ from, to }`: a period stays in one day, an end not after
+  its start is reported as `order` on leaving, never swapped. `timeFromTimeSpan` and `timeToTimeSpan`
+  read and write the `"08:30:00"` of a .NET API.
+- **A colour or an icon is one choice from a grid.** `ColorPicker` and `IconPicker` are one field, a
+  button in the frame of a Select that opens a grid of swatches, `columns` a row, under a search by name,
+  with the name of the swatch under the pointer at its foot. The value is the `value` of an option, a
+  string saved as it is, or `null`. The package ships no palette and no icon library: a colour option
+  says how it is painted (`color`, else the value itself, right for a hex), and the icons are names
+  drawn by `renderIcon`, only the `maxResults` in view (64), the search reaching the rest.
+  `allowCustom` lets a colour be typed as a hex in the search, saved `#RRGGBB` uppercase, with
+  `labels.custom` to name it required beside it.
 - **A grid of boxes is one field.** `CheckboxGrid` holds item id → checked column ids, takes the rules
   between the columns as `resolve`, and the search as `visibleItems`, since only the caller knows the
   text of its labels. The groups are an `Accordion` (`inset`), each summary (`labels.groupMeta`) counting
   the items ticked by hand; open, its first row carries a parent box per column, computed on the
-  editable items only. Tab goes from header to header and enters each open grid once, the arrows move
-  inside. `locked` columns are decided by the system, `savedValue` marks the boxes and groups that
+  editable items only; `itemBoxes` adds a box at the head of every item, the same over its editable
+  columns, with `labels.itemBox` and `labels.itemBoxToggled` required beside it. Tab goes from header to
+  header and enters each open grid once, the arrows move inside. `locked` columns are decided by the system, `savedValue` marks the boxes and groups that
   changed, every change is announced, `readOnly` is for consultation.
 - **A bar that says how far, or how much.** `ProgressBar` (Base UI's `Progress`) and `Meter` (its `Meter`)
   are one implementation: `size` `xs` to `xl`, `radius` (`--progress-radius`, round), `track` (the ground,
@@ -1231,7 +1266,7 @@ prevented it. So the vocabulary is named once, in a second stylesheet:
 | Raised surfaces | `--card`, `--popover`, each with its `-foreground` |
 | Action | `--primary`, `--secondary`, `--accent`, each with its `-foreground` |
 | States | `--destructive`, `--success`, `--warning`, `--info`, each with its `-foreground` |
-| Controls | `--input` (the **border** of a form control), `--input-hover`, `--placeholder`, `--ring` (the focus ring), the heights `--spacing-control-sm`, `-md`, `-lg`, and `--control-radius`, the corner of every control (**optional**: undeclared it is `--radius-md`) |
+| Controls | `--input` (the **border** of a form control), `--input-hover`, `--placeholder`, `--ring` (the focus ring), the heights `--spacing-control-sm`, `-md`, `-lg`, and `--control-radius`, the corner of every control (**optional**: undeclared it is `--radius-md`), which a highlighted item of a menu or a list repeats: undeclared, `--list-panel-radius` is that corner plus the 4px of the panel's padding, so item and panel stay concentric |
 | Accordion | `--accordion-radius` (undeclared, `--radius-lg`), and the surfaces of its variants: `--accordion-filled-background`, `--accordion-item-background` (both `--muted` undeclared), `--accordion-item-open-background` (`--card`) and `--accordion-open-border` (`--border`), all **optional** |
 | Buttons | `--button-radius`, the corner of a button that declares none (undeclared, `--control-radius`), and the finish of the solid fill: `--button-gradient`, `--button-border-shade`, `--button-highlight`, `--button-glow`, all **optional** and all zero by default. Each part is derived from `--tone`, which a button sets to the colour of its own tone |
 | Soft register | `--{tone}-soft` and `--{tone}-soft-foreground` for the seven tones. **Optional**: undeclared, they fall back to a tenth of the tone (half of the surface for `muted` and `secondary`) with the tone as ink, resolved where they are used, so a subtree that redefines a tone is followed |
