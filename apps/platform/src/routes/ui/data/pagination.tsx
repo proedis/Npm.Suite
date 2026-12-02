@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 
 import paginationProps from 'virtual:ui-props/StrictPaginationProps';
 import themeDoc from 'virtual:ui-theme/data/pagination';
@@ -21,6 +21,8 @@ import { pageAt } from '@/nav';
 
 const PAGE = pageAt('/ui/data/pagination');
 
+const LINK = 'font-medium text-primary hover:underline';
+
 
 /* --------
  * Page
@@ -34,8 +36,10 @@ function PaginationPage(): React.ReactNode {
         lead={(
           <React.Fragment>
             The pages of a list or a table: the size of the page, the position, four arrows. Controlled and nothing
-            else, so the same footer serves a <InlineCode>DataTable</InlineCode> of Proedis Data views, a list, or a
-            table drawn by hand with the parts of a table.
+            else: the page is the caller&apos;s.
+            In Proedis Data views it is the footer of every{' '}
+            <Link to={'/data-views/data-table'} className={LINK}>DataTable</Link>, and a table drawn from{' '}
+            <Link to={'/data-views/use-data-table'} className={LINK}>useDataTable</Link> passes it the page of the model.
           </React.Fragment>
         )}
         imports={tsx`

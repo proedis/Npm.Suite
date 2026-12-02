@@ -1,5 +1,6 @@
 import {
   Clock,
+  Cog,
   Timer,
   Bot,
   AlignVerticalSpaceAround,
@@ -352,9 +353,10 @@ export const DATA_VIEWS_NAV: readonly NavGroup[] = [
   },
   {
     title      : 'Tables',
-    description: 'The table of every list, with its order, pages, selection and actions.',
+    description: 'The table of every list, and the engine it runs on.',
     items      : [
-      { title: 'DataTable', to: '/data-views/data-table', subpath: '@proedis/data-views/data-table', peers: [ '@base-ui/react', '@tanstack/react-table' ], description: 'Sorting, filters, pages, selection, row actions, from the client or the server.', icon: Table2, ready: true }
+      { title: 'DataTable', to: '/data-views/data-table', subpath: '@proedis/data-views/data-table', peers: [ '@base-ui/react', '@tanstack/react-table' ], description: 'Sorting, filters, pages, selection, row actions, from the client or the server.', icon: Table2, ready: true },
+      { title: 'useDataTable', to: '/data-views/use-data-table', subpath: '@proedis/data-views/data-table', peers: [ '@tanstack/react-table' ], description: 'The engine of the table, for a table drawn another way.', icon: Cog, ready: true }
     ]
   },
   {

@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 
 import selectionBarProps from 'virtual:ui-props/StrictSelectionBarProps';
 import themeDoc from 'virtual:ui-theme/data/selection-bar';
@@ -21,6 +21,8 @@ import { pageAt } from '@/nav';
 
 const PAGE = pageAt('/ui/data/selection-bar');
 
+const LINK = 'font-medium text-primary hover:underline';
+
 
 /* --------
  * Page
@@ -36,6 +38,9 @@ function SelectionBarPage(): React.ReactNode {
             The bar of the chosen rows of a list or a table, in place of the row above it and as tall, so nothing
             moves at the first checkbox: the count, up to two actions with their label, the others behind the ⋯,
             and “Deselect”.
+            In Proedis Data views it takes the place of the toolbar of a{' '}
+            <Link to={'/data-views/data-table'} className={LINK}>DataTable</Link> while rows are chosen, its actions bound to
+            the selection of the table.
           </React.Fragment>
         )}
         imports={tsx`

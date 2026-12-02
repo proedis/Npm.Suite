@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 
 import columnsMenuProps from 'virtual:ui-props/StrictColumnsMenuProps';
 import themeDoc from 'virtual:ui-theme/data/columns-menu';
@@ -21,6 +21,8 @@ import { pageAt } from '@/nav';
 
 const PAGE = pageAt('/ui/data/columns-menu');
 
+const LINK = 'font-medium text-primary hover:underline';
+
 
 /* --------
  * Page
@@ -36,6 +38,9 @@ function ColumnsMenuPage(): React.ReactNode {
             “Columns”: a button that opens a panel with a box per column, every choice valid at once and “Reset”
             in the footer. When the columns are not the default ones the button carries a counter, read through
             its description: its name never changes.
+            In Proedis Data views it is the button on the right of the toolbar of a{' '}
+            <Link to={'/data-views/data-table'} className={LINK}>DataTable</Link>, fed by the columns of the table and their
+            visibility.
           </React.Fragment>
         )}
         imports={tsx`

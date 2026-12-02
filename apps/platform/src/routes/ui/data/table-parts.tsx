@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import actionsCellProps from 'virtual:ui-props/ui:StrictTableActionsCellProps';
 import actionsHeaderProps from 'virtual:ui-props/ui:StrictTableActionsHeaderProps';
 import cellProps from 'virtual:ui-props/ui:StrictTableCellProps';
@@ -34,6 +34,8 @@ import { pageAt } from '@/nav';
 
 const PAGE = pageAt('/ui/data/table-parts');
 
+const LINK = 'font-medium text-primary hover:underline';
+
 
 /* --------
  * Page
@@ -48,8 +50,11 @@ function TablePartsPage(): React.ReactNode {
           <React.Fragment>
             The parts a table of the suite is drawn with: the header, the rows, the cells, the column of the actions,
             the rows of a first load and the row of an empty list. They hold no data and no engine: the rows, their
-            order, their selection and their pages are the caller&apos;s. The tables that load, sort and page are built
-            on them in <InlineCode>@proedis/data-views</InlineCode>.
+            order, their selection and their pages are the caller&apos;s. The table that sorts, filters, pages and
+            chooses is <Link to={'/data-views/data-table'} className={LINK}>DataTable</Link>, built on them in{' '}
+            <InlineCode>@proedis/data-views</InlineCode>; a table of its own shape with the same behaviour takes its
+            state from <Link to={'/data-views/use-data-table'} className={LINK}>useDataTable</Link> and is drawn with
+            these parts.
           </React.Fragment>
         )}
         imports={tsx`

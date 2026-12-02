@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import tableFormatsProps from 'virtual:ui-props/DataTableFormats';
 import tableLabelsProps from 'virtual:ui-props/DataTableLabels';
 import tableProps from 'virtual:ui-props/StrictDataTableProps';
@@ -8,8 +8,6 @@ import rowActionProps from 'virtual:ui-props/DataTableRowAction';
 import selectionActionProps from 'virtual:ui-props/DataTableSelectionAction';
 import viewStateProps from 'virtual:ui-props/DataTableState';
 import filterLabelsProps from 'virtual:ui-props/DataTableFilterLabels';
-import persistenceProps from 'virtual:ui-props/DataTablePersistence';
-import engineProps from 'virtual:ui-props/UseDataTableOptions';
 import modifiersProps from 'virtual:ui-props/DataTableRowModifiers';
 import themeDoc from 'virtual:ui-theme/data-views/data-table';
 
@@ -27,7 +25,6 @@ import FormatsShell from '@/examples/data/FormatsShell';
 import formatsShell from '@/examples/data/FormatsShell.tsx?example';
 import basic from '@/examples/data-views/data-table/basic.tsx?example';
 import columns from '@/examples/data-views/data-table/columns.tsx?example';
-import engine from '@/examples/data-views/data-table/engine.tsx?example';
 import filters from '@/examples/data-views/data-table/filters.tsx?example';
 import modifiers from '@/examples/data-views/data-table/modifiers.tsx?example';
 import focusRow from '@/examples/data-views/data-table/focus-row.tsx?example';
@@ -45,6 +42,8 @@ import { pageAt } from '@/nav';
  * -------- */
 
 const PAGE = pageAt('/data-views/data-table');
+
+const LINK = 'font-medium text-primary hover:underline';
 
 
 /* --------
@@ -338,35 +337,15 @@ function DataTablePage(): React.ReactNode {
         </Section>
 
         <Section
-          title={'The engine alone'}
+          title={'The engine'}
           lead={(
             <React.Fragment>
-              <InlineCode>useDataTable</InlineCode> is what the DataTable runs on: the state, controlled or kept, the
-              rows of the page, the order, the filters and the selection, with nothing drawn. A page that needs a
-              table of another shape draws it from the model with the parts of Proedis UI, here a{' '}
-              <InlineCode>Table</InlineCode> and a <InlineCode>Pagination</InlineCode>.
+              The table runs on <Link to={'/data-views/use-data-table'} className={LINK}>useDataTable</Link>, and every
+              option of the engine is a prop of the table: the state, the persistence, the selection. The engine has a
+              page of its own, for a table drawn another way.
             </React.Fragment>
           )}
-        >
-          <Example of={engine} align={'stretch'} previewClassName={'p-3 sm:p-5'} />
-          <Prose>
-            <p>
-              <InlineCode>persistence</InlineCode> keeps the user&apos;s choices between visits:{' '}
-              <InlineCode>load</InlineCode> is read once, when the table mounts, and wins over{' '}
-              <InlineCode>defaultState</InlineCode>; <InlineCode>save</InlineCode> hears every change with what moved,
-              so the adapter decides which slices it keeps, the columns and the size of the page usually, never the
-              page itself.
-            </p>
-          </Prose>
-          <CodeBlock
-            snippet={tsx`
-              const persistence: DataTablePersistence = {
-                load: () => readPreferences('rounds'),
-                save: (state) => writePreferences('rounds', { columnVisibility: state.columnVisibility, pageSize: state.pageSize })
-              };
-            `}
-          />
-        </Section>
+        />
 
         <Section
           title={'States'}
@@ -516,24 +495,6 @@ function DataTablePage(): React.ReactNode {
 
           <SubSection title={'DataTableState'} id={'api-table-state'}>
             <PropsTable props={viewStateProps} />
-          </SubSection>
-
-          <SubSection title={'useDataTable'} id={'api-use-data-table'}>
-            <PropsTable
-              props={engineProps}
-              rest={(
-                <React.Fragment>
-                  Returns the model: <InlineCode>state</InlineCode>, <InlineCode>rows</InlineCode>,{' '}
-                  <InlineCode>visibleColumns</InlineCode>, <InlineCode>rowCount</InlineCode>,{' '}
-                  <InlineCode>sorting</InlineCode>, the setters of the page, the columns and the filters, and{' '}
-                  <InlineCode>selection</InlineCode>.
-                </React.Fragment>
-              )}
-            />
-          </SubSection>
-
-          <SubSection title={'DataTablePersistence'} id={'api-table-persistence'}>
-            <PropsTable props={persistenceProps} />
           </SubSection>
 
           <SubSection title={'DataTableRowModifiers'} id={'api-table-row-modifiers'}>

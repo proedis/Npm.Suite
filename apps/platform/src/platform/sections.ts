@@ -51,7 +51,7 @@ export const SECTIONS: readonly PlatformSection[] = [
     description: 'The interface layer of a Proedis frontend: primitives, components and forms, one page each, with live examples.',
     to         : '/ui',
     icon       : Component,
-    version    : '2.0',
+    version    : '3.0',
     nav        : NAV
   },
   {

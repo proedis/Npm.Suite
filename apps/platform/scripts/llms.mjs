@@ -250,7 +250,8 @@ function createTurndown() {
         return content;
       }
 
-      if (href.startsWith('/ui')) {
+      /* A page of a section of the platform: its text, not its screen */
+      if (/^\/(ui|dates|data-views)(\/|#|$)/.test(href)) {
         const [ route, hash ] = href.split('#');
         return `[${content}](${mdUrl(idOf(route))}${hash ? `#${hash}` : ''})`;
       }

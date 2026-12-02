@@ -34,13 +34,26 @@ function ListPatternPage(): React.ReactNode {
         lead={(
           <React.Fragment>
             A short list of records in a card: a header with what the list is and how to add to it, then one row per
-            record. For a list that pages, sorts and filters, the Table is the component; this is the list that fits
-            on a screen.
+            record. This is the list that fits on a screen; a list with columns, that pages, sorts, filters and
+            chooses rows, is a <Link to={'/data-views/data-table'} className={LINK}>DataTable</Link> of Proedis Data
+            views.
           </React.Fragment>
         )}
       />
 
       <PageBody>
+        <Section title={'Which list'}>
+          <DocTable
+            head={[ 'The list', 'Use' ]}
+            rows={[
+              [ 'A few records, every one on screen, read as a sentence each', 'The rows of this page, in a card' ],
+              [ 'Records compared by their columns, that grow past a screen', <Link key={'u'} to={'/data-views/data-table'} className={LINK}>DataTable</Link> ],
+              [ 'The same behaviour as a table, drawn another way', <Link key={'u'} to={'/data-views/use-data-table'} className={LINK}>useDataTable</Link> ],
+              [ 'A table with no state, a few fixed rows', <Link key={'u'} to={'/ui/data/table-parts'} className={LINK}>Table parts</Link> ]
+            ]}
+          />
+        </Section>
+
         <Section
           title={'Rows with actions'}
           lead={'Each row has its own actions: a state and a menu. The row is then not a button, since a control cannot sit inside another.'}
