@@ -95,6 +95,7 @@
       "overlays/drawer",
       "overlays/popover",
       "data/detail",
+      "data/table",
       "kit"
     ],
     "styles": [

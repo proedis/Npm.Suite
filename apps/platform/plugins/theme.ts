@@ -59,8 +59,9 @@ const PLUMBING = /^(?:core\/(?:cn|responsive|base|polymorphic|link|control|index
  * -------- */
 
 /**
- * A package built on @proedis/ui through its kit, documented among the pages of ui: its name, the
- * root of its source, and the section of the site its pages sit in (`@proedis/dates` under `forms`).
+ * A package built on @proedis/ui through its kit: its name, the root of its source, and the key its
+ * pages read the theme under, the folder of the package (`dates/date-picker`, `data-views/table`). A
+ * key of its own, because a name can exist in two packages: `data/table` is the primitive of ui.
  */
 export interface BuiltOnSource {
   readonly name: string;

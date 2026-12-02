@@ -38,7 +38,7 @@ import { Dialog } from '@proedis/ui/overlays/dialog';
 | **feedback** | `@proedis/ui/feedback/<name>` | what the interface says back: `Alert` · `EmptyState` · notifications |
 | **forms** | `@proedis/ui/forms/<name>` | `Form`, `Field` and every control |
 | **overlays** | `@proedis/ui/overlays/<name>` | `Dialog` · `Drawer` · `AlertDialog` · `Popover` |
-| **data** | `@proedis/ui/data/<name>` | `Detail`, the read-only content of a record |
+| **data** | `@proedis/ui/data/<name>` | `Detail`, the read-only content of a record, and the parts of a `Table` |
 | **kit** | `@proedis/ui/kit` | the building blocks of the packages built on this one, named one by one |
 | **hooks** | `@proedis/ui/hooks` | `useBreakpoint`, `useIsMobile`, client-only; the generic ones (`useMediaQuery`, `useDelayedBusy`, `useOverflowItems`…) are in `@proedis/react` |
 | **tokens** | `@proedis/ui` (CSS) | the full vocabulary, or the five tokens of the layout through `ui.css` |
@@ -816,6 +816,7 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | `overlays/alert-dialog` | `AlertDialog`, in three grades |
 | `overlays/popover` | `Popover` (`.Submit`) |
 | `data/detail` | `Detail` (`.Section`, `.Grid`, `.Item`), `DETAIL_SPAN`: the read-only content of a record |
+| `data/table` | `Table` (`.Head`, `.Body`, `.Footer`, `.Row`, `.HeaderCell`, `.Cell`, `.ActionsHeader`, `.ActionsCell`, `.Empty`, `.SkeletonRows`) and `tableTrack`: the parts a table is drawn with, no data and no engine. No optional peer |
 
 The date and time controls are in [`@proedis/dates`](../dates), the table, the filters bar and the modal
 selector in [`@proedis/data-views`](../data-views): packages of their own since 3.0, built on this one.
@@ -1270,6 +1271,7 @@ on it; nothing else of their API changed. The rest of 3.0 is in the rows below.
 | `@proedis/ui/forms/date-picker`, `range-date-picker`, `date-time-picker`, `date-time-range-picker`, `time-input`, `time-range-picker`, `duration-input` | the same name under `@proedis/dates/<name>`: install `@proedis/dates` and `@import '@proedis/dates'` after this stylesheet |
 | `@proedis/ui/data/table`, `filters-bar`, `modal-selector` | the same name under `@proedis/data-views/<name>`: install `@proedis/data-views` and `@import '@proedis/data-views'` after ui and dates |
 | `dayjs`, `@tanstack/react-table` as optional peers of this package | not peers of this package any more: the two packages above ask for them |
+| | new: `@proedis/ui/data/table`, the parts a table is drawn with (rows, cells, the column of the actions, the states); the tables of `@proedis/data-views` are built on them |
 | the building blocks of the components, private to this package | `@proedis/ui/kit` exports the ones the two packages above are made of, public API one name at a time |
 
 ## 🔀 Migrating to 2.0

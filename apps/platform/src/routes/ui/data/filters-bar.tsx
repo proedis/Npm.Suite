@@ -8,7 +8,7 @@ import multipleProps from 'virtual:ui-props/MultipleListFilter';
 import remoteProps from 'virtual:ui-props/RemoteListFilter';
 import singleProps from 'virtual:ui-props/SingleListFilter';
 import filtersBarProps from 'virtual:ui-props/StrictFiltersBarProps';
-import themeDoc from 'virtual:ui-theme/data/filters-bar';
+import themeDoc from 'virtual:ui-theme/data-views/filters-bar';
 
 import { Callout } from '@/docs/Callout';
 import { Customization } from '@/docs/Customization';

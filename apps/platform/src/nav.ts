@@ -290,6 +290,7 @@ export const NAV: readonly NavGroup[] = [
       { title: 'Table', to: '/ui/data/table', subpath: '@proedis/data-views/table', peers: [ '@base-ui/react', '@tanstack/react-table' ], description: 'Sorting, pages, selection, row actions, from the client or the server.', icon: Table2, ready: true },
       { title: 'FiltersBar', to: '/ui/data/filters-bar', subpath: '@proedis/data-views/filters-bar', peers: BASE_UI_DAYJS, description: 'The filters of a list, with More for those that do not fit.', icon: ListFilter, ready: true },
       { title: 'ModalSelector', to: '/ui/data/modal-selector', subpath: '@proedis/data-views/modal-selector', peers: BASE_UI_DAYJS, description: 'Choosing records from a long list, in a dialog.', icon: Filter, ready: true },
+      { title: 'Table parts', to: '/ui/data/table-parts', subpath: '@proedis/ui/data/table', description: 'The parts a table is drawn with: rows, cells, actions, the states.', icon: Rows3, ready: true },
       { title: 'Detail', to: '/ui/data/detail', subpath: '@proedis/ui/data/detail', peers: BASE_UI, description: 'The fields of one record, on the grid of its form.', icon: Grid3x3, ready: true }
     ]
   },

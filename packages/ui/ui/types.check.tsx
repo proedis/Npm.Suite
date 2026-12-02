@@ -14,6 +14,11 @@
 
 import * as React from 'react';
 
+import { DateTimeRangePicker } from '@proedis/dates/date-time-range-picker';
+import { DatePicker } from '@proedis/dates/date-picker';
+import { FiltersBar } from '@proedis/data-views/filters-bar';
+import { RangeDatePicker } from '@proedis/dates/range-date-picker';
+import type { FiltersBarLabels } from '@proedis/data-views/filters-bar';
 import { Badge, BadgeDot, Box, Container, Heading, IconBox, Item, Label, Spinner, Stack, Surface, VisuallyHidden } from './src';
 import { Avatar } from './src/display/person';
 import { AlertDialog } from './src/overlays/alert-dialog';
@@ -25,25 +30,21 @@ import { Drawer } from './src/overlays/drawer';
 import { Checkbox, CheckboxGroup } from './src/forms/checkbox';
 import { CheckboxGrid } from './src/forms/checkbox-grid';
 import { ColorPicker } from './src/forms/color-picker';
-import { DateTimeRangePicker } from './src/forms/date-time-range-picker';
 import { OtpInput } from './src/forms/otp-input';
 import { Combobox } from './src/forms/combobox';
-import { DatePicker } from './src/forms/date-picker';
 import { Detail } from './src/data/detail';
 import { Field } from './src/forms/field';
-import { FiltersBar } from './src/data/filters-bar';
 import { FieldShell } from './src/forms/field-shell';
 import { PasswordInput, passwordRules } from './src/forms/password-input';
 import { Radio, RadioGroup } from './src/forms/radio';
-import { RangeDatePicker } from './src/forms/range-date-picker';
 import { RangeSlider } from './src/forms/range-slider';
 import { SegmentedControl } from './src/actions/segmented-control';
 import { Switch } from './src/forms/switch';
+import { Table } from './src/data/table';
 import { Tabs } from './src/actions/tabs';
 import { Toggle, ToggleGroup } from './src/actions/toggle';
 
 import type { StackProps } from './src';
-import type { FiltersBarLabels } from './src/data/filters-bar';
 import type { CheckboxGridLabels } from './src/forms/checkbox-grid';
 
 /*
@@ -719,6 +720,30 @@ const namedEnds = <DateTimeRangePicker labels={dateTimeLabels} />;
 const namelessEnds = <DateTimeRangePicker labels={{ date: dateTimeLabels.date, time: dateTimeLabels.time }} />;
 
 
+/* The table: a name is required, the header of the actions has one too, the states take their sets */
+const namedTable = <Table caption={'Rounds'}><Table.Body /></Table>;
+
+/** @ts-expect-error `caption` names the table for assistive technology */
+const namelessTable = <Table><Table.Body /></Table>;
+
+const namedActions = <Table.ActionsHeader label={'Actions'} />;
+
+/** @ts-expect-error the header of the actions shows nothing and has to be named */
+const namelessActions = <Table.ActionsHeader />;
+
+const sortedHeader = <Table.HeaderCell sort={'desc'} onSort={() => undefined}>Round</Table.HeaderCell>;
+
+/** @ts-expect-error an order is `asc`, `desc` or `false` */
+const wrongSort = <Table.HeaderCell sort={'down'}>Round</Table.HeaderCell>;
+
+const tonedRow = <Table.Row tone={'warning'} selected />;
+
+/** @ts-expect-error a row takes a tone of the vocabulary */
+const wrongRowTone = <Table.Row tone={'red'} />;
+
+/** @ts-expect-error the ink of a cell is not primary nor secondary */
+const wrongCellTone = <Table.Cell tone={'primary'} />;
+
 /* --------
  * Keep the compiler from pruning the assertions
  * -------- */
@@ -753,5 +778,6 @@ export const CHECKED = [
   gridWithoutItemBoxes, gridWithItemBoxes, gridItemBoxesWithoutNames,
   paletteOnly, customColor, customColorWithoutName,
   sixDigits, otpWithoutLength, otpLetters,
-  namedEnds, namelessEnds
+  namedEnds, namelessEnds,
+  namedTable, namelessTable, namedActions, namelessActions, sortedHeader, wrongSort, tonedRow, wrongRowTone, wrongCellTone
 ];

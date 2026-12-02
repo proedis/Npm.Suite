@@ -3,7 +3,7 @@ import * as React from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 
 import durationInputProps from 'virtual:ui-props/StrictDurationInputProps';
-import themeDoc from 'virtual:ui-theme/forms/duration-input';
+import themeDoc from 'virtual:ui-theme/dates/duration-input';
 import { Callout } from '@/docs/Callout';
 import { CodeBlock } from '@/docs/CodeBlock';
 import { Customization } from '@/docs/Customization';

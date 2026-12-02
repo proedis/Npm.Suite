@@ -3,7 +3,7 @@ import * as React from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 
 import datePickerProps from 'virtual:ui-props/StrictDatePickerProps';
-import themeDoc from 'virtual:ui-theme/forms/date-picker';
+import themeDoc from 'virtual:ui-theme/dates/date-picker';
 import { Callout } from '@/docs/Callout';
 import { CodeBlock } from '@/docs/CodeBlock';
 import { Customization } from '@/docs/Customization';

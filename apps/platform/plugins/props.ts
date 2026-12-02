@@ -211,7 +211,7 @@ class PropsReader {
 
         return fileA === fileB ? a.declarations[0].pos - b.declarations[0].pos : fileA.localeCompare(fileB);
       })
-      .map(({ property, declarations }) => this._describe(checker, property, declarations, typeName))
+      .map(({ property, declarations }) => this._describe(checker, property, declarations, typeName.split(':').pop() as string))
       .map((doc) => {
         const attribute = `data-${doc.name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
         /*
@@ -243,11 +243,22 @@ class PropsReader {
   // ----
   // Private methods
   // ----
-  private _find(typeName: string): ts.InterfaceDeclaration | ts.TypeAliasDeclaration {
+  /**
+   * The declaration of an exported type, by name. Two packages may export one name (`StrictTableProps`
+   * is the primitive of ui and the table of data-views): the name is then qualified by the folder of
+   * its package, `data-views:StrictTableProps`, and an unqualified one that matches twice is an error.
+   */
+  private _find(qualifiedName: string): ts.InterfaceDeclaration | ts.TypeAliasDeclaration {
+    const [ owner, typeName ] = qualifiedName.includes(':') ? qualifiedName.split(':') : [ undefined, qualifiedName ];
+    const root = owner ? this._roots.find((candidate) => path.basename(path.dirname(candidate)) === owner) : undefined;
     const matches: (ts.InterfaceDeclaration | ts.TypeAliasDeclaration)[] = [];
 
+    if (owner && !root) {
+      throw new Error(`No package folder named ${owner} among the sources of the props`);
+    }
+
     for (const source of this._program?.getSourceFiles() ?? []) {
-      if (!this.owns(source.fileName)) {
+      if (root ? !source.fileName.startsWith(root + path.sep) : !this.owns(source.fileName)) {
         continue;
       }
 
@@ -263,7 +274,7 @@ class PropsReader {
     }
 
     if (matches.length !== 1) {
-      throw new Error(`${matches.length ? 'More than one' : 'No'} exported type named ${typeName} in @proedis/ui`);
+      throw new Error(`${matches.length ? 'More than one' : 'No'} exported type named ${qualifiedName}: qualify it as <package>:${typeName}`);
     }
 
     return matches[0];

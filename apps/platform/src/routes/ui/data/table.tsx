@@ -3,11 +3,11 @@ import * as React from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import tableFormatsProps from 'virtual:ui-props/TableFormats';
 import tableLabelsProps from 'virtual:ui-props/TableLabels';
-import tableProps from 'virtual:ui-props/StrictTableProps';
+import tableProps from 'virtual:ui-props/data-views:StrictTableProps';
 import rowActionProps from 'virtual:ui-props/TableRowAction';
 import selectionActionProps from 'virtual:ui-props/TableSelectionAction';
 import viewStateProps from 'virtual:ui-props/TableViewState';
-import themeDoc from 'virtual:ui-theme/data/table';
+import themeDoc from 'virtual:ui-theme/data-views/table';
 
 import { Callout } from '@/docs/Callout';
 import { CodeBlock } from '@/docs/CodeBlock';

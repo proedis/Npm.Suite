@@ -74,6 +74,22 @@ function inGroup(group: ThemeVariableGroup): ThemeVariable[] {
   return allTheme.variables.filter((variable) => variable.group === group);
 }
 
+/**
+ * The key the theme files a page under: the subpath of its component inside ui (`data/table` for the
+ * parts of a table), its route inside the section for the pages that share one (`layout/stack`), the
+ * folder of its package for one built on ui (`dates/date-picker`).
+ */
+function themeKeyOf(page: { to: string; subpath?: string }): string {
+  if (page.subpath && !page.subpath.startsWith('@proedis/ui')) {
+    return page.subpath.replace(/^@proedis\//, '');
+  }
+
+  /** A component with a subpath of its own is filed under it: the parts of a table live in `data/table` */
+  const own = page.subpath?.replace(/^@proedis\/ui\//, '');
+
+  return own?.includes('/') ? own : page.to.slice('/ui/'.length);
+}
+
 /** Every component page, with the variables it reads that are not colours, and how many colours */
 function componentRows(): React.ReactNode[][] {
   const byPage = new Map<string, ThemeVariable[]>();
@@ -87,8 +103,7 @@ function componentRows(): React.ReactNode[][] {
   return PAGES
     .filter((page) => /^\/ui\/(layout|primitives|actions|display|feedback|forms|overlays|data)\//.test(page.to))
     .map((page) => {
-      /** The theme files its pages by route inside the section, `forms/select` for `/ui/forms/select` */
-      const variables = byPage.get(page.to.slice('/ui/'.length)) ?? [];
+      const variables = byPage.get(themeKeyOf(page)) ?? [];
       const named = variables.filter((variable) => variable.group !== 'Colour' && variable.group !== 'Spacing');
       const colours = variables.filter((variable) => variable.group === 'Colour').length;
       const spacing = variables.some((variable) => variable.group === 'Spacing');

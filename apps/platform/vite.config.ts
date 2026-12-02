@@ -62,8 +62,8 @@ export default defineConfig({
     uiProps([ UI_SOURCE, DATES_SOURCE, DATA_VIEWS_SOURCE ]),
     uiProps(FORM_SOURCE, 'virtual:form-props/'),
     uiTheme(UI_SOURCE, [
-      { name: '@proedis/dates', root: DATES_SOURCE, section: 'forms' },
-      { name: '@proedis/data-views', root: DATA_VIEWS_SOURCE, section: 'data' }
+      { name: '@proedis/dates', root: DATES_SOURCE, section: 'dates' },
+      { name: '@proedis/data-views', root: DATA_VIEWS_SOURCE, section: 'data-views' }
     ]),
     react(),
     tailwindcss()

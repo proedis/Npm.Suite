@@ -3,7 +3,7 @@ import * as React from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 
 import timeInputProps from 'virtual:ui-props/StrictTimeInputProps';
-import themeDoc from 'virtual:ui-theme/forms/time-input';
+import themeDoc from 'virtual:ui-theme/dates/time-input';
 import { CodeBlock } from '@/docs/CodeBlock';
 import { Customization } from '@/docs/Customization';
 import { Example } from '@/docs/Example';

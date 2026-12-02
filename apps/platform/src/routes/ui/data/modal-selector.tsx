@@ -7,7 +7,7 @@ import labelsProps from 'virtual:ui-props/ModalSelectorLabels';
 import multipleProps from 'virtual:ui-props/MultipleModalSelectorProps';
 import singleProps from 'virtual:ui-props/SingleModalSelectorProps';
 import fieldProps from 'virtual:ui-props/StrictModalSelectorFieldProps';
-import themeDoc from 'virtual:ui-theme/data/modal-selector';
+import themeDoc from 'virtual:ui-theme/data-views/modal-selector';
 
 import { Callout } from '@/docs/Callout';
 import { CodeBlock } from '@/docs/CodeBlock';

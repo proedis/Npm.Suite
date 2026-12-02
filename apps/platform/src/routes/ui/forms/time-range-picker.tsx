@@ -3,7 +3,7 @@ import * as React from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 
 import timeRangePickerProps from 'virtual:ui-props/StrictTimeRangePickerProps';
-import themeDoc from 'virtual:ui-theme/forms/time-range-picker';
+import themeDoc from 'virtual:ui-theme/dates/time-range-picker';
 import { CodeBlock } from '@/docs/CodeBlock';
 import { Customization } from '@/docs/Customization';
 import { Example } from '@/docs/Example';
