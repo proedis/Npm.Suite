@@ -43,6 +43,8 @@ Nothing else is required to run it. Two packages are worth having in the project
 because the generated code imports them:
 
 - **`@proedis/modeler`** — the generated models, enums and configuration are built on it
+- **`@proedis/react-query`** 2.0 or later, with its peer `@proedis/react-client`: the generated hooks import
+  from it
 - **`eslint`** — optional, but the generated files are formatted with *your* project's ESLint and
   *your* rules when it can be resolved. Without it the files are still written and correct, just
   unformatted
@@ -290,7 +292,7 @@ Which hook it becomes follows the method and the answer:
 | Operation | Becomes |
 | --- | --- |
 | `GET` | `useClientQuery<Dto>`, with the model as its `transformer` |
-| `GET` answering with a page | `usePaginatedClientQuery<Item>`, taking a `PaginatedRequest` |
+| `GET` answering with a page | `usePaginatedClientQuery<Item>`, taking a `PaginatedRequest`, plus its `PageArgs` |
 | `POST` `PUT` `PATCH` `DELETE` | `useClientMutation<Body, Response>`, handing the payload to the request |
 
 Every query is written in three pieces, because the hook is not the only way to spend them, plus a
@@ -366,9 +368,28 @@ export function useActivityWhileVisible(id: string, isVisible: boolean) {
 
 Every signature declares its return type, derived from the function being called — an overload
 without one is silently `any`, which would throw away the typing this whole chain exists for, and no
-internal type is imported to spell it out. A page is queried through `usePaginatedClientQuery`, whose
-transformer describes the **item**: the envelope stays generic, which is why no class is generated
-per page shape.
+internal type is imported to spell it out.
+
+**A page** is queried through `usePaginatedClientQuery`, whose transformer describes the **item**: the
+envelope stays generic, which is why no class is generated per page shape. Its arguments are written
+as `PageArgs` rather than `QueryArgs`: the key and the transformer of the item, without the page,
+because each consumer adds the page its own way. The generated hook passes a `PaginatedRequest`;
+`useInfiniteClientQuery` builds the page number itself, and the tables of `@proedis/data-views`
+take the same pair:
+
+```ts
+export function useGetProjectActivitiesPage(projectId: string, pagination: PaginatedRequest, options?: Options) {
+  const [ queryKey, requestConfig ] = getProjectActivitiesPagePageArgs(projectId);
+  return usePaginatedClientQuery<ActivityDto>(queryKey, pagination, requestConfig, options);
+}
+
+// the same endpoint, as a list that loads more as it scrolls
+const [ queryKey, requestConfig ] = getProjectActivitiesPagePageArgs(projectId);
+const activities = useInfiniteClientQuery<ActivityDto>(queryKey, { _orderBy: 'name', _pageSize: 50 }, requestConfig);
+```
+
+The suffix is mechanical: an operation the API named `GetActivitiesPage` gets
+`getActivitiesPagePageArgs`.
 
 #### 🏷️ Where the names come from
 
@@ -385,8 +406,8 @@ than assumed:
   qualified method signature. Those operations are **skipped**: no hook, which is visible, rather
   than a file that does not parse.
 
-⚠️ The generated hooks import from `@proedis/react-client`, so a project scaffolding them needs it
-installed.
+⚠️ The generated hooks import from `@proedis/react-query`, so a project scaffolding them needs it
+installed, 2.0 or later: before 2.0 the query hooks lived in `@proedis/react-client`.
 
 ### ♻️ These files are a clone, not a draft
 
@@ -410,6 +431,21 @@ the config lives at the root used to fail on every file.
 If ESLint cannot run, the scaffold still succeeds and says so — the files are correct, only
 unformatted.
 
+## 🔀 Migrating to 3.0
+
+The commands and their flags are unchanged. What changed is the code `scaffold hooks` writes, and it
+needs `@proedis/react-query` 2.0, where the query hooks moved in from `@proedis/react-client`.
+
+| Was | Is now |
+| --- | --- |
+| generated hooks import from `@proedis/react-client` | they import from `@proedis/react-query` |
+| a paginated `GET` had a key and a hook | it also has `getXPageArgs`, the key and the transformer of the item |
+| the paginated hook built its key and transformer inline | it reads them from its `PageArgs` |
+
+Upgrade `@proedis/react-query` to 2.0 and `@proedis/react-client` to 5.0 first, then run
+`proedis scaffold hooks` again: the folder is rebuilt, and `--check` before that tells which files
+would change.
+
 ## 🔀 Migrating to 2.x
 
 2.0.0 is the first published version: the package was developed in this repository for a while
@@ -421,8 +457,8 @@ source and were removed before that first release, which leaves `scaffold` as th
 | Requirement | Range |
 | --- | --- |
 | Runtime | Node `>=22.13.0` |
-| Generated code needs | `@proedis/modeler`, plus `@proedis/react-client` for the hooks |
-| Keys pair well with | `@proedis/react-query`, whose invalidation takes them as prefix filters |
+| Generated code needs | `@proedis/modeler`, plus `@proedis/react-query` `>=2.0.0` for the hooks |
+| Keys pair well with | the invalidation of `@proedis/react-query`, which takes them as prefix filters |
 | Formatting needs | any resolvable `eslint`, 8 or 9, flat config or eslintrc |
 | `typescript` | `>=5.2.0` |
 

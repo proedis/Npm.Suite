@@ -342,11 +342,12 @@ export class HooksScaffolder extends AbstractedScaffolder {
     ].filter(Boolean).join(', ');
 
     /** The page request type is only needed where a hook takes one */
-    const typeImports = usesPage ? [ 'import type { PaginatedRequest } from \'@proedis/react-client\';', '' ] : [];
+    const typeImports = usesPage ? [ 'import type { PaginatedRequest } from \'@proedis/react-query\';', '' ] : [];
 
+    /** Every query hook lives in '@proedis/react-query' since its 2.0, the client in React alone in react-client */
     const content = [
       HooksScaffolder.renderFileHeader(),
-      `import { ${clientImports} } from '@proedis/react-client';`,
+      `import { ${clientImports} } from '@proedis/react-query';`,
       '',
       ...typeImports,
       ...(models.length ? [ `import { ${models.join(', ')} } from '${modelsSpecifier}';`, '' ] : []),
@@ -359,9 +360,13 @@ export class HooksScaffolder extends AbstractedScaffolder {
           ...(endpoint.params.length ? [ ...HooksScaffolder.renderPropsType(endpoint), '' ] : []),
           ...HooksScaffolder.renderQueryKey(endpoint),
           '',
-          /** A mutation has no query to describe, and a page is described by its own hook */
-          ...(endpoint.method === QUERY_METHOD && !endpoint.returnsPage
-            ? [ ...HooksScaffolder.renderQueryArgs(endpoint), '' ]
+          /**
+           * A mutation has no query to describe. A page has its arguments too, without the page: the
+           * key and the transformer of the item are what a paginated table, an infinite list and
+           * the paginated hook below all take, each adding the page its own way.
+           */
+          ...(endpoint.method === QUERY_METHOD
+            ? [ ...HooksScaffolder.renderQueryArgs(endpoint, endpoint.returnsPage ? 'PageArgs' : 'QueryArgs'), '' ]
             : []),
           ...HooksScaffolder.renderHook(endpoint),
           ''
@@ -437,10 +442,17 @@ export class HooksScaffolder extends AbstractedScaffolder {
   }
 
 
-  private static renderQueryArgs(endpoint: EndpointDescriptor): string[] {
+  /**
+   * Render the arguments of a query: its key and the request config carrying the transformer.
+   *
+   * For a page they are `PageArgs`, and the transformer describes one item: what is missing is the
+   * page itself, which `usePaginatedClientQuery` takes as a `PaginatedRequest` and
+   * `useInfiniteClientQuery` builds on its own.
+   */
+  private static renderQueryArgs(endpoint: EndpointDescriptor, suffix: 'QueryArgs' | 'PageArgs'): string[] {
     const { name, params, itemType } = endpoint;
 
-    const functionName = `${HooksScaffolder.toFunctionName(name)}QueryArgs`;
+    const functionName = `${HooksScaffolder.toFunctionName(name)}${suffix}`;
     const keyFunction = `${HooksScaffolder.toFunctionName(name)}QueryKey`;
     const config = itemType ? `{ transformer: ${itemType} }` : 'undefined';
 
@@ -487,7 +499,10 @@ export class HooksScaffolder extends AbstractedScaffolder {
         { name: 'pagination', type: 'PaginatedRequest' },
         { isOptional: true, name: 'options', type: `Parameters<typeof usePaginatedClientQuery<${item}>>[3]` }
       ];
-      const body = `  return usePaginatedClientQuery<${item}>(${HooksScaffolder.toFunctionName(name)}QueryKey(${argNames}), pagination, ${itemType ? `{ transformer: ${itemType} }` : 'undefined'}, options);`;
+      const body = [
+        `  const [ queryKey, requestConfig ] = ${HooksScaffolder.toFunctionName(name)}PageArgs(${argNames});`,
+        `  return usePaginatedClientQuery<${item}>(queryKey, pagination, requestConfig, options);`
+      ].join('\n');
 
       return HooksScaffolder.assembleFunction(
         endpoint,
