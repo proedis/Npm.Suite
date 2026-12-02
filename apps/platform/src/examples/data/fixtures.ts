@@ -1,4 +1,4 @@
-import type { TableSort } from '@proedis/data-views/table';
+import type { DataTableSort } from '@proedis/data-views/data-table';
 import type { AvatarGroupItem, AvatarIdentity } from '@proedis/ui/display/person';
 
 
@@ -310,4 +310,4 @@ export async function searchCustomers(
 }
 
 /** The default order of the rounds: the most recent first */
-export const ROUNDS_SORTING: readonly TableSort[] = [ { id: 'scheduledAt', desc: true } ];
+export const ROUNDS_SORTING: readonly DataTableSort[] = [ { id: 'scheduledAt', desc: true } ];

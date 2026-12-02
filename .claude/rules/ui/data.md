@@ -42,9 +42,12 @@ Choices in this section that look improvable and are not:
 The parts of a table, `@proedis/ui/data/table` (Marco, 2026-12-02, phase 3.2 of the data-views plan):
 
 - **No data and no engine.** Rows, order, selection and pages are the caller's; the parts draw them and
-  report the press of a sortable header. The engine, the pagination, the selection bar and the columns
-  menu come in `@proedis/data-views`, where the state they read lives (decided: they move to ui only
-  with that engine, never designed twice).
+  report the press of a sortable header, with its event (Shift adds a second column). The engine is
+  `useDataTable` of `@proedis/data-views`.
+- **`tableProps` reaches the `<table>`.** The root is the scroller, so the role of a grid or a listbox,
+  its `aria-*`, its ref and the handlers of a keyboard model go through `tableProps`; everything else on
+  the root. `tableTrack.checkbox()` is the column of the boxes, and a column pinned after it says so with
+  an inline `insetInlineStart` of that track, the one free measure of a pinned cell.
 - **Two layouts from one prop.** Without `columns` it is the browser's table; with them it is a grid
   where every row is a grid of its own on the template of the root (`--table-columns`), not a subgrid:
   a virtualized body positions rows one by one, and only a template free of content keeps them aligned.
@@ -63,4 +66,26 @@ The parts of a table, `@proedis/ui/data/table` (Marco, 2026-12-02, phase 3.2 of 
 - **The root is the unnamed `group`.** A `group-data-[…]/name:` variant reads as an arbitrary value to
   the `proedis/tailwind` rule (`]` followed by `/`), so the parts read the root through `group-data-[…]:`
   and the row keeps its named `group/row`.
+
+The controlled parts around a table, moved from the Table of data-views with its engine (Marco,
+2026-12-02, phase 4a): `@proedis/ui/data/pagination`, `data/selection-bar`, `data/columns-menu`.
+
+- **Controlled and nothing else.** No selection, no columns, no page of their own: a `DataTable`, a list
+  or a table drawn by hand passes what to show and hears what was asked. An action of the bar takes no
+  argument; the caller binds the selection.
+- **The arrows of the pages are disabled, not hidden.** `IconButton` keeps a disabled button in the Tab
+  order with its tooltip. No jump to a page by number, by decision of the Table they come from.
+
+`DataTable` (`@proedis/data-views/data-table`), phase 4a:
+
+- **A grid with tracks from the kinds.** `xs` to `lg` through `tableTrack.width`, `fill` through
+  `tableTrack.fill`, the boxes through `tableTrack.checkbox`, the actions through `tableTrack.actions` with
+  the widest row of the page: the column is never wider than its controls.
+- **Three controls on a row at most.** Every action inline, three or fewer: three buttons and no menu;
+  otherwise two and the ⋯ with every action (`rowActionLayout`).
+- **The row of filters is part of the head**, a second row with one control per filtered column, from
+  the kind of its filter; typing applies once it stops (300ms), for a client table and a server one alike.
+- **ModalSelector is drawn with the same parts.** Its active row on a chosen one is a ring around the row
+  (a grid row is a box), not an ink over the cells: a cell paints the fill of its row as a gradient, and
+  a second gradient would replace it.
 

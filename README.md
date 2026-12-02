@@ -100,8 +100,8 @@ step in between — a layout the default PnP linker breaks.
 | `yarn release:graph` | opens the dependency graph |
 | `yarn rules:sync` | regenerates the vendored Airbnb rule sets inside `eslint-config-proedis` |
 
-There is **no test runner** in this repository, and that is not an oversight to work around:
-verification means typecheck, lint and build. Typecheck one package at a time, from inside it —
+One package has tests, `@proedis/data-views` (vitest in jsdom, for the engine of its tables), run by
+`yarn release:test` and by the preflight; everywhere else verification means typecheck, lint and build. Typecheck one package at a time, from inside it —
 the root `tsconfig.dev.json` extends the base preset and cannot typecheck anything React.
 
 ### ✅ What `release:verify` catches

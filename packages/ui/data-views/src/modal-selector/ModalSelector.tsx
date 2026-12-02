@@ -27,16 +27,18 @@ import { SearchInput } from '@proedis/ui/forms/search-input';
 
 import { Dialog } from '@proedis/ui/overlays/dialog';
 
+import { Table, tableTrack } from '@proedis/ui/data/table';
+
 import type { DialogDirtyProps } from '@proedis/ui/overlays/dialog';
 import { FiltersBar } from '../filters-bar/FiltersBar';
-import { ALIGN_CLASS, COLUMN_STEPS, CellContent, SELECT_COLUMN_STEPS, cellText, columnAlign, readCellValue } from '../table/tableCells';
-import { useTableFormats } from '../table/tableFormats';
-import { TableGlyph } from '../table/tableGlyphs';
-import { CELL, ColumnGroup, HEAD, PIN_START, ROW, SkeletonRows, TruncationTooltip, markScroll } from '../table/tableParts';
-import { EMPTY_SELECTION, isRowSelected, selectionCount, setRowsSelected } from '../table/tableState';
+import { CellContent, cellText, columnAlign, readCellValue } from '../data-table/dataTableCells';
+import { useDataTableFormats } from '../data-table/dataTableFormats';
+import { DataTableGlyph } from '../data-table/dataTableGlyphs';
+import { EMPTY_SELECTION, isRowSelected, selectionCount, setRowsSelected } from '../data-table/dataTableState';
+import { TruncationTooltip } from '../data-table/dataTableTooltip';
 
 
-import type { TableColumn, TableSelection } from '../table/tableTypes';
+import type { DataTableColumn, DataTableSelection } from '../data-table/dataTableTypes';
 
 import type { ModalSelectorColumn, ModalSelectorProps, ModalSelectorRowBlock } from './modalSelectorTypes';
 
@@ -50,17 +52,15 @@ const DEFAULT_LIMIT = 50;
 /** Ten rows and the header: the body never changes height with the results, so the footer stays still */
 const SKELETON_ROWS = 10;
 
-/** A row that is active from the keyboard: the surface of the pointer; on a chosen one, its ink at 8% */
+/**
+ * A row active from the keyboard: the surface of the pointer; on a chosen one, whose fill already
+ * says it is chosen, a ring around the row (a row of a grid is a box, so it can carry one)
+ */
 const SELECTOR_ROW = [
-  ROW,
   'cursor-default data-active:not-data-selected:[--row-bg:var(--color-accent)]',
+  'data-active:data-selected:outline-2 data-active:data-selected:outline-solid',
+  'data-active:data-selected:-outline-offset-2 data-active:data-selected:outline-primary/40',
   'data-disabled:text-muted-foreground'
-].join(' ');
-
-const ACTIVE_INK = [
-  'group-data-selected/row:group-data-active/row:bg-linear-to-b',
-  'group-data-selected/row:group-data-active/row:from-primary-soft-foreground/8',
-  'group-data-selected/row:group-data-active/row:to-primary-soft-foreground/8'
 ].join(' ');
 
 /** The 2px bar of a chosen row, on its first cell (pinned, so it is positioned) */
@@ -83,8 +83,8 @@ const KBD = 'rounded-sm border border-border bg-muted px-1 font-sans text-xs tex
  * Helpers
  * -------- */
 
-function asColumn<TData>(column: ModalSelectorColumn<TData>): TableColumn<TData> {
-  return column as TableColumn<TData>;
+function asColumn<TData>(column: ModalSelectorColumn<TData>): DataTableColumn<TData> {
+  return column as DataTableColumn<TData>;
 }
 
 function sameIds(a: readonly string[], b: readonly string[]): boolean {
@@ -170,9 +170,8 @@ export function ModalSelector<TData>(props: ModalSelectorProps<TData>): React.Re
   // ----
   // Internal Hooks
   // ----
-  const formats = useTableFormats();
+  const formats = useDataTableFormats();
   const baseId = React.useId();
-  const scrollerRef = React.useRef<HTMLDivElement>(null);
   const pendingEnterRef = React.useRef(false);
   const [ tooltipHandle ] = React.useState(() => TooltipPrimitive.createHandle<string>());
 
@@ -188,7 +187,7 @@ export function ModalSelector<TData>(props: ModalSelectorProps<TData>): React.Re
 
   const [ seenOpen, setSeenOpen ] = React.useState(false);
   const [ pick, setPick ] = React.useState<string | null>(null);
-  const [ draft, setDraft ] = React.useState<TableSelection>(EMPTY_SELECTION);
+  const [ draft, setDraft ] = React.useState<DataTableSelection>(EMPTY_SELECTION);
   const [ known, setKnown ] = React.useState<ReadonlyMap<string, TData>>(new Map());
   const [ activeId, setActiveId ] = React.useState<string | null>(null);
   const [ onlySelected, setOnlySelected ] = React.useState(false);
@@ -295,7 +294,7 @@ export function ModalSelector<TData>(props: ModalSelectorProps<TData>): React.Re
 
     if (props.multiple) {
       const chosenRows = draft.all ? [] : draft.ids.map((id) => known.get(id)).filter((row): row is TData => row !== undefined);
-      const selection: TableSelection = draft.all ? draft : { ids: draft.ids.filter((id) => !lockedIds.includes(id)) };
+      const selection: DataTableSelection = draft.all ? draft : { ids: draft.ids.filter((id) => !lockedIds.includes(id)) };
 
       result = props.onConfirm(selection, chosenRows);
     }
@@ -455,12 +454,6 @@ export function ModalSelector<TData>(props: ModalSelectorProps<TData>): React.Re
   }, [ waiting ]);
 
   React.useEffect(() => {
-    if (scrollerRef.current) {
-      markScroll(scrollerRef.current);
-    }
-  });
-
-  React.useEffect(() => {
     if (active) {
       document.getElementById(`${baseId}-${active}`)?.scrollIntoView?.({ block: 'nearest' });
     }
@@ -474,8 +467,13 @@ export function ModalSelector<TData>(props: ModalSelectorProps<TData>): React.Re
   const failed = status === 'error' && !onlySelected;
   const noRows = !firstLoad && !failed && rows.length === 0;
   const nameColumn = Math.max(0, columns.findIndex((column) => column.kind !== 'code'));
-  const minSteps = columns.reduce((sum, column) => sum + COLUMN_STEPS[column.width ?? 'md'], 0) + (multiple ? SELECT_COLUMN_STEPS : 0);
-  const pinAt = multiple ? 'start-10' : 'start-0';
+  const tracks = [
+    ...(multiple ? [ tableTrack.checkbox() ] : []),
+    ...columns.map((column) => (column.width === 'fill' ? tableTrack.fill() : tableTrack.width(column.width ?? 'md')))
+  ];
+
+  /* The first column is pinned after the boxes, when there are boxes */
+  const pinAt: React.CSSProperties | undefined = multiple ? { insetInlineStart: tableTrack.checkbox() } : undefined;
 
   let countText = '';
 
@@ -502,18 +500,18 @@ export function ModalSelector<TData>(props: ModalSelectorProps<TData>): React.Re
     const name = (note && !named.includes(note) ? [ ...named, note ] : named).join(', ');
 
     return (
-      <tr
+      <Table.Row
         key={id}
         id={`${baseId}-${id}`}
         role={'option'}
+        selected={chosen}
+        disabled={block !== null}
         aria-selected={chosen && !locked}
         aria-disabled={block ? true : undefined}
         aria-label={name}
         aria-describedby={block ? `${baseId}-${id}-reason` : undefined}
         data-slot={'modal-selector-row'}
-        data-selected={chosen ? '' : undefined}
         data-active={id === active ? '' : undefined}
-        data-disabled={block ? '' : undefined}
         className={SELECTOR_ROW}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => {
@@ -527,7 +525,7 @@ export function ModalSelector<TData>(props: ModalSelectorProps<TData>): React.Re
         }}
       >
         {multiple && (
-          <td className={cn(CELL, ACTIVE_INK, PIN_START, CHOSEN_BAR, 'start-0 ps-3 pe-0')}>
+          <Table.Cell pinned={'start'} className={CHOSEN_BAR}>
             <Stack
               gap={0}
               as={'span'}
@@ -542,22 +540,24 @@ export function ModalSelector<TData>(props: ModalSelectorProps<TData>): React.Re
             >
               <CheckGlyph />
             </Stack>
-          </td>
+          </Table.Cell>
         )}
 
         {columns.map((column, columnIndex) => {
           const text = texts[columnIndex];
           const isName = columnIndex === nameColumn;
           const content = <CellContent column={asColumn(column)} row={row} formats={formats} labels={labels} />;
-          const cellProps = {
-            'data-kind': column.kind,
-            className  : cn(
-              CELL,
-              ACTIVE_INK,
-              ALIGN_CLASS[columnAlign(asColumn(column))],
-              columnIndex === 0 && cn(PIN_START, pinAt, !multiple && CHOSEN_BAR)
-            )
-          };
+          const first = columnIndex === 0;
+          const cell = (
+            <Table.Cell
+              key={column.id}
+              data-kind={column.kind}
+              align={columnAlign(asColumn(column))}
+              pinned={first ? 'start' : undefined}
+              style={first ? pinAt : undefined}
+              className={cn('min-w-0 truncate', first && !multiple && CHOSEN_BAR)}
+            />
+          );
           const body = isName && note
             ? (
               <Stack
@@ -575,18 +575,18 @@ export function ModalSelector<TData>(props: ModalSelectorProps<TData>): React.Re
             : content;
 
           if (text === null) {
-            return <td key={column.id} {...cellProps}>{body}</td>;
+            return React.cloneElement(cell, undefined, body);
           }
 
           return (
-            <TooltipPrimitive.Trigger key={column.id} handle={tooltipHandle} payload={text} render={<td {...cellProps} />}>
+            <TooltipPrimitive.Trigger key={column.id} handle={tooltipHandle} payload={text} render={cell}>
               {body}
             </TooltipPrimitive.Trigger>
           );
         })}
 
         {block && <td hidden id={`${baseId}-${id}-reason`}>{block.reason}</td>}
-      </tr>
+      </Table.Row>
     );
   };
 
@@ -595,7 +595,7 @@ export function ModalSelector<TData>(props: ModalSelectorProps<TData>): React.Re
   if (failed) {
     state = (
       <EmptyState tone={'destructive'}>
-        <EmptyState.Icon><TableGlyph name={'alert'} /></EmptyState.Icon>
+        <EmptyState.Icon><DataTableGlyph name={'alert'} /></EmptyState.Icon>
         <EmptyState.Title>{labels.error}</EmptyState.Title>
         <EmptyState.Description>{labels.errorHint}</EmptyState.Description>
         {onRetry && (
@@ -609,7 +609,7 @@ export function ModalSelector<TData>(props: ModalSelectorProps<TData>): React.Re
   else if (noRows && status === 'ready') {
     state = (
       <EmptyState>
-        <EmptyState.Icon><TableGlyph name={'searchX'} /></EmptyState.Icon>
+        <EmptyState.Icon><DataTableGlyph name={'searchX'} /></EmptyState.Icon>
         <EmptyState.Title>{query === '' ? labels.noResultsFilters : labels.noResults(query)}</EmptyState.Title>
         <EmptyState.Description>{labels.noResultsHint}</EmptyState.Description>
         <EmptyState.Actions>
@@ -799,48 +799,46 @@ export function ModalSelector<TData>(props: ModalSelectorProps<TData>): React.Re
           data-status={status}
           className={'relative max-h-full min-h-0 overflow-hidden rounded-md border border-border'}
         >
-          {showBusy && <LoadingBar className={'absolute inset-x-0 top-8 z-30 -mt-0.5'} />}
+          {showBusy && <LoadingBar className={'absolute inset-x-0 top-0 z-40'} />}
 
-          <div
-            ref={scrollerRef}
-            onScroll={(event) => markScroll(event.currentTarget)}
-            className={'group/scroller relative isolate min-h-0 overflow-auto overscroll-contain scrollbar-thin'}
+          <Table
+            caption={labels.caption}
+            columns={tracks}
+            stickyHeader
+            className={'min-h-0 overscroll-contain tabular-nums'}
+            tableProps={{
+              id                  : `${baseId}-list`,
+              role                : 'listbox',
+              'aria-label'          : labels.caption,
+              'aria-multiselectable': multiple || undefined,
+              'aria-busy'           : waiting || undefined
+            }}
           >
-            <table
-              id={`${baseId}-list`}
-              role={'listbox'}
-              aria-label={labels.caption}
-              aria-multiselectable={multiple || undefined}
-              aria-busy={waiting || undefined}
-              data-slot={'modal-selector-list'}
-              style={{ minWidth: `calc(var(--spacing) * ${minSteps})` }}
-              className={'w-full table-fixed border-separate border-spacing-0 text-sm tabular-nums'}
-            >
-              <ColumnGroup columns={columns} leading={multiple} trailing={false} />
+            <Table.Head aria-hidden={'true'}>
+              <Table.Row>
+                {multiple && <Table.HeaderCell pinned={'start'} />}
+                {columns.map((column, index) => (
+                  <Table.HeaderCell
+                    key={column.id}
+                    align={columnAlign(asColumn(column))}
+                    pinned={index === 0 ? 'start' : undefined}
+                    style={index === 0 ? pinAt : undefined}
+                    className={'min-w-0'}
+                  >
+                    <span className={'block truncate'}>{column.header}</span>
+                  </Table.HeaderCell>
+                ))}
+              </Table.Row>
+            </Table.Head>
 
-              <thead aria-hidden={'true'}>
-                <tr>
-                  {multiple && <th className={cn(HEAD, PIN_START, 'start-0 z-30')} />}
-                  {columns.map((column, index) => (
-                    <th
-                      key={column.id}
-                      className={cn(HEAD, ALIGN_CLASS[columnAlign(asColumn(column))], index === 0 && cn(PIN_START, pinAt, 'z-30'))}
-                    >
-                      <span className={'block truncate'}>{column.header}</span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
+            <Table.Body role={'presentation'} className={cn(status === 'fetching' && showBusy && 'pointer-events-none opacity-60')}>
+              {firstLoad
+                ? <Table.SkeletonRows rows={SKELETON_ROWS} />
+                : !failed && rows.map(renderRow)}
+            </Table.Body>
+          </Table>
 
-              <tbody role={'presentation'} className={cn(status === 'fetching' && showBusy && 'pointer-events-none opacity-60')}>
-                {firstLoad
-                  ? <SkeletonRows rows={SKELETON_ROWS} columns={columns} leading={multiple} trailing={false} />
-                  : !failed && rows.map(renderRow)}
-              </tbody>
-            </table>
-
-            {state}
-          </div>
+          {state}
         </Stack>
       </Stack>
 

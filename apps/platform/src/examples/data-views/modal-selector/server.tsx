@@ -6,7 +6,7 @@ import { Button } from '@proedis/ui/actions/button';
 import { ModalSelector } from '@proedis/data-views/modal-selector';
 import { Stack } from '@proedis/ui/layout';
 
-import type { TableStatus } from '@proedis/data-views/table';
+import type { DataTableStatus } from '@proedis/data-views/data-table';
 import { searchCustomers } from '../../data/fixtures';
 
 import { customerColumns, customerLabel, customerSelectorLabels } from './customers';
@@ -53,7 +53,7 @@ export default function Example(): React.ReactNode {
     };
   }, [ open, term, contract ]);
 
-  let status: TableStatus = 'ready';
+  let status: DataTableStatus = 'ready';
 
   if (answer?.key !== key) {
     status = answer ? 'fetching' : 'loading';

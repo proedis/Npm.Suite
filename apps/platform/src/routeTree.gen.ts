@@ -14,9 +14,9 @@ import { Route as DataViewsRouteRouteImport } from './routes/data-views/route'
 import { Route as DatesRouteRouteImport } from './routes/dates/route'
 import { Route as UiRouteRouteImport } from './routes/ui/route'
 import { Route as DataViewsIndexRouteImport } from './routes/data-views/index'
+import { Route as DataViewsDataTableRouteImport } from './routes/data-views/data-table'
 import { Route as DataViewsFiltersBarRouteImport } from './routes/data-views/filters-bar'
 import { Route as DataViewsModalSelectorRouteImport } from './routes/data-views/modal-selector'
-import { Route as DataViewsTableRouteImport } from './routes/data-views/table'
 import { Route as DatesIndexRouteImport } from './routes/dates/index'
 import { Route as DatesDatePickerRouteImport } from './routes/dates/date-picker'
 import { Route as DatesDateTimePickerRouteImport } from './routes/dates/date-time-picker'
@@ -36,7 +36,10 @@ import { Route as UiActionsSegmentedControlRouteImport } from './routes/ui/actio
 import { Route as UiActionsTabsRouteImport } from './routes/ui/actions/tabs'
 import { Route as UiActionsToggleRouteImport } from './routes/ui/actions/toggle'
 import { Route as UiActionsTooltipRouteImport } from './routes/ui/actions/tooltip'
+import { Route as UiDataColumnsMenuRouteImport } from './routes/ui/data/columns-menu'
 import { Route as UiDataDetailRouteImport } from './routes/ui/data/detail'
+import { Route as UiDataPaginationRouteImport } from './routes/ui/data/pagination'
+import { Route as UiDataSelectionBarRouteImport } from './routes/ui/data/selection-bar'
 import { Route as UiDataTablePartsRouteImport } from './routes/ui/data/table-parts'
 import { Route as UiDisplayAvatarRouteImport } from './routes/ui/display/avatar'
 import { Route as UiDisplayBadgeRouteImport } from './routes/ui/display/badge'
@@ -142,6 +145,11 @@ const DataViewsIndexRoute = DataViewsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DataViewsRouteRoute,
 } as any)
+const DataViewsDataTableRoute = DataViewsDataTableRouteImport.update({
+  id: '/data-table',
+  path: '/data-table',
+  getParentRoute: () => DataViewsRouteRoute,
+} as any)
 const DataViewsFiltersBarRoute = DataViewsFiltersBarRouteImport.update({
   id: '/filters-bar',
   path: '/filters-bar',
@@ -150,11 +158,6 @@ const DataViewsFiltersBarRoute = DataViewsFiltersBarRouteImport.update({
 const DataViewsModalSelectorRoute = DataViewsModalSelectorRouteImport.update({
   id: '/modal-selector',
   path: '/modal-selector',
-  getParentRoute: () => DataViewsRouteRoute,
-} as any)
-const DataViewsTableRoute = DataViewsTableRouteImport.update({
-  id: '/table',
-  path: '/table',
   getParentRoute: () => DataViewsRouteRoute,
 } as any)
 const DatesIndexRoute = DatesIndexRouteImport.update({
@@ -254,9 +257,24 @@ const UiActionsTooltipRoute = UiActionsTooltipRouteImport.update({
   path: '/actions/tooltip',
   getParentRoute: () => UiRouteRoute,
 } as any)
+const UiDataColumnsMenuRoute = UiDataColumnsMenuRouteImport.update({
+  id: '/data/columns-menu',
+  path: '/data/columns-menu',
+  getParentRoute: () => UiRouteRoute,
+} as any)
 const UiDataDetailRoute = UiDataDetailRouteImport.update({
   id: '/data/detail',
   path: '/data/detail',
+  getParentRoute: () => UiRouteRoute,
+} as any)
+const UiDataPaginationRoute = UiDataPaginationRouteImport.update({
+  id: '/data/pagination',
+  path: '/data/pagination',
+  getParentRoute: () => UiRouteRoute,
+} as any)
+const UiDataSelectionBarRoute = UiDataSelectionBarRouteImport.update({
+  id: '/data/selection-bar',
+  path: '/data/selection-bar',
   getParentRoute: () => UiRouteRoute,
 } as any)
 const UiDataTablePartsRoute = UiDataTablePartsRouteImport.update({
@@ -665,9 +683,9 @@ export interface FileRoutesByFullPath {
   '/data-views': typeof DataViewsRouteRouteWithChildren
   '/dates': typeof DatesRouteRouteWithChildren
   '/ui': typeof UiRouteRouteWithChildren
+  '/data-views/data-table': typeof DataViewsDataTableRoute
   '/data-views/filters-bar': typeof DataViewsFiltersBarRoute
   '/data-views/modal-selector': typeof DataViewsModalSelectorRoute
-  '/data-views/table': typeof DataViewsTableRoute
   '/dates/date-picker': typeof DatesDatePickerRoute
   '/dates/date-time-picker': typeof DatesDateTimePickerRoute
   '/dates/date-time-range-picker': typeof DatesDateTimeRangePickerRoute
@@ -688,7 +706,10 @@ export interface FileRoutesByFullPath {
   '/ui/actions/tabs': typeof UiActionsTabsRoute
   '/ui/actions/toggle': typeof UiActionsToggleRoute
   '/ui/actions/tooltip': typeof UiActionsTooltipRoute
+  '/ui/data/columns-menu': typeof UiDataColumnsMenuRoute
   '/ui/data/detail': typeof UiDataDetailRoute
+  '/ui/data/pagination': typeof UiDataPaginationRoute
+  '/ui/data/selection-bar': typeof UiDataSelectionBarRoute
   '/ui/data/table-parts': typeof UiDataTablePartsRoute
   '/ui/display/avatar': typeof UiDisplayAvatarRoute
   '/ui/display/badge': typeof UiDisplayBadgeRoute
@@ -771,9 +792,9 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/data-views/data-table': typeof DataViewsDataTableRoute
   '/data-views/filters-bar': typeof DataViewsFiltersBarRoute
   '/data-views/modal-selector': typeof DataViewsModalSelectorRoute
-  '/data-views/table': typeof DataViewsTableRoute
   '/dates/date-picker': typeof DatesDatePickerRoute
   '/dates/date-time-picker': typeof DatesDateTimePickerRoute
   '/dates/date-time-range-picker': typeof DatesDateTimeRangePickerRoute
@@ -794,7 +815,10 @@ export interface FileRoutesByTo {
   '/ui/actions/tabs': typeof UiActionsTabsRoute
   '/ui/actions/toggle': typeof UiActionsToggleRoute
   '/ui/actions/tooltip': typeof UiActionsTooltipRoute
+  '/ui/data/columns-menu': typeof UiDataColumnsMenuRoute
   '/ui/data/detail': typeof UiDataDetailRoute
+  '/ui/data/pagination': typeof UiDataPaginationRoute
+  '/ui/data/selection-bar': typeof UiDataSelectionBarRoute
   '/ui/data/table-parts': typeof UiDataTablePartsRoute
   '/ui/display/avatar': typeof UiDisplayAvatarRoute
   '/ui/display/badge': typeof UiDisplayBadgeRoute
@@ -881,9 +905,9 @@ export interface FileRoutesById {
   '/data-views': typeof DataViewsRouteRouteWithChildren
   '/dates': typeof DatesRouteRouteWithChildren
   '/ui': typeof UiRouteRouteWithChildren
+  '/data-views/data-table': typeof DataViewsDataTableRoute
   '/data-views/filters-bar': typeof DataViewsFiltersBarRoute
   '/data-views/modal-selector': typeof DataViewsModalSelectorRoute
-  '/data-views/table': typeof DataViewsTableRoute
   '/dates/date-picker': typeof DatesDatePickerRoute
   '/dates/date-time-picker': typeof DatesDateTimePickerRoute
   '/dates/date-time-range-picker': typeof DatesDateTimeRangePickerRoute
@@ -904,7 +928,10 @@ export interface FileRoutesById {
   '/ui/actions/tabs': typeof UiActionsTabsRoute
   '/ui/actions/toggle': typeof UiActionsToggleRoute
   '/ui/actions/tooltip': typeof UiActionsTooltipRoute
+  '/ui/data/columns-menu': typeof UiDataColumnsMenuRoute
   '/ui/data/detail': typeof UiDataDetailRoute
+  '/ui/data/pagination': typeof UiDataPaginationRoute
+  '/ui/data/selection-bar': typeof UiDataSelectionBarRoute
   '/ui/data/table-parts': typeof UiDataTablePartsRoute
   '/ui/display/avatar': typeof UiDisplayAvatarRoute
   '/ui/display/badge': typeof UiDisplayBadgeRoute
@@ -992,9 +1019,9 @@ export interface FileRouteTypes {
     | '/data-views'
     | '/dates'
     | '/ui'
+    | '/data-views/data-table'
     | '/data-views/filters-bar'
     | '/data-views/modal-selector'
-    | '/data-views/table'
     | '/dates/date-picker'
     | '/dates/date-time-picker'
     | '/dates/date-time-range-picker'
@@ -1015,7 +1042,10 @@ export interface FileRouteTypes {
     | '/ui/actions/tabs'
     | '/ui/actions/toggle'
     | '/ui/actions/tooltip'
+    | '/ui/data/columns-menu'
     | '/ui/data/detail'
+    | '/ui/data/pagination'
+    | '/ui/data/selection-bar'
     | '/ui/data/table-parts'
     | '/ui/display/avatar'
     | '/ui/display/badge'
@@ -1098,9 +1128,9 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/data-views/data-table'
     | '/data-views/filters-bar'
     | '/data-views/modal-selector'
-    | '/data-views/table'
     | '/dates/date-picker'
     | '/dates/date-time-picker'
     | '/dates/date-time-range-picker'
@@ -1121,7 +1151,10 @@ export interface FileRouteTypes {
     | '/ui/actions/tabs'
     | '/ui/actions/toggle'
     | '/ui/actions/tooltip'
+    | '/ui/data/columns-menu'
     | '/ui/data/detail'
+    | '/ui/data/pagination'
+    | '/ui/data/selection-bar'
     | '/ui/data/table-parts'
     | '/ui/display/avatar'
     | '/ui/display/badge'
@@ -1207,9 +1240,9 @@ export interface FileRouteTypes {
     | '/data-views'
     | '/dates'
     | '/ui'
+    | '/data-views/data-table'
     | '/data-views/filters-bar'
     | '/data-views/modal-selector'
-    | '/data-views/table'
     | '/dates/date-picker'
     | '/dates/date-time-picker'
     | '/dates/date-time-range-picker'
@@ -1230,7 +1263,10 @@ export interface FileRouteTypes {
     | '/ui/actions/tabs'
     | '/ui/actions/toggle'
     | '/ui/actions/tooltip'
+    | '/ui/data/columns-menu'
     | '/ui/data/detail'
+    | '/ui/data/pagination'
+    | '/ui/data/selection-bar'
     | '/ui/data/table-parts'
     | '/ui/display/avatar'
     | '/ui/display/badge'
@@ -1357,6 +1393,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DataViewsIndexRouteImport
       parentRoute: typeof DataViewsRouteRoute
     }
+    '/data-views/data-table': {
+      id: '/data-views/data-table'
+      path: '/data-table'
+      fullPath: '/data-views/data-table'
+      preLoaderRoute: typeof DataViewsDataTableRouteImport
+      parentRoute: typeof DataViewsRouteRoute
+    }
     '/data-views/filters-bar': {
       id: '/data-views/filters-bar'
       path: '/filters-bar'
@@ -1369,13 +1412,6 @@ declare module '@tanstack/react-router' {
       path: '/modal-selector'
       fullPath: '/data-views/modal-selector'
       preLoaderRoute: typeof DataViewsModalSelectorRouteImport
-      parentRoute: typeof DataViewsRouteRoute
-    }
-    '/data-views/table': {
-      id: '/data-views/table'
-      path: '/table'
-      fullPath: '/data-views/table'
-      preLoaderRoute: typeof DataViewsTableRouteImport
       parentRoute: typeof DataViewsRouteRoute
     }
     '/dates/': {
@@ -1511,11 +1547,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UiActionsTooltipRouteImport
       parentRoute: typeof UiRouteRoute
     }
+    '/ui/data/columns-menu': {
+      id: '/ui/data/columns-menu'
+      path: '/data/columns-menu'
+      fullPath: '/ui/data/columns-menu'
+      preLoaderRoute: typeof UiDataColumnsMenuRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
     '/ui/data/detail': {
       id: '/ui/data/detail'
       path: '/data/detail'
       fullPath: '/ui/data/detail'
       preLoaderRoute: typeof UiDataDetailRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
+    '/ui/data/pagination': {
+      id: '/ui/data/pagination'
+      path: '/data/pagination'
+      fullPath: '/ui/data/pagination'
+      preLoaderRoute: typeof UiDataPaginationRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
+    '/ui/data/selection-bar': {
+      id: '/ui/data/selection-bar'
+      path: '/data/selection-bar'
+      fullPath: '/ui/data/selection-bar'
+      preLoaderRoute: typeof UiDataSelectionBarRouteImport
       parentRoute: typeof UiRouteRoute
     }
     '/ui/data/table-parts': {
@@ -2075,16 +2132,16 @@ declare module '@tanstack/react-router' {
 }
 
 interface DataViewsRouteRouteChildren {
+  DataViewsDataTableRoute: typeof DataViewsDataTableRoute
   DataViewsFiltersBarRoute: typeof DataViewsFiltersBarRoute
   DataViewsModalSelectorRoute: typeof DataViewsModalSelectorRoute
-  DataViewsTableRoute: typeof DataViewsTableRoute
   DataViewsIndexRoute: typeof DataViewsIndexRoute
 }
 
 const DataViewsRouteRouteChildren: DataViewsRouteRouteChildren = {
+  DataViewsDataTableRoute: DataViewsDataTableRoute,
   DataViewsFiltersBarRoute: DataViewsFiltersBarRoute,
   DataViewsModalSelectorRoute: DataViewsModalSelectorRoute,
-  DataViewsTableRoute: DataViewsTableRoute,
   DataViewsIndexRoute: DataViewsIndexRoute,
 }
 
@@ -2129,7 +2186,10 @@ interface UiRouteRouteChildren {
   UiActionsTabsRoute: typeof UiActionsTabsRoute
   UiActionsToggleRoute: typeof UiActionsToggleRoute
   UiActionsTooltipRoute: typeof UiActionsTooltipRoute
+  UiDataColumnsMenuRoute: typeof UiDataColumnsMenuRoute
   UiDataDetailRoute: typeof UiDataDetailRoute
+  UiDataPaginationRoute: typeof UiDataPaginationRoute
+  UiDataSelectionBarRoute: typeof UiDataSelectionBarRoute
   UiDataTablePartsRoute: typeof UiDataTablePartsRoute
   UiDisplayAvatarRoute: typeof UiDisplayAvatarRoute
   UiDisplayBadgeRoute: typeof UiDisplayBadgeRoute
@@ -2222,7 +2282,10 @@ const UiRouteRouteChildren: UiRouteRouteChildren = {
   UiActionsTabsRoute: UiActionsTabsRoute,
   UiActionsToggleRoute: UiActionsToggleRoute,
   UiActionsTooltipRoute: UiActionsTooltipRoute,
+  UiDataColumnsMenuRoute: UiDataColumnsMenuRoute,
   UiDataDetailRoute: UiDataDetailRoute,
+  UiDataPaginationRoute: UiDataPaginationRoute,
+  UiDataSelectionBarRoute: UiDataSelectionBarRoute,
   UiDataTablePartsRoute: UiDataTablePartsRoute,
   UiDisplayAvatarRoute: UiDisplayAvatarRoute,
   UiDisplayBadgeRoute: UiDisplayBadgeRoute,

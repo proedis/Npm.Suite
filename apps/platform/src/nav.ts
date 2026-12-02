@@ -13,11 +13,13 @@ import {
   CalendarDays,
   CalendarRange,
   ChartNoAxesGantt,
+  ChevronsLeftRight,
   ChevronsUpDown,
   CircleDot,
   CircleUser,
   CircleUserRound,
   Columns2,
+  Columns3,
   Compass,
   Copy,
   Component,
@@ -281,6 +283,9 @@ export const NAV: readonly NavGroup[] = [
     description: 'The detail of a record and the parts a table is drawn with; the tables themselves are in Proedis Data views.',
     items      : [
       { title: 'Table parts', to: '/ui/data/table-parts', subpath: '@proedis/ui/data/table', description: 'The parts a table is drawn with: rows, cells, actions, the states.', icon: Rows3, ready: true },
+      { title: 'Pagination', to: '/ui/data/pagination', subpath: '@proedis/ui/data/pagination', peers: BASE_UI, description: 'The pages of a list: the size, the position, four arrows.', icon: ChevronsLeftRight, ready: true },
+      { title: 'SelectionBar', to: '/ui/data/selection-bar', subpath: '@proedis/ui/data/selection-bar', peers: BASE_UI, description: 'The bar of the chosen rows and their actions.', icon: ListChecks, ready: true },
+      { title: 'ColumnsMenu', to: '/ui/data/columns-menu', subpath: '@proedis/ui/data/columns-menu', peers: BASE_UI, description: 'Shows and hides the columns of a table.', icon: Columns3, ready: true },
       { title: 'Detail', to: '/ui/data/detail', subpath: '@proedis/ui/data/detail', peers: BASE_UI, description: 'The fields of one record, on the grid of its form.', icon: Grid3x3, ready: true }
     ]
   },
@@ -349,7 +354,7 @@ export const DATA_VIEWS_NAV: readonly NavGroup[] = [
     title      : 'Tables',
     description: 'The table of every list, with its order, pages, selection and actions.',
     items      : [
-      { title: 'Table', to: '/data-views/table', subpath: '@proedis/data-views/table', peers: [ '@base-ui/react', '@tanstack/react-table' ], description: 'Sorting, pages, selection, row actions, from the client or the server.', icon: Table2, ready: true }
+      { title: 'DataTable', to: '/data-views/data-table', subpath: '@proedis/data-views/data-table', peers: [ '@base-ui/react', '@tanstack/react-table' ], description: 'Sorting, filters, pages, selection, row actions, from the client or the server.', icon: Table2, ready: true }
     ]
   },
   {

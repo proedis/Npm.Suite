@@ -815,8 +815,11 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | `overlays/drawer` | `Drawer` (`.Submit`, `.Cancel`, `.Section`) |
 | `overlays/alert-dialog` | `AlertDialog`, in three grades |
 | `overlays/popover` | `Popover` (`.Submit`) |
+| `data/columns-menu` | `ColumnsMenu`: the button and panel that show and hide the columns of a table, controlled |
 | `data/detail` | `Detail` (`.Section`, `.Grid`, `.Item`), `DETAIL_SPAN`: the read-only content of a record |
-| `data/table` | `Table` (`.Head`, `.Body`, `.Footer`, `.Row`, `.HeaderCell`, `.Cell`, `.ActionsHeader`, `.ActionsCell`, `.Empty`, `.SkeletonRows`) and `tableTrack`: the parts a table is drawn with, no data and no engine. No optional peer |
+| `data/pagination` | `Pagination`: the size of the page, the position, four arrows, controlled |
+| `data/selection-bar` | `SelectionBar`: the count of the chosen rows, up to two actions, the others in a menu, "Deselect", controlled |
+| `data/table` | `Table` (`.Head`, `.Body`, `.Footer`, `.Row`, `.HeaderCell`, `.Cell`, `.ActionsHeader`, `.ActionsCell`, `.Empty`, `.SkeletonRows`) and `tableTrack`: the parts a table is drawn with, no data and no engine, `tableProps` for the `<table>` itself. No optional peer |
 
 The date and time controls are in [`@proedis/dates`](../dates), the table, the filters bar and the modal
 selector in [`@proedis/data-views`](../data-views): packages of their own since 3.0, built on this one.
@@ -1272,6 +1275,7 @@ on it; nothing else of their API changed. The rest of 3.0 is in the rows below.
 | `@proedis/ui/data/table`, `filters-bar`, `modal-selector` | the same name under `@proedis/data-views/<name>`: install `@proedis/data-views` and `@import '@proedis/data-views'` after ui and dates |
 | `dayjs`, `@tanstack/react-table` as optional peers of this package | not peers of this package any more: the two packages above ask for them |
 | | new: `@proedis/ui/data/table`, the parts a table is drawn with (rows, cells, the column of the actions, the states); the tables of `@proedis/data-views` are built on them |
+| | new: `@proedis/ui/data/pagination`, `data/selection-bar`, `data/columns-menu`, the controlled parts around a table, taken out of the table of 2.x |
 | the building blocks of the components, private to this package | `@proedis/ui/kit` exports the ones the two packages above are made of, public API one name at a time |
 
 ## 🔀 Migrating to 2.0

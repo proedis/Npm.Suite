@@ -1,7 +1,7 @@
 {
   "name": "@proedis/data-views",
   "version": "0.1.0",
-  "description": "The views of data in the Proedis interface, on @proedis/ui: the table, the filters bar and the modal selector",
+  "description": "The views of data in the Proedis interface, on @proedis/ui: the data table and its engine, the filters bar and the modal selector",
   "keywords": [
     "proedis",
     "react",
@@ -13,7 +13,8 @@
   "license": "MIT",
   "main": "src/index.ts",
   "scripts": {
-    "build": "rollup --config ../../../rollup.config.mjs && cpy 'src/**/*.css' build/esm && cpy 'src/**/*.css' build/cjs && node ../../../scripts/strict-props.mjs"
+    "build": "rollup --config ../../../rollup.config.mjs && cpy 'src/**/*.css' build/esm && cpy 'src/**/*.css' build/cjs && node ../../../scripts/strict-props.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "@proedis/react": "^2.2.0"
@@ -26,7 +27,9 @@
     "@tanstack/react-table": "9.3.1",
     "cpy-cli": "5.0.0",
     "dayjs": "1.11.12",
-    "rollup": "^4.62.4"
+    "jsdom": "29.0.2",
+    "rollup": "^4.62.4",
+    "vitest": "5.1.1"
   },
   "proedisMetadata": {
     "reflectPeerDependencies": {
@@ -54,7 +57,7 @@
       }
     },
     "exports": [
-      "table",
+      "data-table",
       "filters-bar",
       "modal-selector"
     ],

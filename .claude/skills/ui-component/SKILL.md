@@ -126,8 +126,8 @@ Verifying it means, in this order: `npx tsc -p tsconfig.json`, `npx eslint packa
 `npx tsc -p tsconfig.types-check.json` for the type level assertions in `types.check.tsx`, the
 Tailwind compile check (every class the component writes producing CSS, the safelist with **zero**
 candidates), and at least one `renderToStaticMarkup` case per behaviour that is not obvious from the
-source. There is no test runner here and there is not going to be one, so the compile check is the
-only thing standing between a typo in a class name and a consumer.
+source. `@proedis/ui` has no test runner (only `@proedis/data-views` has one, for the engine of its
+tables), so the compile check is the only thing standing between a typo in a class name and a consumer.
 
 `types.check.tsx` deserves a note, because it is the only test in the repository that can check what
 it checks: the polymorphic props change **nothing** at runtime, so a render case passes either way.

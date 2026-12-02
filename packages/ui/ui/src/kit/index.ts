@@ -33,7 +33,7 @@ export { TEXT_CONTROL_TEXT } from '../forms/text-control/textControl';
 
 export { CONTROL_HEIGHT } from '../internal/control';
 
-export { CheckGlyph, ClearGlyph, SearchGlyph } from '../internal/glyphs';
+export { CheckGlyph, ClearGlyph, EllipsisGlyph, SearchGlyph } from '../internal/glyphs';
 
 export { EMPTY_MARK } from '../internal/presence';
 

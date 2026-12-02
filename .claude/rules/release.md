@@ -13,7 +13,7 @@ Moved verbatim from the root `CLAUDE.md`.
 ### Release
 
 ```bash
-yarn release:preflight  # lint + build + verify, before anything is bumped
+yarn release:preflight  # lint + build + test + verify, before anything is bumped
 yarn release:version    # lerna version, interactive per package: bumps, tags, pushes
 # then GitHub → Actions → Publish → Run workflow, on master (trusted publishing, below)
 ```

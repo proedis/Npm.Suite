@@ -16,14 +16,15 @@ of filters above it, and the choice of records from a list.** 🗂️
 
 | Subpath | Exports |
 | --- | --- |
-| `@proedis/data-views/table` | `Table`, `TableFormatsProvider`, `useTableFormats`, `sortingToFields` |
+| `@proedis/data-views/data-table` | `DataTable`, `useDataTable` (its engine, usable alone), `DataTableFormatsProvider`, `useDataTableFormats`, `sortingToFields` |
 | `@proedis/data-views/filters-bar` | `FiltersBar`: search, a button per filter, "More filters", "Clear filters", and the `DateRange` of its date filters |
 | `@proedis/data-views/modal-selector` | `ModalSelector`, `ModalSelectorField`: one record or several from a list, in a Dialog |
 
-They are the components that lived under `@proedis/ui/data` until `@proedis/ui` 2.x, moved as they were:
-same props, same `data-slot`s, same look. ⚠️ 0.x on purpose: the table is the one of ui 2.x, and it is
-going to be rebuilt on the table primitives of `@proedis/ui` 3.0, with the tables fed by queries,
-paginated and infinite, next to it.
+The filters bar and the selector are the components that lived under `@proedis/ui/data` until
+`@proedis/ui` 2.x. The table of ui 2.x was rebuilt here as `DataTable`, drawn with the parts of a table of
+`@proedis/ui/data/table` and run by `useDataTable`, with the pages, the selection bar and the columns menu
+taken from ui. ⚠️ 0.x on purpose: the tables fed by queries, paginated and infinite, the grouping, the
+totals and the card layout come next, and the API may still move.
 
 ## 📦 Installation
 
@@ -60,9 +61,9 @@ generated only when Tailwind scans this package.
 ```tsx
 import * as React from 'react';
 
-import { Table } from '@proedis/data-views/table';
+import { DataTable } from '@proedis/data-views/data-table';
 
-import type { TableColumn, TableLabels } from '@proedis/data-views/table';
+import type { DataTableColumn, DataTableLabels } from '@proedis/data-views/data-table';
 
 interface Round {
   readonly id: string;
@@ -70,15 +71,16 @@ interface Round {
   readonly district: string;
 }
 
-const COLUMNS: readonly TableColumn<Round>[] = [
+const COLUMNS: readonly DataTableColumn<Round>[] = [
   { id: 'code', header: 'Round', kind: 'code', accessor: 'code' },
   { id: 'district', header: 'District', kind: 'text', accessor: 'district' }
 ];
 
-export function Rounds(props: { rounds: readonly Round[]; labels: TableLabels<Round> }): React.ReactNode {
+export function Rounds(props: { rounds: readonly Round[]; labels: DataTableLabels<Round> }): React.ReactNode {
   return (
-    <Table
+    <DataTable
       caption={'Collection rounds'}
+      mode={'client'}
       data={props.rounds}
       columns={COLUMNS}
       getRowId={(round) => round.id}
@@ -91,25 +93,30 @@ export function Rounds(props: { rounds: readonly Round[]; labels: TableLabels<Ro
 ## 📖 API
 
 Every component has its page on the documentation site, with the props, the slots and the variables of
-the theme it reads: [platform.container.proedis.com](https://platform.container.proedis.com), under
-Data. What is worth knowing before using them:
+the theme it reads: [platform.container.proedis.com](https://platform.container.proedis.com), in the
+section Proedis Data views. What is worth knowing before using them:
 
-- **The table owns no data and no address.** `Table` runs on TanStack Table 9: a real `<table>`, a grid
-  with one Tab stop, sorting on two columns at most (Shift adds the second), pages, the columns a user
-  hides, a selection kept outside the engine (by ids, or every row of a filter but a few), the ⋯ of a
-  row with two frequent actions in view, the right click. Each slice of its state is controlled or
-  internal, and one `onStateChange(state, change)` tells the page what changed, to write to its address
-  or to ask the server. `sortingToFields` turns the order into the server's fields.
+- **The table owns no data and no address.** `DataTable` is a real `<table>` drawn as a grid, every row
+  on the tracks of its columns, with one Tab stop: sorting on two columns at most (Shift adds the
+  second), a row of filters under the header and a search in the toolbar, pages, the columns a user
+  hides, a selection kept outside the engine (by ids, or every row of a filter but a few), up to three
+  actions on a row or two and the ⋯, the right click, rows and cells that stand apart by a tone. Each
+  slice of its state is controlled or internal, and one `onStateChange(state, change)` tells the page
+  what changed, to write to its address or to ask the server; `persistence` keeps the user's choices
+  between visits. `sortingToFields` turns the order into the server's fields.
+- **The engine is public.** `useDataTable` is what the table runs on, over TanStack Table 9: the state,
+  the rows of the page, the order, the filters and the selection, with nothing drawn. A table of another
+  shape is drawn from its model with the parts of `@proedis/ui/data/table` and `Pagination`.
 - **The values of a column read through one provider.** A column declares its kind (`code`,
   `reference`, `person`, `text`, `enum`, `status`, `date`, `datetime`, `number`, `boolean`, and `custom`
-  as the way out), and `TableFormatsProvider`, mounted once with the application's formatters, says how
+  as the way out), and `DataTableFormatsProvider`, mounted once with the application's formatters, says how
   dates, numbers and enum labels read. The package knows no formatter.
 - **The filters hold no value either.** `FiltersBar` takes each filter's value and change from the page:
   a list (one value or several), a list searched on the server (the panel of the Combobox), a period from
   the calendar alone. The buttons never shrink: the ones that do not fit go into "More filters", counted
   again when the width changes or a list closes, never with a list open.
 - **A choice from a list of records is a dialog.** `ModalSelector` is a Dialog `lg` with the search, the
-  filters and a count line on top and a compact table under it, built from the Table's own pieces; the
+  filters and a count line on top and a compact table under it, drawn with the parts of a table of ui; the
   focus stays in the search and the arrows move the rows. With several values the choices survive a new
   search, and closing with choices not confirmed asks first. `ModalSelectorField` is the field that opens
   it, with the shape of the Combobox.
@@ -118,12 +125,17 @@ Data. What is worth knowing before using them:
 
 ## 🔀 Migrating to 0.1
 
-0.1.0 is the first version of this package. The components come from `@proedis/ui` 2.x unchanged; only
-the import changes.
+0.1.0 is the first version of this package. The filters bar and the selector come from `@proedis/ui` 2.x
+unchanged but for the import; the table is `DataTable`, with the same columns and labels under new names.
 
 | Was, in `@proedis/ui` 2.x | Is now |
 | --- | --- |
-| `@proedis/ui/data/table` | `@proedis/data-views/table` |
+| `@proedis/ui/data/table`, `Table` | `@proedis/data-views/data-table`, `DataTable` |
+| `TableColumn`, `TableLabels`, `TableSelection` and every `Table*` type | `DataTableColumn`, `DataTableLabels`, `DataTableSelection`, `DataTable*` |
+| `TableViewState` | `DataTableState`, with `columnFilters` and `globalFilter` |
+| `TableFormatsProvider`, `useTableFormats` | `DataTableFormatsProvider`, `useDataTableFormats` |
+| `inline` row actions, two at most and the ⋯ always | three when they are every action, otherwise two and the ⋯ |
+| the slots `table-*` of the table | `data-table-*`, and the slots of the parts of ui it is drawn with |
 | `@proedis/ui/data/filters-bar` | `@proedis/data-views/filters-bar` |
 | `@proedis/ui/data/modal-selector` | `@proedis/data-views/modal-selector` |
 | `@tanstack/react-table` and `dayjs`, optional peers of ui | peers of this package; ui no longer asks for them |

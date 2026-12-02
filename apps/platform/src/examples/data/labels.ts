@@ -1,7 +1,10 @@
 import type { DetailLabels } from '@proedis/ui/data/detail';
 import type { FiltersBarLabels } from '@proedis/data-views/filters-bar';
 import type { ModalSelectorLabels } from '@proedis/data-views/modal-selector';
-import type { TableFormats, TableLabels } from '@proedis/data-views/table';
+import type { DataTableFormats, DataTableLabels } from '@proedis/data-views/data-table';
+
+import rangeLabels from '../dates/range-date-picker/labels';
+import multiSelectLabels from '../forms/multi-select/labels';
 
 
 /*
@@ -56,8 +59,8 @@ function asDate(value: unknown): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-/** Mounted once with `TableFormatsProvider`: the Table and the ModalSelector read their values through it */
-export const tableFormats: TableFormats = {
+/** Mounted once with `DataTableFormatsProvider`: the Table and the ModalSelector read their values through it */
+export const tableFormats: DataTableFormats = {
   date    : (value) => {
     const date = asDate(value);
     return date ? DATE.format(date) : '';
@@ -102,7 +105,7 @@ export const tableFormats: TableFormats = {
 export function tableLabels<TData>(
   entity: { one: string; many: string },
   name: (row: TData) => string
-): TableLabels<TData> {
+): DataTableLabels<TData> {
   const plural = (count: number): string => `${INTEGER.format(count)} ${count === 1 ? entity.one : entity.many}`;
 
   return {
@@ -144,7 +147,18 @@ export function tableLabels<TData>(
     sortedBy             : (column, direction) => `Sorted by ${column}, ${direction === 'asc' ? 'ascending' : 'descending'}`,
     sortPriority         : (position, direction) => `${position === 2 ? 'second' : `${position}th`} sort, ${direction === 'asc' ? 'ascending' : 'descending'}`,
     columnsChanged       : (count) => `${count} changed`,
-    rowsError            : (from, to) => `Rows ${from}-${to} did not arrive.`
+    rowsError            : (from, to) => `Rows ${from}-${to} did not arrive.`,
+    filters              : {
+      row    : 'Filters',
+      filter : (column) => `Filter by ${column}`,
+      from   : 'From',
+      to     : 'To',
+      any    : 'Any',
+      clear  : 'Clear',
+      options: multiSelectLabels,
+      dates  : rangeLabels
+    },
+    search: { label: `Search the ${entity.many}`, placeholder: 'Search', clear: 'Clear the search' }
   };
 }
 

@@ -1,12 +1,13 @@
 ---
 name: verify-change
-description: Verify a change to the Npm.Suite monorepo with the smallest set of checks that covers it, starting from the files it touched, before reaching for the full release gate. There is no test runner here, so verification means typecheck, lint, build, release:verify and, for anything the documentation site renders, a look in the browser. Use it after editing code in packages/* or apps/platform and before proposing a commit, and say plainly which checks ran and which did not.
+description: Verify a change to the Npm.Suite monorepo with the smallest set of checks that covers it, starting from the files it touched, before reaching for the full release gate. Verification means typecheck, lint, build, release:verify, the tests of data-views when it changed and, for anything the documentation site renders, a look in the browser. Use it after editing code in packages/* or apps/platform and before proposing a commit, and say plainly which checks ran and which did not.
 ---
 
 # Verifying a change
 
-There is no test runner in this repository, and no `yarn test` to invent: verification is typecheck,
-lint, build and `release:verify`, plus the browser for what the site renders. Start from the smallest
+Verification is typecheck, lint, build and `release:verify`, plus the browser for what the site
+renders. One package has tests, `@proedis/data-views` (`yarn workspace @proedis/data-views test`, vitest
+in jsdom): run them whenever its source changes; no other package has any to run. Start from the smallest
 check that can fail on this change, and widen only when the change reaches further.
 
 ## 1. What changed

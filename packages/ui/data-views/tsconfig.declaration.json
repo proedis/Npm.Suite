@@ -15,5 +15,9 @@
       "@proedis/dates": [ "../dates/build/types/index.d.ts" ],
       "@proedis/dates/*": [ "../dates/build/types/*" ]
     }
-  }
+  },
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx"
+  ]
 }

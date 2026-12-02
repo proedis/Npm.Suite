@@ -25,7 +25,7 @@ import dates from '@/examples/data-views/filters-bar/dates.tsx?example';
 import lists from '@/examples/data-views/filters-bar/lists.tsx?example';
 import overflow from '@/examples/data-views/filters-bar/overflow.tsx?example';
 import remote from '@/examples/data-views/filters-bar/remote.tsx?example';
-import withTable from '@/examples/data-views/table/in-context.tsx?example';
+import withTable from '@/examples/data-views/data-table/in-context.tsx?example';
 import { pageAt } from '@/nav';
 
 
@@ -184,7 +184,7 @@ function FiltersBarPage(): React.ReactNode {
           title={'With its table'}
           lead={(
             <React.Fragment>
-              The bar is the <InlineCode>toolbar</InlineCode> of a <Link to={'/data-views/table'} className={'font-medium text-primary hover:underline'}>Table</Link>,
+              The bar is the <InlineCode>toolbar</InlineCode> of a <Link to={'/data-views/data-table'} className={'font-medium text-primary hover:underline'}>Table</Link>,
               which needs two things from the page: a <InlineCode>filterKey</InlineCode> that changes with the filters
               and the search, and <InlineCode>searchActive</InlineCode>. The same example as on the page of the table.
             </React.Fragment>

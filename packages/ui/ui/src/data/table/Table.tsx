@@ -218,6 +218,12 @@ export interface StrictTableProps extends BaseProps {
   /** The tallest the table may grow before its rows scroll, a length of CSS */
   maxHeight?: string;
 
+  /**
+   * The props of the `<table>` inside the root, which is its scroller: its ref, a `role` of `grid`, its
+   * `aria-*` and the handlers of a keyboard model. Everything else goes on the root
+   */
+  tableProps?: Omit<React.ComponentProps<'table'>, 'children' | 'className'>;
+
   children?: React.ReactNode;
 }
 
@@ -251,6 +257,7 @@ function TableRoot(props: TableProps): React.ReactNode {
     stickyHeader = false,
     striped = false,
     style,
+    tableProps,
     ...others
   } = props;
 
@@ -287,7 +294,7 @@ function TableRoot(props: TableProps): React.ReactNode {
         style={rootStyle}
         {...rest}
       >
-        <table data-slot={'table-element'} className={TABLE}>
+        <table {...tableProps} data-slot={'table-element'} className={TABLE}>
           {showCaption
             ? <caption data-slot={'table-caption'} className={'pb-2 text-start text-sm font-semibold text-foreground'}>{caption}</caption>
             : <caption data-slot={'table-caption'} className={'sr-only'}>{caption}</caption>}
@@ -423,8 +430,8 @@ export interface StrictTableHeaderCellProps extends SharedCellProps {
    */
   sort?: TableSortDirection;
 
-  /** The press on the header of a sortable column: the caller decides the next order */
-  onSort?: () => void;
+  /** The press on the header of a sortable column, with its event for Shift: the caller decides the next order */
+  onSort?: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
 export type TableHeaderCellProps = StrictTableHeaderCellProps & Omit<React.ComponentProps<'th'>, keyof StrictTableHeaderCellProps>;

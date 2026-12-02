@@ -70,7 +70,7 @@ function ModalSelectorPage(): React.ReactNode {
           title={'Setup'}
           lead={(
             <React.Fragment>
-              The cells read the same <InlineCode>TableFormatsProvider</InlineCode> as the Table, so a date or an enum
+              The cells read the same <InlineCode>DataTableFormatsProvider</InlineCode> as the Table, so a date or an enum
               reads the same in a list and in its selector. The module of the entity declares its columns, the name a
               chosen row reads as, and the texts, once:
             </React.Fragment>
@@ -121,7 +121,7 @@ function ModalSelectorPage(): React.ReactNode {
             <p>
               <InlineCode>supportsAll</InlineCode> says the action works on a filter too: “Select all” appears in the
               count line and chooses every row of the search, and <InlineCode>onConfirm</InlineCode> receives the same{' '}
-              <InlineCode>TableSelection</InlineCode> as the Table, <InlineCode>&#123; all: true, excludedIds &#125;</InlineCode>{' '}
+              <InlineCode>DataTableSelection</InlineCode> as the Table, <InlineCode>&#123; all: true, excludedIds &#125;</InlineCode>{' '}
               for the server to resolve. Changing the search or the filters undoes it. Closing with choices not
               confirmed asks first, with <InlineCode>discard</InlineCode>.
             </p>

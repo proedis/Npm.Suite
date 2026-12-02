@@ -115,6 +115,18 @@ export function ClearGlyph(): React.ReactNode {
 }
 
 
+/** Three dots in a row: the trigger of the menu of the other actions */
+export function EllipsisGlyph(): React.ReactNode {
+  return (
+    <Stroke>
+      <path d={'M12 12h.01'} />
+      <path d={'M19 12h.01'} />
+      <path d={'M5 12h.01'} />
+    </Stroke>
+  );
+}
+
+
 /** Two sheets, the second over the first: copy */
 export function CopyGlyph(): React.ReactNode {
   return (

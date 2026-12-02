@@ -39,6 +39,9 @@ export const tableTrack = {
   /** A column that takes the room left, never narrower than `min` (`sm` by default) */
   fill: (min: TableTrackWidth = 'sm'): string => `minmax(${width(min)}, 1fr)`,
 
+  /** The column of the boxes that choose a row: a checkbox and the room of the cell */
+  checkbox: (): string => 'calc(var(--spacing) * 4 + var(--table-cell-x) * 2)',
+
   /**
    * The column of the actions of a row, exactly as wide as `count` controls of `size` side by side,
    * with their gaps and the padding of the cell: never wider than what it holds.

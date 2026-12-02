@@ -3,7 +3,7 @@ import type * as React from 'react';
 import type { DialogDiscard } from '@proedis/ui/overlays/dialog';
 
 import type { FiltersBarFilter, FiltersBarLabels, FiltersBarSearch } from '../filters-bar/filtersBarTypes';
-import type { TableColumn, TableCustomColumn, TableSelection, TableStatus } from '../table/tableTypes';
+import type { DataTableColumn, DataTableCustomColumn, DataTableSelection, DataTableStatus } from '../data-table/dataTableTypes';
 
 
 /* --------
@@ -16,7 +16,7 @@ type WithoutLinks<C> = C extends unknown ? Omit<C, 'target' | 'sortable' | 'sort
  * A column of the Table, without `custom`, sorting and links: the code does not open the detail
  * here, and the order is the server's (relevance, the exact code first). Four at most, one `fill`.
  */
-export type ModalSelectorColumn<TData> = WithoutLinks<Exclude<TableColumn<TData>, TableCustomColumn<TData>>>;
+export type ModalSelectorColumn<TData> = WithoutLinks<Exclude<DataTableColumn<TData>, DataTableCustomColumn<TData>>>;
 
 /** What names a row in the field, the footer and the chips */
 export interface ModalSelectorRowLabel {
@@ -150,7 +150,7 @@ export interface ModalSelectorCommonProps<TData> {
   mode?: 'server' | 'client';
 
   /** As the Table. Defaults to `ready` */
-  status?: TableStatus;
+  status?: DataTableStatus;
   onRetry?: () => void;
 
   getRowId: (row: TData) => string;
@@ -199,7 +199,7 @@ export interface StrictMultipleModalSelectorProps<TData> extends ModalSelectorCo
   selectedRows: readonly TData[];
 
   /** The rows by id, or every row of the filter but a few when `supportsAll` */
-  onConfirm: (selection: TableSelection, rows: TData[]) => void | Promise<unknown>;
+  onConfirm: (selection: DataTableSelection, rows: TData[]) => void | Promise<unknown>;
 
   /** The action works on a filter too: "Select all" appears in the count line */
   supportsAll?: boolean;

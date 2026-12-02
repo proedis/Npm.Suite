@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { TableFormatsProvider } from '@proedis/data-views/table';
+import { DataTableFormatsProvider } from '@proedis/data-views/data-table';
 
 import { tableFormats } from './labels';
 
@@ -10,5 +10,5 @@ import { tableFormats } from './labels';
  * around its router: every Table and ModalSelector inside reads its dates, numbers and labels here.
  */
 export default function FormatsShell(props: { children: React.ReactNode }): React.ReactNode {
-  return <TableFormatsProvider formats={tableFormats}>{props.children}</TableFormatsProvider>;
+  return <DataTableFormatsProvider formats={tableFormats}>{props.children}</DataTableFormatsProvider>;
 }

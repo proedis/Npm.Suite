@@ -2,7 +2,7 @@
  * The type level test of the polymorphic props, and the only kind of test that can check them: none
  * of this changes anything at runtime, so a render case would pass either way.
  *
- * There is no test runner in this repository. This file IS the assertion — it is typechecked, not
+ * There is no test runner in this package. This file IS the assertion — it is typechecked, not
  * executed, and it lives outside `src` so that neither rollup nor the declaration build ever see it:
  *
  *   npx tsc -p tsconfig.types-check.json

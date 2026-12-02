@@ -5,7 +5,7 @@ import { TriangleAlert, Users } from 'lucide-react';
 import { ModalSelector, ModalSelectorField } from '@proedis/data-views/modal-selector';
 import { Field } from '@proedis/ui/forms/field';
 
-import type { TableSelection } from '@proedis/data-views/table';
+import type { DataTableSelection } from '@proedis/data-views/data-table';
 import { CUSTOMERS } from '../../data/fixtures';
 
 import { customerColumns, customerLabel, customerSelectorLabels } from './customers';
@@ -26,7 +26,7 @@ export default function Example(): React.ReactNode {
   }, []);
 
   /** By ids, the rows come along; "all but a few" is for the server to resolve */
-  const handleConfirm = React.useCallback((selection: TableSelection, rows: Customer[]) => {
+  const handleConfirm = React.useCallback((selection: DataTableSelection, rows: Customer[]) => {
     if (selection.all) {
       setOutcome(`Every customer of the search but ${selection.excludedIds.length}: the server resolves which`);
       return;

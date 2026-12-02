@@ -94,7 +94,10 @@
       "overlays/dialog",
       "overlays/drawer",
       "overlays/popover",
+      "data/columns-menu",
       "data/detail",
+      "data/pagination",
+      "data/selection-bar",
       "data/table",
       "kit"
     ],

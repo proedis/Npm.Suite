@@ -36,7 +36,7 @@ component has no CSS behind it, and nothing reports it.
 - The package root `@proedis/ui` holds the layout primitives, the primitives and the static display components. It
   stays renderable from a React Server Component.
 - Every interactive component has its own subpath, by section: `@proedis/ui/actions/button`,
-  `@proedis/ui/forms/text-input`, `@proedis/ui/overlays/dialog`, `@proedis/data-views/table`. There is no barrel per
+  `@proedis/ui/forms/text-input`, `@proedis/ui/overlays/dialog`, `@proedis/data-views/data-table`. There is no barrel per
   section, on purpose: each subpath brings only its own peers.
 - Static display components have subpaths too (`@proedis/ui/display/surface`, `display/item`, `display/heading`).
 
