@@ -52,8 +52,8 @@ const SITE_IMPORT = /from '@\/(examples\/[^']+)'/g;
 /** Where the site is served: every link of the text is absolute, so a file read anywhere still points home */
 const SITE = (process.env.PLATFORM_SITE_URL ?? 'https://platform.container.proedis.com').replace(/\/$/, '');
 
-/** The groups of the navigation that are not a section of the package */
-const GUIDE_GROUPS = new Set([ 'Getting started', 'Foundations' ]);
+/** The groups of the navigation that hold guides, not components: the overview of every section among them */
+const GUIDE_GROUPS = new Set([ 'Getting started', 'Foundations', 'Proedis Dates', 'Proedis Data views' ]);
 
 const SCHEMA_VERSION = 1;
 

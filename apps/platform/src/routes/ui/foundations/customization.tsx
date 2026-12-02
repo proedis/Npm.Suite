@@ -101,7 +101,7 @@ function componentRows(): React.ReactNode[][] {
   }
 
   return PAGES
-    .filter((page) => /^\/ui\/(layout|primitives|actions|display|feedback|forms|overlays|data)\//.test(page.to))
+    .filter((page) => /^\/(ui\/(layout|primitives|actions|display|feedback|forms|overlays|data)|dates|data-views)\//.test(page.to))
     .map((page) => {
       const variables = byPage.get(themeKeyOf(page)) ?? [];
       const named = variables.filter((variable) => variable.group !== 'Colour' && variable.group !== 'Spacing');

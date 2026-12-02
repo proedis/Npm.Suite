@@ -3,6 +3,8 @@ paths:
   - "packages/ui/ui/src/data/**"
   - "apps/platform/src/routes/ui/data/**"
   - "apps/platform/src/examples/data/**"
+  - "apps/platform/src/routes/data-views/**"
+  - "apps/platform/src/examples/data-views/**"
   - "packages/ui/data-views/src/**"
 ---
 

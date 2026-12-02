@@ -20,10 +20,18 @@ routes, `src/routeTree.gen.ts` generated and committed), Tailwind 4, Lucide. `ya
 **A section is a prefix, a folder of routes, a navigation and one entry in `src/platform/sections.ts`.**
 The root route draws the bar of the platform (`PlatformHeader`: the name, the section of the page with its
 version, the theme) and nothing else; a section's layout route (`src/routes/ui/route.tsx`) draws its own
-frame, `DocsLayout` with its rail. `sectionAt(pathname)` tells which section a page is in. `src/nav.ts` is
-the navigation of the UI section: a second section brings its own and passes it to `Sidebar`, which takes
-its groups as a prop. `/` is the home of the platform, a card per section. `/preview/<id>` stays at the
-root, outside every section, since it renders one example alone. A link inside a section is written with
+frame, `DocsLayout` with its rail. `sectionAt(pathname)` tells which section a page is in. `src/nav.ts` holds
+the navigation of every section, one list each (`NAV`, `DATES_NAV`, `DATA_VIEWS_NAV`), passed to `Sidebar`,
+which takes its groups as a prop; `NAVS` joins them for the pager, the text for language models and the
+Customization page.
+
+**A package of the suite is documented in a section of its own, never inside the UI one** (Marco,
+2026-12-02): `/dates` for `@proedis/dates`, `/data-views` for `@proedis/data-views`, each with an
+overview (install, peers, the order of the stylesheets) and its pages, examples under
+`src/examples/<section>/`. A page finds its neighbours only in its own section. `@proedis/form` still sits
+under `/ui/form-binding` and moves the same way later.
+
+`/` is the home of the platform, a card per section. `/preview/<id>` stays at the root, outside every section, since it renders one example alone. A link inside a section is written with
 its prefix (`/ui/forms/text-input`): the router types every address, so a link without it does not
 compile.
 

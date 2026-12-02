@@ -16,7 +16,7 @@ import { Switch } from '@proedis/ui/forms/switch';
 import { Textarea } from '@proedis/ui/forms/textarea';
 import { TextInput } from '@proedis/ui/forms/text-input';
 
-import dateLabels from '../date-picker/labels';
+import dateLabels from '../../dates/date-picker/labels';
 import multiLabels from '../multi-select/labels';
 import { WASTE } from '../multi-select/options';
 import selectLabels from '../select/labels';

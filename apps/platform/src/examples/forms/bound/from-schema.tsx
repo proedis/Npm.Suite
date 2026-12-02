@@ -8,7 +8,7 @@ import { Select } from '@proedis/ui/forms/select';
 import { Textarea } from '@proedis/ui/forms/textarea';
 import { TextInput } from '@proedis/ui/forms/text-input';
 
-import dateLabels from '../date-picker/labels';
+import dateLabels from '../../dates/date-picker/labels';
 import selectLabels from '../select/labels';
 import { DEPOTS } from '../select/options';
 import { Submitted } from './Submitted';

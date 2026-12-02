@@ -12,7 +12,7 @@ import { Stack } from '@proedis/ui/layout';
 
 import type { ControlSize } from '@proedis/ui/core';
 
-import dateLabels from '@/examples/forms/date-picker/labels';
+import dateLabels from '@/examples/dates/date-picker/labels';
 import selectLabels from '@/examples/forms/select/labels';
 import { DEPOTS } from '@/examples/forms/select/options';
 

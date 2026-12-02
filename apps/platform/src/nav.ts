@@ -249,15 +249,8 @@ export const NAV: readonly NavGroup[] = [
       { title: 'RangeSlider', to: '/ui/forms/range-slider', subpath: '@proedis/ui/forms/range-slider', peers: BASE_UI, description: 'The two ends of a range on a scale.', icon: SlidersHorizontal, ready: true },
       { title: 'MultiSelect', to: '/ui/forms/multi-select', subpath: '@proedis/ui/forms/multi-select', peers: BASE_UI, description: 'Several choices from a list that is not in view.', icon: ListChecks, ready: true },
       { title: 'Combobox', to: '/ui/forms/combobox', subpath: '@proedis/ui/forms/combobox', peers: BASE_UI, description: 'One record or several, among results from the server.', icon: TextSearch, ready: true },
-      { title: 'DatePicker', to: '/ui/forms/date-picker', subpath: '@proedis/dates/date-picker', peers: BASE_UI_DAYJS, description: 'A date, typed or picked from a calendar.', icon: CalendarDays, ready: true },
-      { title: 'RangeDatePicker', to: '/ui/forms/range-date-picker', subpath: '@proedis/dates/range-date-picker', peers: BASE_UI_DAYJS, description: 'A period in one field, typed or picked from one calendar.', icon: CalendarRange, ready: true },
-      { title: 'DateTimePicker', to: '/ui/forms/date-time-picker', subpath: '@proedis/dates/date-time-picker', peers: BASE_UI_DAYJS, description: 'An instant, a date and a time side by side, in UTC.', icon: CalendarClock, ready: true },
-      { title: 'DateTimeRangePicker', to: '/ui/forms/date-time-range-picker', subpath: '@proedis/dates/date-time-range-picker', peers: BASE_UI_DAYJS, description: 'A period between two instants, across days.', icon: CalendarClock, ready: true },
       { title: 'ColorPicker', to: '/ui/forms/color-picker', subpath: '@proedis/ui/forms/color-picker', peers: BASE_UI, description: 'One colour among the product’s, from a grid of swatches.', icon: Palette, ready: true },
       { title: 'IconPicker', to: '/ui/forms/icon-picker', subpath: '@proedis/ui/forms/icon-picker', peers: BASE_UI, description: 'One icon by name, from a grid drawn on demand.', icon: Shapes, ready: true },
-      { title: 'DurationInput', to: '/ui/forms/duration-input', subpath: '@proedis/dates/duration-input', peers: BASE_UI, description: 'A duration typed in hours, minutes and seconds, as seconds or a TimeSpan.', icon: Timer, ready: true },
-      { title: 'TimeInput', to: '/ui/forms/time-input', subpath: '@proedis/dates/time-input', peers: BASE_UI, description: 'A time of day, typed in two segments or picked from a list.', icon: Clock, ready: true },
-      { title: 'TimeRangePicker', to: '/ui/forms/time-range-picker', subpath: '@proedis/dates/time-range-picker', peers: BASE_UI, description: 'A period of a day in one field, as the time slot of a service.', icon: Clock, ready: true },
       { title: 'Checkbox', to: '/ui/forms/checkbox', subpath: '@proedis/ui/forms/checkbox', peers: BASE_UI, description: 'A box, and a group with the parent box computed from its options.', icon: SquareCheck, ready: true },
       { title: 'CheckboxGrid', to: '/ui/forms/checkbox-grid', subpath: '@proedis/ui/forms/checkbox-grid', peers: BASE_UI, description: 'A grid of boxes in groups that open and close.', icon: Grid2x2Check, ready: true },
       { title: 'Radio', to: '/ui/forms/radio', subpath: '@proedis/ui/forms/radio', peers: BASE_UI, description: 'One choice in view, classic or as cards.', icon: CircleDot, ready: true },
@@ -285,11 +278,8 @@ export const NAV: readonly NavGroup[] = [
   },
   {
     title      : 'Data',
-    description: 'Lists of records and the detail of one: tables, filters, selectors.',
+    description: 'The detail of a record and the parts a table is drawn with; the tables themselves are in Proedis Data views.',
     items      : [
-      { title: 'Table', to: '/ui/data/table', subpath: '@proedis/data-views/table', peers: [ '@base-ui/react', '@tanstack/react-table' ], description: 'Sorting, pages, selection, row actions, from the client or the server.', icon: Table2, ready: true },
-      { title: 'FiltersBar', to: '/ui/data/filters-bar', subpath: '@proedis/data-views/filters-bar', peers: BASE_UI_DAYJS, description: 'The filters of a list, with More for those that do not fit.', icon: ListFilter, ready: true },
-      { title: 'ModalSelector', to: '/ui/data/modal-selector', subpath: '@proedis/data-views/modal-selector', peers: BASE_UI_DAYJS, description: 'Choosing records from a long list, in a dialog.', icon: Filter, ready: true },
       { title: 'Table parts', to: '/ui/data/table-parts', subpath: '@proedis/ui/data/table', description: 'The parts a table is drawn with: rows, cells, actions, the states.', icon: Rows3, ready: true },
       { title: 'Detail', to: '/ui/data/detail', subpath: '@proedis/ui/data/detail', peers: BASE_UI, description: 'The fields of one record, on the grid of its form.', icon: Grid3x3, ready: true }
     ]
@@ -315,13 +305,76 @@ export const NAV: readonly NavGroup[] = [
   }
 ];
 
-/** Every page, in reading order */
-export const PAGES: readonly NavItem[] = NAV.flatMap((group) => group.items);
+
+/** The navigation of the section of `@proedis/dates`, under `/dates` */
+export const DATES_NAV: readonly NavGroup[] = [
+  {
+    title      : 'Proedis Dates',
+    description: 'The date and time controls, on Proedis UI: what they share, how to install them.',
+    items      : [
+      { title: 'Overview', to: '/dates', description: 'What the package is, the peers it needs, the stylesheet it adds.', icon: BookOpen, ready: true }
+    ]
+  },
+  {
+    title      : 'Dates',
+    description: 'A day, a period, an instant: typed or picked from a calendar.',
+    items      : [
+      { title: 'DatePicker', to: '/dates/date-picker', subpath: '@proedis/dates/date-picker', peers: BASE_UI_DAYJS, description: 'A date, typed or picked from a calendar.', icon: CalendarDays, ready: true },
+      { title: 'RangeDatePicker', to: '/dates/range-date-picker', subpath: '@proedis/dates/range-date-picker', peers: BASE_UI_DAYJS, description: 'A period in one field, typed or picked from one calendar.', icon: CalendarRange, ready: true },
+      { title: 'DateTimePicker', to: '/dates/date-time-picker', subpath: '@proedis/dates/date-time-picker', peers: BASE_UI_DAYJS, description: 'An instant, a date and a time side by side, in UTC.', icon: CalendarClock, ready: true },
+      { title: 'DateTimeRangePicker', to: '/dates/date-time-range-picker', subpath: '@proedis/dates/date-time-range-picker', peers: BASE_UI_DAYJS, description: 'A period between two instants, across days.', icon: CalendarClock, ready: true }
+    ]
+  },
+  {
+    title      : 'Times',
+    description: 'A time of day, a slot of a day, a duration.',
+    items      : [
+      { title: 'TimeInput', to: '/dates/time-input', subpath: '@proedis/dates/time-input', peers: BASE_UI, description: 'A time of day, typed in two segments or picked from a list.', icon: Clock, ready: true },
+      { title: 'TimeRangePicker', to: '/dates/time-range-picker', subpath: '@proedis/dates/time-range-picker', peers: BASE_UI, description: 'A period of a day in one field, as the time slot of a service.', icon: Clock, ready: true },
+      { title: 'DurationInput', to: '/dates/duration-input', subpath: '@proedis/dates/duration-input', peers: BASE_UI, description: 'A duration typed in hours, minutes and seconds, as seconds or a TimeSpan.', icon: Timer, ready: true }
+    ]
+  }
+];
+
+/** The navigation of the section of `@proedis/data-views`, under `/data-views` */
+export const DATA_VIEWS_NAV: readonly NavGroup[] = [
+  {
+    title      : 'Proedis Data views',
+    description: 'The views of data, on Proedis UI: what they share, how to install them.',
+    items      : [
+      { title: 'Overview', to: '/data-views', description: 'What the package is, the peers it needs, the stylesheet it adds.', icon: BookOpen, ready: true }
+    ]
+  },
+  {
+    title      : 'Tables',
+    description: 'The table of every list, with its order, pages, selection and actions.',
+    items      : [
+      { title: 'Table', to: '/data-views/table', subpath: '@proedis/data-views/table', peers: [ '@base-ui/react', '@tanstack/react-table' ], description: 'Sorting, pages, selection, row actions, from the client or the server.', icon: Table2, ready: true }
+    ]
+  },
+  {
+    title      : 'Filters and choice',
+    description: 'Narrowing a list, and choosing records from one.',
+    items      : [
+      { title: 'FiltersBar', to: '/data-views/filters-bar', subpath: '@proedis/data-views/filters-bar', peers: BASE_UI_DAYJS, description: 'The filters of a list, with More for those that do not fit.', icon: ListFilter, ready: true },
+      { title: 'ModalSelector', to: '/data-views/modal-selector', subpath: '@proedis/data-views/modal-selector', peers: BASE_UI_DAYJS, description: 'Choosing records from a long list, in a dialog.', icon: Filter, ready: true }
+    ]
+  }
+];
+
+/** Every navigation of the platform, a section each */
+export const NAVS: readonly (readonly NavGroup[])[] = [ NAV, DATES_NAV, DATA_VIEWS_NAV ];
+
+/** Every page of every section, in reading order */
+export const PAGES: readonly NavItem[] = NAVS.flatMap((nav) => nav.flatMap((group) => group.items));
 
 /** The page a path belongs to, and its neighbours among the written ones */
 export function findPage(pathname: string): { page?: NavItem; previous?: NavItem; next?: NavItem } {
   const path = pathname.replace(/\/$/, '') || '/';
-  const ready = PAGES.filter((item) => item.ready);
+
+  /** The pager stays inside the section of the page: its first segment */
+  const section = `/${path.split('/')[1] ?? ''}`;
+  const ready = PAGES.filter((item) => item.ready && (item.to === section || item.to.startsWith(`${section}/`)));
   const index = ready.findIndex((item) => item.to === path);
 
   return {
@@ -333,7 +386,7 @@ export function findPage(pathname: string): { page?: NavItem; previous?: NavItem
 
 /** The group a page belongs to */
 export function findGroup(item: NavItem): NavGroup | undefined {
-  return NAV.find((group) => group.items.includes(item));
+  return NAVS.flatMap((nav) => nav).find((group) => group.items.includes(item));
 }
 
 /** The page at a route: a page component names its own route, and a typo fails as soon as it loads */

@@ -3,6 +3,8 @@ paths:
   - "packages/ui/ui/src/forms/**"
   - "apps/platform/src/routes/ui/forms/**"
   - "apps/platform/src/examples/forms/**"
+  - "apps/platform/src/routes/dates/**"
+  - "apps/platform/src/examples/dates/**"
   - "apps/platform/src/routes/ui/form-binding/**"
   - "packages/ui/dates/src/**"
 ---
