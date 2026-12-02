@@ -2,17 +2,16 @@ import * as React from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
 
-import { useSyncedRef, useUnmountEffect } from '@proedis/react';
-import { useClientQuery } from '@proedis/react-client';
-
 import type { QueryKey, UseQueryResult } from '@tanstack/react-query';
+
+import { useSyncedRef, useUnmountEffect } from '@proedis/react';
+
 import type { RequestError } from '@proedis/client';
+
 import { QuerySuspense } from './QuerySuspense';
 import { useQuerySuspenseConfig } from './QuerySuspenseConfig.context';
 
-
 import type { QuerySuspenseViewOverrides } from './QuerySuspense';
-
 import type {
   PageTitleResolver,
   QuerySuspensePageTitle,
@@ -22,54 +21,48 @@ import type {
 
 
 /* --------
- * Internal Types
+ * Public Types
  * -------- */
-type PlainOrBuilder<TOut, TProps> = TOut | ((props: TProps) => TOut);
-
 
 /**
- * The arguments a query is described by: its key, the request config carrying the transformer, and
- * the query options — the parameters of `useClientQuery` itself.
+ * The query of a suspended component, built from its props.
  *
- * Readonly, so the `as const` tuple a generated `getXQueryArgs()` returns fits without a cast; and
- * bound to `TData`, so the transformer is checked against the type the component expects to render.
+ * It runs during render, as the first hook of the component, so it calls a query hook directly: a
+ * generated `useGetX`, `useClientQuery`, `usePaginatedClientQuery`, or any `useQuery`. It may call
+ * other hooks before that one (a route reading `useParams()`), always the same ones in the same order.
  */
-export type QuerySuspenseQueryArgs<TData> = readonly [ ...Parameters<typeof useClientQuery<TData>> ];
+export type SuspendedQueryBuilder<TData, TProps extends {} = {}> =
+  (props: SuspendedComponentOuterProps<TData, TProps>) => UseQueryResult<TData, RequestError>;
 
 
-export interface SuspendedComponentOptions<TData, TProps extends {} = {}, TError = RequestError>
-  extends SuspendedSkeleton<TData, TProps, TError>,
-  QuerySuspenseViewOverrides<TData, TError> {
+export interface SuspendedComponentOptions<TData, TProps extends {} = {}>
+  extends SuspendedSkeleton<TData, TProps>, QuerySuspenseViewOverrides<TData> {
   /** Page title per query state, pushed through `config.onTitleChange` */
   pageTitle?: QuerySuspensePageTitle<TData>;
 
   /**
-   * The key to drop when `resetOnUnmount` is set.
+   * Drop these queries from the cache when the component unmounts: a key, or the prefix of several.
    *
-   * Defaults to the first of the query arguments, which is the key itself. Declare it to remove
-   * something wider than what this component queried — the whole resource, through a generated
-   * `getXQueryKey()` called with no argument.
+   * For a detail reached from a list it is usually what you want: coming back shows a loader over
+   * fresh data instead of an entity edited elsewhere meanwhile. A generated `getXQueryKey(id)` is the
+   * key of that one entity, `getXQueryKey()` the whole resource. Declare the options as a function of
+   * the props to build the key from them.
    */
-  queryKey?: PlainOrBuilder<QueryKey, TProps>;
-
-  /**
-   * Drop the query from the cache when the component unmounts.
-   *
-   * For a detail screen reached from a list this is usually what you want: coming back should show
-   * a loader over fresh data, not a stale entity that was edited elsewhere meanwhile.
-   */
-  resetOnUnmount?: boolean;
+  resetOnUnmount?: QueryKey;
 }
 
 
-/** The props of a built component: the caller's own props, plus the boundary's own controls. */
+/** The props of a built component: the caller's own, plus the boundary's escape hatch */
 export type SuspendedComponentOuterProps<TData, TProps extends {} = {}> = TProps & {
-  /** Called on every data change — the escape hatch for a parent that needs to mirror the data */
+  /** Called on every data change: for a parent that has to mirror the data */
   onDataChange?: (data: TData | undefined) => void;
-
-  /** Overrides the option of the same name for this instance */
-  resetOnUnmount?: boolean;
 };
+
+
+/* --------
+ * Internal Types
+ * -------- */
+type PlainOrBuilder<TOut, TProps> = TOut | ((props: TProps) => TOut);
 
 
 /* --------
@@ -95,32 +88,29 @@ function resolveTitle<TData>(
 /**
  * Pair a component with the query that feeds it.
  *
- * The query is described by the arguments of `useClientQuery` — which is exactly what
- * `proedis scaffold hooks` writes as `getXQueryArgs()`, and what call sites have always written by
- * hand. Nothing else is needed: the data type comes from the component, the error type is the
- * client's, and the key is the first argument.
+ * The second argument is the query itself, built from the props: whatever hook returns it, the data
+ * type has to be the one the component renders, so a wrong hook or a wrong transformer does not
+ * compile.
  *
  * ```tsx
  * const ActivityDetail = querySuspenseComponent(
  *   ActivityDetailRender,
- *   props => getSingleActivityQueryArgs(props.id),
- *   { pageTitle: { success: ({ data }) => data.name } }
+ *   (props) => useGetSingleActivity(props.id),
+ *   (props) => ({
+ *     pageTitle     : { success: ({ data }) => data.name },
+ *     resetOnUnmount: getSingleActivityQueryKey(props.id)
+ *   })
  * );
  * ```
  *
  * @param Component - What renders once the data is there. Usually built with `suspendedComponent`.
- * @param queryArgs - The query arguments, or a builder over the component props. Builders run during
- *  render, so they may call hooks of their own — a route layout reading `useParams()` inside one is
- *  a supported pattern.
- * @param options - See `SuspendedComponentOptions`.
+ * @param useSuspendedQuery - The query, from the props. See `SuspendedQueryBuilder`.
+ * @param options - See `SuspendedComponentOptions`; a function of the props when an option needs them.
  */
 export function querySuspenseComponent<TData, TProps extends {} = {}>(
-  Component: SuspendedComponent<TData, TProps, RequestError>,
-  queryArgs: PlainOrBuilder<QuerySuspenseQueryArgs<TData>, SuspendedComponentOuterProps<TData, TProps>>,
-  options?: PlainOrBuilder<
-    SuspendedComponentOptions<TData, TProps>,
-    SuspendedComponentOuterProps<TData, TProps>
-  >
+  Component: SuspendedComponent<TData, TProps>,
+  useSuspendedQuery: SuspendedQueryBuilder<TData, TProps>,
+  options?: PlainOrBuilder<SuspendedComponentOptions<TData, TProps>, SuspendedComponentOuterProps<TData, TProps>>
 ): React.FunctionComponent<SuspendedComponentOuterProps<TData, TProps>> {
 
   const SuspendedHoc: React.FunctionComponent<SuspendedComponentOuterProps<TData, TProps>> = (props) => {
@@ -130,7 +120,6 @@ export function querySuspenseComponent<TData, TProps extends {} = {}>(
     // ----
     const {
       onDataChange,
-      resetOnUnmount: userDefinedResetOnUnmount,
       ...componentProps
     } = props;
 
@@ -140,10 +129,17 @@ export function querySuspenseComponent<TData, TProps extends {} = {}>(
     // ----
     const {
       pageTitle,
-      queryKey: userDefinedQueryKey,
-      resetOnUnmount: optionsResetOnUnmount,
+      resetOnUnmount,
       ...querySuspenseProps
     } = (typeof options === 'function' ? options(props) : options) ?? {};
+
+
+    // ----
+    // Query Data
+    // ----
+
+    /** First, so the hooks it calls keep their place in the order whatever the options say */
+    const query = useSuspendedQuery(props);
 
 
     // ----
@@ -157,22 +153,10 @@ export function querySuspenseComponent<TData, TProps extends {} = {}>(
     const pageTitleRef = useSyncedRef(pageTitle);
     const defaultTitlesRef = useSyncedRef(defaultTitles);
     const titleToolsRef = useSyncedRef(titleTools);
+    const resetOnUnmountRef = useSyncedRef(resetOnUnmount);
 
-    /** The last title pushed out, so a stable title is never re-emitted */
+    /** The last title pushed out, so a stable title is never emitted twice */
     const emittedTitleRef = React.useRef<string | null>(null);
-
-
-    // ----
-    // Query Data
-    // ----
-    const resolvedQueryArgs = typeof queryArgs === 'function' ? queryArgs(props) : queryArgs;
-    const queryResult = useClientQuery<TData>(...resolvedQueryArgs) as UseQueryResult<TData, RequestError>;
-
-    const queryKey = (typeof userDefinedQueryKey === 'function'
-      ? userDefinedQueryKey(componentProps as unknown as TProps)
-      : userDefinedQueryKey) ?? resolvedQueryArgs[0];
-
-    const queryKeyRef = useSyncedRef(queryKey);
 
 
     // ----
@@ -191,15 +175,15 @@ export function querySuspenseComponent<TData, TProps extends {} = {}>(
         const fallbacks = defaultTitlesRef.current;
 
         const nextTitle = (() => {
-          if (queryResult.status === 'pending') {
+          if (query.status === 'pending') {
             return resolveTitle(titles.pending, null, tools) ?? fallbacks?.pending;
           }
 
-          if (queryResult.status === 'error') {
+          if (query.status === 'error') {
             return resolveTitle(titles.error, null, tools) ?? fallbacks?.error;
           }
 
-          return resolveTitle(titles.success, queryResult.data, tools);
+          return resolveTitle(titles.success, query.data, tools);
         })();
 
         if (nextTitle && nextTitle !== emittedTitleRef.current) {
@@ -207,21 +191,21 @@ export function querySuspenseComponent<TData, TProps extends {} = {}>(
           emitTitle(nextTitle);
         }
       },
-      [ defaultTitlesRef, onTitleChangeRef, pageTitleRef, queryResult.data, queryResult.status, titleToolsRef ]
+      [ defaultTitlesRef, onTitleChangeRef, pageTitleRef, query.data, query.status, titleToolsRef ]
     );
 
     React.useEffect(
       () => {
-        onDataChangeRef.current?.(queryResult.data);
+        onDataChangeRef.current?.(query.data);
       },
-      [ onDataChangeRef, queryResult.data ]
+      [ onDataChangeRef, query.data ]
     );
 
     useUnmountEffect(() => {
-      const keyToRemove = queryKeyRef.current;
+      const { current: queryKey } = resetOnUnmountRef;
 
-      if ((userDefinedResetOnUnmount ?? optionsResetOnUnmount) && keyToRemove) {
-        queryClient.removeQueries({ queryKey: keyToRemove });
+      if (queryKey) {
+        queryClient.removeQueries({ queryKey });
       }
     });
 
@@ -230,11 +214,11 @@ export function querySuspenseComponent<TData, TProps extends {} = {}>(
     // Component Render
     // ----
     return (
-      <QuerySuspense<TData, TProps, RequestError>
+      <QuerySuspense<TData, TProps>
         {...querySuspenseProps}
         Component={Component}
         innerProps={componentProps as unknown as TProps}
-        query={queryResult}
+        query={query}
       />
     );
 

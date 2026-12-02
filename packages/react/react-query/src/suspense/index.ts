@@ -10,6 +10,8 @@ export * from './QuerySuspenseConfig.context';
 
 export * from './render-view';
 
+export * from './Suspended';
+
 export * from './SuspendedContext';
 
 export * from './suspense.types';

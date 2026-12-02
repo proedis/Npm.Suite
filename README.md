@@ -36,9 +36,9 @@ documentation.
 | Package | What it is |
 | --- | --- |
 | [`@proedis/react`](./packages/react/react) [![npm](https://img.shields.io/npm/v/@proedis/react.svg?style=flat-square&color=cb3837)](https://www.npmjs.com/package/@proedis/react) | Framework-agnostic hooks and utilities — `contextBuilder`, `useAutoControlledState`, the shorthand renderers |
-| [`@proedis/react-client`](./packages/react/react-client) [![npm](https://img.shields.io/npm/v/@proedis/react-client.svg?style=flat-square&color=cb3837)](https://www.npmjs.com/package/@proedis/react-client) | React bindings for the client, plus a react-query layer where the query key **is** the endpoint |
+| [`@proedis/react-client`](./packages/react/react-client) [![npm](https://img.shields.io/npm/v/@proedis/react-client.svg?style=flat-square&color=cb3837)](https://www.npmjs.com/package/@proedis/react-client) | The client in React: the provider, and its state, storage and tokens as hooks |
 | [`@proedis/react-native-client`](./packages/react/react-native-client) [![npm](https://img.shields.io/npm/v/@proedis/react-native-client.svg?style=flat-square&color=cb3837)](https://www.npmjs.com/package/@proedis/react-native-client) | The AsyncStorage-backed storage provider that makes the client persist on React Native |
-| [`@proedis/react-query`](./packages/react/react-query) [![npm](https://img.shields.io/npm/v/@proedis/react-query.svg?style=flat-square&color=cb3837)](https://www.npmjs.com/package/@proedis/react-query) | The query boundary that decides which of five views to render, and the gated cache invalidation next to it — no component, no styling, no copy |
+| [`@proedis/react-query`](./packages/react/react-query) [![npm](https://img.shields.io/npm/v/@proedis/react-query.svg?style=flat-square&color=cb3837)](https://www.npmjs.com/package/@proedis/react-query) | Everything that queries through TanStack Query: the hooks where the query key **is** the endpoint (paginated and infinite too), the boundary that decides which of five views to render, search and gated invalidation; no component, no styling, no copy |
 | [`@proedis/ui`](./packages/ui/ui) [![npm](https://img.shields.io/npm/v/@proedis/ui.svg?style=flat-square&color=cb3837)](https://www.npmjs.com/package/@proedis/ui) | The interface layer a frontend starts from: layout primitives with responsive props the compiler checks, the components that read a token contract, the components with behaviour on Base UI (one subpath each, by section: `@proedis/ui/forms/select`, `@proedis/ui/data/table`), and the Tailwind stylesheet behind all of them |
 
 ### 🛠️ Tooling
@@ -53,10 +53,10 @@ Dependencies run one way only, and `types` and `utils` are the leaves.
 
 ## 🚀 Using them
 
-Nothing here has to be installed together. Take the client and its React bindings:
+Nothing here has to be installed together. Take the client, its React bindings, and the query layer:
 
 ```bash
-yarn add @proedis/client @proedis/react-client
+yarn add @proedis/client @proedis/react-client @proedis/react-query
 ```
 
 ```ts

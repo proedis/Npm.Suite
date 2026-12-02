@@ -91,8 +91,13 @@ keeps accepting a mimicked signal, which the previous transport tolerated.
 ### `@proedis/react-client`
 
 `clientContext.tsx` bridges rxjs to React through a single private `useClientSubject` hook, exposed
-as `useClientState` / `useClientStorage` / `useClientToken`. `clientWithQueryContext.tsx` adds the
-react-query layer, where **the query key array *is* the endpoint**: `useClientQuery(['projects', 5])`
-performs a request to `<baseUrl>/projects/5`. It also applies `class-transformer`'s `plainToInstance`
-when a transformer is declared on the request config.
+as `useClientState` / `useClientStorage` / `useClientToken`. That is the whole package since 5.0
+(Marco, 2026-12-02): the client in React, and nothing of TanStack Query.
+
+The query layer, where **the query key array *is* the endpoint** (`useClientQuery(['projects', 5])`
+performs a request to `<baseUrl>/projects/5`, applying `class-transformer`'s `plainToInstance` when a
+transformer is declared), moved to `@proedis/react-query` with `ClientWithQueryProvider`, the mutation,
+the paginated and the infinite hooks. Nothing that imports TanStack Query goes back here: the split
+is what lets a consumer take the client in React without a query cache. `react-query` reads
+`useClient` and the `ClientTokens` type from here, so the dependency runs one way, query on client.
 

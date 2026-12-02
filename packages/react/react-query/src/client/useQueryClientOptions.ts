@@ -5,9 +5,9 @@ import { mergeObjects } from '@proedis/utils';
 import { useQueryClient } from '@tanstack/react-query';
 import type { DefaultOptions } from '@tanstack/react-query';
 
-import { useClient } from '../context';
+import { useClient } from '@proedis/react-client';
 
-import { createQueryClientDefaultOptions } from '../utils';
+import { createQueryClientDefaultOptions } from './createQueryClientDefaultOptions';
 
 
 /* --------

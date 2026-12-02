@@ -1,19 +1,25 @@
 {
   "name": "@proedis/react-query",
   "version": "1.1.0",
-  "description": "Query suspense over useClientQuery and gated cache invalidation for @tanstack/react-query, with every view injected by the host app",
+  "description": "Everything that queries through @proedis/client with @tanstack/react-query: the query, mutation, paginated and infinite hooks, the suspended boundary, search and gated invalidation",
   "keywords": [
     "proedis",
     "react",
     "react-query",
     "tanstack",
-    "invalidation",
-    "suspense"
+    "client",
+    "pagination",
+    "infinite",
+    "suspense",
+    "invalidation"
   ],
   "license": "MIT",
   "main": "src/index.ts",
   "scripts": {
     "build": "rollup --config ../../../rollup.config.mjs"
+  },
+  "dependencies": {
+    "@proedis/utils": "^2.2.0"
   },
   "devDependencies": {
     "@proedis/client": "^3.1.0",
@@ -38,9 +44,13 @@
       },
       "react": {
         "range": ">=18.0.0 <20.0.0"
+      },
+      "class-transformer": {
+        "range": "^0.5.1"
       }
     },
     "exports": [
+      "client",
       "invalidation",
       "suspense",
       "search"

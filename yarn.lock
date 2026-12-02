@@ -1965,8 +1965,6 @@ __metadata:
     "@proedis/client": "npm:^3.1.0"
     "@proedis/react": "npm:^2.2.0"
     "@proedis/tsconfig": "npm:^2.1.0"
-    "@proedis/types": "npm:^2.2.0"
-    "@proedis/utils": "npm:^2.2.0"
     rollup: "npm:^4.62.4"
   languageName: unknown
   linkType: soft
@@ -1991,6 +1989,7 @@ __metadata:
     "@proedis/react": "npm:^2.2.0"
     "@proedis/react-client": "npm:^4.2.0"
     "@proedis/tsconfig": "npm:^2.1.0"
+    "@proedis/utils": "npm:^2.2.0"
     rollup: "npm:^4.62.4"
   languageName: unknown
   linkType: soft

@@ -5,8 +5,9 @@ import type { UseQueryOptions } from '@tanstack/react-query';
 
 import type { ClientRequestConfig, RequestError } from '@proedis/client';
 
-import { useClientQuery } from '../context';
-import type { ClientTokens } from '../context';
+import type { ClientTokens } from '@proedis/react-client';
+
+import { useClientQuery } from './useClientQuery';
 
 
 /* --------
@@ -48,9 +49,6 @@ export interface PaginatedResponseMetadata {
 }
 
 
-/* --------
- * Internal Types
- * -------- */
 /**
  * The transformer describes the **item**, not the envelope.
  *
@@ -59,11 +57,11 @@ export interface PaginatedResponseMetadata {
  * which they never do. Transforming the array instead keeps one declaration per entity and needs
  * no generated wrapper per page shape.
  */
-type PaginatedRequestConfig<Response> =
+export type PaginatedRequestConfig<Response> =
   & Omit<ClientRequestConfig<ClientTokens, PaginatedResponse<Response>>, 'transformer' | 'url'>
   & { transformer?: ClassConstructor<Response> };
 
-type PaginatedQueryOptions<Response> = Omit<
+export type PaginatedQueryOptions<Response> = Omit<
   UseQueryOptions<PaginatedResponse<Response>, RequestError, PaginatedResponse<Response>>,
   'meta' | 'queryFn' | 'queryKey'
 >;
