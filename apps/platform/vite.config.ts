@@ -17,10 +17,10 @@ import { uiTheme } from './plugins/theme.ts';
  * -------- */
 
 /** The source of the package, read directly: the site documents what is on the branch, not a release */
-const UI_SOURCE = path.resolve(import.meta.dirname, '../../packages/ui/src');
+const UI_SOURCE = path.resolve(import.meta.dirname, '../../packages/ui/ui/src');
 
 /** @proedis/form, documented with the package it binds: its pages read its source the same way */
-const FORM_SOURCE = path.resolve(import.meta.dirname, '../../packages/form/src');
+const FORM_SOURCE = path.resolve(import.meta.dirname, '../../packages/ui/form/src');
 
 
 /**

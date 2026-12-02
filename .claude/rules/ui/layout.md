@@ -1,16 +1,16 @@
 ---
 paths:
-  - "packages/ui/src/layout/**"
+  - "packages/ui/ui/src/layout/**"
   - "apps/platform/src/routes/ui/layout/**"
   - "apps/platform/src/examples/layout/**"
-  - "packages/ui/src/primitives/**"
+  - "packages/ui/ui/src/primitives/**"
   - "apps/platform/src/routes/ui/primitives/**"
   - "apps/platform/src/examples/primitives/**"
 ---
 
 # `@proedis/ui`: layout and primitives
 
-Moved verbatim from `packages/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there.
+Moved verbatim from `packages/ui/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there.
 
 Choices in this section that look improvable and are not:
 

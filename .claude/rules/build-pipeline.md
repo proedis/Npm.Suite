@@ -2,8 +2,8 @@
 paths:
   - "rollup.config.mjs"
   - "scripts/**"
-  - "packages/*/package.json"
-  - "packages/*/tsconfig*.json"
+  - "packages/*/*/package.json"
+  - "packages/*/*/tsconfig*.json"
 ---
 
 # Build pipeline
@@ -16,13 +16,13 @@ Two build strategies coexist:
 
 1. **Rollup packages** — everything except the two below, so `client`, `react-client`,
    `react-native-client`, `react`, `react-query`, `utils`, `types`, `modeler`, `formatters`, `zod`,
-   `ui` and `cli`: `rollup --config ../../rollup.config.mjs`, always executed from the package's own
+   `ui` and `cli`: `rollup --config ../../../rollup.config.mjs`, always executed from the package's own
    cwd. The single root config derives everything from `process.cwd()`.
    Output: `build/cjs`, `build/esm` (both `preserveModules`, sourcemaps) and `build/types`.
    Two of them chain a copy step after rollup, for files rollup does not emit: `cli` its `.ejs`
    templates, `ui` its `.css`.
 2. **Plain-copy packages** (`tsconfig`, `eslint-config-proedis`):
-   `node ../../scripts/compile-plain.js` — wipes `build/`, copies every non-dotfile entry
+   `node ../../../scripts/compile-plain.js` — wipes `build/`, copies every non-dotfile entry
    except `build/`, `node_modules/`, `package.json` and `tsconfig.*`, then writes a
    generated `package.json`. Entries are copied one at a time on purpose: `fs.cpSync`
    rejects a destination inside the source directory before consulting any filter.
@@ -133,7 +133,7 @@ and it understands both metadata forms). Consequence: **anything only in `devDep
 bundled into the output.**
 
 A package must declare the `@types/*` of everything it imports, even when the type package happens
-to be hoisted at the root. `packages/cli` used to import `semver` while relying on `@types/semver`
+to be hoisted at the root. `packages/tooling/cli` used to import `semver` while relying on `@types/semver`
 arriving transitively through the root's `@typescript-eslint` 6; removing those devDependencies
 during the ESLint 9 migration broke the CLI build with `TS7016`. The hoist was never a declaration.
 (That import is gone — `semver` left with the package-manager layer — but the rule it taught holds

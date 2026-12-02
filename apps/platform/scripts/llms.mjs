@@ -72,7 +72,7 @@ function mdUrl(id) {
 }
 
 function readVersion(pkg) {
-  return JSON.parse(fs.readFileSync(path.join(REPO, 'packages', pkg, 'package.json'), 'utf8')).version;
+  return JSON.parse(fs.readFileSync(path.join(REPO, 'packages', 'ui', pkg, 'package.json'), 'utf8')).version;
 }
 
 /** The kind of a page, as the MCP server filters it */

@@ -1,6 +1,6 @@
 ---
 paths:
-  - "packages/cli/**"
+  - "packages/tooling/cli/**"
 ---
 
 # `@proedis/cli`
@@ -169,6 +169,6 @@ spinner as succeeded and then print the reason it had failed underneath, which r
 was applied; a project whose ESLint cannot run still does not fail the scaffold, since the files
 are written and correct, only unformatted.
 
-`packages/cli` has no `dev` script: it used to declare one running `ts-node`, which is not installed
+`packages/tooling/cli` has no `dev` script: it used to declare one running `ts-node`, which is not installed
 in the workspace, so it failed as written. Build the package and run `build/cjs/index.js`.
 

@@ -16,7 +16,7 @@ git status --short
 git diff --name-only master...HEAD
 ```
 
-Group the files by package (`packages/<name>`), by the site (`apps/platform`), and by what belongs to
+Group the files by package (`packages/<group>/<name>`), by the site (`apps/platform`), and by what belongs to
 the whole repository (`rollup.config.mjs`, `scripts/`, `eslint.config.mjs`, the root manifest,
 `lerna.json`, `.github/`).
 

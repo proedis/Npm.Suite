@@ -5,7 +5,7 @@ import proedis from 'eslint-config-proedis';
  * @proedis/ui
  * -------- */
 
-const UI = 'packages/ui/src';
+const UI = 'packages/ui/ui/src';
 
 const UI_DOCS = 'apps/platform/src';
 

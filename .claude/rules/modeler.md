@@ -1,6 +1,6 @@
 ---
 paths:
-  - "packages/modeler/**"
+  - "packages/core/modeler/**"
 ---
 
 # `@proedis/modeler`

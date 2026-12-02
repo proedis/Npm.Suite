@@ -1,6 +1,6 @@
 ---
 paths:
-  - "packages/eslint-config-proedis/**"
+  - "packages/tooling/eslint-config-proedis/**"
   - "eslint.config.mjs"
   - "scripts/sync-airbnb-rules.mjs"
 ---

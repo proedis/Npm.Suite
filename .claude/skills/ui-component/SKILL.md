@@ -1,19 +1,19 @@
 ---
 name: ui-component
-description: Write a new component of @proedis/ui, or a new part, variant or prop that changes its public surface. Covers the shape every component follows (own props, polymorphic signature, shared props, responsive classes, one element, data-* reporting, displayName and barrel), the things that fail quietly (safelist, tokens, arbitrary values), the type level test, and what a component needs outside its source (subpath, binding, README row, documentation page). Use it before writing the first line, whenever the work adds or reshapes a component under packages/ui/src.
+description: Write a new component of @proedis/ui, or a new part, variant or prop that changes its public surface. Covers the shape every component follows (own props, polymorphic signature, shared props, responsive classes, one element, data-* reporting, displayName and barrel), the things that fail quietly (safelist, tokens, arbitrary values), the type level test, and what a component needs outside its source (subpath, binding, README row, documentation page). Use it before writing the first line, whenever the work adds or reshapes a component under packages/ui/ui/src.
 ---
 
 # A new component of `@proedis/ui`
 
 Before the first line:
 
-- **Pick the section** with the table under *Structure* in `packages/ui/CLAUDE.md`: the order of the
+- **Pick the section** with the table under *Structure* in `packages/ui/ui/CLAUDE.md`: the order of the
   sections is the direction of every import, and a component in the wrong one fails `suite/ui-sections`.
 - **Read the section's rule**, `.claude/rules/ui/<section>.md` (`layout` covers `primitives` too). It
   holds the choices of that section that look improvable and are not, and a new component usually
   meets one of them.
 - **A component with behaviour** (from `actions` on, and `display/person`) also does everything listed
-  under "What every component with behaviour does" in `packages/ui/CLAUDE.md`: no user-facing string,
+  under "What every component with behaviour does" in `packages/ui/ui/CLAUDE.md`: no user-facing string,
   an icon-only control named by a tooltip, a native `<button>` only where a `Button` cannot be the
   element, a slot on every part, the ref and the spread on a trigger, the root and the control apart,
   a required name in the type, `Responsive<T>` only for layout props.
@@ -21,7 +21,7 @@ Before the first line:
   absent and reduced motion turns it off; dark is a set of token values, so no `dark:` and no raw
   colour in a component.
 
-The "invariants above" this recipe refers to are the ones in `packages/ui/CLAUDE.md`.
+The "invariants above" this recipe refers to are the ones in `packages/ui/ui/CLAUDE.md`.
 
 The steps below are the shape of the static tier (layout, primitives, display), and every one of them is
 load-bearing. A component on Base UI follows *A component with behaviour* further down. In order:
@@ -40,7 +40,7 @@ load-bearing. A component on Base UI follows *A component with behaviour* furthe
    element it might not render: `DividerProps = StrictDividerProps & Omit<React.ComponentProps<'div'>,
    keyof StrictDividerProps | 'children'>`, the `Omit` of `children` when it owns them. Whatever the
    shape, the pair `Strict<Name>Props` and `<Name>Props` is always there: the build fails without it (see
-   the invariant in `packages/ui/CLAUDE.md` for every case). And a component for which the shared props are contradictory
+   the invariant in `packages/ui/ui/CLAUDE.md` for every case). And a component for which the shared props are contradictory
    skips `BaseProps`: so far only `VisuallyHidden`.
 
 2. **Sign it generic, and cast once at the destructure.**
@@ -122,7 +122,7 @@ Then the four things that are easy to forget and fail quietly:
   forgotten, only argued with — and the argument has to be that no token, no scale step and no new
   declared token can express the value.
 
-Verifying it means, in this order: `npx tsc -p tsconfig.json`, `npx eslint packages/ui`,
+Verifying it means, in this order: `npx tsc -p tsconfig.json`, `npx eslint packages/ui/ui`,
 `npx tsc -p tsconfig.types-check.json` for the type level assertions in `types.check.tsx`, the
 Tailwind compile check (every class the component writes producing CSS, the safelist with **zero**
 candidates), and at least one `renderToStaticMarkup` case per behaviour that is not obvious from the
@@ -182,7 +182,7 @@ A component is not finished when it compiles. Each of these is a place a consume
 each one fails in silence when it is missing:
 
 - **The subpath.** A component above the primitives is a folder with its `index.ts`, and its subpath is
-  an entry of `proedisMetadata.exports` in `packages/ui/package.json`. Rollup derives its inputs from
+  an entry of `proedisMetadata.exports` in `packages/ui/ui/package.json`. Rollup derives its inputs from
   that list, and the published `exports` and `typesVersions` too: a folder missing from it is never
   built.
 - **The binding of a control.** A control declares its binding in the same commit
@@ -190,7 +190,7 @@ each one fails in silence when it is missing:
   the empty value included). `@proedis/form` binds controls through it and imports none of them, so a
   control without a binding cannot sit in a `BoundField`.
 - **The README.** A component with behaviour gets the row of its subpath in the table under "The
-  components with behaviour" in `packages/ui/README.md`, with what the subpath exports; a static one
+  components with behaviour" in `packages/ui/ui/README.md`, with what the subpath exports; a static one
   its entry in the API section. Every example written there is run against the build before it is
   written down.
 - **The documentation page**, in the UI section of `apps/platform` (`.claude/rules/platform.md` loads

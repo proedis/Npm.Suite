@@ -103,8 +103,12 @@ function resolvePeerRange(declaration, pools) {
  * -------- */
 
 module.exports = function createPackageJson(packagePath, buildPath) {
-  /** Assume the package is located in default folder, build the root */
-  const rootPath = path.resolve(packagePath, '..', '..');
+  /**
+   * The repository root, from this file rather than from the package: packages sit in a folder per
+   * group (`packages/ui/form`), and a root derived from the package depth breaks the day that depth
+   * changes, reading the wrong manifest for license, author and repository.
+   */
+  const rootPath = path.resolve(__dirname, '..', '..');
   const relativePath = path.relative(rootPath, packagePath).replace(/^\.\//, '');
 
   /** Get and Parse the package.json file */

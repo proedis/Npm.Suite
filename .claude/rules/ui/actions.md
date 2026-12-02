@@ -1,13 +1,13 @@
 ---
 paths:
-  - "packages/ui/src/actions/**"
+  - "packages/ui/ui/src/actions/**"
   - "apps/platform/src/routes/ui/actions/**"
   - "apps/platform/src/examples/actions/**"
 ---
 
 # `@proedis/ui`: actions
 
-Moved verbatim from `packages/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there.
+Moved verbatim from `packages/ui/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there.
 
 Choices in this section that look improvable and are not:
 

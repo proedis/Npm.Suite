@@ -1,8 +1,8 @@
 ---
 paths:
-  - "packages/client/**"
-  - "packages/react-client/**"
-  - "packages/react-native-client/**"
+  - "packages/core/client/**"
+  - "packages/react/react-client/**"
+  - "packages/react/react-native-client/**"
 ---
 
 # `@proedis/client`, `@proedis/react-client`, `@proedis/react-native-client`

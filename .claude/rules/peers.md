@@ -1,7 +1,8 @@
 ---
 paths:
-  - "packages/*/package.json"
-  - "packages/react*/src/**"
+  - "packages/*/*/package.json"
+  - "packages/react/react/*/src/**"
+  - "packages/ui/ui/*/src/**"
 ---
 
 # Peer dependencies and the React range

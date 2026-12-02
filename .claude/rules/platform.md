@@ -46,7 +46,7 @@ The app's "Captain Definition Path" is `./platform.captain-definition`. nginx li
 in this repository pushes or deploys.
 
 **It reads the package's source, not a build.** `@proedis/ui` and every `@proedis/ui/<subpath>` are
-aliased onto `packages/ui/src` in both `vite.config.ts` and `tsconfig.json` (the source manifest
+aliased onto `packages/ui/ui/src` in both `vite.config.ts` and `tsconfig.json` (the source manifest
 declares no subpath), and React is deduplicated, so the site always documents the branch it is on.
 
 Three Vite plugins under `plugins/` carry the site, and each exists so a page cannot drift from the

@@ -8,6 +8,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 packages (plus `eslint-config-proedis`). Nothing is deployed from here: the deliverable is a set of
 libraries consumed by Proedis applications. Versioning is **independent per package**.
 
+The packages sit in a folder per group, `packages/<group>/<name>` (Marco, 2026-12-02): one npm scope,
+`@proedis`, and the folders split the libraries from the interface, the way Mantine does.
+
+| Folder | Packages |
+| --- | --- |
+| `packages/core` | `types`, `utils`, `client`, `modeler`, `formatters`, `zod` |
+| `packages/react` | `react`, `react-client`, `react-query`, `react-native-client` |
+| `packages/ui` | `ui`, `form` |
+| `packages/tooling` | `tsconfig`, `eslint-config-proedis`, `cli`, `mcp` |
+
+A group is a folder and nothing else: no manifest, no build, no name on npm. ⚠️ A path that climbs to
+the root from a package counts three levels (`../../../rollup.config.mjs`); the build scripts find the
+root from their own location instead, so the depth lives in the manifests alone.
+
 One workspace is not a package: `apps/platform`, Proedis Internal Platform, the internal site whose
 first section is the documentation of `@proedis/ui`; private, never published to npm, deployed on
 CapRover. See `.claude/rules/platform.md`.
@@ -51,7 +65,7 @@ Linting runs on **ESLint 9 with a flat config**: the root `eslint.config.mjs` co
 from ESLint 9 (which is why `release:lint` is a bare `eslint .`).
 
 Root `tsconfig.dev.json` extends the **base** preset (no `jsx`), so it cannot typecheck
-`packages/react*`. It is an IDE convenience only — always typecheck per package.
+the React packages (`packages/react/react/*`, `packages/ui/ui/*`). It is an IDE convenience only — always typecheck per package.
 
 ### Yarn 4 specifics
 
@@ -102,15 +116,15 @@ its `paths`. The text is the one that used to sit here, moved, not rewritten.
 | `build-pipeline.md` | `rollup.config.mjs`, `scripts/**`, a package manifest or tsconfig |
 | `peers.md` | a package manifest, the source of a React package |
 | `release.md` | `lerna.json`, `.github/**`, the root manifest, `verify-artifacts.mjs` |
-| `tsconfig.md` | `packages/tsconfig/**`, any tsconfig |
-| `eslint-config.md` | `packages/eslint-config-proedis/**`, `eslint.config.mjs` |
+| `tsconfig.md` | `packages/tooling/tsconfig/**`, any tsconfig |
+| `eslint-config.md` | `packages/tooling/eslint-config-proedis/**`, `eslint.config.mjs` |
 | `client.md` | `client`, `react-client`, `react-native-client` |
 | `modeler.md`, `react-hooks.md`, `cli.md` | their package |
 | `platform.md` | `apps/platform/**`, the captain definitions |
 | `plugin.md` | `plugins/**`, `.claude-plugin/**` |
 | `ui/<section>.md` | one section of `@proedis/ui`, with its documentation pages and examples |
 
-**`packages/<name>/CLAUDE.md`**: the inside of a package and what must not change in it, for `ui`,
+**`packages/<group>/<name>/CLAUDE.md`**: the inside of a package and what must not change in it, for `ui`,
 `form`, `zod`, `react-query` and `mcp`. Claude Code loads one when it touches a file of that package.
 
 **`.claude/skills/`**: procedures, invoked when the task matches.

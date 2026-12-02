@@ -1,6 +1,6 @@
 ---
 paths:
-  - "packages/react/**"
+  - "packages/react/react/**"
 ---
 
 # `@proedis/react`

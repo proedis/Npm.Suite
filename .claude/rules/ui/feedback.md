@@ -1,13 +1,13 @@
 ---
 paths:
-  - "packages/ui/src/feedback/**"
+  - "packages/ui/ui/src/feedback/**"
   - "apps/platform/src/routes/ui/feedback/**"
   - "apps/platform/src/examples/feedback/**"
 ---
 
 # `@proedis/ui`: feedback
 
-Moved verbatim from `packages/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there.
+Moved verbatim from `packages/ui/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there.
 
 Choices in this section that look improvable and are not:
 

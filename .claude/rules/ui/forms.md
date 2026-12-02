@@ -1,6 +1,6 @@
 ---
 paths:
-  - "packages/ui/src/forms/**"
+  - "packages/ui/ui/src/forms/**"
   - "apps/platform/src/routes/ui/forms/**"
   - "apps/platform/src/examples/forms/**"
   - "apps/platform/src/routes/ui/form-binding/**"
@@ -8,7 +8,7 @@ paths:
 
 # `@proedis/ui`: forms
 
-Moved verbatim from `packages/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there.
+Moved verbatim from `packages/ui/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there.
 
 Three things taken from the `form-control` of PinTips, shaped to this package (the rest of it was
 weighed and left out: shortcut props, a `role="alert"` error, a state icon on the border):
