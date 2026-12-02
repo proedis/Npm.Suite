@@ -85,9 +85,10 @@ function componentRows(): React.ReactNode[][] {
   }
 
   return PAGES
-    .filter((page) => /^\/(layout|primitives|actions|display|feedback|forms|overlays|data)\//.test(page.to))
+    .filter((page) => /^\/ui\/(layout|primitives|actions|display|feedback|forms|overlays|data)\//.test(page.to))
     .map((page) => {
-      const variables = byPage.get(page.to.slice(1)) ?? [];
+      /** The theme files its pages by route inside the section, `forms/select` for `/ui/forms/select` */
+      const variables = byPage.get(page.to.slice('/ui/'.length)) ?? [];
       const named = variables.filter((variable) => variable.group !== 'Colour' && variable.group !== 'Spacing');
       const colours = variables.filter((variable) => variable.group === 'Colour').length;
       const spacing = variables.some((variable) => variable.group === 'Spacing');

@@ -38,7 +38,8 @@ import { Dialog } from '@proedis/ui/overlays/dialog';
 | **feedback** | `@proedis/ui/feedback/<name>` | what the interface says back: `Alert` · `EmptyState` · notifications |
 | **forms** | `@proedis/ui/forms/<name>` | `Form`, `Field` and every control |
 | **overlays** | `@proedis/ui/overlays/<name>` | `Dialog` · `Drawer` · `AlertDialog` · `Popover` |
-| **data** | `@proedis/ui/data/<name>` | `Table` · `FiltersBar` · `ModalSelector` · `Detail` |
+| **data** | `@proedis/ui/data/<name>` | `Detail`, the read-only content of a record |
+| **kit** | `@proedis/ui/kit` | the building blocks of the packages built on this one, named one by one |
 | **hooks** | `@proedis/ui/hooks` | `useBreakpoint`, `useIsMobile`, client-only; the generic ones (`useMediaQuery`, `useDelayedBusy`, `useOverflowItems`…) are in `@proedis/react` |
 | **tokens** | `@proedis/ui` (CSS) | the full vocabulary, or the five tokens of the layout through `ui.css` |
 
@@ -88,8 +89,6 @@ One or the other, never both: the full sheet imports the narrow one itself. See
 | `react` | `>=19.0.0 <20.0.0` |
 | `tailwindcss` | `^4.1.5` |
 | `@base-ui/react` | `^1.7.0`, **optional**: for `display/person` and every subpath of actions, feedback, forms, overlays and data |
-| `dayjs` | `^1.11.0`, **optional**: only for `forms/date-picker`, `forms/range-date-picker`, `data/filters-bar` and `data/modal-selector`, with the locale loaded by the application |
-| `@tanstack/react-table` | `^9.3.1`, **optional**: only for `data/table` |
 
 ⚠️ The stylesheet uses Tailwind directives. Loaded as a plain `<link>` it does nothing — it has to be
 imported where Tailwind compiles.
@@ -805,15 +804,8 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | `forms/range-slider` | `RangeSlider`, the two ends of a range, in the same two looks |
 | `forms/multi-select` | `MultiSelect`, and the `SelectOption` type its options take |
 | `forms/combobox` | `Combobox`, one record or several (`multiple`) among results from the server |
-| `forms/date-picker` | `DatePicker`, a date typed or picked; needs `dayjs` |
-| `forms/date-time-picker` | `DateTimePicker`, an instant as the UTC ISO string of an API, a DatePicker and a TimeInput side by side in local time, `defaultTime` |
-| `forms/date-time-range-picker` | `DateTimeRangePicker`, two instants `{ from, to }` across days, `order` reported on leaving |
-| `forms/range-date-picker` | `RangeDatePicker`, a period in one field; needs `dayjs` |
 | `forms/color-picker` | `ColorPicker`, one colour among the product's, from a grid of swatches; the `ColorOption` type |
 | `forms/icon-picker` | `IconPicker`, one icon by name, drawn by the application's `renderIcon`; the `IconOption` type |
-| `forms/duration-input` | `DurationInput`, a duration in hours, minutes and seconds, as seconds; `durationFromTimeSpan`, `durationToTimeSpan` |
-| `forms/time-input` | `TimeInput`, a time of day as `"08:30"`, typed in two segments or picked from a list; `timeFromTimeSpan`, `timeToTimeSpan` |
-| `forms/time-range-picker` | `TimeRangePicker`, a period of a day as `{ from, to }` in one field, the same two functions |
 | `forms/checkbox` | `Checkbox`, `CheckboxGroup` (with a computed parent box) |
 | `forms/checkbox-grid` | `CheckboxGrid`: boxes in sections that open and close, a row of parent boxes in each open group, a box per item on request |
 | `forms/radio` | `RadioGroup`, `Radio` (classic or `variant="card"`) |
@@ -823,10 +815,10 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | `overlays/drawer` | `Drawer` (`.Submit`, `.Cancel`, `.Section`) |
 | `overlays/alert-dialog` | `AlertDialog`, in three grades |
 | `overlays/popover` | `Popover` (`.Submit`) |
-| `data/table` | `Table`, `TableFormatsProvider`, `useTableFormats`, `sortingToFields`; needs `@tanstack/react-table` |
-| `data/filters-bar` | `FiltersBar`: search, a button per filter, "More filters", "Clear filters", and the `DateRange` of its date filters; needs `dayjs` |
-| `data/modal-selector` | `ModalSelector`, `ModalSelectorField`: one record or several from a list, in a Dialog; needs `dayjs` |
 | `data/detail` | `Detail` (`.Section`, `.Grid`, `.Item`), `DETAIL_SPAN`: the read-only content of a record |
+
+The date and time controls are in [`@proedis/dates`](../dates), the table, the filters bar and the modal
+selector in [`@proedis/data-views`](../data-views): packages of their own since 3.0, built on this one.
 
 ```tsx
 <TooltipProvider>                                   {/* once, above everything */}
@@ -907,8 +899,8 @@ What is worth knowing before using them:
   a section, `orientation={{ base: 'vertical', md: 'horizontal' }}` puts the label beside the control.
   The package writes no text: `optional={t('…')}` is the word in the language of the page.
 - **A control of your own wears `FieldShell`**, the frame every bordered control of the package is:
-  TextInput, NumberInput, Select, MultiSelect, Combobox, DatePicker and the field of ModalSelector each
-  render it around their own content. The border, the surface, the three heights, the states and the
+  TextInput, NumberInput, Select, MultiSelect and Combobox here, the controls of `@proedis/dates` and the
+  field of the selector of `@proedis/data-views`, each render it around their own content. The border, the surface, the three heights, the states and the
   focus, with `leading` and `trailing`. The children sit in the row as they are: the control fills it
   with `flex-1` and marks its focusable element `data-field-control`, so the frame lights when that
   element has the focus, a press on the frame gives it the focus, and the error summary of a `Form`
@@ -927,7 +919,7 @@ What is worth knowing before using them:
   `span` lets the section decide below 32rem of its own width (the short fields half a row, the others
   a whole one); a map is the caller's decision at every width of the window, and the section no longer
   steps in. `hideBelow` / `hideFrom` work on the controls, `Button`, `Alert`, `EmptyState`, `Tabs`,
-  `SegmentedControl`, `Toggle`, `Switch`, `Avatar`, `AvatarGroup`, `Person`, `FiltersBar` and `Table`.
+  `SegmentedControl`, `Toggle`, `Switch`, `Avatar`, `AvatarGroup` and `Person`.
 
   ```tsx
   <Field span={{ base: 6, md: 3, xl: 2 }}>…</Field>
@@ -945,11 +937,7 @@ What is worth knowing before using them:
 - **The lists keep the user's data.** A letter on a closed Select opens it and never changes the
   value; leaving a Combobox without choosing gives the value back, and Esc never empties it.
 - **What is typed is checked as typed.** NumberInput refuses what would not make a number in the
-  language (in Italian a typed `1.5` is not 15) and takes a paste whole or not at all; DatePicker
-  writes its separators itself and reports a half or impossible date on leaving, through
-  `onValidityChange`, for the caller to word. A period is one field, `09/11/2026 – 22/11/2026`,
-  typed in a row: the end starts with the first digit after the year. A click in the text opens
-  the calendar and leaves the focus there to type; Alt ↓ moves into the grid.
+  language (in Italian a typed `1.5` is not 15) and takes a paste whole or not at all.
 - **Nothing is uploaded.** FileUpload checks the files and gives back the reasons as codes; the
   caller sends the ready ones when the form is confirmed.
 - **Disabled stays reachable.** A disabled Toggle, segment, tab or menu item keeps its place in the
@@ -965,25 +953,14 @@ What is worth knowing before using them:
 - **The notifications are an object you create once**: `createNotifications()` gives the `notify`
   (the confirmation) and `jobs` (the long work and the errors with no place) your modules call;
   `NotificationsProvider` draws them and `JobsButton` keeps the history.
-- **The table owns no data and no address.** `Table` runs on TanStack Table 9: a real `<table>`, a
-  grid with one Tab stop, sorting on two columns at most (Shift adds the second), pages, the columns
-  a user hides, a selection kept outside the engine (by ids, or every row of a filter but a few), the
-  ⋯ of a row with two frequent actions in view, the right click. Each slice of its state is
-  controlled or internal, and one `onStateChange(state, change)` tells the page what changed, to
-  write to its address or to ask the server. `sortingToFields` turns the order into the server's
-  fields; the hook that loads the rows adds the id at the end, so a row never shows on two pages.
-- **The values of a column read through one provider.** A column declares its kind (`code`,
-  `reference`, `person`, `text`, `enum`, `status`, `date`, `datetime`, `number`, `boolean`, and
-  `custom` as the way out), and `TableFormatsProvider`, mounted once with the application's
-  formatters, says how dates, numbers and enum labels read. The package knows no formatter.
 - **A detail lines up with its form.** `Detail.Grid` has the six columns of `Form.Section`, and a
   `Detail.Item` takes the columns of the field of its `type` (`DETAIL_SPAN`, built on `FIELD_SPAN`):
   in edit the fields take the place of the values in the same columns. The rows grow, since a
   control is taller than a line of text. `span` and `breakBefore` follow
   the contract of the `Field` ones, a value per breakpoint included, so an override holds in both
   modes; a map without `base` starts from the type's columns. A value that is not there reads
-  `-` (or `labels.emptyMark`) with `labels.empty` as its name; the cells of `Table` and
-  `ModalSelector` do the same with `labels.noValue` and `labels.noValueMark`; `copyable` adds a button that copies the text of the value and
+  `-` (or `labels.emptyMark`) with `labels.empty` as its name; the cells of the Table and the
+  selector of `@proedis/data-views` do the same with `labels.noValue` and `labels.noValueMark`; `copyable` adds a button that copies the text of the value and
   announces it. A section that arrives from a call of its own takes `loading`, or `error` and
   `onRetry`, and the rest of the detail stays.
 - **A section that closes is a heading with a button.** `Accordion` takes its `Accordion.Item`s, closed
@@ -995,12 +972,6 @@ What is worth knowing before using them:
   (`--accordion-radius`, `--accordion-gap` and four surfaces). The body opens on its height, at once
   with reduced motion. `keepMounted` keeps a body of fields mounted while closed; `inset` runs the
   headers edge to edge of a card. A single section is an Accordion with one item.
-- **A time of day is not a duration.** `TimeInput` and `TimeRangePicker` share one field: two segments
-  per time, spinbuttons as in `DurationInput`, but stopping at 23:59 with nothing carrying into the hours;
-  the minutes step by `step` (15) on the arrows, and the clock opens the times every `step` minutes inside
-  `min` and `max`. The value is `"08:30"`, or `{ from, to }`: a period stays in one day, an end not after
-  its start is reported as `order` on leaving, never swapped. `timeFromTimeSpan` and `timeToTimeSpan`
-  read and write the `"08:30:00"` of a .NET API.
 - **A colour or an icon is one choice from a grid.** `ColorPicker` and `IconPicker` are one field, a
   button in the frame of a Select that opens a grid of swatches, `columns` a row, under a search by name,
   with the name of the swatch under the pointer at its foot. The value is the `value` of an option, a
@@ -1024,15 +995,6 @@ What is worth knowing before using them:
   range by default, `format` for a unit or a currency) and `valueText` adds words around them; a change of
   value slides, `null` runs a segment across a ProgressBar, heard through `indeterminateLabel`. A bar is
   named by `label` or `aria-label`, by the type.
-- **The filters hold no value either.** `FiltersBar` takes each filter's value and change from the
-  page: a list (one value or several), a list searched on the server (the panel of the Combobox),
-  a period from the calendar alone. The buttons never shrink: the ones that do not fit go into "More
-  filters", counted again when the width changes or a list closes, never with a list open.
-- **A choice from a list of records is a dialog.** `ModalSelector` is a Dialog `lg` with the search,
-  the filters and a count line on top and a compact table under it, built from the Table's own
-  pieces; the focus stays in the search and the arrows move the rows. With several values the choices
-  survive a new search, and closing with choices not confirmed asks first. `ModalSelectorField` is
-  the field that opens it, with the shape of the Combobox.
 
 ## 🎛️ Customizing a component
 
@@ -1298,6 +1260,18 @@ agree: there it was being used as a fill by the one component that read it, whic
 name means. Here it is the border colour of a form control, read by a form layer that lives in
 another package. A recessed surface is `--muted`.
 
+## 🔀 Migrating to 3.0
+
+The date and time controls and the views of data left this package, each for a package of its own built
+on it; nothing else of their API changed. The rest of 3.0 is in the rows below.
+
+| 2.x | 3.0 |
+| --- | --- |
+| `@proedis/ui/forms/date-picker`, `range-date-picker`, `date-time-picker`, `date-time-range-picker`, `time-input`, `time-range-picker`, `duration-input` | the same name under `@proedis/dates/<name>`: install `@proedis/dates` and `@import '@proedis/dates'` after this stylesheet |
+| `@proedis/ui/data/table`, `filters-bar`, `modal-selector` | the same name under `@proedis/data-views/<name>`: install `@proedis/data-views` and `@import '@proedis/data-views'` after ui and dates |
+| `dayjs`, `@tanstack/react-table` as optional peers of this package | not peers of this package any more: the two packages above ask for them |
+| the building blocks of the components, private to this package | `@proedis/ui/kit` exports the ones the two packages above are made of, public API one name at a time |
+
 ## 🔀 Migrating to 2.0
 
 | 1.x | 2.0 |
@@ -1346,8 +1320,6 @@ another package. A recessed surface is `--muted`.
 | TypeScript | `>=5.2.0`, the suite floor — the emitted declarations are compiled against it |
 | Runtime | ES2022. The package root is server-renderable; `/hooks`, `/display/person` and every subpath of actions, feedback, forms, overlays and data are client-only |
 | Base UI | `^1.7.0`, optional, for those same client-only subpaths |
-| dayjs | `^1.11.0`, optional, for `/forms/date-picker`, `/data/filters-bar`, `/data/modal-selector` |
-| TanStack Table | `^9.3.1`, optional, for `/data/table` only |
 
 ## 📄 License
 

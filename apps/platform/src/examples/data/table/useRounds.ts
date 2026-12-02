@@ -1,8 +1,8 @@
 import * as React from 'react';
 
-import { sortingToFields } from '@proedis/ui/data/table';
+import { sortingToFields } from '@proedis/data-views/table';
 
-import type { TableStatus, TableViewState } from '@proedis/ui/data/table';
+import type { TableStatus, TableViewState } from '@proedis/data-views/table';
 import { fetchRounds } from '../fixtures';
 
 import { roundColumns } from './rounds';

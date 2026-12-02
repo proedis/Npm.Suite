@@ -1,9 +1,9 @@
 import * as React from 'react';
 
-import { Table } from '@proedis/ui/data/table';
+import { Table } from '@proedis/data-views/table';
 import { Stack } from '@proedis/ui/layout';
 
-import type { TableStateChange, TableViewState } from '@proedis/ui/data/table';
+import type { TableStateChange, TableViewState } from '@proedis/data-views/table';
 import { ROUNDS_SORTING } from '../fixtures';
 
 import { roundColumns, roundLabels } from './rounds';

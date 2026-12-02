@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import { Field } from '@proedis/ui/forms/field';
-import { TimeInput } from '@proedis/ui/forms/time-input';
+import { TimeInput } from '@proedis/dates/time-input';
 
 import labels from './labels';
 

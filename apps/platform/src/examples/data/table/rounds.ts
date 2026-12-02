@@ -1,4 +1,4 @@
-import type { TableColumn, TableStatusTone } from '@proedis/ui/data/table';
+import type { TableColumn, TableStatusTone } from '@proedis/data-views/table';
 import { tableLabels } from '../labels';
 
 import type { Round, RoundStatus } from '../fixtures';

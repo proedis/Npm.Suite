@@ -45,8 +45,8 @@ function DurationInputPage(): React.ReactNode {
           </React.Fragment>
         )}
         imports={tsx`
-          import { DurationInput, durationFromTimeSpan, durationToTimeSpan } from '@proedis/ui/forms/duration-input';
-          import type { DurationInputLabels, DurationPrecision } from '@proedis/ui/forms/duration-input';
+          import { DurationInput, durationFromTimeSpan, durationToTimeSpan } from '@proedis/dates/duration-input';
+          import type { DurationInputLabels, DurationPrecision } from '@proedis/dates/duration-input';
         `}
       />
 

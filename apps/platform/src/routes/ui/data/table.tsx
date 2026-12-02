@@ -59,9 +59,9 @@ function TablePage(): React.ReactNode {
           </React.Fragment>
         )}
         imports={tsx`
-          import { sortingToFields, Table, TableFormatsProvider, useTableFormats } from '@proedis/ui/data/table';
+          import { sortingToFields, Table, TableFormatsProvider, useTableFormats } from '@proedis/data-views/table';
 
-          import type { TableColumn, TableLabels, TableSelection, TableViewState } from '@proedis/ui/data/table';
+          import type { TableColumn, TableLabels, TableSelection, TableViewState } from '@proedis/data-views/table';
         `}
       />
 

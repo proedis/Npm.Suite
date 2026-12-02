@@ -1,10 +1,10 @@
 import * as React from 'react';
 
-import { FiltersBar } from '@proedis/ui/data/filters-bar';
-import { Table } from '@proedis/ui/data/table';
+import { FiltersBar } from '@proedis/data-views/filters-bar';
+import { Table } from '@proedis/data-views/table';
 
-import type { DateRange, FilterOption } from '@proedis/ui/data/filters-bar';
-import type { TableViewState } from '@proedis/ui/data/table';
+import type { DateRange, FilterOption } from '@proedis/data-views/filters-bar';
+import type { TableViewState } from '@proedis/data-views/table';
 import { DISTRICTS, PEOPLE, ROUNDS_SORTING } from '../fixtures';
 import { filtersBarLabels } from '../labels';
 

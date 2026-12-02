@@ -1,4 +1,4 @@
-import type { DatePickerLabels } from '@proedis/ui/forms/date-picker';
+import type { DatePickerLabels } from '@proedis/dates/date-picker';
 
 
 /** The texts of a DatePicker in British English: the format follows the order of the language */

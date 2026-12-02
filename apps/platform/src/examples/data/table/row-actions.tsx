@@ -2,10 +2,10 @@ import * as React from 'react';
 
 import { Copy, Eye, MapPinned, Pencil, Trash2 } from 'lucide-react';
 
-import { Table } from '@proedis/ui/data/table';
+import { Table } from '@proedis/data-views/table';
 import { Stack } from '@proedis/ui/layout';
 
-import type { TableRowActions } from '@proedis/ui/data/table';
+import type { TableRowActions } from '@proedis/data-views/table';
 import { ROUNDS } from '../fixtures';
 
 import { roundColumns, roundLabels } from './rounds';

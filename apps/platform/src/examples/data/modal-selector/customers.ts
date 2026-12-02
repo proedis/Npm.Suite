@@ -1,4 +1,4 @@
-import type { ModalSelectorColumn, ModalSelectorRowLabel } from '@proedis/ui/data/modal-selector';
+import type { ModalSelectorColumn, ModalSelectorRowLabel } from '@proedis/data-views/modal-selector';
 import { modalSelectorLabels } from '../labels';
 
 import type { Customer } from '../fixtures';

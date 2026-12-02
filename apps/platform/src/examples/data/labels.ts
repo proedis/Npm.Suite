@@ -1,7 +1,7 @@
 import type { DetailLabels } from '@proedis/ui/data/detail';
-import type { FiltersBarLabels } from '@proedis/ui/data/filters-bar';
-import type { ModalSelectorLabels } from '@proedis/ui/data/modal-selector';
-import type { TableFormats, TableLabels } from '@proedis/ui/data/table';
+import type { FiltersBarLabels } from '@proedis/data-views/filters-bar';
+import type { ModalSelectorLabels } from '@proedis/data-views/modal-selector';
+import type { TableFormats, TableLabels } from '@proedis/data-views/table';
 
 
 /*

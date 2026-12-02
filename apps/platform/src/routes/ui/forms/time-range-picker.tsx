@@ -44,8 +44,8 @@ function TimeRangePickerPage(): React.ReactNode {
           </React.Fragment>
         )}
         imports={tsx`
-          import { TimeRangePicker, timeFromTimeSpan, timeToTimeSpan } from '@proedis/ui/forms/time-range-picker';
-          import type { TimeRange, TimeRangePickerLabels, TimeValidity } from '@proedis/ui/forms/time-range-picker';
+          import { TimeRangePicker, timeFromTimeSpan, timeToTimeSpan } from '@proedis/dates/time-range-picker';
+          import type { TimeRange, TimeRangePickerLabels, TimeValidity } from '@proedis/dates/time-range-picker';
         `}
       />
 

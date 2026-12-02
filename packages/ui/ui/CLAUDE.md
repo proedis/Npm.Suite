@@ -33,6 +33,12 @@ subpath or a family of them, ordered by what they may depend on (see *Structure*
 - **`actions`**, **`feedback`**, **`forms`**, **`overlays`**, **`data`**: the components with behaviour,
   on Base UI, one subpath each.
 - **`hooks`**: client-only, `'use client'`.
+- **`kit`**: the building blocks for the packages built on this one (see the invariant on the kit).
+
+Since 3.0 (Marco, 2026-12-02) two families live in packages of their own, built on this one through the
+kit: the date and time controls in **`@proedis/dates`**, the table, the filters bar and the modal
+selector in **`@proedis/data-views`** (`packages/ui/dates`, `packages/ui/data-views`). `dayjs` and
+`@tanstack/react-table` left the peers of this package with them.
 
 ⚠️ What is still outside, and this is the line that has **not** moved: anything that carries a
 **brand**. A palette, a font choice, a shadow language, a component whose variants only make sense
@@ -81,8 +87,9 @@ src/
   feedback/          # one folder per subpath: alert, empty state, notifications
   forms/             # one folder per subpath: form, field and every control
   overlays/          # one folder per subpath: dialog, drawer, alert dialog, popover
-  data/              # one folder per subpath: table, filters, selector, detail
+  data/              # one folder per subpath: detail
   hooks/             # client-only: useBreakpoint and useIsMobile, on @proedis/react's useMediaQuery
+  kit/               # the building blocks other packages build on: named one by one, public API
 types.check.tsx      # the type level test, outside src so nothing publishes it
 ```
 
@@ -100,9 +107,8 @@ renders a `Tooltip`; the static display components import nothing from actions.
 | `@proedis/ui/<section>/<name>` | behaviour on Base UI, `'use client'`, **one subpath per component** | does it need a portal, a focus trap or a state machine? Which of actions, feedback, forms, overlays, data does it belong to? |
 | `@proedis/ui/hooks` | client-only, `'use client'` | does it touch `window`? |
 
-The subpaths above `primitives` have no barrel per section: each one brings only its own optional peers
-(`@base-ui/react`, dayjs for the date picker, the filters and the selector, `@tanstack/react-table` for
-the table), and a barrel would make every consumer install all of them. A component made of others
+The subpaths above `primitives` have no barrel per section: each one brings only its own optional peer
+(`@base-ui/react`), and a barrel would make every consumer install it. A component made of others
 imports them by relative path (`../../actions/button/IconButton`): with `preserveModules` a shared module
 is emitted once and both subpaths reuse it. A context two subpaths share lives in the one lower down
 (`forms/field/fieldContext.ts` is provided by `form`), so the dependency goes one way.
@@ -146,20 +152,19 @@ The private modules, shared by relative import and never exported by a barrel:
   arrows of a group of buttons, written by hand because Base UI's ToggleGroup skips an `aria-disabled`
   item), `actions/anchor` (closing a floating layer when its control leaves the view),
   `actions/menu/menuPanel` and `actions/menu/SharedMenu` (the panel of Menu, and one menu for many
-  triggers, used by the rows of Table).
+  triggers, used by the rows of the Table of `@proedis/data-views`).
 - `forms/text-control` (the frame and the states of every bordered text control), `forms/choice` (the
   row, the marks and the description of Checkbox, Radio and Switch), `forms/list-field` (what the fields
   that open a list share beyond its look: the messages and the `status` text of a list fed by a server,
-  the "Retry" item, the press on the frame), `forms/calendar` (the month grid and the date text rules,
-  used by DatePicker and by the date filter of FiltersBar).
+  the "Retry" item, the press on the frame).
 - `overlays/overlay-shell` (container, veil, header, body with scroll shades, footer, error box,
   waiting veil, jolt, nesting level, and `useFocusOffVeil`, which hands the focus on when a wait ends
   with the overlay open), `overlays/dialog/dialogParts` (the discard prompt that `dirty` opens and the
   Cancel that goes through the overlay's gate, shared by Dialog and Drawer; apart from `overlay-shell`
   because it renders an AlertDialog, which imports the shell).
-- `data/table/tableCells` and `data/table/tableParts` (the renderers of the column kinds, the classes
-  of rows, cells and header, the column widths, the placeholder rows of a first load, the scroll shades
-  and the one tooltip of the truncated cells, shared by Table and ModalSelector).
+
+Private stays private for this package's own components; what another package of the suite needs of
+them is re-exported, name by name, by the kit.
 
 A control marks the element that takes its field's focus with `data-field-control`: the frame lights
 from it, the error summary focuses it.
@@ -257,6 +262,25 @@ narrower stylesheet is the one you have to ask for.
   load-bearing.
 
 ## Invariants
+
+- **The kit is public API, name by name** (Marco, 2026-12-02). `@proedis/ui/kit` re-exports the
+  building blocks `@proedis/dates` and `@proedis/data-views` are made of and that no other subpath
+  exports: the glyphs, the empty mark, the control heights, the list panel, the roving keys, the shared
+  menu, the text of a control, the label of a field for a control with no native element, the anchor of
+  a menu. Each one is named in `kit/index.ts`, never `export *`: everything there is under semver, since
+  those packages take ui as a peer with a caret range, so a change to one name is a major of ui. A name
+  joins the kit with the component of another package that needs it, and only then; a module that
+  lends a name to the kit keeps the rest of its exports private. 30 names when it was created, found by
+  reading the imports of the code that moved out, each one checked by the compiler of the new packages.
+- **The packages built on the kit follow the rules of this one.** The `suite/ui-layout` block of the
+  root ESLint config covers their source (`UI_BUILT_ON`), `scripts/strict-props.mjs` runs in their
+  build, the React Compiler compiles them, and each publishes a stylesheet holding `@source "."`
+  alone, imported after this package's: their classes are generated only when Tailwind scans them.
+  The documentation site reads their source as it reads this one's: one props reader over the three
+  roots, so a moved component keeps the shared props in its table, and a theme reader that follows an
+  import from a package to the module declaring the imported name, never to the whole barrel.
+  Verified when they moved out: the theme, props, slots and sections of all 99 pages identical to the
+  data `@proedis/mcp` 0.3.0 had published from the code before the move.
 
 - **Every component and every part exports two props types, `Strict<Name>Props` and `<Name>Props`**
   (Marco, 2026-11-27: it must be respected, because the two together are what makes the package easy to

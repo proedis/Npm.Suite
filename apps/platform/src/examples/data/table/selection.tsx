@@ -2,10 +2,10 @@ import * as React from 'react';
 
 import { Archive, Printer, Trash2, UserRoundPen } from 'lucide-react';
 
-import { Table } from '@proedis/ui/data/table';
+import { Table } from '@proedis/data-views/table';
 import { Stack } from '@proedis/ui/layout';
 
-import type { TableSelection, TableSelectionAction } from '@proedis/ui/data/table';
+import type { TableSelection, TableSelectionAction } from '@proedis/data-views/table';
 import { ROUNDS, ROUNDS_SORTING } from '../fixtures';
 
 import { roundColumns, roundLabels } from './rounds';

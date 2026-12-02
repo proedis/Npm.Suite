@@ -58,6 +58,16 @@ const PLUMBING = /^(?:core\/(?:cn|responsive|base|polymorphic|link|control|index
  * Types Definition
  * -------- */
 
+/**
+ * A package built on @proedis/ui through its kit, documented among the pages of ui: its name, the
+ * root of its source, and the section of the site its pages sit in (`@proedis/dates` under `forms`).
+ */
+export interface BuiltOnSource {
+  readonly name: string;
+  readonly root: string;
+  readonly section: string;
+}
+
 interface SheetVariable {
   readonly light?: string;
   readonly dark?: string;
@@ -183,25 +193,103 @@ function stringsOf(file: string): string[] {
 }
 
 
-/** The relative imports of a source file, resolved to files of the package */
-function importsOf(file: string): string[] {
+function escape(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** A module path without extension, as an import writes it, to the file it names */
+function moduleFile(base: string): string | undefined {
+  return [ `${base}.ts`, `${base}.tsx`, path.join(base, 'index.ts'), path.join(base, 'index.tsx') ].find((name) => fs.existsSync(name));
+}
+
+/** Whether a module declares an export of that name itself, rather than passing one on */
+function declaresExport(text: string, name: string): boolean {
+  return new RegExp(`export\\s+(?:declare\\s+)?(?:async\\s+)?(?:function|const|let|class|interface|type|enum)\\s+${escape(name)}\\b`).test(text)
+    || new RegExp(`export\\s*\\{[^}]*\\b${escape(name)}\\b[^}]*\\}\\s*;`).test(text);
+}
+
+/**
+ * The module that declares a name a barrel exports, followed through `export *` and `export { … } from`.
+ * An import from a package goes through its barrel, and the barrel of a folder holds more than one
+ * component: following it whole would credit a date picker with every variable of the menu next to the
+ * button it renders. The module of the name alone is what the old relative import reached.
+ */
+function exportingModule(barrel: string, name: string, depth: number = 0): string | undefined {
+  const text = fs.readFileSync(barrel, 'utf8');
+
+  if (depth > 4) {
+    return undefined;
+  }
+
+  for (const match of text.matchAll(/export\s+(?:type\s+)?(\*|\{[^}]*\})\s+from\s+'(\.{1,2}\/[^']+)'/g)) {
+    const target = moduleFile(path.resolve(path.dirname(barrel), match[2]));
+
+    if (!target) {
+      continue;
+    }
+
+    if (match[1] !== '*') {
+      if (new RegExp(`\\b${escape(name)}\\b`).test(match[1])) {
+        return exportingModule(target, name, depth + 1) ?? target;
+      }
+
+      continue;
+    }
+
+    const targetText = fs.readFileSync(target, 'utf8');
+
+    if (declaresExport(targetText, name)) {
+      return target;
+    }
+
+    const deeper = /export\s+\*\s+from/.test(targetText) ? exportingModule(target, name, depth + 1) : undefined;
+
+    if (deeper) {
+      return deeper;
+    }
+  }
+
+  return declaresExport(text, name) ? barrel : undefined;
+}
+
+/**
+ * The modules a file imports in the packages the reader knows: relative imports as they are, and the
+ * values imported from a package (`@proedis/ui/actions/button`) resolved to the module declaring each.
+ * A type-only import is left out: a type paints nothing.
+ */
+function importsOf(file: string, packages: ReadonlyMap<string, string>): string[] {
   const text = fs.readFileSync(file, 'utf8');
   const found: string[] = [];
 
   for (const match of text.matchAll(/(?:from|import)\s+'(\.{1,2}\/[^']+)'/g)) {
-    const base = path.resolve(path.dirname(file), match[1]);
-    const candidate = [ `${base}.ts`, `${base}.tsx`, path.join(base, 'index.ts'), path.join(base, 'index.tsx') ].find((name) => fs.existsSync(name));
+    const candidate = moduleFile(path.resolve(path.dirname(file), match[1]));
 
     if (candidate) {
       found.push(candidate);
     }
   }
 
-  return found;
-}
+  for (const match of text.matchAll(/import\s+(type\s+)?\{([^}]*)\}\s+from\s+'(@proedis\/[\w-]+)(?:\/([\w/-]+))?'/g)) {
+    const root = packages.get(match[3]);
 
-function escape(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (match[1] || !root) {
+      continue;
+    }
+
+    const barrel = moduleFile(match[4] ? path.join(root, match[4]) : path.join(root, 'index'));
+    const names = match[2].split(',').map((part) => part.trim()).filter((part) => part && !part.startsWith('type '))
+      .map((part) => part.split(/\s+as\s+/)[0]);
+
+    for (const name of barrel ? names : []) {
+      const target = exportingModule(barrel as string, name);
+
+      if (target) {
+        found.push(target);
+      }
+    }
+  }
+
+  return found;
 }
 
 
@@ -223,12 +311,18 @@ class ThemeReader {
 
   private readonly _sourceRoot: string;
 
+  private readonly _builtOn: readonly BuiltOnSource[];
+
+  private readonly _packages: ReadonlyMap<string, string>;
+
 
   // ----
   // Constructor
   // ----
-  constructor(sourceRoot: string) {
+  constructor(sourceRoot: string, builtOn: readonly BuiltOnSource[]) {
     this._sourceRoot = sourceRoot;
+    this._builtOn = builtOn;
+    this._packages = new Map([ [ '@proedis/ui', sourceRoot ], ...builtOn.map((source) => [ source.name, source.root ] as const) ]);
   }
 
 
@@ -238,7 +332,7 @@ class ThemeReader {
 
   /** Whether a changed file can change an answer */
   public owns(file: string): boolean {
-    return file.startsWith(this._sourceRoot);
+    return [ this._sourceRoot, ...this._builtOn.map((source) => source.root) ].some((root) => file.startsWith(root));
   }
 
   public invalidate(): void {
@@ -251,7 +345,8 @@ class ThemeReader {
     const pascal = name.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join('');
     const candidates = [
       path.join(this._sourceRoot, section, `${pascal}.tsx`),
-      path.join(this._sourceRoot, section, name, 'index.ts')
+      path.join(this._sourceRoot, section, name, 'index.ts'),
+      ...this._builtOn.filter((source) => source.section === section).map((source) => path.join(source.root, name, 'index.ts'))
     ];
     const entry = candidates.find((candidate) => fs.existsSync(candidate));
 
@@ -278,6 +373,14 @@ class ThemeReader {
       for (const name of fs.readdirSync(path.join(this._sourceRoot, section))) {
         if (fs.existsSync(path.join(this._sourceRoot, section, name, 'index.ts'))) {
           routes.push(`${section}/${name}`);
+        }
+      }
+    }
+
+    for (const source of this._builtOn) {
+      for (const name of fs.readdirSync(source.root)) {
+        if (fs.existsSync(path.join(source.root, name, 'index.ts'))) {
+          routes.push(`${source.section}/${name}`);
         }
       }
     }
@@ -400,7 +503,7 @@ class ThemeReader {
 
       seen.add(file);
 
-      for (const next of importsOf(file)) {
+      for (const next of importsOf(file, this._packages)) {
         const relative = path.relative(this._sourceRoot, next).split(path.sep).join('/');
         const isOwn = next === entry || next.startsWith(`${ownRoot}${path.sep}`);
 
@@ -560,8 +663,8 @@ class ThemeReader {
  * it, for the Foundations page. Worked out from the source and the stylesheets of the package at build
  * time, like the props tables, and dropped when either changes.
  */
-export function uiTheme(sourceRoot: string): Plugin {
-  const reader = new ThemeReader(sourceRoot);
+export function uiTheme(sourceRoot: string, builtOn: readonly BuiltOnSource[] = []): Plugin {
+  const reader = new ThemeReader(sourceRoot, builtOn);
 
   return {
     name: 'platform:theme',

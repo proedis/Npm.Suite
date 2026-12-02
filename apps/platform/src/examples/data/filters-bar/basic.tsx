@@ -1,9 +1,9 @@
 import * as React from 'react';
 
-import { FiltersBar } from '@proedis/ui/data/filters-bar';
+import { FiltersBar } from '@proedis/data-views/filters-bar';
 import { Stack } from '@proedis/ui/layout';
 
-import type { DateRange } from '@proedis/ui/data/filters-bar';
+import type { DateRange } from '@proedis/data-views/filters-bar';
 import { filtersBarLabels } from '../labels';
 
 import { DISTRICT_OPTIONS, STATUS_OPTIONS } from './options';

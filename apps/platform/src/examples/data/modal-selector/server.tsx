@@ -3,10 +3,10 @@ import * as React from 'react';
 import { FileText } from 'lucide-react';
 
 import { Button } from '@proedis/ui/actions/button';
-import { ModalSelector } from '@proedis/ui/data/modal-selector';
+import { ModalSelector } from '@proedis/data-views/modal-selector';
 import { Stack } from '@proedis/ui/layout';
 
-import type { TableStatus } from '@proedis/ui/data/table';
+import type { TableStatus } from '@proedis/data-views/table';
 import { searchCustomers } from '../fixtures';
 
 import { customerColumns, customerLabel, customerSelectorLabels } from './customers';

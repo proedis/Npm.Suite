@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { DurationInput } from '@proedis/ui/forms/duration-input';
+import { DurationInput } from '@proedis/dates/duration-input';
 import { Field } from '@proedis/ui/forms/field';
 import { Stack } from '@proedis/ui/layout';
 

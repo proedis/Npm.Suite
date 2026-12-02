@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { TableFormatsProvider } from '@proedis/ui/data/table';
+import { TableFormatsProvider } from '@proedis/data-views/table';
 
 import { tableFormats } from './labels';
 

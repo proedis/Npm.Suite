@@ -57,9 +57,9 @@ function ModalSelectorPage(): React.ReactNode {
           </React.Fragment>
         )}
         imports={tsx`
-          import { ModalSelector, ModalSelectorField } from '@proedis/ui/data/modal-selector';
+          import { ModalSelector, ModalSelectorField } from '@proedis/data-views/modal-selector';
 
-          import type { ModalSelectorColumn, ModalSelectorLabels } from '@proedis/ui/data/modal-selector';
+          import type { ModalSelectorColumn, ModalSelectorLabels } from '@proedis/data-views/modal-selector';
         `}
       />
 

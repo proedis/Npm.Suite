@@ -2,10 +2,10 @@ import * as React from 'react';
 
 import { SegmentedControl } from '@proedis/ui/actions/segmented-control';
 import { cn } from '@proedis/ui/core';
-import { FiltersBar } from '@proedis/ui/data/filters-bar';
+import { FiltersBar } from '@proedis/data-views/filters-bar';
 import { Stack } from '@proedis/ui/layout';
 
-import type { DateRange } from '@proedis/ui/data/filters-bar';
+import type { DateRange } from '@proedis/data-views/filters-bar';
 import { filtersBarLabels } from '../labels';
 
 import { DISTRICT_OPTIONS, DRIVER_OPTIONS, MATERIAL_OPTIONS, SHIFT_OPTIONS, STATUS_OPTIONS } from './options';

@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import { BoundField, BoundForm, useSchemaForm } from '@proedis/form';
-import { DatePicker } from '@proedis/ui/forms/date-picker';
+import { DatePicker } from '@proedis/dates/date-picker';
 import { Form } from '@proedis/ui/forms/form';
 import { NumberInput } from '@proedis/ui/forms/number-input';
 import { Select } from '@proedis/ui/forms/select';

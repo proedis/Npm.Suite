@@ -1,0 +1,14 @@
+/*
+ * The stylesheet of @proedis/data-views: the classes its components write, for Tailwind to generate.
+ *
+ * It declares no token and no rule. Everything the controls paint with comes from the stylesheet of
+ * @proedis/ui, and, for the date filters, from the one of @proedis/dates: both come first.
+ *
+ *   @import '@proedis/ui';
+ *   @import '@proedis/dates';
+ *   @import '@proedis/data-views';
+ *
+ * `@source "."` resolves against this file, so it scans the code shipped next to it, in the source
+ * layout and in the built one alike: the same mechanism as `ui.css`.
+ */
+@source ".";

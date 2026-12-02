@@ -5,7 +5,7 @@ import { CalendarDays, Search, Truck } from 'lucide-react';
 import { Button, IconButton } from '@proedis/ui/actions/button';
 import { SegmentedControl } from '@proedis/ui/actions/segmented-control';
 import { Toggle } from '@proedis/ui/actions/toggle';
-import { DatePicker } from '@proedis/ui/forms/date-picker';
+import { DatePicker } from '@proedis/dates/date-picker';
 import { Select } from '@proedis/ui/forms/select';
 import { TextInput } from '@proedis/ui/forms/text-input';
 import { Stack } from '@proedis/ui/layout';

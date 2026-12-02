@@ -86,8 +86,10 @@ function OverviewPage(): React.ReactNode {
               <React.Fragment>
                 React 19 and Tailwind CSS 4.1.5 or later are required. <InlineCode>@base-ui/react</InlineCode> is an
                 optional peer: install it as soon as you use an interactive component, which is nearly always.
-                The date components want <InlineCode>dayjs</InlineCode>, the table{' '}
-                <InlineCode>@tanstack/react-table</InlineCode>, and each page says what it needs.
+                The date controls come from <InlineCode>@proedis/dates</InlineCode>, with{' '}
+                <InlineCode>dayjs</InlineCode>; the table, the filters bar and the modal selector from{' '}
+                <InlineCode>@proedis/data-views</InlineCode>, with <InlineCode>@tanstack/react-table</InlineCode>. Each
+                page says what it needs.
               </React.Fragment>
             )}
           >
@@ -113,6 +115,10 @@ function OverviewPage(): React.ReactNode {
               snippet={css`
                 @import 'tailwindcss';
                 @import '@proedis/ui';
+
+                /* only with the packages built on ui, after it */
+                @import '@proedis/dates';
+                @import '@proedis/data-views';
               `}
             />
           </SubSection>
@@ -171,8 +177,9 @@ function OverviewPage(): React.ReactNode {
               arrives as a prop, so the package has no language and no translation layer to fight.
             </p>
             <p>
-              <strong>Peers you only pay for when you use them.</strong> Base UI, dayjs and TanStack Table are
-              optional, and only the subpaths that need them import them.
+              <strong>Peers you only pay for when you use them.</strong> Base UI is optional, and only the
+              subpaths that need it import it; dayjs and TanStack Table belong to the packages of the dates and of
+              the views of data.
             </p>
           </Prose>
         </Section>

@@ -84,9 +84,15 @@ function kindOf(page) {
   return page.group === 'Hooks' ? 'hook' : 'component';
 }
 
-/** The package a page documents, from the subpath it imports */
+/** The package a page documents, from the subpath it imports: the scope and the name, `@proedis/ui` without one */
 function packageOf(page) {
-  return page.subpath?.startsWith('@proedis/form') ? '@proedis/form' : '@proedis/ui';
+  return page.subpath ? page.subpath.split('/').slice(0, 2).join('/') : '@proedis/ui';
+}
+
+/** The packages and versions the text documents, as one line: `@proedis/ui` 2.1.1, …, and `@proedis/form` 1.2.0 */
+function describeVersions(versions) {
+  const named = Object.entries(versions).map(([ name, version ]) => `\`${name}\` ${version}`);
+  return `${named.slice(0, -1).join(', ')} and ${named[named.length - 1]}`;
 }
 
 /** The words of a heading as an anchor */
@@ -289,7 +295,7 @@ function writeText(rendered, versions) {
     '',
     '> The interface layer a Proedis frontend starts from: layout primitives, the components that read a token contract, the components with behaviour on Base UI, and the form binding of `@proedis/form`.',
     '',
-    `This documents \`@proedis/ui\` ${versions['@proedis/ui']} and \`@proedis/form\` ${versions['@proedis/form']}. Each link is the page as Markdown; every page in one file: ${SITE}/llms-full.txt. The MCP server \`@proedis/mcp\` serves the same pages to a coding agent, with props and theme variables as data.`,
+    `This documents ${describeVersions(versions)}. Each link is the page as Markdown; every page in one file: ${SITE}/llms-full.txt. The MCP server \`@proedis/mcp\` serves the same pages to a coding agent, with props and theme variables as data.`,
     ...groups.flatMap((group) => [
       '',
       `## ${group}`,
@@ -306,7 +312,7 @@ function writeText(rendered, versions) {
   const full = [
     '# Proedis UI, the complete documentation',
     '',
-    `\`@proedis/ui\` ${versions['@proedis/ui']} and \`@proedis/form\` ${versions['@proedis/form']}. Every page of the documentation, in reading order, each one closed by a line of 80 hyphens. Every example is the source of the file the site runs, with its imports as an application writes them.`,
+    `${describeVersions(versions)}. Every page of the documentation, in reading order, each one closed by a line of 80 hyphens. Every example is the source of the file the site runs, with its imports as an application writes them.`,
     '',
     ...rendered.flatMap(({ page, markdown }) => [
       `<!-- ${page.group} / ${page.title}${page.subpath ? ` / ${page.subpath}` : ''} -->`,
@@ -389,7 +395,12 @@ async function main() {
     }
 
     const service = createTurndown();
-    const versions = { '@proedis/ui': readVersion('ui'), '@proedis/form': readVersion('form') };
+    const versions = {
+      '@proedis/ui'        : readVersion('ui'),
+      '@proedis/form'      : readVersion('form'),
+      '@proedis/dates'     : readVersion('dates'),
+      '@proedis/data-views': readVersion('data-views')
+    };
     const rendered = [];
 
     for (const page of pages) {

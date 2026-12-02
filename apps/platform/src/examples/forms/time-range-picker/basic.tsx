@@ -1,9 +1,9 @@
 import * as React from 'react';
 
 import { Field } from '@proedis/ui/forms/field';
-import { TimeRangePicker } from '@proedis/ui/forms/time-range-picker';
+import { TimeRangePicker } from '@proedis/dates/time-range-picker';
 
-import type { TimeRange, TimeValidity } from '@proedis/ui/forms/time-range-picker';
+import type { TimeRange, TimeValidity } from '@proedis/dates/time-range-picker';
 
 import labels from './labels';
 

@@ -4,11 +4,12 @@ paths:
   - "apps/platform/src/routes/ui/forms/**"
   - "apps/platform/src/examples/forms/**"
   - "apps/platform/src/routes/ui/form-binding/**"
+  - "packages/ui/dates/src/**"
 ---
 
-# `@proedis/ui`: forms
+# `@proedis/ui` and `@proedis/dates`: forms
 
-Moved verbatim from `packages/ui/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there.
+Moved verbatim from `packages/ui/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there. The date and time controls live in `@proedis/dates` since ui 3.0 (2026-12-02); what this file says of them holds there.
 
 Three things taken from the `form-control` of PinTips, shaped to this package (the rest of it was
 weighed and left out: shortcut props, a `role="alert"` error, a state icon on the border):

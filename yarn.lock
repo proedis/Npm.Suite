@@ -1873,6 +1873,36 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@proedis/data-views@npm:^0.1.0, @proedis/data-views@workspace:*, @proedis/data-views@workspace:packages/ui/data-views":
+  version: 0.0.0-use.local
+  resolution: "@proedis/data-views@workspace:packages/ui/data-views"
+  dependencies:
+    "@base-ui/react": "npm:1.7.0"
+    "@proedis/dates": "npm:^0.1.0"
+    "@proedis/react": "npm:^2.2.0"
+    "@proedis/tsconfig": "npm:^2.1.0"
+    "@proedis/ui": "npm:^2.1.1"
+    "@tanstack/react-table": "npm:9.3.1"
+    cpy-cli: "npm:5.0.0"
+    dayjs: "npm:1.11.12"
+    rollup: "npm:^4.62.4"
+  languageName: unknown
+  linkType: soft
+
+"@proedis/dates@npm:^0.1.0, @proedis/dates@workspace:*, @proedis/dates@workspace:packages/ui/dates":
+  version: 0.0.0-use.local
+  resolution: "@proedis/dates@workspace:packages/ui/dates"
+  dependencies:
+    "@base-ui/react": "npm:1.7.0"
+    "@proedis/react": "npm:^2.2.0"
+    "@proedis/tsconfig": "npm:^2.1.0"
+    "@proedis/ui": "npm:^2.1.1"
+    cpy-cli: "npm:5.0.0"
+    dayjs: "npm:1.11.12"
+    rollup: "npm:^4.62.4"
+  languageName: unknown
+  linkType: soft
+
 "@proedis/form@npm:^1.2.0, @proedis/form@workspace:*, @proedis/form@workspace:packages/ui/form":
   version: 0.0.0-use.local
   resolution: "@proedis/form@workspace:packages/ui/form"
@@ -1901,6 +1931,8 @@ __metadata:
   resolution: "@proedis/mcp@workspace:packages/tooling/mcp"
   dependencies:
     "@modelcontextprotocol/server": "npm:^2.4.0"
+    "@proedis/data-views": "npm:^0.1.0"
+    "@proedis/dates": "npm:^0.1.0"
     "@proedis/form": "npm:^1.2.0"
     "@proedis/tsconfig": "npm:^2.1.0"
     "@proedis/ui": "npm:^2.1.1"
@@ -1929,6 +1961,8 @@ __metadata:
   dependencies:
     "@base-ui/react": "npm:1.7.0"
     "@hookform/resolvers": "npm:7.0.5"
+    "@proedis/data-views": "workspace:*"
+    "@proedis/dates": "workspace:*"
     "@proedis/form": "workspace:*"
     "@proedis/react": "workspace:*"
     "@proedis/tsconfig": "workspace:*"
@@ -2061,11 +2095,9 @@ __metadata:
     "@base-ui/react": "npm:1.7.0"
     "@proedis/react": "npm:^2.2.0"
     "@proedis/tsconfig": "npm:^2.1.0"
-    "@tanstack/react-table": "npm:9.3.1"
     class-variance-authority: "npm:^0.7.1"
     clsx: "npm:^2.1.1"
     cpy-cli: "npm:5.0.0"
-    dayjs: "npm:^1.11.12"
     rollup: "npm:^4.62.4"
     tailwind-merge: "npm:^3.6.0"
   languageName: unknown
@@ -4645,7 +4677,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dayjs@npm:^1.11.12":
+"dayjs@npm:1.11.12, dayjs@npm:^1.11.12":
   version: 1.11.12
   resolution: "dayjs@npm:1.11.12"
   checksum: 10c0/9673d37f3f9ad8a91caaeae9b3fea9a0010c81c7f58599fb9d860bc3359b86632fbff8eb7dddc86c2acaab01c5e6860bc672952f17b58c9286140c52b077c8e4

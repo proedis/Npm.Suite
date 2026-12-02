@@ -1,4 +1,4 @@
-import type { TimeInputLabels } from '@proedis/ui/forms/time-input';
+import type { TimeInputLabels } from '@proedis/dates/time-input';
 
 
 /** Every text a TimeInput says of its own: the package writes none, the application passes them once */

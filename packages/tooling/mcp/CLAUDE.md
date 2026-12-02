@@ -2,7 +2,7 @@
 
 ## Why this package exists
 
-The documentation of `@proedis/ui` and `@proedis/form` for a coding agent, over MCP: the same pages as the site,
+The documentation of `@proedis/ui`, `@proedis/form`, `@proedis/dates` and `@proedis/data-views` for a coding agent, over MCP: the same pages as the site,
 with the props, the theme variables and the slots as data. Modelled on `@mantine/mcp-server` (five read only tools,
 lexical search, stdio), with one difference chosen on purpose (Marco, 2026-11-26): **the data ships inside the
 package and is checked against the version the project installs**, where Mantine fetches its data from the site and
@@ -38,8 +38,9 @@ src/
   is declared in `proedisMetadata.generated`. Keep both.
 - **`schemaVersion` couples this package to `llms.mjs`.** `types.ts` describes what the script writes; a change to the
   shape of `index.json` or `docs/<id>.json` bumps `SCHEMA_VERSION` in both, in the same commit.
-- **The lerna cascade is what keeps the data current.** `@proedis/ui` and `@proedis/form` are devDependencies only so
-  that a release of either pulls this package into the bump set and rebuilds its data (verified in `lerna ls --graph`,
+- **The lerna cascade is what keeps the data current.** `@proedis/ui`, `@proedis/form`, `@proedis/dates` and
+  `@proedis/data-views` (the last two since 2026-12-02) are devDependencies only so that a release of any of them
+  pulls this package into the bump set and rebuilds its data (verified in `lerna ls --graph`,
   which includes devDependencies). They are never imported: removing them stops the cascade in silence.
 - **stdout belongs to the protocol.** Every diagnostic goes to stderr; a `console.log` breaks the connection.
 - **The version check reads files, not the resolver.** It walks up from the working directory to

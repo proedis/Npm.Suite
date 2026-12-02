@@ -7,7 +7,11 @@
       "@/*": [ "./src/*" ],
       "@proedis/ui": [ "../../packages/ui/ui/src/index.ts" ],
       "@proedis/ui/*": [ "../../packages/ui/ui/src/*" ],
-      "@proedis/form": [ "../../packages/ui/form/src/index.ts" ]
+      "@proedis/form": [ "../../packages/ui/form/src/index.ts" ],
+      "@proedis/dates": [ "../../packages/ui/dates/src/index.ts" ],
+      "@proedis/dates/*": [ "../../packages/ui/dates/src/*" ],
+      "@proedis/data-views": [ "../../packages/ui/data-views/src/index.ts" ],
+      "@proedis/data-views/*": [ "../../packages/ui/data-views/src/*" ]
     }
   },
   "include": [

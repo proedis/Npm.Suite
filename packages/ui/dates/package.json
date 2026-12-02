@@ -1,0 +1,65 @@
+{
+  "name": "@proedis/dates",
+  "version": "0.1.0",
+  "description": "The date and time controls of the Proedis interface, on @proedis/ui: calendar, date and time pickers, ranges and durations",
+  "keywords": [
+    "proedis",
+    "react",
+    "dates",
+    "calendar",
+    "date-picker",
+    "time",
+    "dayjs"
+  ],
+  "license": "MIT",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "rollup --config ../../../rollup.config.mjs && cpy 'src/**/*.css' build/esm && cpy 'src/**/*.css' build/cjs && node ../../../scripts/strict-props.mjs"
+  },
+  "dependencies": {
+    "@proedis/react": "^2.2.0"
+  },
+  "devDependencies": {
+    "@base-ui/react": "1.7.0",
+    "@proedis/tsconfig": "^2.1.0",
+    "@proedis/ui": "^2.1.1",
+    "cpy-cli": "5.0.0",
+    "dayjs": "1.11.12",
+    "rollup": "^4.62.4"
+  },
+  "proedisMetadata": {
+    "reflectPeerDependencies": {
+      "@proedis/ui": {
+        "from": "self"
+      },
+      "@base-ui/react": {
+        "range": "^1.7.0"
+      },
+      "dayjs": {
+        "range": "^1.11.0"
+      },
+      "react": {
+        "from": "root",
+        "range": ">=19.0.0 <20.0.0"
+      },
+      "tailwindcss": {
+        "range": "^4.1.5"
+      }
+    },
+    "exports": [
+      "calendar",
+      "date-picker",
+      "date-time-picker",
+      "date-time-range-picker",
+      "range-date-picker",
+      "time-input",
+      "time-range-picker",
+      "duration-input"
+    ],
+    "styles": [
+      "dates.css"
+    ],
+    "reactCompiler": true,
+    "sideEffects": false
+  }
+}

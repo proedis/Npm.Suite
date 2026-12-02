@@ -2,7 +2,7 @@ import * as React from 'react';
 
 import { Button } from '@proedis/ui/actions/button';
 import { Surface } from '@proedis/ui/display/surface';
-import { DatePicker } from '@proedis/ui/forms/date-picker';
+import { DatePicker } from '@proedis/dates/date-picker';
 import { Field } from '@proedis/ui/forms/field';
 import { Stack } from '@proedis/ui/layout';
 

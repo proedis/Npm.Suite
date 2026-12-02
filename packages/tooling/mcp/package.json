@@ -22,6 +22,8 @@
     "zod": "^4.2.0"
   },
   "devDependencies": {
+    "@proedis/data-views": "^0.1.0",
+    "@proedis/dates": "^0.1.0",
     "@proedis/form": "^1.2.0",
     "@proedis/tsconfig": "^2.1.0",
     "@proedis/ui": "^2.1.1",

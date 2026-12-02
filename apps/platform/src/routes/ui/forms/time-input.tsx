@@ -43,8 +43,8 @@ function TimeInputPage(): React.ReactNode {
           </React.Fragment>
         )}
         imports={tsx`
-          import { TimeInput, timeFromTimeSpan, timeToTimeSpan } from '@proedis/ui/forms/time-input';
-          import type { TimeInputLabels, TimeValidity } from '@proedis/ui/forms/time-input';
+          import { TimeInput, timeFromTimeSpan, timeToTimeSpan } from '@proedis/dates/time-input';
+          import type { TimeInputLabels, TimeValidity } from '@proedis/dates/time-input';
         `}
       />
 

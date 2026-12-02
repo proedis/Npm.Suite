@@ -1,4 +1,4 @@
-import type { DateTimePickerLabels } from '@proedis/ui/forms/date-time-picker';
+import type { DateTimePickerLabels } from '@proedis/dates/date-time-picker';
 
 import dateLabels from '../date-picker/labels';
 import timeLabels from '../time-input/labels';

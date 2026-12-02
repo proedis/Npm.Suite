@@ -18,7 +18,8 @@ Published peer ranges are deliberately wider than the versions pinned here: `rea
 `tailwindcss` `^4.1.5`, `eslint` `>=9.0.0 <10.0.0`, `@react-native-async-storage/async-storage`
 `>=1.18.0 <4.0.0`, `typescript` `>=5.2.0`.
 
-`tailwindcss` is the one range set by measurement rather than widened: only `@proedis/ui` declares it,
+`tailwindcss` is the one range set by measurement rather than widened: `@proedis/ui` declares it (and
+`@proedis/dates` and `@proedis/data-views` with the same range, for the stylesheet each publishes),
 and its stylesheet was compiled with each candidate floor. 4.0 does not compile it (`@source inline`
 arrived in 4.1); 4.1.0 to 4.1.4 compile it but miss `h-lh`, the box that centres the error mark on
 the first line of its message; from 4.1.5 the classes generated are the same set as the latest 4.x.

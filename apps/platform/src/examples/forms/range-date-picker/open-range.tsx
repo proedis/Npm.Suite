@@ -1,10 +1,10 @@
 import * as React from 'react';
 
 import { Field } from '@proedis/ui/forms/field';
-import { RangeDatePicker } from '@proedis/ui/forms/range-date-picker';
+import { RangeDatePicker } from '@proedis/dates/range-date-picker';
 import { Stack } from '@proedis/ui/layout';
 
-import type { DateRange } from '@proedis/ui/forms/range-date-picker';
+import type { DateRange } from '@proedis/dates/range-date-picker';
 import labels from './labels';
 
 

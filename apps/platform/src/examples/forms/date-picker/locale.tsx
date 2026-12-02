@@ -2,10 +2,10 @@ import * as React from 'react';
 
 import 'dayjs/locale/it';
 
-import { DatePicker } from '@proedis/ui/forms/date-picker';
+import { DatePicker } from '@proedis/dates/date-picker';
 import { Field } from '@proedis/ui/forms/field';
 
-import type { DatePickerLabels } from '@proedis/ui/forms/date-picker';
+import type { DatePickerLabels } from '@proedis/dates/date-picker';
 
 
 /** The same field in Italian: the labels, the order of the parts and the first day of the week follow the language */

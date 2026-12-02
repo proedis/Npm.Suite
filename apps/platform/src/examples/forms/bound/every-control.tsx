@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { BoundField, BoundForm, useSchemaForm } from '@proedis/form';
 import { SegmentedControl } from '@proedis/ui/actions/segmented-control';
 import { Checkbox, CheckboxGroup } from '@proedis/ui/forms/checkbox';
-import { DatePicker } from '@proedis/ui/forms/date-picker';
+import { DatePicker } from '@proedis/dates/date-picker';
 import { Form } from '@proedis/ui/forms/form';
 import { MultiSelect } from '@proedis/ui/forms/multi-select';
 import { NumberInput } from '@proedis/ui/forms/number-input';

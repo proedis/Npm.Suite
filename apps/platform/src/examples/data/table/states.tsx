@@ -3,10 +3,10 @@ import * as React from 'react';
 import { Route } from 'lucide-react';
 
 import { SegmentedControl } from '@proedis/ui/actions/segmented-control';
-import { Table } from '@proedis/ui/data/table';
+import { Table } from '@proedis/data-views/table';
 import { Stack } from '@proedis/ui/layout';
 
-import type { TableStatus } from '@proedis/ui/data/table';
+import type { TableStatus } from '@proedis/data-views/table';
 import { ROUNDS } from '../fixtures';
 
 import { roundColumns, roundLabels } from './rounds';

@@ -1,4 +1,4 @@
-import type { TableSort } from '@proedis/ui/data/table';
+import type { TableSort } from '@proedis/data-views/table';
 import type { AvatarGroupItem, AvatarIdentity } from '@proedis/ui/display/person';
 
 

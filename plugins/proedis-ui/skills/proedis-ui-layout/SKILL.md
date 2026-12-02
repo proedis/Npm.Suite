@@ -12,7 +12,9 @@ code that ignores them still renders, and drifts from every other screen.
 ## Setup, once per application
 
 React 19 and Tailwind CSS 4.1.5 or later. `@base-ui/react` is an optional peer, needed as soon as you use an
-interactive component (nearly always); the date components want `dayjs`, the table `@tanstack/react-table`.
+interactive component (nearly always). The date controls are in `@proedis/dates` (with `dayjs`), the table, the
+filters bar and the modal selector in `@proedis/data-views` (with `@tanstack/react-table`): each brings its
+stylesheet, imported after ui's.
 
 ```bash
 yarn add @proedis/ui @base-ui/react
@@ -34,7 +36,7 @@ component has no CSS behind it, and nothing reports it.
 - The package root `@proedis/ui` holds the layout primitives, the primitives and the static display components. It
   stays renderable from a React Server Component.
 - Every interactive component has its own subpath, by section: `@proedis/ui/actions/button`,
-  `@proedis/ui/forms/text-input`, `@proedis/ui/overlays/dialog`, `@proedis/ui/data/table`. There is no barrel per
+  `@proedis/ui/forms/text-input`, `@proedis/ui/overlays/dialog`, `@proedis/data-views/table`. There is no barrel per
   section, on purpose: each subpath brings only its own peers.
 - Static display components have subpaths too (`@proedis/ui/display/surface`, `display/item`, `display/heading`).
 

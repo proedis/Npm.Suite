@@ -3,10 +3,10 @@ import * as React from 'react';
 import { ArrowLeft } from 'lucide-react';
 
 import { Button } from '@proedis/ui/actions/button';
-import { Table } from '@proedis/ui/data/table';
+import { Table } from '@proedis/data-views/table';
 import { Stack } from '@proedis/ui/layout';
 
-import type { TableColumn } from '@proedis/ui/data/table';
+import type { TableColumn } from '@proedis/data-views/table';
 import { ROUNDS } from '../fixtures';
 
 import { roundLabels } from './rounds';

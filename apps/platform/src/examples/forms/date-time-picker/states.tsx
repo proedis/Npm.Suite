@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { DateTimePicker } from '@proedis/ui/forms/date-time-picker';
+import { DateTimePicker } from '@proedis/dates/date-time-picker';
 import { Field } from '@proedis/ui/forms/field';
 import { Stack } from '@proedis/ui/layout';
 

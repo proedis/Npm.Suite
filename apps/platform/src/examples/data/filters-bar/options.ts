@@ -1,4 +1,4 @@
-import type { FilterOption } from '@proedis/ui/data/filters-bar';
+import type { FilterOption } from '@proedis/data-views/filters-bar';
 import { DISTRICTS, PEOPLE } from '../fixtures';
 
 

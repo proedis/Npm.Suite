@@ -1,6 +1,6 @@
-import { timeFromTimeSpan, timeToTimeSpan } from '@proedis/ui/forms/time-range-picker';
+import { timeFromTimeSpan, timeToTimeSpan } from '@proedis/dates/time-range-picker';
 
-import type { TimeRange } from '@proedis/ui/forms/time-range-picker';
+import type { TimeRange } from '@proedis/dates/time-range-picker';
 
 
 /** The shift of a day of a service as the API sends it, and the period the picker edits */

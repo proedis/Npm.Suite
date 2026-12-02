@@ -2,10 +2,10 @@ import * as React from 'react';
 
 import { TriangleAlert, Users } from 'lucide-react';
 
-import { ModalSelector, ModalSelectorField } from '@proedis/ui/data/modal-selector';
+import { ModalSelector, ModalSelectorField } from '@proedis/data-views/modal-selector';
 import { Field } from '@proedis/ui/forms/field';
 
-import type { TableSelection } from '@proedis/ui/data/table';
+import type { TableSelection } from '@proedis/data-views/table';
 import { CUSTOMERS } from '../fixtures';
 
 import { customerColumns, customerLabel, customerSelectorLabels } from './customers';

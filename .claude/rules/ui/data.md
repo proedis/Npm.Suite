@@ -3,11 +3,12 @@ paths:
   - "packages/ui/ui/src/data/**"
   - "apps/platform/src/routes/ui/data/**"
   - "apps/platform/src/examples/data/**"
+  - "packages/ui/data-views/src/**"
 ---
 
-# `@proedis/ui`: data
+# `@proedis/ui` and `@proedis/data-views`: data
 
-Moved verbatim from `packages/ui/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there.
+Moved verbatim from `packages/ui/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there. Table, FiltersBar and ModalSelector live in `@proedis/data-views` since ui 3.0 (2026-12-02); `Detail` stays in ui.
 
 Choices in this section that look improvable and are not:
 

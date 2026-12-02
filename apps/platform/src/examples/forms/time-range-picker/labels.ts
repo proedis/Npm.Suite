@@ -1,4 +1,4 @@
-import type { TimeRangePickerLabels } from '@proedis/ui/forms/time-range-picker';
+import type { TimeRangePickerLabels } from '@proedis/dates/time-range-picker';
 
 
 /** Every text a TimeRangePicker says of its own: the package writes none, the application passes them once */

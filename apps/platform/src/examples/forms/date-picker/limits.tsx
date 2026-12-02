@@ -1,9 +1,9 @@
 import * as React from 'react';
 
-import { DatePicker } from '@proedis/ui/forms/date-picker';
+import { DatePicker } from '@proedis/dates/date-picker';
 import { Field } from '@proedis/ui/forms/field';
 
-import type { DayMeta } from '@proedis/ui/forms/date-picker';
+import type { DayMeta } from '@proedis/dates/date-picker';
 import labels from './labels';
 
 

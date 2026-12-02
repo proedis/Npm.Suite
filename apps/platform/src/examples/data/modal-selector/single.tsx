@@ -2,7 +2,7 @@ import * as React from 'react';
 
 import { Users } from 'lucide-react';
 
-import { ModalSelector, ModalSelectorField } from '@proedis/ui/data/modal-selector';
+import { ModalSelector, ModalSelectorField } from '@proedis/data-views/modal-selector';
 import { Field } from '@proedis/ui/forms/field';
 
 import { CUSTOMERS } from '../fixtures';

@@ -44,8 +44,8 @@ function RangeDatePickerPage(): React.ReactNode {
           </React.Fragment>
         )}
         imports={tsx`
-          import { RangeDatePicker } from '@proedis/ui/forms/range-date-picker';
-          import type { DateRange, DateValidity, RangeDatePickerLabels } from '@proedis/ui/forms/range-date-picker';
+          import { RangeDatePicker } from '@proedis/dates/range-date-picker';
+          import type { DateRange, DateValidity, RangeDatePickerLabels } from '@proedis/dates/range-date-picker';
         `}
       />
 

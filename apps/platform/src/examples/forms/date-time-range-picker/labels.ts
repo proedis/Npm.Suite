@@ -1,4 +1,4 @@
-import type { DateTimeRangePickerLabels } from '@proedis/ui/forms/date-time-range-picker';
+import type { DateTimeRangePickerLabels } from '@proedis/dates/date-time-range-picker';
 
 import pickerLabels from '../date-time-picker/labels';
 

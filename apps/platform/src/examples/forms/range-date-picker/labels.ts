@@ -1,4 +1,4 @@
-import type { RangeDatePickerLabels } from '@proedis/ui/forms/range-date-picker';
+import type { RangeDatePickerLabels } from '@proedis/dates/range-date-picker';
 
 
 /** The texts of a RangeDatePicker in British English: the format follows the order of the language */

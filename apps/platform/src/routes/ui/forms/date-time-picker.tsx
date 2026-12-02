@@ -44,8 +44,8 @@ function DateTimePickerPage(): React.ReactNode {
           </React.Fragment>
         )}
         imports={tsx`
-          import { DateTimePicker } from '@proedis/ui/forms/date-time-picker';
-          import type { DateTimePickerLabels, DateTimeValidity } from '@proedis/ui/forms/date-time-picker';
+          import { DateTimePicker } from '@proedis/dates/date-time-picker';
+          import type { DateTimePickerLabels, DateTimeValidity } from '@proedis/dates/date-time-picker';
         `}
       />
 

@@ -1,8 +1,8 @@
 import * as React from 'react';
 
-import { Table } from '@proedis/ui/data/table';
+import { Table } from '@proedis/data-views/table';
 
-import type { TableColumn } from '@proedis/ui/data/table';
+import type { TableColumn } from '@proedis/data-views/table';
 import { ROUNDS } from '../fixtures';
 import { tableLabels } from '../labels';
 
