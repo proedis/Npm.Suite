@@ -36,15 +36,18 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   of the root while it is mounted (`tableStore.ts`), in a layout effect so a client render never paints
   without it. There is no `columns` prop, no `columnCount` and no public `tableTrack`: the root builds the
   tracks from the registry. A table that shows no header still has one, `Table.Head visuallyHidden`, and
-  a screen reader still reads it.
+  a screen reader still reads it. ⚠️ Its headers stay in the grid at no height, not `sr-only`: an
+  absolute `<thead>` leaves the grid, and the columns would lose the width their names give them.
 - **A cell belongs to the column at its position.** `Table.Row` works out the position of every child
   during render, the sum of the `colSpan` before it, and hands it down through a context, one provider
   per child. ⚠️ An empty child (`{cond && <Table.Cell />}` when false) takes **no** position: React hands
   it to the callback as `null`, and the first version counted it, which measured wrong at once, since the
   grid has no track for it and a span after it left the next cell with no column. A column left out by the
   same condition in the header and in the rows closes up in both, and a span counts the columns on
-  screen. A Fragment child counts as one position, and a wrapper that renders two cells shifts the ones
-  after it. A cell reads only its own column
+  screen. The row opens a Fragment (`cellsOf`, its key in front of its children's, so two Fragments
+  never share a key) and drops the empty children; it cannot see inside a component, so one rendering two
+  cells puts both on one position and the cells after it one column early: they name their column with
+  `column`. A cell reads only its own column
   (`useSyncExternalStore` on `getColumnAt`), so a change to one column renders that column alone.
 - **`name` identifies a column, not `id`**: the native `id` of the `<th>` stays the caller's, for an
   `aria-labelledby`. Every cell reports the name as `data-column`, the one selector that reaches a whole
@@ -65,3 +68,24 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   the `proedis/tailwind` rule (`]` followed by `/`). ⚠️ It leaks into a table nested in a cell, since a
   group variant matches any ancestor: piece 2 moves the settings of the table into variables of the root,
   which inheritance resolves to the nearest table.
+- **The measures of a column are the tracks of the grid, said plainly** (Marco, 2026-12-03, piece 1):
+  `width` (a number of pixels or a length), nothing or `minWidth` (its content), `maxWidth` (its content
+  up to a limit), `grow` (a share of the room left, `true` or a weight). One way at a time, by the union
+  `TableColumnSizingProps`; no percentage, since the table has no width to be a share of. A scale of
+  named widths and a `fill` were proposed first and rejected: a checkbox column of 44px is the common
+  case, and `fill` did not say what it took. Every track reads `--table-column-<name>-width` first.
+- **How the widths resolve was measured, not reasoned**, in Chrome with long values at 300 to 1200px.
+  The `<table>` is `w-max min-w-full`; with it a column that grows widened the table to its longest
+  value (945px in a 400px scroller). Hence: the cells of a growing column are `contain: inline-size`
+  (their width leaves the count, the header's stays, so the column is never narrower than its name);
+  only `fixed` and `capped` cells are `min-w-0`, because a content cell with no minimum let the grid
+  shrink it to its padding; every cell is `overflow: clip`, which unlike `hidden` keeps the automatic
+  minimum. `w-full min-w-min` was tried and dropped: a capped column fell to 24px. Measured result:
+  fixed columns hold, content columns keep their value, capped ones end in an ellipsis, growing ones share
+  the rest by weight down to their floor, and the scroller scrolls only after.
+- **A capped column takes its floor on the header** (`min-width` inline), since `fit-content()` takes
+  none.
+- **In development a body row checks itself after the table settles** (a timeout, since the cells learn
+  their columns in the render after the headers'): it must cover every column, each cell in a column of
+  its own. A component rendering two cells shows up as two cells on one column. One
+  message per table and per kind (`warnOnce` of the store); two columns with one name warn too.

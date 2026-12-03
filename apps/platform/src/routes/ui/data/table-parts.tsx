@@ -18,7 +18,9 @@ import { SlotsInspector } from '@/docs/SlotsInspector';
 import { DocTable, PropsTable } from '@/docs/Tables';
 import basic from '@/examples/data/table-parts/basic.tsx?example';
 import headless from '@/examples/data/table-parts/headless.tsx?example';
+import overflow from '@/examples/data/table-parts/overflow.tsx?example';
 import positions from '@/examples/data/table-parts/positions.tsx?example';
+import widths from '@/examples/data/table-parts/widths.tsx?example';
 import { pageAt } from '@/nav';
 
 
@@ -53,9 +55,9 @@ function TablePartsPage(): React.ReactNode {
       <PageBody>
         <Callout title={'Being rebuilt'}>
           These parts are rebuilt one piece at a time, and this page grows with them. Here today: the columns,
-          their positions and the layout. Coming next: the widths and the alignment of the columns, the variables
-          of the theme, the states of a row, sorting, the empty and loading rows, scrolling and pinned columns,
-          narrow screens, the actions and the selection of a row, expandable rows.
+          their positions, their widths, their alignment and what a value too wide does. Coming next: the
+          variables of the theme, the states of a row, sorting, the empty and loading rows, scrolling and pinned
+          columns, narrow screens, the actions and the selection of a row, expandable rows.
         </Callout>
 
         <Example of={basic} align={'stretch'} />
@@ -95,6 +97,9 @@ function TablePartsPage(): React.ReactNode {
             snippet={css`
               /* Every value of the column of the stops, the header included */
               [data-slot='table'] [data-column='stops'] { font-variant-numeric: tabular-nums; }
+
+              /* The width of the column of the notes, whatever the markup declares */
+              [data-slot='table'] { --table-column-notes-width: 24rem; }
             `}
           />
         </Section>
@@ -114,10 +119,84 @@ function TablePartsPage(): React.ReactNode {
             </p>
           </Prose>
           <Callout tone={'warning'} title={'What the row cannot see'}>
-            The row counts its direct children. A Fragment counts as one, whatever it holds, and so does a component
-            of yours that renders two cells: the cells after it land one column early. Give the cells their own
-            place in the row, or keep such a component to one cell.
+            The row counts its children, and opens a Fragment: the cells inside it take a position each. It cannot
+            look inside a component of yours: one that renders two cells counts as one, and its second cell and every
+            cell after it land one column early. Render the cells in the row, or name the column of its cells and of
+            the cells after it with <InlineCode>column</InlineCode>. In development a row that covers more or fewer
+            columns than the table, or two cells on one column, is reported in the console.
           </Callout>
+          <CodeBlock
+            title={'Stops.tsx'}
+            snippet={tsx`
+              /** Two cells from one component: the row sees one child, so the cells say their columns */
+              function AddressCells(props: { address: Address }) {
+                return (
+                  <React.Fragment>
+                    <Table.Cell column={'street'}>{props.address.street}</Table.Cell>
+                    <Table.Cell column={'city'}>{props.address.city}</Table.Cell>
+                  </React.Fragment>
+                );
+              }
+
+              <Table.Row>
+                <Table.Cell>{stop.code}</Table.Cell>
+                <AddressCells address={stop.address} />
+                <Table.Cell column={'bins'}>{stop.bins}</Table.Cell>
+              </Table.Row>
+            `}
+          />
+        </Section>
+
+        <Section
+          title={'Widths'}
+          lead={'A column is fixed, as wide as its content, capped, or given a share of the room left: one way at a time.'}
+        >
+          <Example of={widths} resizable align={'stretch'} />
+          <DocTable
+            head={[ 'Declared', 'The column', 'Reported as' ]}
+            rows={[
+              [ <InlineCode key={'d'}>width={'{96}'}</InlineCode>, 'is 96 pixels wide; a longer value ends in an ellipsis', <InlineCode key={'a'}>data-sizing=&quot;fixed&quot;</InlineCode> ],
+              [ 'nothing', 'is as wide as its widest value, and never cuts one', <InlineCode key={'a'}>data-sizing=&quot;content&quot;</InlineCode> ],
+              [ <InlineCode key={'d'}>minWidth={'{80}'}</InlineCode>, 'is as wide as its widest value, 80 pixels at least', <InlineCode key={'a'}>data-sizing=&quot;content&quot;</InlineCode> ],
+              [ <InlineCode key={'d'}>maxWidth={'{120}'}</InlineCode>, 'follows its content up to 120 pixels, then ends in an ellipsis', <InlineCode key={'a'}>data-sizing=&quot;capped&quot;</InlineCode> ],
+              [ <InlineCode key={'d'}>grow</InlineCode>, 'takes what the others leave, never less than its header', <InlineCode key={'a'}>data-sizing=&quot;grow&quot;</InlineCode> ],
+              [ <InlineCode key={'d'}>grow={'{2}'} minWidth={'{160}'}</InlineCode>, 'takes two shares of it, never less than 160 pixels', <InlineCode key={'a'}>data-sizing=&quot;grow&quot;</InlineCode> ]
+            ]}
+          />
+          <Prose>
+            <p>
+              A number is a number of pixels, as in a <InlineCode>style</InlineCode> of React; a string is a length,{' '}
+              <InlineCode>&apos;8rem&apos;</InlineCode>, <InlineCode>&apos;12ch&apos;</InlineCode>, a{' '}
+              <InlineCode>calc()</InlineCode> or a <InlineCode>var()</InlineCode>, which is how a width follows the
+              scale of the theme. There is no percentage: the table is as wide as its columns ask, so a share of it
+              has nothing to be a share of, and the weights of <InlineCode>grow</InlineCode> do that job. A fixed
+              column takes no limit, and a column that grows takes no <InlineCode>maxWidth</InlineCode>, since a grid
+              cannot cap a share of the room: the type refuses both.
+            </p>
+            <p>
+              When the scroller is narrow the columns that grow give way first, down to their floor; the others keep
+              their width, and then the table scrolls. A long value in a column that grows never widens the table: it
+              takes the room it is given and ends in an ellipsis.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
+          title={'Alignment and overflow'}
+          lead={'Both are said once, on the column: its cells and its header follow.'}
+        >
+          <Example of={overflow} align={'stretch'} />
+          <Prose>
+            <p>
+              <InlineCode>align</InlineCode> puts the values at the <InlineCode>start</InlineCode>, the{' '}
+              <InlineCode>center</InlineCode> or the <InlineCode>end</InlineCode> of their cells; a number reads at
+              the end, so its digits line up. <InlineCode>overflow</InlineCode> says what a value wider than its column
+              does: <InlineCode>truncate</InlineCode>, the default, ends it in an ellipsis,{' '}
+              <InlineCode>wrap</InlineCode> takes it to a new line and makes its row taller, the other cells of the row
+              with it. It applies to a column whose width is not its content&apos;s: a column sized by its content has
+              nothing to cut.
+            </p>
+          </Prose>
         </Section>
 
         <Section
@@ -129,7 +208,8 @@ function TablePartsPage(): React.ReactNode {
             <p>
               <InlineCode>visuallyHidden</InlineCode> on <InlineCode>Table.Head</InlineCode> keeps the headers in the
               page for assistive technology, which announces every value with the name of its column, and for the
-              table, which still takes its columns from them. A table of data without headers is a defect for a
+              table, which still takes its columns from them: they stay in the grid at no height, so a column is still
+              at least as wide as its name. A table of data without headers is a defect for a
               screen reader, not a lighter design.
             </p>
           </Prose>
@@ -171,7 +251,7 @@ function TablePartsPage(): React.ReactNode {
           title={'Slots and data attributes'}
           lead={'Every part a stylesheet can reach, and what each one reports.'}
         >
-          <SlotsInspector of={basic}
+          <SlotsInspector of={widths}
             rows={[
               { slot: 'table', part: 'The root, the scroller', attributes: [ 'data-layout', 'data-show-caption' ] },
               { slot: 'table-element', part: 'The <table>' },
@@ -179,8 +259,8 @@ function TablePartsPage(): React.ReactNode {
               { slot: 'table-head', part: 'The <thead>', attributes: [ 'data-visually-hidden' ] },
               { slot: 'table-body', part: 'The <tbody>' },
               { slot: 'table-row', part: 'A row' },
-              { slot: 'table-column', part: 'The header of a column', attributes: [ 'data-column' ] },
-              { slot: 'table-cell', part: 'A value', attributes: [ 'data-column' ] }
+              { slot: 'table-column', part: 'The header of a column', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow', 'data-visually-hidden' ] },
+              { slot: 'table-cell', part: 'A value', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow' ] }
             ]}
           />
         </Section>

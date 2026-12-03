@@ -741,6 +741,32 @@ const wrongTableSpan = <Table.Cell colSpan={'3'}>Total</Table.Cell>;
 
 const hiddenHead = <Table.Head visuallyHidden />;
 
+/* The measures of a column: one way at a time, pixels or a length, no percentage */
+const fixedColumn = <Table.Column name={'select'} width={44} />;
+
+const lengthColumn = <Table.Column name={'code'} width={'8rem'} align={'end'} overflow={'wrap'} />;
+
+const growingColumn = <Table.Column name={'notes'} grow={2} minWidth={160} />;
+
+const cappedColumn = <Table.Column name={'vehicle'} minWidth={80} maxWidth={'calc(var(--spacing) * 50)'} />;
+
+/** @ts-expect-error a fixed column takes no limit */
+const fixedWithLimit = <Table.Column name={'code'} width={120} maxWidth={200} />;
+
+/** @ts-expect-error a grid cannot cap a share of the room */
+const cappedGrowth = <Table.Column name={'notes'} grow maxWidth={480} />;
+
+/** @ts-expect-error a fixed column does not grow */
+const fixedGrowth = <Table.Column name={'notes'} width={120} grow />;
+
+/** @ts-expect-error no percentage: the weights of `grow` share the room */
+const percentColumn = <Table.Column name={'notes'} width={'20%'} />;
+
+/** @ts-expect-error a length has a unit */
+const unitlessColumn = <Table.Column name={'notes'} width={'120'} />;
+
+const namedCell = <Table.Cell column={'street'}>Via Roma 1</Table.Cell>;
+
 /* --------
  * Keep the compiler from pruning the assertions
  * -------- */
@@ -776,5 +802,7 @@ export const CHECKED = [
   paletteOnly, customColor, customColorWithoutName,
   sixDigits, otpWithoutLength, otpLetters,
   namedEnds, namelessEnds,
-  namedTable, namelessTable, namedColumn, namelessColumn, spanningColumn, spanningCell, wrongTableSpan, hiddenHead
+  namedTable, namelessTable, namedColumn, namelessColumn, spanningColumn, spanningCell, wrongTableSpan, hiddenHead,
+  fixedColumn, lengthColumn, growingColumn, cappedColumn, fixedWithLimit, cappedGrowth, fixedGrowth, percentColumn,
+  unitlessColumn, namedCell
 ];

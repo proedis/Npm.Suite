@@ -24,6 +24,24 @@ export const [ TableContext, useTableContext ] = optionalContextBuilder<TableCon
 
 
 /* --------
+ * Section
+ * -------- */
+
+/** The section a row is in: the row of the headers declares the columns, the others read them */
+export interface TableSectionValue {
+  readonly section: 'head' | 'body';
+
+  /** The headers are hidden from the eye, and kept for assistive technology and for the widths */
+  readonly visuallyHidden: boolean;
+}
+
+export const [ TableSectionContext, useTableSection ] = optionalContextBuilder<TableSectionValue>(
+  'Table.Section',
+  { section: 'body', visuallyHidden: false }
+);
+
+
+/* --------
  * Position in a row
  * -------- */
 
@@ -48,17 +66,28 @@ const subscribeToNothing = (): (() => void) => () => undefined;
 const noColumn = (): undefined => undefined;
 
 /**
- * The column a cell belongs to: the one a header declared at the position of the cell. A cell reads it
- * alone, so a change to one column renders the cells of that column and no other.
+ * The column a cell belongs to: the one named by `column` when the cell gives one, the one a header
+ * declared at the position of the cell otherwise. A cell reads it alone, so a change to one column
+ * renders the cells of that column and no other.
  */
-export function useTableColumn(): TableColumnEntry | undefined {
+export function useTableColumn(column?: string): TableColumnEntry | undefined {
   const { store } = useTableContext();
   const slot = useTableSlot();
   const position = slot?.position;
 
   return React.useSyncExternalStore(
     store?.subscribe ?? subscribeToNothing,
-    () => (store && position !== undefined ? store.getColumnAt(position) : undefined),
+    () => {
+      if (!store) {
+        return undefined;
+      }
+
+      if (column !== undefined) {
+        return store.getColumnByName(column);
+      }
+
+      return position !== undefined ? store.getColumnAt(position) : undefined;
+    },
     noColumn
   );
 }

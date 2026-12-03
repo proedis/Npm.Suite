@@ -7,3 +7,11 @@
  */
 
 export * from './Table';
+
+export type {
+  TableColumnAlign,
+  TableColumnLength,
+  TableColumnOverflow,
+  TableColumnSizing,
+  TableColumnSizingProps
+} from './tableSizing';

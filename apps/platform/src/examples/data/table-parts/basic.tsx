@@ -19,7 +19,7 @@ export default function Example(): React.ReactNode {
             <Table.Column name={'code'}>Round</Table.Column>
             <Table.Column name={'district'}>District</Table.Column>
             <Table.Column name={'driver'}>Driver</Table.Column>
-            <Table.Column name={'stops'}>Stops</Table.Column>
+            <Table.Column name={'stops'} align={'end'}>Stops</Table.Column>
           </Table.Row>
         </Table.Head>
         <Table.Body>

@@ -2,19 +2,29 @@
 
 import * as React from 'react';
 
-import { useEnhancedEffect } from '@proedis/react';
+import { useEnhancedEffect, useForkRef } from '@proedis/react';
 
 import { splitBaseProps } from '../../core/base';
 import { cn } from '../../core/cn';
 
 
-import { TableContext, TableSlotContext, useTableColumn, useTableContext, useTableSlot } from './tableContext';
+import {
+  TableContext,
+  TableSectionContext,
+  TableSlotContext,
+  useTableColumn,
+  useTableContext,
+  useTableSection,
+  useTableSlot
+} from './tableContext';
+import { cssLength, sizingOf, trackOf } from './tableSizing';
 import { columnsTemplate, createTableStore, NO_COLUMNS } from './tableStore';
 
 import type { BaseProps } from '../../core/base';
 
-import type { TableContextValue, TableSlot } from './tableContext';
-import type { TableColumnEntry } from './tableStore';
+import type { TableContextValue, TableSectionValue, TableSlot } from './tableContext';
+import type { TableColumnAlign, TableColumnLength, TableColumnOverflow, TableColumnSizingProps } from './tableSizing';
+import type { TableColumnEntry, TableStore } from './tableStore';
 
 
 /* --------
@@ -28,8 +38,9 @@ import type { TableColumnEntry } from './tableStore';
 const ROOT = 'group relative w-full overflow-auto bg-card text-card-foreground';
 
 /*
- * In the grid the `<table>` holds the tracks, one per column, and is at least as wide as the scroller:
- * as wide as its tracks when they need more, so the scroller scrolls the whole table, rows included.
+ * In the grid the `<table>` holds the tracks, one per column, and is as wide as its content asks, the
+ * scroller at least: a column sized by its content keeps all of it, the room left goes to the columns
+ * that grow, and the scroller scrolls once the columns need more than it has.
  */
 const TABLE = [
   'w-full border-separate border-spacing-0 text-sm',
@@ -48,16 +59,39 @@ const SUBGRID = [
   'group-data-[layout=grid]:col-span-full'
 ].join(' ');
 
-/** What a header and a cell share: the height of a row, the room at the sides, the line under it */
+/**
+ * What a header and a cell share. The height of a row is a floor: in the browser's table `height` is
+ * one, in the grid it is `min-height`, so a value that wraps makes its row taller and the row stays
+ * aligned. Every cell clips what overflows it, which does not let it shrink: only a column with a width
+ * of its own (`fixed`, `capped`) lets its cells be narrower than their value, and ends them in an ellipsis.
+ */
 const CELL_BASE = [
-  'h-8 px-3 align-middle whitespace-nowrap border-b border-border',
-  'group-data-[layout=grid]:content-center',
+  'h-8 px-3 py-1.5 align-middle whitespace-nowrap border-b border-border overflow-clip text-ellipsis',
+  'group-data-[layout=grid]:h-auto group-data-[layout=grid]:min-h-8 group-data-[layout=grid]:content-center',
+  'data-[sizing=fixed]:min-w-0 data-[sizing=capped]:min-w-0',
+  'data-[overflow=wrap]:whitespace-normal data-[overflow=wrap]:wrap-break-word',
+  'data-[align=center]:text-center data-[align=end]:text-end',
   'focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring'
 ].join(' ');
 
-const CELL = cn(CELL_BASE, 'text-foreground group-last/row:border-b-0');
+/*
+ * The cells of a column that grows keep their width out of the count (`contain: inline-size`): a long
+ * value would otherwise widen the whole table, where it is meant to take the room left and end in an
+ * ellipsis. The header is not contained, so the column is never narrower than its name.
+ */
+const CELL = cn(
+  CELL_BASE,
+  'text-foreground group-last/row:border-b-0',
+  'data-[sizing=grow]:min-w-0 data-[sizing=grow]:contain-inline-size'
+);
 
-const COLUMN = cn(CELL_BASE, 'bg-muted text-start text-xs font-semibold text-muted-foreground');
+/** A header hidden from the eye stays in the grid at no height, so the columns keep the width it gives them */
+const COLUMN = cn(
+  CELL_BASE,
+  'bg-muted text-start text-xs font-semibold text-muted-foreground',
+  'data-visually-hidden:h-0 data-visually-hidden:py-0 data-visually-hidden:border-0',
+  'group-data-[layout=grid]:data-visually-hidden:h-0 group-data-[layout=grid]:data-visually-hidden:min-h-0'
+);
 
 /** A cell covering more than one column: `colSpan` in the browser's table, the same span in the grid */
 const SPANNING = 'col-span-(--table-cell-span)';
@@ -176,7 +210,8 @@ function TableRoot(props: TableProps): React.ReactNode {
 export interface StrictTableHeadProps extends BaseProps {
   /**
    * Hide the headers from the eye and keep them for assistive technology: a table that shows no header
-   * still declares its columns here, and a screen reader still reads them
+   * still declares its columns here, a screen reader still reads them, and the columns are still at least
+   * as wide as their names
    */
   visuallyHidden?: boolean;
 
@@ -190,14 +225,18 @@ function TableHead(props: TableHeadProps): React.ReactNode {
   const { className, visuallyHidden = false, ...others } = props;
   const { baseClasses, rest } = splitBaseProps(others);
 
+  const section: TableSectionValue = { section: 'head', visuallyHidden };
+
   return (
-    <thead
-      role={'rowgroup'}
-      data-slot={'table-head'}
-      data-visually-hidden={visuallyHidden || undefined}
-      className={cn(SUBGRID, visuallyHidden && 'sr-only', baseClasses, className)}
-      {...rest}
-    />
+    <TableSectionContext value={section}>
+      <thead
+        role={'rowgroup'}
+        data-slot={'table-head'}
+        data-visually-hidden={visuallyHidden || undefined}
+        className={cn(SUBGRID, baseClasses, className)}
+        {...rest}
+      />
+    </TableSectionContext>
   );
 }
 
@@ -219,16 +258,23 @@ function TableBody(props: TableBodyProps): React.ReactNode {
  * -------- */
 
 /**
- * How many columns a child of a row covers: its `colSpan`, one for any other child, none for an empty
- * one. React hands an empty child (`{cond && <Table.Cell />}` when the condition is false) to the
- * callback as `null`, and it must take no position: the grid has no track for it, so a position given to
- * it would leave every cell after it in a column it is not drawn in.
+ * The children of a row as the cells they are: an empty child dropped, since the grid has no track for it
+ * and a position given to it would leave every cell after it in a column it is not drawn in, and a
+ * Fragment opened, so `<>…</>` around two cells gives two positions. A key keeps the Fragment's in front of
+ * its own, so two Fragments never hand React the same key.
  */
-function spanOf(child: React.ReactNode): number {
-  if (child === null || child === undefined || typeof child === 'boolean') {
-    return 0;
-  }
+function cellsOf(children: React.ReactNode, prefix = ''): React.ReactNode[] {
+  return React.Children.toArray(children).flatMap((child) => {
+    if (React.isValidElement<{ children?: React.ReactNode }>(child) && child.type === React.Fragment) {
+      return cellsOf(child.props.children, `${prefix}${String(child.key)}/`);
+    }
 
+    return prefix && React.isValidElement(child) ? [ React.cloneElement(child, { key: `${prefix}${String(child.key)}` }) ] : [ child ];
+  });
+}
+
+/** How many columns a cell covers: its `colSpan`, one for anything else */
+function spanOf(child: React.ReactNode): number {
   if (React.isValidElement<{ colSpan?: unknown }>(child)) {
     const { colSpan } = child.props;
     if (typeof colSpan === 'number' && Number.isInteger(colSpan) && colSpan > 1) {
@@ -240,51 +286,124 @@ function spanOf(child: React.ReactNode): number {
 }
 
 /**
- * The position of every child of a row: the sum of the spans before it. A column left out by the same
+ * The position of every cell of a row: the sum of the spans before it. A column left out by the same
  * condition in the header and in the rows leaves the others in order, since neither takes a position.
  */
-function slotsOf(children: React.ReactNode): TableSlot[] {
-  const spans = React.Children.map(children, spanOf) ?? [];
-
-  return spans.reduce<TableSlot[]>((slots, span) => {
+function slotsOf(cells: readonly React.ReactNode[]): TableSlot[] {
+  return cells.reduce<TableSlot[]>((slots, cell) => {
     const previous = slots.at(-1);
-    return [ ...slots, { position: previous ? previous.position + previous.span : 0, span } ];
+    return [ ...slots, { position: previous ? previous.position + previous.span : 0, span: spanOf(cell) } ];
   }, []);
+}
+
+/** The key React gave a child, the index for a text */
+function keyOf(cell: React.ReactNode, index: number): React.Key {
+  return React.isValidElement(cell) && cell.key !== null ? cell.key : index;
 }
 
 export interface StrictTableRowProps extends BaseProps {
   /**
    * The cells of the row. The n-th cell belongs to the n-th column, counted with the span of the cells
-   * before it
+   * before it; an empty child takes no position, the cells of a Fragment take one each
    */
   children?: React.ReactNode;
 }
 
 export type TableRowProps = StrictTableRowProps & Omit<React.ComponentProps<'tr'>, keyof StrictTableRowProps>;
 
+/**
+ * In development, after the table has settled: a body row must cover every column, each cell in a column
+ * of its own. A component rendering two cells puts both at one position and the cells after it one column
+ * early, which is what the check sees.
+ */
+function checkRow(row: HTMLTableRowElement, store: TableStore): void {
+  const columns = store.getColumns();
+  if (!columns.length) {
+    return;
+  }
+
+  const cells = Array.from(row.cells);
+  const covered = cells.reduce((total, cell) => total + cell.colSpan, 0);
+  const names = cells.map((cell) => cell.dataset.column);
+
+  if (covered !== columns.length) {
+    store.warnOnce(
+      'covered',
+      `A row covers ${covered} columns and the table has ${columns.length}: every row covers them all, with colSpan where a cell stands for more.`
+    );
+  }
+  else if (names.some((name) => name === undefined) || new Set(names).size !== names.length) {
+    store.warnOnce(
+      'positions',
+      'Two cells of a row landed on the same column: a component rendering more than one cell counts as one position. '
+      + 'Render the cells in the row, or name the column of its cells and of the cells after it with `column`.'
+    );
+  }
+}
+
 function TableRow(props: TableRowProps): React.ReactNode {
 
   // ----
   // Props Deconstruct
   // ----
-  const { children, className, ...others } = props;
+  const { children, className, ref, ...others } = props;
 
   const { baseClasses, rest } = splitBaseProps(others);
 
 
   // ----
+  // Internal Hooks
+  // ----
+  const { store } = useTableContext();
+  const { section } = useTableSection();
+
+
+  // ----
+  // Internal Refs
+  // ----
+  const rowRef = React.useRef<HTMLTableRowElement>(null);
+  const handleRef = useForkRef(ref, rowRef);
+
+
+  // ----
   // Layout Computation
   // ----
-  const slots = slotsOf(children);
+  const cells = cellsOf(children);
+  const slots = slotsOf(cells);
+
+
+  // ----
+  // Lifecycle Events
+  // ----
+  /** On the next task: the cells learn their columns in a render that follows the one of the headers */
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === 'production' || section !== 'body' || !store) {
+      return undefined;
+    }
+
+    const timeout = window.setTimeout(() => {
+      if (rowRef.current) {
+        checkRow(rowRef.current, store);
+      }
+    });
+
+    return () => window.clearTimeout(timeout);
+  });
 
 
   // ----
   // Component Render
   // ----
   return (
-    <tr role={'row'} data-slot={'table-row'} className={cn('group/row', SUBGRID, baseClasses, className)} {...rest}>
-      {React.Children.map(children, (child, index) => (
-        <TableSlotContext value={slots[index] ?? null}>{child}</TableSlotContext>
+    <tr
+      ref={handleRef}
+      role={'row'}
+      data-slot={'table-row'}
+      className={cn('group/row', SUBGRID, baseClasses, className)}
+      {...rest}
+    >
+      {cells.map((cell, index) => (
+        <TableSlotContext key={keyOf(cell, index)} value={slots[index] ?? null}>{cell}</TableSlotContext>
       ))}
     </tr>
   );
@@ -299,27 +418,64 @@ function TableRow(props: TableRowProps): React.ReactNode {
 export interface StrictTableColumnProps extends BaseProps {
   /**
    * What identifies the column: every cell of it reports it as `data-column`, so a stylesheet reaches a
-   * whole column with one selector. Unique in the table. The header shows its children, not its name
+   * whole column with one selector, and `--table-column-<name>-width` replaces its width. Unique in the
+   * table. The header shows its children, not its name
    */
   name: string;
+
+  /** A width of its own, in pixels or as a length: the values wider than it end in an ellipsis */
+  width?: TableColumnLength;
+
+  /** The least the column is ever given, by its content or by the room it shares */
+  minWidth?: TableColumnLength;
+
+  /** The most a column sized by its content takes: past it, its values end in an ellipsis */
+  maxWidth?: TableColumnLength;
+
+  /**
+   * Take a share of the room the other columns leave: `true` for one share, a number for its weight. Never
+   * narrower than its header, or than `minWidth`
+   */
+  grow?: boolean | number;
+
+  /** Where the values sit in their cells, the header with them. Defaults to `start`; a number reads at the end */
+  align?: TableColumnAlign;
+
+  /**
+   * What a value wider than its column does, in a column whose width is not its content's. Defaults to
+   * `truncate`, an ellipsis
+   */
+  overflow?: TableColumnOverflow;
 
   /** What the header shows */
   children?: React.ReactNode;
 }
 
 export type TableColumnProps = StrictTableColumnProps
+  & TableColumnSizingProps
   & Omit<React.ComponentProps<'th'>, keyof StrictTableColumnProps | 'colSpan' | 'scope'>;
 
 /**
  * The header of a column, and the column itself: mounted, it registers the column at its position, so
- * the table counts its columns and every cell at that position belongs to it.
+ * the table counts its columns and lays them out, and every cell at that position belongs to it.
  */
 function TableColumn(props: TableColumnProps): React.ReactNode {
 
   // ----
   // Props Deconstruct
   // ----
-  const { className, name, ...others } = props;
+  const {
+    align = 'start',
+    className,
+    grow,
+    maxWidth,
+    minWidth,
+    name,
+    overflow = 'truncate',
+    style,
+    width,
+    ...others
+  } = props;
 
   const { baseClasses, rest } = splitBaseProps(others);
 
@@ -328,7 +484,20 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
   // Internal Hooks
   // ----
   const { store } = useTableContext();
+  const { visuallyHidden } = useTableSection();
   const position = useTableSlot()?.position;
+
+
+  // ----
+  // Layout Computation
+  // ----
+  const sizing = sizingOf({ width, minWidth, maxWidth, grow });
+  const track = trackOf({ width, minWidth, maxWidth, grow });
+
+  /** `fit-content()` takes no floor: the header of a capped column holds its `minWidth` */
+  const headerStyle = sizing === 'capped' && minWidth !== undefined
+    ? { ...style, minWidth: cssLength(minWidth) }
+    : style;
 
 
   // ----
@@ -340,8 +509,8 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
       return undefined;
     }
 
-    return store.register({ name, position });
-  }, [ store, name, position ]);
+    return store.register({ name, position, track, sizing, align, overflow });
+  }, [ store, name, position, track, sizing, align, overflow ]);
 
 
   // ----
@@ -353,7 +522,12 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
       role={'columnheader'}
       data-slot={'table-column'}
       data-column={name}
+      data-sizing={sizing}
+      data-align={align}
+      data-overflow={overflow}
+      data-visually-hidden={visuallyHidden || undefined}
       className={cn(COLUMN, baseClasses, className)}
+      style={headerStyle}
       {...rest}
     />
   );
@@ -372,18 +546,28 @@ export interface StrictTableCellProps extends BaseProps {
    */
   colSpan?: number;
 
+  /**
+   * The name of the column the cell belongs to, when its position cannot say it: the cells of a component
+   * that renders more than one, and the cells after it in the row. Left out, the column is the one at its
+   * position
+   */
+  column?: string;
+
   children?: React.ReactNode;
 }
 
 export type TableCellProps = StrictTableCellProps & Omit<React.ComponentProps<'td'>, keyof StrictTableCellProps>;
 
-/** A value, in the column at its position: it reports the name of that column as `data-column` */
+/**
+ * A value, in the column at its position: it takes the alignment, the overflow and the sizing of that
+ * column, and reports them with its name as `data-*`.
+ */
 function TableCell(props: TableCellProps): React.ReactNode {
 
   // ----
   // Props Deconstruct
   // ----
-  const { className, colSpan, style, ...others } = props;
+  const { className, colSpan, column: columnName, style, ...others } = props;
 
   const { baseClasses, rest } = splitBaseProps(others);
 
@@ -392,7 +576,7 @@ function TableCell(props: TableCellProps): React.ReactNode {
   // Internal Hooks
   // ----
   const { cellRole } = useTableContext();
-  const column = useTableColumn();
+  const column = useTableColumn(columnName);
 
 
   // ----
@@ -412,6 +596,9 @@ function TableCell(props: TableCellProps): React.ReactNode {
       colSpan={span}
       data-slot={'table-cell'}
       data-column={column?.name}
+      data-sizing={column?.sizing}
+      data-align={column?.align}
+      data-overflow={column?.overflow}
       className={cn(CELL, span && SPANNING, baseClasses, className)}
       style={cellStyle}
       {...rest}
