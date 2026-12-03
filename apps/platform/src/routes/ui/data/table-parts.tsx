@@ -1,30 +1,24 @@
 import * as React from 'react';
 
 import { createFileRoute } from '@tanstack/react-router';
-import actionsCellProps from 'virtual:ui-props/ui:StrictTableActionsCellProps';
-import actionsHeaderProps from 'virtual:ui-props/ui:StrictTableActionsHeaderProps';
 import cellProps from 'virtual:ui-props/ui:StrictTableCellProps';
-import emptyProps from 'virtual:ui-props/ui:StrictTableEmptyProps';
-import headerCellProps from 'virtual:ui-props/ui:StrictTableHeaderCellProps';
-import rowProps from 'virtual:ui-props/ui:StrictTableRowProps';
-import skeletonRowsProps from 'virtual:ui-props/ui:StrictTableSkeletonRowsProps';
+import columnProps from 'virtual:ui-props/ui:StrictTableColumnProps';
+import headProps from 'virtual:ui-props/ui:StrictTableHeadProps';
 import tableProps from 'virtual:ui-props/ui:StrictTableProps';
 import themeDoc from 'virtual:ui-theme/data/table';
 
+import { Callout } from '@/docs/Callout';
+import { CodeBlock } from '@/docs/CodeBlock';
 import { Customization } from '@/docs/Customization';
 import { Example } from '@/docs/Example';
-import { Guidance, GuidanceGrid } from '@/docs/Guidance';
 import { InlineCode } from '@/docs/InlineCode';
 import { PageBody, PageHeader, Prose, Section, SubSection } from '@/docs/Page';
-import { tsx } from '@/docs/snippet';
+import { css, tsx } from '@/docs/snippet';
 import { SlotsInspector } from '@/docs/SlotsInspector';
 import { DocTable, PropsTable } from '@/docs/Tables';
 import basic from '@/examples/data/table-parts/basic.tsx?example';
-import grid from '@/examples/data/table-parts/grid.tsx?example';
-import modifiers from '@/examples/data/table-parts/modifiers.tsx?example';
-import responsive from '@/examples/data/table-parts/responsive.tsx?example';
-import sorting from '@/examples/data/table-parts/sorting.tsx?example';
-import states from '@/examples/data/table-parts/states.tsx?example';
+import headless from '@/examples/data/table-parts/headless.tsx?example';
+import positions from '@/examples/data/table-parts/positions.tsx?example';
 import { pageAt } from '@/nav';
 
 
@@ -46,19 +40,24 @@ function TablePartsPage(): React.ReactNode {
         page={PAGE}
         lead={(
           <React.Fragment>
-            The parts a table of the suite is drawn with: the header, the rows, the cells, the column of the actions,
-            the rows of a first load and the row of an empty list. They hold no data and no engine: the rows, their
-            order, their selection and their pages are the caller&apos;s.
+            The parts a table of the suite is drawn with. The headers declare the columns, once, and every cell
+            belongs to the column at its position. They hold no data and no engine: the rows, their order, their
+            selection and their pages are the caller&apos;s.
           </React.Fragment>
         )}
         imports={tsx`
-          import { Table, tableTrack } from '@proedis/ui/data/table';
-
-          import type { TableBorders, TableDensity, TableRowTone, TableSortDirection } from '@proedis/ui/data/table';
+          import { Table } from '@proedis/ui/data/table';
         `}
       />
 
       <PageBody>
+        <Callout title={'Being rebuilt'}>
+          These parts are rebuilt one piece at a time, and this page grows with them. Here today: the columns,
+          their positions and the layout. Coming next: the widths and the alignment of the columns, the variables
+          of the theme, the states of a row, sorting, the empty and loading rows, scrolling and pinned columns,
+          narrow screens, the actions and the selection of a row, expandable rows.
+        </Callout>
+
         <Example of={basic} align={'stretch'} />
 
         <Section
@@ -68,140 +67,87 @@ function TablePartsPage(): React.ReactNode {
           <DocTable
             head={[ 'Part', 'Renders', 'What it is for' ]}
             rows={[
-              [ <InlineCode key={'p'}>Table</InlineCode>, 'a scroller around the <table>', 'the name, the layout and every choice of the table, as data-*' ],
-              [ <InlineCode key={'p'}>Table.Head</InlineCode>, '<thead>', 'the row of the headers' ],
+              [ <InlineCode key={'p'}>Table</InlineCode>, 'a scroller around the <table>', 'the name of the table, and the registry of its columns' ],
+              [ <InlineCode key={'p'}>Table.Head</InlineCode>, '<thead>', 'the row of the headers, where the columns are declared' ],
               [ <InlineCode key={'p'}>Table.Body</InlineCode>, '<tbody>', 'the rows' ],
-              [ <InlineCode key={'p'}>Table.Footer</InlineCode>, '<tfoot>', 'the totals, on the muted fill' ],
-              [ <InlineCode key={'p'}>Table.Row</InlineCode>, '<tr>', 'a row, with its tone and its states' ],
-              [ <InlineCode key={'p'}>Table.HeaderCell</InlineCode>, '<th>', 'the header of a column, a button when it sorts' ],
-              [ <InlineCode key={'p'}>Table.Cell</InlineCode>, '<td>', 'a value, with its alignment, its ink and its pin' ],
-              [ <InlineCode key={'p'}>Table.ActionsHeader</InlineCode>, '<th>', 'the header of the actions, named for assistive technology alone' ],
-              [ <InlineCode key={'p'}>Table.ActionsCell</InlineCode>, '<td>', 'the actions of a row, never wider than they are' ],
-              [ <InlineCode key={'p'}>Table.SkeletonRows</InlineCode>, 'rows of <tr>', 'the rows of a first load' ],
-              [ <InlineCode key={'p'}>Table.Empty</InlineCode>, 'a <tr>', 'the one row of an empty list, across every column' ]
+              [ <InlineCode key={'p'}>Table.Row</InlineCode>, '<tr>', 'a row: it works out the position of each of its cells' ],
+              [ <InlineCode key={'p'}>Table.Column</InlineCode>, '<th>', 'the header of a column, and the column itself' ],
+              [ <InlineCode key={'p'}>Table.Cell</InlineCode>, '<td>', 'a value, in the column at its position' ]
             ]}
           />
         </Section>
 
         <Section
-          title={'The actions of a row'}
-          lead={(
-            <React.Fragment>
-              The primary actions as <InlineCode>IconButton</InlineCode>s, the others in a <InlineCode>Menu</InlineCode>{' '}
-              whose trigger is the last button: three things to press at most. The column is as wide as what it holds.
-            </React.Fragment>
-          )}
+          title={'Columns'}
+          lead={'A column is declared once, by its header. There is nothing to count and nothing to repeat on the cells.'}
         >
           <Prose>
             <p>
-              In a table with the browser&apos;s layout the column of the actions is one pixel wide, and the browser gives
-              it its content: two buttons and a menu take what they take, on every row, and nothing more. In a grid
-              the same width comes from <InlineCode>tableTrack.actions(count, size)</InlineCode>: the controls, their
-              gaps and the room of the cell, from the tokens, so it follows a theme that changes the height of the
-              controls.
+              A <InlineCode>Table.Column</InlineCode> registers its column with the table while it is mounted, at the
+              position it has in the row of the headers. The table learns how many columns it has and lays them out;
+              a cell learns which column it belongs to from its own position in its row. Its{' '}
+              <InlineCode>name</InlineCode> identifies the column: every cell of it reports the name as{' '}
+              <InlineCode>data-column</InlineCode>, so one selector reaches a whole column from a stylesheet.
             </p>
           </Prose>
-          <GuidanceGrid>
-            <Guidance kind={'do'} title={'Two icon buttons and a menu'}>
-              The actions used on every row stay on the row, named by their tooltips; the rest wait in the menu.
-            </Guidance>
-            <Guidance kind={'dont'} title={'A row of four buttons'}>
-              Past three things to press the row is a toolbar: the secondary actions go in the menu.
-            </Guidance>
-          </GuidanceGrid>
-        </Section>
-
-        <Section
-          title={'Modifiers'}
-          lead={'A row has a tone, can be chosen, highlighted, disabled; the table has a density, its lines and its stripes.'}
-        >
-          <Example of={modifiers} align={'stretch'} />
-          <DocTable
-            head={[ 'On', 'Prop', 'Reported as' ]}
-            rows={[
-              [ 'the table', <InlineCode key={'p'}>density</InlineCode>, <InlineCode key={'a'}>data-density</InlineCode> ],
-              [ 'the table', <InlineCode key={'p'}>borders</InlineCode>, <InlineCode key={'a'}>data-borders</InlineCode> ],
-              [ 'the table', <InlineCode key={'p'}>striped</InlineCode>, <InlineCode key={'a'}>data-striped</InlineCode> ],
-              [ 'the table', <InlineCode key={'p'}>stickyHeader</InlineCode>, <InlineCode key={'a'}>data-sticky-header</InlineCode> ],
-              [ 'a row', <InlineCode key={'p'}>tone</InlineCode>, <InlineCode key={'a'}>data-tone</InlineCode> ],
-              [ 'a row', <InlineCode key={'p'}>selected</InlineCode>, <InlineCode key={'a'}>data-selected</InlineCode> ],
-              [ 'a row', <InlineCode key={'p'}>highlighted</InlineCode>, <InlineCode key={'a'}>data-highlighted</InlineCode> ],
-              [ 'a row', <InlineCode key={'p'}>disabled</InlineCode>, <InlineCode key={'a'}>data-disabled</InlineCode> ],
-              [ 'a row', <InlineCode key={'p'}>interactive</InlineCode>, <InlineCode key={'a'}>data-interactive</InlineCode> ],
-              [ 'a cell', <InlineCode key={'p'}>tone</InlineCode>, <InlineCode key={'a'}>data-tone</InlineCode> ],
-              [ 'a cell', <InlineCode key={'p'}>align</InlineCode>, <InlineCode key={'a'}>data-align</InlineCode> ],
-              [ 'a cell', <InlineCode key={'p'}>pinned</InlineCode>, <InlineCode key={'a'}>data-pinned</InlineCode> ]
-            ]}
+          <CodeBlock
+            title={'app.css'}
+            snippet={css`
+              /* Every value of the column of the stops, the header included */
+              [data-slot='table'] [data-column='stops'] { font-variant-numeric: tabular-nums; }
+            `}
           />
+        </Section>
+
+        <Section
+          title={'Positions'}
+          lead={'The n-th cell of a row belongs to the n-th column, counted with the columns the cells before it cover.'}
+        >
+          <Example of={positions} align={'stretch'} />
           <Prose>
             <p>
-              A row reads one fill, in this order: chosen, then highlighted, then its tone, then the stripes and the
-              pointer. Every cell paints that fill, which is what keeps a pinned cell opaque over the ones scrolling under
-              it.
+              A cell with a <InlineCode>colSpan</InlineCode> covers that many columns from its own position, and
+              belongs to the first of them; the cells after it move along. A child left empty takes no position,
+              so a column shown under a condition is written with the same condition in the header and in the rows,
+              and the columns after it close up in both. A span counts the columns on screen: the row of the total
+              above covers three with the driver and two without.
+            </p>
+          </Prose>
+          <Callout tone={'warning'} title={'What the row cannot see'}>
+            The row counts its direct children. A Fragment counts as one, whatever it holds, and so does a component
+            of yours that renders two cells: the cells after it land one column early. Give the cells their own
+            place in the row, or keep such a component to one cell.
+          </Callout>
+        </Section>
+
+        <Section
+          title={'Without a visible header'}
+          lead={'A table that shows no header still has one, hidden from the eye and read by a screen reader.'}
+        >
+          <Example of={headless} align={'stretch'} />
+          <Prose>
+            <p>
+              <InlineCode>visuallyHidden</InlineCode> on <InlineCode>Table.Head</InlineCode> keeps the headers in the
+              page for assistive technology, which announces every value with the name of its column, and for the
+              table, which still takes its columns from them. A table of data without headers is a defect for a
+              screen reader, not a lighter design.
             </p>
           </Prose>
         </Section>
 
         <Section
-          title={'A grid of tracks'}
-          lead={(
-            <React.Fragment>
-              Given <InlineCode>columns</InlineCode>, the table is drawn as a grid: every row lays its cells on the same
-              template, which is what a virtualized body needs to place rows one by one.
-            </React.Fragment>
-          )}
+          title={'Layout'}
+          lead={'The browser lays out the table until the headers have registered, then a grid does.'}
         >
-          <Example of={grid} align={'stretch'} />
           <Prose>
             <p>
-              A track never depends on the content of a cell: <InlineCode>tableTrack.width</InlineCode> takes a step of
-              the scale, <InlineCode>tableTrack.fill</InlineCode> the room left above a minimum,{' '}
-              <InlineCode>tableTrack.actions</InlineCode> the controls of a row. A width from the content would differ
-              from row to row, and the columns would stop lining up. <InlineCode>maxHeight</InlineCode> lets the rows
-              scroll, and <InlineCode>stickyHeader</InlineCode> keeps the header above them; a pinned cell stays on its
-              side while the table scrolls sideways.
-            </p>
-          </Prose>
-        </Section>
-
-        <Section
-          title={'Sorting'}
-          lead={'The header shows the order and reports the press: the order itself is the caller\'s.'}
-        >
-          <Example of={sorting} align={'stretch'} />
-          <Prose>
-            <p>
-              <InlineCode>sort</InlineCode> is <InlineCode>asc</InlineCode>, <InlineCode>desc</InlineCode> or{' '}
-              <InlineCode>false</InlineCode> for a column that sorts but is not the one the rows follow. Given, the header
-              is a button and the cell reports <InlineCode>aria-sort</InlineCode>; left out, the column does not sort.
-            </p>
-          </Prose>
-        </Section>
-
-        <Section
-          title={'Loading and empty'}
-          lead={'The rows of a first load, and the one row of a list with nothing in it.'}
-        >
-          <Example of={states} align={'stretch'} />
-          <Prose>
-            <p>
-              Both span every column: they read the count from <InlineCode>columnCount</InlineCode> on the table, or from{' '}
-              <InlineCode>columns</InlineCode> in a grid. A refresh with rows on screen keeps them; the loading rows are
-              for a table that has none yet.
-            </p>
-          </Prose>
-        </Section>
-
-        <Section
-          title={'Narrow screens'}
-          lead={'A column a narrow screen can do without leaves first: every cell of it says so with hideBelow.'}
-        >
-          <Example of={responsive} resizable align={'stretch'} />
-          <Prose>
-            <p>
-              <InlineCode>hideBelow</InlineCode> works on the browser&apos;s layout. In a grid the track has to leave the
-              template too, and that is the caller&apos;s: leave its track out of <InlineCode>columns</InlineCode> at
-              the same width.
+              Once the columns are known the root reports <InlineCode>data-layout=&quot;grid&quot;</InlineCode>: the{' '}
+              <InlineCode>&lt;table&gt;</InlineCode> holds one track per column and is at least as wide as the
+              scroller, and every section and row is a subgrid on those tracks, so the widest value of a column sizes
+              it in every row. Before that, the elements are laid out as the browser&apos;s table,{' '}
+              <InlineCode>data-layout=&quot;native&quot;</InlineCode>: the HTML of a page rendered on the server
+              shows a correct table, and a page rendered on the client never paints that state, because the headers
+              register before the first paint.
             </p>
           </Prose>
         </Section>
@@ -209,12 +155,12 @@ function TablePartsPage(): React.ReactNode {
         <Section title={'Accessibility'}>
           <Prose>
             <p>
-              It is a <InlineCode>&lt;table&gt;</InlineCode> in both layouts, so a screen reader reads the rows and the
-              headers of their columns. <InlineCode>caption</InlineCode> is required and names it, visible only with{' '}
-              <InlineCode>showCaption</InlineCode>. The header of the actions has a name and shows none. A chosen row
-              reports <InlineCode>aria-selected</InlineCode>, a disabled one <InlineCode>aria-disabled</InlineCode>, a
-              sortable header <InlineCode>aria-sort</InlineCode>; the rows of a first load are hidden from assistive
-              technology, so mark the body <InlineCode>aria-busy</InlineCode> while it loads.
+              It is a <InlineCode>&lt;table&gt;</InlineCode> in both layouts, and its roles are written out on every
+              element, since a browser may drop the semantics of table elements drawn as a grid.{' '}
+              <InlineCode>caption</InlineCode> is required and names the table, visible only with{' '}
+              <InlineCode>showCaption</InlineCode>. A <InlineCode>role</InlineCode> of <InlineCode>grid</InlineCode>{' '}
+              or <InlineCode>treegrid</InlineCode> given through <InlineCode>tableProps</InlineCode> turns the cells
+              into <InlineCode>gridcell</InlineCode>: the keyboard model that role promises is the caller&apos;s.
             </p>
           </Prose>
         </Section>
@@ -225,58 +171,40 @@ function TablePartsPage(): React.ReactNode {
           title={'Slots and data attributes'}
           lead={'Every part a stylesheet can reach, and what each one reports.'}
         >
-          <SlotsInspector of={modifiers}
+          <SlotsInspector of={basic}
             rows={[
-              { slot: 'table', part: 'The root, the scroller', attributes: [ 'data-layout', 'data-density', 'data-borders', 'data-striped', 'data-sticky-header' ] },
+              { slot: 'table', part: 'The root, the scroller', attributes: [ 'data-layout', 'data-show-caption' ] },
               { slot: 'table-element', part: 'The <table>' },
               { slot: 'table-caption', part: 'The name of the table' },
-              { slot: 'table-head', part: 'The <thead>' },
+              { slot: 'table-head', part: 'The <thead>', attributes: [ 'data-visually-hidden' ] },
               { slot: 'table-body', part: 'The <tbody>' },
-              { slot: 'table-footer', part: 'The <tfoot>' },
-              { slot: 'table-row', part: 'A row', attributes: [ 'data-tone', 'data-selected', 'data-highlighted', 'data-disabled', 'data-interactive' ] },
-              { slot: 'table-header-cell', part: 'The header of a column', attributes: [ 'data-align', 'data-pinned', 'data-sort' ] },
-              { slot: 'table-cell', part: 'A value', attributes: [ 'data-align', 'data-pinned', 'data-tone' ] }
+              { slot: 'table-row', part: 'A row' },
+              { slot: 'table-column', part: 'The header of a column', attributes: [ 'data-column' ] },
+              { slot: 'table-cell', part: 'A value', attributes: [ 'data-column' ] }
             ]}
           />
-          <Prose>
-            <p>
-              Not in this example: <InlineCode>table-sort</InlineCode> and <InlineCode>table-sort-glyph</InlineCode> in a
-              sortable header, <InlineCode>table-actions-header</InlineCode>, <InlineCode>table-actions-cell</InlineCode>{' '}
-              and <InlineCode>table-actions</InlineCode> for the actions, <InlineCode>table-skeleton-row</InlineCode> and{' '}
-              <InlineCode>table-empty</InlineCode> for the two states.
-            </p>
-          </Prose>
         </Section>
 
         <Section title={'API'}>
           <SubSection title={'Table'} id={'api-table'}>
             <PropsTable props={tableProps} rest={'The native props of a <div> reach the root, the scroller.'} />
           </SubSection>
-          <SubSection title={'Table.Row'} id={'api-table-row'}>
-            <PropsTable props={rowProps} rest={'The native props of a <tr> reach the row.'} />
+          <SubSection title={'Table.Head'} id={'api-table-head'}>
+            <PropsTable props={headProps} rest={'The native props of a <thead> reach the section.'} />
           </SubSection>
-          <SubSection title={'Table.HeaderCell'} id={'api-table-header-cell'}>
-            <PropsTable props={headerCellProps} rest={'The native props of a <th> reach the cell.'} />
+          <SubSection title={'Table.Column'} id={'api-table-column'}>
+            <PropsTable
+              props={columnProps}
+              rest={'The native props of a <th> reach the header, but colSpan and scope: a header declares one column.'}
+            />
           </SubSection>
           <SubSection title={'Table.Cell'} id={'api-table-cell'}>
             <PropsTable props={cellProps} rest={'The native props of a <td> reach the cell.'} />
           </SubSection>
-          <SubSection title={'Table.ActionsHeader'} id={'api-table-actions-header'}>
-            <PropsTable props={actionsHeaderProps} rest={'The native props of a <th> reach the cell.'} />
-          </SubSection>
-          <SubSection title={'Table.ActionsCell'} id={'api-table-actions-cell'}>
-            <PropsTable props={actionsCellProps} rest={'The native props of a <td> reach the cell.'} />
-          </SubSection>
-          <SubSection title={'Table.SkeletonRows'} id={'api-table-skeleton-rows'}>
-            <PropsTable props={skeletonRowsProps} />
-          </SubSection>
-          <SubSection title={'Table.Empty'} id={'api-table-empty'}>
-            <PropsTable props={emptyProps} rest={'The native props of a <tr> reach the row.'} />
-          </SubSection>
-          <SubSection title={'Table.Head, Table.Body, Table.Footer'} id={'api-table-sections'}>
+          <SubSection title={'Table.Body, Table.Row'} id={'api-table-body-row'}>
             <Prose>
-              <p>Their children and the native props of a <InlineCode>&lt;thead&gt;</InlineCode>, a{' '}
-                <InlineCode>&lt;tbody&gt;</InlineCode> and a <InlineCode>&lt;tfoot&gt;</InlineCode>.</p>
+              <p>Their children and the native props of a <InlineCode>&lt;tbody&gt;</InlineCode> and a{' '}
+                <InlineCode>&lt;tr&gt;</InlineCode>.</p>
             </Prose>
           </SubSection>
         </Section>

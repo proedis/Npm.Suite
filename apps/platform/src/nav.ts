@@ -278,7 +278,7 @@ export const NAV: readonly NavGroup[] = [
     title      : 'Data',
     description: 'The detail of a record and the parts a table is drawn with.',
     items      : [
-      { title: 'Table parts', to: '/ui/data/table-parts', subpath: '@proedis/ui/data/table', description: 'The parts a table is drawn with: rows, cells, actions, the states.', icon: Rows3, ready: true },
+      { title: 'Table parts', to: '/ui/data/table-parts', subpath: '@proedis/ui/data/table', description: 'The parts a table is drawn with: the columns, declared once by their headers, and the cells.', icon: Rows3, ready: true },
       { title: 'Detail', to: '/ui/data/detail', subpath: '@proedis/ui/data/detail', peers: BASE_UI, description: 'The fields of one record, on the grid of its form.', icon: Grid3x3, ready: true }
     ]
   },

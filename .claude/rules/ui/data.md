@@ -27,29 +27,41 @@ Choices in this section that look improvable and are not:
   per row (the third empty), so a detail and its form line up; `DETAIL_SPAN` extends `FIELD_SPAN`
   rather than repeating it.
 
-The parts of a table, `@proedis/ui/data/table` (Marco, 2026-12-02, phase 3.2 of the data-views plan):
+The parts of a table, `@proedis/ui/data/table`, rebuilt from piece 0 on 2026-12-03 (Marco): the
+previous parts were emptied after his review and come back one piece at a time, each documented on the
+page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
 
-- **No data and no engine.** Rows, order, selection and pages are the caller's; the parts draw them and
-  report the press of a sortable header, with its event (Shift adds a second column).
-- **`tableProps` reaches the `<table>`.** The root is the scroller, so the role of a grid or a listbox,
-  its `aria-*`, its ref and the handlers of a keyboard model go through `tableProps`; everything else on
-  the root. `tableTrack.checkbox()` is the column of the boxes, and a column pinned after it says so with
-  an inline `insetInlineStart` of that track, the one free measure of a pinned cell.
-- **Two layouts from one prop.** Without `columns` it is the browser's table; with them it is a grid
-  where every row is a grid of its own on the template of the root (`--table-columns`), not a subgrid:
-  a virtualized body positions rows one by one, and only a template free of content keeps them aligned.
-  Hence `tableTrack` offers no content-sized track. The `<tr>` grid is the one layout-lint exception.
-- **The column of the actions is never wider than its controls.** In a table it is `w-px`, and the
-  browser gives it its content; in a grid `tableTrack.actions(count, size)` computes the same width from
-  `--spacing-control-*`, `--space-xs` and `--table-cell-x`. Measured: 128px for three `sm` buttons in a
-  table, a 92px track for two in a grid, both exactly the controls, the gaps and the room.
-- **One fill per row, painted by every cell over the card.** The order is chosen, highlighted, tone,
-  stripes, pointer, written with `not-data-*` so no two rules compete; the soft tones are translucent, so
-  a cell paints `bg-card` under a gradient of the fill, which keeps a pinned cell opaque.
-- **In a grid the head sticks as a whole.** A sticky cell keeps to its row, and a row drawn as a grid
-  scrolls away with it; in a table the cells stick, as the browser allows.
-- **`hideBelow` works on the browser's layout only.** In a grid the track must leave the template too,
-  which is the caller's.
+- **No data and no engine.** Rows, order, selection and pages are the caller's; the parts draw them.
+- **The headers are the columns.** `Table.Column`, inside `Table.Head`, registers its column in a store
+  of the root while it is mounted (`tableStore.ts`), in a layout effect so a client render never paints
+  without it. There is no `columns` prop, no `columnCount` and no public `tableTrack`: the root builds the
+  tracks from the registry. A table that shows no header still has one, `Table.Head visuallyHidden`, and
+  a screen reader still reads it.
+- **A cell belongs to the column at its position.** `Table.Row` works out the position of every child
+  during render, the sum of the `colSpan` before it, and hands it down through a context, one provider
+  per child. ⚠️ An empty child (`{cond && <Table.Cell />}` when false) takes **no** position: React hands
+  it to the callback as `null`, and the first version counted it, which measured wrong at once, since the
+  grid has no track for it and a span after it left the next cell with no column. A column left out by the
+  same condition in the header and in the rows closes up in both, and a span counts the columns on
+  screen. A Fragment child counts as one position, and a wrapper that renders two cells shifts the ones
+  after it. A cell reads only its own column
+  (`useSyncExternalStore` on `getColumnAt`), so a change to one column renders that column alone.
+- **`name` identifies a column, not `id`**: the native `id` of the `<th>` stays the caller's, for an
+  `aria-labelledby`. Every cell reports the name as `data-column`, the one selector that reaches a whole
+  column from a stylesheet.
+- **One layout, with the browser's as its fallback.** Until a header registers (the HTML of a server
+  render, a table with no head) the elements are laid out as the browser's table, `data-layout="native"`;
+  then `data-layout="grid"`: the `<table>` holds the tracks and is `w-max min-w-full`, the sections and the
+  rows are **subgrids** spanning them. This reverses the earlier "not a subgrid": with the rows sharing the
+  tracks, a track sized by its content is the same in every row, which the browser's table gave and a
+  grid per row could not. A virtualized body keeps its rows in the flow with spacer rows, and forbids
+  content sized tracks.
+- **The roles are written out**, `table`, `rowgroup`, `row`, `columnheader`, `cell`: a browser may drop
+  the semantics of table elements drawn as a grid. A `role` of `grid` or `treegrid` on `tableProps` turns
+  the cells into `gridcell`.
+- **`tableProps` reaches the `<table>`.** The root is the scroller, so the role of a grid, its `aria-*`,
+  its ref and the handlers of a keyboard model go through `tableProps`; everything else on the root.
 - **The root is the unnamed `group`.** A `group-data-[…]/name:` variant reads as an arbitrary value to
-  the `proedis/tailwind` rule (`]` followed by `/`), so the parts read the root through `group-data-[…]:`
-  and the row keeps its named `group/row`.
+  the `proedis/tailwind` rule (`]` followed by `/`). ⚠️ It leaks into a table nested in a cell, since a
+  group variant matches any ancestor: piece 2 moves the settings of the table into variables of the root,
+  which inheritance resolves to the nearest table.

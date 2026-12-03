@@ -816,7 +816,7 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | `overlays/alert-dialog` | `AlertDialog`, in three grades |
 | `overlays/popover` | `Popover` (`.Submit`) |
 | `data/detail` | `Detail` (`.Section`, `.Grid`, `.Item`), `DETAIL_SPAN`: the read-only content of a record |
-| `data/table` | `Table` (`.Head`, `.Body`, `.Footer`, `.Row`, `.HeaderCell`, `.Cell`, `.ActionsHeader`, `.ActionsCell`, `.Empty`, `.SkeletonRows`) and `tableTrack`: the parts a table is drawn with, no data and no engine, `tableProps` for the `<table>` itself. No optional peer |
+| `data/table` | `Table` (`.Head`, `.Body`, `.Row`, `.Column`, `.Cell`): the parts a table is drawn with, no data and no engine. The headers of `Table.Head` declare the columns once, every cell belongs to the column at its position (`colSpan` counted), and the cells report it as `data-column`. `tableProps` for the `<table>` itself. Being rebuilt piece by piece: the states, the rows, the actions and the scrolling come back in the next pieces. No optional peer |
 
 The date and time controls are in [`@proedis/dates`](../dates), the table, the filters bar and the modal
 selector in [`@proedis/data-views`](../data-views): packages of their own since 3.0, built on this one.
@@ -1272,7 +1272,7 @@ on it; nothing else of their API changed. The rest of 3.0 is in the rows below.
 | `@proedis/ui/data/filters-bar` | the same name under `@proedis/data-views/filters-bar`: install `@proedis/data-views` and `@import '@proedis/data-views'` after ui and dates |
 | `@proedis/ui/data/table` (the table with its engine), `@proedis/ui/data/modal-selector` | not in 3.0: being designed again, on the parts below |
 | `dayjs`, `@tanstack/react-table` as optional peers of this package | not peers of this package any more: `dayjs` is a peer of the two packages above |
-| | new: `@proedis/ui/data/table`, the parts a table is drawn with (rows, cells, the column of the actions, the states), with no data and no engine |
+| | new: `@proedis/ui/data/table`, the parts a table is drawn with, with no data and no engine: the columns are declared once by the headers |
 | the building blocks of the components, private to this package | `@proedis/ui/kit` exports the ones the two packages above are made of, public API one name at a time |
 
 ## 🔀 Migrating to 2.0
