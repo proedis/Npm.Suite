@@ -1,6 +1,6 @@
 ## Verification
 
-No test runner in this package (since 2026-12-02 `@proedis/data-views` has one, this package does not). What follows is a **log**, not a description of the package as it
+No test runner in this repository. What follows is a **log**, not a description of the package as it
 stands: each entry records what was run at the moment the work it names landed, counts included. The
 numbers in it are therefore smaller than today's by construction, and the live figures belong in the
 invariants above, which is where to correct them. As of the Badge commit the stylesheet safelists

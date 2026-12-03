@@ -101,7 +101,7 @@ function ScrollAreaPage(): React.ReactNode {
               <InlineCode>stableGutter</InlineCode> keeps the room of the bar even while nothing overflows, so the
               content does not shift sideways the moment it starts to; it changes nothing where the scrollbar is an
               overlay. Every scrolling part of the package uses the thin bar already: the body of a Dialog and of a
-              Drawer, a Popover, a list, the Table, the ModalSelector, the notifications.
+              Drawer, a Popover, a list, a table, the notifications.
             </p>
             <p>
               The page itself is the application’s: put <InlineCode>scrollbar-thin</InlineCode> on the{' '}

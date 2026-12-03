@@ -45,8 +45,7 @@ function OverviewPage(): React.ReactNode {
                 React 19 and Tailwind CSS 4.1.5 or later are required. <InlineCode>@base-ui/react</InlineCode> is an
                 optional peer: install it as soon as you use an interactive component, which is nearly always.
                 The date controls come from <InlineCode>@proedis/dates</InlineCode>, with{' '}
-                <InlineCode>dayjs</InlineCode>; the table, the filters bar and the modal selector from{' '}
-                <InlineCode>@proedis/data-views</InlineCode>, with <InlineCode>@tanstack/react-table</InlineCode>. Each
+                <InlineCode>dayjs</InlineCode>; the filters bar from <InlineCode>@proedis/data-views</InlineCode>. Each
                 page says what it needs.
               </React.Fragment>
             )}

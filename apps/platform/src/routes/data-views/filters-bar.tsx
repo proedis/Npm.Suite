@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 import dateFilterProps from 'virtual:ui-props/DateFilter';
 import labelsProps from 'virtual:ui-props/FiltersBarLabels';
 import searchProps from 'virtual:ui-props/FiltersBarSearch';
@@ -19,13 +19,11 @@ import { PageBody, PageHeader, Prose, Section, SubSection } from '@/docs/Page';
 import { tsx } from '@/docs/snippet';
 import { SlotsInspector } from '@/docs/SlotsInspector';
 import { DocTable, PropsTable } from '@/docs/Tables';
-import FormatsShell from '@/examples/data/FormatsShell';
 import basic from '@/examples/data-views/filters-bar/basic.tsx?example';
 import dates from '@/examples/data-views/filters-bar/dates.tsx?example';
 import lists from '@/examples/data-views/filters-bar/lists.tsx?example';
 import overflow from '@/examples/data-views/filters-bar/overflow.tsx?example';
 import remote from '@/examples/data-views/filters-bar/remote.tsx?example';
-import withTable from '@/examples/data-views/data-table/in-context.tsx?example';
 import { pageAt } from '@/nav';
 
 
@@ -44,7 +42,7 @@ const STRETCH = 'p-4 sm:p-6';
 
 function FiltersBarPage(): React.ReactNode {
   return (
-    <FormatsShell>
+    <React.Fragment>
       <PageHeader
         page={PAGE}
         lead={(
@@ -178,19 +176,6 @@ function FiltersBarPage(): React.ReactNode {
               user sees.
             </p>
           </Prose>
-        </Section>
-
-        <Section
-          title={'With its table'}
-          lead={(
-            <React.Fragment>
-              The bar is the <InlineCode>toolbar</InlineCode> of a <Link to={'/data-views/data-table'} className={'font-medium text-primary hover:underline'}>Table</Link>,
-              which needs two things from the page: a <InlineCode>filterKey</InlineCode> that changes with the filters
-              and the search, and <InlineCode>searchActive</InlineCode>. The same example as on the page of the table.
-            </React.Fragment>
-          )}
-        >
-          <Example of={withTable} align={'stretch'} previewClassName={'p-3 sm:p-5'} />
         </Section>
 
         <Section title={'Accessibility'}>
@@ -362,7 +347,7 @@ function FiltersBarPage(): React.ReactNode {
           </GuidanceGrid>
         </Section>
       </PageBody>
-    </FormatsShell>
+    </React.Fragment>
   );
 }
 

@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 import actionsCellProps from 'virtual:ui-props/ui:StrictTableActionsCellProps';
 import actionsHeaderProps from 'virtual:ui-props/ui:StrictTableActionsHeaderProps';
 import cellProps from 'virtual:ui-props/ui:StrictTableCellProps';
@@ -34,8 +34,6 @@ import { pageAt } from '@/nav';
 
 const PAGE = pageAt('/ui/data/table-parts');
 
-const LINK = 'font-medium text-primary hover:underline';
-
 
 /* --------
  * Page
@@ -50,11 +48,7 @@ function TablePartsPage(): React.ReactNode {
           <React.Fragment>
             The parts a table of the suite is drawn with: the header, the rows, the cells, the column of the actions,
             the rows of a first load and the row of an empty list. They hold no data and no engine: the rows, their
-            order, their selection and their pages are the caller&apos;s. The table that sorts, filters, pages and
-            chooses is <Link to={'/data-views/data-table'} className={LINK}>DataTable</Link>, built on them in{' '}
-            <InlineCode>@proedis/data-views</InlineCode>; a table of its own shape with the same behaviour takes its
-            state from <Link to={'/data-views/use-data-table'} className={LINK}>useDataTable</Link> and is drawn with
-            these parts.
+            order, their selection and their pages are the caller&apos;s.
           </React.Fragment>
         )}
         imports={tsx`
@@ -206,7 +200,8 @@ function TablePartsPage(): React.ReactNode {
           <Prose>
             <p>
               <InlineCode>hideBelow</InlineCode> works on the browser&apos;s layout. In a grid the track has to leave the
-              template too: the tables of <InlineCode>@proedis/data-views</InlineCode> do both.
+              template too, and that is the caller&apos;s: leave its track out of <InlineCode>columns</InlineCode> at
+              the same width.
             </p>
           </Prose>
         </Section>

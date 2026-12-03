@@ -8,10 +8,9 @@ Please note we have a code of conduct, please follow it in all your interactions
 
 ## Before opening a pull request
 
-1. **Run the gate.** `yarn release:lint`, then `yarn release:build`, then `yarn release:test`, then
-   `yarn release:verify`, or `yarn release:preflight` for all four. Only `@proedis/data-views` has tests
-   (vitest in jsdom, for the engine of its tables); for every other package typecheck, lint and build
-   *are* the verification. Typecheck a package from inside it, since
+1. **Run the gate.** `yarn release:lint`, then `yarn release:build`, then `yarn release:verify`, or
+   `yarn release:preflight` for all three. There is no test runner here and there is not going to be
+   one: typecheck, lint and build *are* the verification. Typecheck a package from inside it, since
    the root `tsconfig.dev.json` extends the base preset and cannot read JSX.
 2. **Document what you added.** A public export with no line in its package's `README.md` is an
    export nobody will find. A decision that will look wrong to the next reader belongs in that

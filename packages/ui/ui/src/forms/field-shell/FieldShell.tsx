@@ -70,8 +70,8 @@ const SLOT = 'shrink-0 text-muted-foreground [&_svg]:shrink-0';
 
 /**
  * The frame of every bordered control: the border, the surface, the three heights, the states and the
- * focus. TextInput, NumberInput, Select, MultiSelect, Combobox, DatePicker and the field of
- * ModalSelector are each this frame around their own content, and a control of your own is too.
+ * focus. TextInput, NumberInput, Select, MultiSelect, Combobox and DatePicker are each this frame
+ * around their own content, and a control of your own is too.
  *
  * ```tsx
  * <Field label={'Opening hours'}>

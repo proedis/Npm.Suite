@@ -32,8 +32,7 @@ weighed and left out: shortcut props, a `role="alert"` error, a state icon on th
   precise value fits where any binding is asked for. This is what lets `@proedis/form` import no
   control, hence none of their optional peers. A new control declares its binding in the same commit.
 - **`FieldShell` is the one frame**, the package's and an application's. TextInput, NumberInput,
-  Select, MultiSelect, the two Combobox, DatePicker and the field of ModalSelector render it with a slot
-  of their own (`data-slot`, which also names `<slot>-leading` and `<slot>-trailing`), and the suite
+  Select, MultiSelect, the two Combobox and DatePicker render it with a slot of their own (`data-slot`, which also names `<slot>-leading` and `<slot>-trailing`), and the suite
   rule `suite/ui-field-shell` keeps it so: the classes, sizes, gap and states of `text-control` may be
   imported by `field-shell` and by `textarea` alone. Textarea is the one control that is its own frame,
   because the handle that resizes it belongs to the textarea. The focus stays a matter of CSS

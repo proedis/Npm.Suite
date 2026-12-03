@@ -26,7 +26,7 @@ const ts = createRequire(path.join(ROOT, 'package.json'))('typescript');
 const FRAGMENT = /(?:Loading|Name|Value|Checklist|Confirm|Dirty|Navigation|Own|ItemBoxes)Props$/;
 
 /** The building blocks every component composes, and the shared bases of a family */
-const BLOCKS = new Set([ 'BaseProps', 'PolymorphicProps', 'CommonSliderProps', 'ModalSelectorCommonProps' ]);
+const BLOCKS = new Set([ 'BaseProps', 'PolymorphicProps', 'CommonSliderProps' ]);
 
 
 /* --------

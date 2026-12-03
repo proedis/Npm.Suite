@@ -1,4 +1,3 @@
-import type { DataTableSort } from '@proedis/data-views/data-table';
 import type { AvatarGroupItem, AvatarIdentity } from '@proedis/ui/display/person';
 
 
@@ -308,6 +307,3 @@ export async function searchCustomers(
 
   return { rows: ranked.slice(0, options.limit + 1), total: found.length };
 }
-
-/** The default order of the rounds: the most recent first */
-export const ROUNDS_SORTING: readonly DataTableSort[] = [ { id: 'scheduledAt', desc: true } ];

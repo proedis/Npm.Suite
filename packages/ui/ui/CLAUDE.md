@@ -181,8 +181,7 @@ What every component with behaviour does, on top of the recipe of the `ui-compon
 - **A native `<button>` is allowed inside the package where a `Button` cannot be the element**
   (Marco, 2026-11-26), and never in an application: text inside a sentence (the choose action of
   `FileUpload`), a name in a row that opens or previews something (`AttachmentList`, `Person`), the
-  trigger a frame of the package draws around itself (`ModalSelectorField` inside `FieldShell`). It is
-  always `type={'button'}`, carries its `data-slot` and a visible focus of its own, and it is never a
+  trigger a frame of the package draws around itself, inside `FieldShell`. It is always `type={'button'}`, carries its `data-slot` and a visible focus of its own, and it is never a
   way around the look of `Button`: what looks like a button is one.
 - **Every part has its `data-slot`, every resolved variant and state its `data-*`.** That is the
   surface a product's skin targets with unlayered rules, so a rename is a major.
@@ -643,9 +642,8 @@ narrower stylesheet is the one you have to ask for.
 
 - **One visible text ships in the package: the mark of an empty value, `-`** (`EMPTY_MARK` in
   `internal/presence.ts`; Matteo, 2026-12-01). It is a symbol, not a word of any language, which is the
-  condition: `Detail`, `Table` and `ModalSelector` read it only when `labels.emptyMark` /
-  `labels.noValueMark` is not given, next to the accessible text, which stays required. It replaced an em
-  dash written inline in two places, the tell of generated text to a product (CD Next). A word or a
+  condition: `Detail` reads it only when `labels.emptyMark` is not given, next to the accessible text,
+  which stays required. It replaced an em dash written inline in two places, the tell of generated text to a product (CD Next). A word or a
   sentence never gets this treatment: it is a label, and a label is a prop.
 - **One rule of the stylesheet reaches elements that are not the package's: the hand cursor** (Matteo,
   2026-12-01, from CD Next). `theme.css` ends with `cursor: pointer` on `button`, `a[href]`, `summary`,

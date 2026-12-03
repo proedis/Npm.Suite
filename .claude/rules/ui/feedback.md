@@ -42,6 +42,6 @@ Three choices that look improvable and are not:
   `.Title`, `.Description`, `.Actions` (the application's Buttons). The `kind` that fixed the tone and the
   look of each action is gone: an application writes its own empty states once. The recipes the package
   needs itself (clear the filters plain destructive with the x, retry solid muted, create soft primary)
-  live in Table and ModalSelector, which know their case. An `inline` empty state draws only its icon and
+  live in the components that know their case. An `inline` empty state draws only its icon and
   title, in the ink of the tone.
 

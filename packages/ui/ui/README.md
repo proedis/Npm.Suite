@@ -815,10 +815,7 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | `overlays/drawer` | `Drawer` (`.Submit`, `.Cancel`, `.Section`) |
 | `overlays/alert-dialog` | `AlertDialog`, in three grades |
 | `overlays/popover` | `Popover` (`.Submit`) |
-| `data/columns-menu` | `ColumnsMenu`: the button and panel that show and hide the columns of a table, controlled |
 | `data/detail` | `Detail` (`.Section`, `.Grid`, `.Item`), `DETAIL_SPAN`: the read-only content of a record |
-| `data/pagination` | `Pagination`: the size of the page, the position, four arrows, controlled |
-| `data/selection-bar` | `SelectionBar`: the count of the chosen rows, up to two actions, the others in a menu, "Deselect", controlled |
 | `data/table` | `Table` (`.Head`, `.Body`, `.Footer`, `.Row`, `.HeaderCell`, `.Cell`, `.ActionsHeader`, `.ActionsCell`, `.Empty`, `.SkeletonRows`) and `tableTrack`: the parts a table is drawn with, no data and no engine, `tableProps` for the `<table>` itself. No optional peer |
 
 The date and time controls are in [`@proedis/dates`](../dates), the table, the filters bar and the modal
@@ -1272,10 +1269,10 @@ on it; nothing else of their API changed. The rest of 3.0 is in the rows below.
 | 2.x | 3.0 |
 | --- | --- |
 | `@proedis/ui/forms/date-picker`, `range-date-picker`, `date-time-picker`, `date-time-range-picker`, `time-input`, `time-range-picker`, `duration-input` | the same name under `@proedis/dates/<name>`: install `@proedis/dates` and `@import '@proedis/dates'` after this stylesheet |
-| `@proedis/ui/data/table`, `filters-bar`, `modal-selector` | the same name under `@proedis/data-views/<name>`: install `@proedis/data-views` and `@import '@proedis/data-views'` after ui and dates |
-| `dayjs`, `@tanstack/react-table` as optional peers of this package | not peers of this package any more: the two packages above ask for them |
-| | new: `@proedis/ui/data/table`, the parts a table is drawn with (rows, cells, the column of the actions, the states); the tables of `@proedis/data-views` are built on them |
-| | new: `@proedis/ui/data/pagination`, `data/selection-bar`, `data/columns-menu`, the controlled parts around a table, taken out of the table of 2.x |
+| `@proedis/ui/data/filters-bar` | the same name under `@proedis/data-views/filters-bar`: install `@proedis/data-views` and `@import '@proedis/data-views'` after ui and dates |
+| `@proedis/ui/data/table` (the table with its engine), `@proedis/ui/data/modal-selector` | not in 3.0: being designed again, on the parts below |
+| `dayjs`, `@tanstack/react-table` as optional peers of this package | not peers of this package any more: `dayjs` is a peer of the two packages above |
+| | new: `@proedis/ui/data/table`, the parts a table is drawn with (rows, cells, the column of the actions, the states), with no data and no engine |
 | the building blocks of the components, private to this package | `@proedis/ui/kit` exports the ones the two packages above are made of, public API one name at a time |
 
 ## 🔀 Migrating to 2.0

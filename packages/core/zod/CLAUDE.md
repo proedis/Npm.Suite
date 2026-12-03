@@ -108,7 +108,7 @@ to the rollup input, which the root config derives from the same field.
 
 ## Verification
 
-No test runner in this package (only `@proedis/data-views` has one). What was run when the package was written:
+No test runner in this repository. What was run when the package was written:
 
 - `npx tsc -p tsconfig.json --noEmit` and `npx eslint packages/core/zod` — clean.
 - A seventeen-path behaviour table against **zod 4.4.3**, asserting kind, label, required, nullable,
