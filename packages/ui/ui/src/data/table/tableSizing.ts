@@ -18,6 +18,9 @@ export type TableColumnLength =
 /** Where the values of a column sit in their cells, and its header with them */
 export type TableColumnAlign = 'start' | 'center' | 'end';
 
+/** The side a column keeps to while the table scrolls sideways */
+export type TableColumnPin = 'start' | 'end';
+
 /** What a value wider than its column does: it ends in an ellipsis, or it goes on a new line */
 export type TableColumnOverflow = 'truncate' | 'wrap';
 
@@ -31,12 +34,13 @@ export type TableColumnSizing = 'fixed' | 'content' | 'capped' | 'grow';
 /**
  * The measures of a column, one way at a time: a `width`, or limits around its content, or a share of the
  * room left. A fixed column takes no limit, and a column that grows takes no `maxWidth`, since a grid
- * cannot cap a share of the room.
+ * cannot cap a share of the room. Only a fixed column is pinned: the columns pinned after it stick at
+ * its width, which only a fixed column knows.
  */
 export type TableColumnSizingProps =
-  | { width: TableColumnLength; minWidth?: never; maxWidth?: never; grow?: false }
-  | { width?: never; minWidth?: TableColumnLength; maxWidth?: TableColumnLength; grow?: false }
-  | { width?: never; minWidth?: TableColumnLength; maxWidth?: never; grow: true | number };
+  | { width: TableColumnLength; minWidth?: never; maxWidth?: never; grow?: false; pinned?: TableColumnPin }
+  | { width?: never; minWidth?: TableColumnLength; maxWidth?: TableColumnLength; grow?: false; pinned?: never }
+  | { width?: never; minWidth?: TableColumnLength; maxWidth?: never; grow: true | number; pinned?: never };
 
 /** The order the rows follow by a column: `none` when it can sort them and they follow another */
 export type TableSortDirection = 'asc' | 'desc' | 'none';

@@ -85,7 +85,7 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   a name used by a size or a weight is never also a colour.
 - **The theme reader of the platform knows the names a key adds to a namespace** (`--spacing-*` for the
   padding and height utilities, `--text-*`, `--font-weight-*`), with the variable they read first, and
-  files a knob ending in `-width` among the sizes. A variable a utility sets (the sizes of a Heading) is
+  files a knob ending in `-width` or `-size` among the sizes. A variable a utility sets (the sizes of a Heading) is
   left out, since no product sets it. Compared on every page before and after: only the table changed.
 - **The measures of a column are the tracks of the grid, said plainly** (Marco, 2026-12-03, piece 1):
   `width` (a number of pixels or a length), nothing or `minWidth` (its content), `maxWidth` (its content
@@ -140,3 +140,20 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   columns take the width of their names, and widen to their values when the rows arrive (measured
   62/416/60/58 loading, 91/338/108/58 with rows). The bars take the side the values of their column read.
   `busy` on the body is `aria-busy`, for a first load and a refresh alike.
+- **Pinned columns are resolved by the registry** (piece 6, problems 11 and 12): a header declares
+  `pinned` and its width, and the store works out the offset of each one, the sum of the widths of the
+  columns pinned between it and its side (each through `--table-column-<name>-width`, so a stylesheet that
+  widens one moves the others), and which one is the inner one of its side. An entry keeps its object while
+  nothing of it changes, so the cells of untouched columns do not render. Only a fixed column is pinned
+  (the union of the sizing props), and a cell covering more than one column does not stick.
+- **The shade of a pinned column is a state the root writes itself**: `data-overflow-start` and
+  `data-overflow-end`, from a scroll listener and a ResizeObserver, written on the element, so a scroll
+  renders nothing. The mark of a highlighted row and the shade share the box-shadow of a cell through two
+  variables (`table-cell-shadows`), so a cell both highlighted and pinned keeps both. The shade comes out
+  sideways only: x, blur and a spread of minus the size (a spread of twice the size, the first version,
+  never left the cell). Its colour is a key read through `table-pin-tint-*`: the reader of the platform
+  cannot follow a knob whose default holds nested parentheses, and teaching it would have moved four
+  variables of three other pages into the wrong group.
+- **The headers stick to the table, never to the page** (decision 3): a table that scrolls sideways is a
+  scroller, and nothing inside it sticks to what is outside. `height="fill"` in a container as tall as the
+  room left is the pattern of a page that is a table.

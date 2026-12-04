@@ -114,7 +114,7 @@ interface NamedVariable {
  * colour, anything else the finish of a fill
  */
 function knobGroup(variable: string): ThemeVariableGroup {
-  if (/-width$/.test(variable)) {
+  if (/-(?:width|size)$/.test(variable)) {
     return 'Size';
   }
 

@@ -1,14 +1,14 @@
 import { columnVariable } from './tableSizing';
 
-import type { TableColumnAlign, TableColumnOverflow, TableColumnSizing } from './tableSizing';
+import type { TableColumnAlign, TableColumnOverflow, TableColumnPin, TableColumnSizing } from './tableSizing';
 
 
 /* --------
  * Types Definition
  * -------- */
 
-/** A column as the table knows it, registered by its header while it is mounted */
-export interface TableColumnEntry {
+/** A column as its header declares it, while it is mounted */
+export interface TableColumnDeclaration {
   /** The name the column was declared with, reported by every cell of it as `data-column` */
   readonly name: string;
 
@@ -24,6 +24,24 @@ export interface TableColumnEntry {
   readonly align: TableColumnAlign;
 
   readonly overflow: TableColumnOverflow;
+
+  /** The side the column keeps to while the table scrolls sideways */
+  readonly pinned?: TableColumnPin;
+
+  /** The width of a fixed column, as a length: what a pinned column after it is offset by */
+  readonly width?: string;
+}
+
+/**
+ * A column as the table knows it: what its header declared, and what only the other columns can tell,
+ * where a pinned column sticks and whether it is the last of its side, the one that draws the edge.
+ */
+export interface TableColumnEntry extends TableColumnDeclaration {
+  /** How far from its side a pinned column sticks: the widths of the pinned columns between it and the side */
+  readonly offset?: string;
+
+  /** The pinned column at the inner edge of its side, which draws the shade over what scrolls under it */
+  readonly pinEdge?: TableColumnPin;
 }
 
 /**
@@ -47,7 +65,7 @@ export interface TableStore {
    * Declare a column. The function returned takes it out again, and does nothing once another column
    * has taken its position, so a header that changes does not remove the one that replaced it.
    */
-  readonly register: (entry: TableColumnEntry) => () => void;
+  readonly register: (declaration: TableColumnDeclaration) => () => void;
 
   /**
    * Report a mistake of the markup once per table, in development: a table re-renders often, and a
@@ -66,6 +84,44 @@ export const NO_COLUMNS: readonly TableColumnEntry[] = [];
 
 
 /* --------
+ * Pins
+ * -------- */
+
+/** The width of a column as the template reads it: the variable of its name first */
+function widthOf(column: TableColumnDeclaration): string {
+  return `var(${columnVariable(column.name)}, ${column.width ?? '0px'})`;
+}
+
+/**
+ * Where a pinned column sticks: the widths of the columns pinned to the same side between it and that
+ * side, summed, and whether it is the inner one of its side.
+ */
+function resolve(column: TableColumnDeclaration, ordered: readonly TableColumnDeclaration[]): TableColumnEntry {
+  if (!column.pinned) {
+    return column;
+  }
+
+  const side = ordered.filter((other) => other.pinned === column.pinned);
+  const before = column.pinned === 'start'
+    ? side.filter((other) => other.position < column.position)
+    : side.filter((other) => other.position > column.position);
+
+  const inner = column.pinned === 'start' ? side.at(-1) : side[0];
+
+  return {
+    ...column,
+    offset : before.length ? `calc(${before.map(widthOf).join(' + ')})` : '0px',
+    pinEdge: inner === column ? column.pinned : undefined
+  };
+}
+
+function sameEntry(a: TableColumnEntry, b: TableColumnEntry): boolean {
+  return (Object.keys(a) as (keyof TableColumnEntry)[]).every((key) => a[key] === b[key])
+    && Object.keys(a).length === Object.keys(b).length;
+}
+
+
+/* --------
  * Store
  * -------- */
 
@@ -75,8 +131,9 @@ export function createTableStore(): TableStore {
   // Internal State
   // ----
   const listeners = new Set<() => void>();
-  const byPosition = new Map<number, TableColumnEntry>();
+  const declared = new Map<number, TableColumnDeclaration>();
   const warned = new Set<string>();
+  let resolved = new Map<number, TableColumnEntry>();
   let columns: readonly TableColumnEntry[] = NO_COLUMNS;
 
 
@@ -84,8 +141,21 @@ export function createTableStore(): TableStore {
   // Handlers
   // ----
   const publish = (): void => {
+    const ordered = [ ...declared.values() ].sort((a, b) => a.position - b.position);
+    const next = new Map<number, TableColumnEntry>();
+
+    for (const declaration of ordered) {
+      const entry = resolve(declaration, ordered);
+      const previous = resolved.get(declaration.position);
+
+      /** The same object while nothing of it changed, so the cells of an untouched column do not render */
+      next.set(declaration.position, previous && sameEntry(previous, entry) ? previous : entry);
+    }
+
+    resolved = next;
+
     /** A new array on every change, the old one untouched: it is the snapshot React compares */
-    columns = [ ...byPosition.values() ].sort((a, b) => a.position - b.position);
+    columns = [ ...next.values() ];
     listeners.forEach((listener) => listener());
   };
 
@@ -108,25 +178,26 @@ export function createTableStore(): TableStore {
 
     getColumns: () => columns,
 
-    getColumnAt: (position) => byPosition.get(position),
+    getColumnAt: (position) => resolved.get(position),
 
     getColumnByName: (name) => columns.find((column) => column.name === name),
 
-    register: (entry) => {
-      const twin = columns.find((column) => column.name === entry.name && column.position !== entry.position);
+    register: (declaration) => {
+      const { name, position } = declaration;
+      const twin = columns.find((column) => column.name === name && column.position !== position);
       if (twin && process.env.NODE_ENV !== 'production') {
-        warnOnce(`twin:${entry.name}`, `Two columns are named "${entry.name}": a name identifies one column of the table.`);
+        warnOnce(`twin:${name}`, `Two columns are named "${name}": a name identifies one column of the table.`);
       }
 
-      byPosition.set(entry.position, entry);
+      declared.set(position, declaration);
       publish();
 
       return () => {
-        if (byPosition.get(entry.position) !== entry) {
+        if (declared.get(position) !== declaration) {
           return;
         }
 
-        byPosition.delete(entry.position);
+        declared.delete(position);
         publish();
       };
     },

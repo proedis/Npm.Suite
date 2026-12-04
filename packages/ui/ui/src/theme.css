@@ -562,6 +562,7 @@
   --color-table-row-highlighted: var(--table-row-highlighted-background, color-mix(in oklab, var(--primary) 5%, transparent));
   --color-table-row-stripe: var(--table-row-stripe-background, color-mix(in oklab, var(--muted) 60%, transparent));
   --color-table-row-mark: var(--table-row-mark-color, var(--primary));
+  --color-table-pin-shade: var(--table-pin-shade-color, color-mix(in oklab, var(--foreground) 15%, transparent));
   --color-table-foot: var(--table-foot-background, var(--muted));
   --font-weight-table-foot: var(--table-foot-weight, var(--font-weight-medium));
 }
@@ -584,16 +585,45 @@
 }
 
 /*
- * The mark at the start of a highlighted row, a shadow inside its first cell: it takes no width from the
- * cell. Its colour is a key of the theme, read by `shadow-table-row-mark` as Tailwind reads a shadow colour.
+ * The two shades a cell can draw, in one box-shadow: the mark at the start of a highlighted row (an inset
+ * line of the first cell, which takes no width) and the shade of a pinned column over what scrolls under
+ * it. Each one is a variable a class sets, so a cell both highlighted and pinned keeps both.
  */
+@utility table-cell-shadows {
+  box-shadow: var(--table-cell-mark, 0 0 #0000), var(--table-cell-pin, 0 0 #0000);
+}
+
+/* The colour of the mark is a key of the theme, read by `shadow-table-row-mark` as Tailwind reads a shadow colour */
 @utility table-row-mark {
-  box-shadow: inset var(--table-row-mark-width, 2px) 0 0 0 var(--tw-shadow-color, currentColor);
+  --table-cell-mark: inset var(--table-row-mark-width, 2px) 0 0 0 var(--tw-shadow-color, currentColor);
 
   &:dir(rtl) {
-    box-shadow: inset calc(var(--table-row-mark-width, 2px) * -1) 0 0 0 var(--tw-shadow-color, currentColor);
+    --table-cell-mark: inset calc(var(--table-row-mark-width, 2px) * -1) 0 0 0 var(--tw-shadow-color, currentColor);
   }
 }
+
+/* The colour of the shade, a key of the theme the cells take through `table-pin-tint-table-pin-shade` */
+@utility table-pin-tint-* {
+  --table-pin-tint: --value(--color-*);
+}
+
+/* The shade of the inner pinned column, thrown over the columns that scroll under it */
+@utility table-pin-shade-start {
+  --table-cell-pin: var(--table-pin-shade-size, 8px) 0 var(--table-pin-shade-size, 8px) calc(var(--table-pin-shade-size, 8px) * -1) var(--table-pin-tint);
+
+  &:dir(rtl) {
+    --table-cell-pin: calc(var(--table-pin-shade-size, 8px) * -1) 0 var(--table-pin-shade-size, 8px) calc(var(--table-pin-shade-size, 8px) * -1) var(--table-pin-tint);
+  }
+}
+
+@utility table-pin-shade-end {
+  --table-cell-pin: calc(var(--table-pin-shade-size, 8px) * -1) 0 var(--table-pin-shade-size, 8px) calc(var(--table-pin-shade-size, 8px) * -1) var(--table-pin-tint);
+
+  &:dir(rtl) {
+    --table-cell-pin: var(--table-pin-shade-size, 8px) 0 var(--table-pin-shade-size, 8px) calc(var(--table-pin-shade-size, 8px) * -1) var(--table-pin-tint);
+  }
+}
+
 
 /*
  * The proportions of an IconBox, from one number. Every size sets `--icon-box-scale` (`md` is 1, a box of

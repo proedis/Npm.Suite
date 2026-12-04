@@ -810,6 +810,20 @@ const spannedEmpty = <Table.Empty colSpan={4}>Nothing</Table.Empty>;
 /** @ts-expect-error the rows of a first load take a count of rows, the columns are the table's */
 const skeletonColumns = <Table.SkeletonRows columns={4} />;
 
+/* Scrolling: a pinned column has a width, the others stick at it */
+const pinnedColumn = <Table.Column name={'code'} width={96} pinned={'start'}>Round</Table.Column>;
+
+/** @ts-expect-error a column sized by its content cannot be pinned: the ones after it would not know where to stick */
+const pinnedContent = <Table.Column name={'code'} pinned={'start'}>Round</Table.Column>;
+
+/** @ts-expect-error a column that grows cannot be pinned either */
+const pinnedGrowth = <Table.Column name={'notes'} grow pinned={'end'}>Notes</Table.Column>;
+
+const scrollingTable = <Table caption={'Rounds'} height={'fill'} maxHeight={'32rem'} stickyHeader />;
+
+/** @ts-expect-error a height is auto or fill: a measure goes in maxHeight */
+const measuredHeight = <Table caption={'Rounds'} height={400} />;
+
 /* --------
  * Keep the compiler from pruning the assertions
  * -------- */
@@ -849,5 +863,6 @@ export const CHECKED = [
   fixedColumn, lengthColumn, growingColumn, cappedColumn, fixedWithLimit, cappedGrowth, fixedGrowth, percentColumn,
   unitlessColumn, namedCell, lookedTable, oldBorders, wrongFrame,
   statedRow, primaryRow, inkedCell, wrongInk, stripedTable, sortedColumn, deafSort, blindSort, falseSort,
-  emptyRow, spannedEmpty, skeletonColumns
+  emptyRow, spannedEmpty, skeletonColumns,
+  pinnedColumn, pinnedContent, pinnedGrowth, scrollingTable, measuredHeight
 ];

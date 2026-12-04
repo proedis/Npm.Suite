@@ -34,6 +34,7 @@ import type {
   TableColumnAlign,
   TableColumnLength,
   TableColumnOverflow,
+  TableColumnPin,
   TableColumnSizingProps,
   TableColumnSortProps,
   TableSortDirection
@@ -55,7 +56,7 @@ import type { TableColumnEntry, TableStore } from './tableStore';
  * is read through a chain of child combinators from the root, which stops at the nearest one.
  */
 const ROOT = [
-  'relative w-full overflow-auto bg-table text-table-foreground',
+  'relative w-full overflow-auto bg-table text-table-foreground data-[height=fill]:h-full',
   'data-[frame=all]:rounded-table data-[frame=all]:border data-[frame=horizontal]:border-y border-table-border'
 ].join(' ');
 
@@ -94,6 +95,15 @@ const SECTION = [
   '[[data-layout=grid]>table>&]:col-span-full'
 ].join(' ');
 
+/*
+ * The head of a table that keeps its headers in view sticks as a whole, above the rows and their pinned
+ * cells: in the grid a header cell keeps to its row, and its row scrolls away with the head.
+ */
+const STICKY_HEAD = [
+  '[[data-sticky-header]>table>&]:sticky [[data-sticky-header]>table>&]:top-0',
+  '[[data-sticky-header]>table>&]:z-20'
+].join(' ');
+
 const ROW = [
   // eslint-disable-next-line no-restricted-syntax -- a row on the tracks of the table: no layout primitive renders one
   '[[data-layout=grid]>table>*>&]:grid [[data-layout=grid]>table>*>&]:grid-cols-subgrid',
@@ -116,7 +126,15 @@ const CELL_BASE = [
   'data-[sizing=fixed]:min-w-0 data-[sizing=capped]:min-w-0',
   'data-[overflow=wrap]:whitespace-normal data-[overflow=wrap]:wrap-break-word',
   'data-[align=center]:text-center data-[align=end]:text-end',
-  'focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring'
+  'focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring',
+
+  /*
+   * A pinned cell sticks at the offset its column was given, above the cells that scroll under it; the
+   * inner one of its side throws a shade over them, only while there is something under it
+   */
+  'table-cell-shadows table-pin-tint-table-pin-shade data-pinned:sticky data-pinned:z-10',
+  '[[data-overflow-start]>table>*>tr>&]:data-[pin-edge=start]:table-pin-shade-start',
+  '[[data-overflow-end]>table>*>tr>&]:data-[pin-edge=end]:table-pin-shade-end'
 ].join(' ');
 
 /*
@@ -210,6 +228,15 @@ function SortGlyph(props: { sort: TableSortDirection }): React.ReactNode {
 /** A cell covering more than one column: `colSpan` in the browser's table, the same span in the grid */
 const SPANNING = 'col-span-(--table-cell-span)';
 
+/** Where a cell of a pinned column sticks: an inline length, the one measure the registry worked out */
+function pinStyle(column: TableColumnEntry | undefined): React.CSSProperties {
+  if (!column?.pinned) {
+    return {};
+  }
+
+  return column.pinned === 'start' ? { insetInlineStart: column.offset } : { insetInlineEnd: column.offset };
+}
+
 
 /* --------
  * Root
@@ -232,6 +259,9 @@ export type TableFrame = 'none' | 'horizontal' | 'all';
  * colour of the selection in a table: a row of that tone would read as chosen
  */
 export type TableRowTone = Exclude<Tone, 'primary'> | 'default';
+
+/** How tall the table is: as tall as its rows, or as tall as its container, its rows scrolling inside */
+export type TableHeight = 'auto' | 'fill';
 
 /** The ink of a value, or `default` for the standard one: the colour of the tone as plain text */
 export type TableCellTone = Tone | 'default';
@@ -257,6 +287,21 @@ export interface StrictTableProps extends BaseProps {
 
   /** A fill on every other row of the body, under the fill of a tone or of a state */
   striped?: boolean;
+
+  /**
+   * `fill` takes the height of the container, which must have one, and the rows scroll inside: the table
+   * of a page that holds nothing else. Defaults to `auto`, as tall as the rows
+   */
+  height?: TableHeight;
+
+  /** The tallest the table grows before its rows scroll inside it: a number of pixels or a length */
+  maxHeight?: TableColumnLength;
+
+  /**
+   * Keep the headers in view while the rows scroll under them. They stick to the table, which scrolls when
+   * it has a height: `height="fill"` or `maxHeight`
+   */
+  stickyHeader?: boolean;
 
   /**
    * The props of the `<table>` inside the root, which is its scroller: its ref, a `role` of `grid`, its
@@ -294,7 +339,11 @@ function TableRoot(props: TableProps): React.ReactNode {
     density = DEFAULT_VARIANTS.density,
     dividers = DEFAULT_VARIANTS.dividers,
     frame = DEFAULT_VARIANTS.frame,
+    height = 'auto',
+    maxHeight,
+    ref,
     showCaption = false,
+    stickyHeader = false,
     striped = false,
     style,
     tableProps,
@@ -313,6 +362,50 @@ function TableRoot(props: TableProps): React.ReactNode {
 
 
   // ----
+  // Internal Refs
+  // ----
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const handleRef = useForkRef(ref, rootRef);
+
+
+  // ----
+  // Lifecycle Events
+  // ----
+  /*
+   * With a pinned column the root reports whether something is scrolled under each side, as attributes
+   * it writes itself: a scroll renders nothing, and the shades of the pinned columns read them.
+   */
+  React.useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !columns.some((column) => column.pinned)) {
+      return undefined;
+    }
+
+    const update = (): void => {
+      const scrolled = Math.abs(root.scrollLeft);
+      root.toggleAttribute('data-overflow-start', scrolled > 0);
+      root.toggleAttribute('data-overflow-end', scrolled < root.scrollWidth - root.clientWidth - 1);
+    };
+
+    const observer = new ResizeObserver(update);
+    observer.observe(root);
+    if (root.firstElementChild) {
+      observer.observe(root.firstElementChild);
+    }
+
+    update();
+    root.addEventListener('scroll', update, { passive: true });
+
+    return () => {
+      root.removeEventListener('scroll', update);
+      observer.disconnect();
+      root.removeAttribute('data-overflow-start');
+      root.removeAttribute('data-overflow-end');
+    };
+  }, [ columns ]);
+
+
+  // ----
   // Layout Computation
   // ----
   const layout = columns.length ? 'grid' : 'native';
@@ -325,9 +418,11 @@ function TableRoot(props: TableProps): React.ReactNode {
     cellRole: role === 'grid' || role === 'treegrid' ? 'gridcell' : 'cell'
   };
 
-  const rootStyle = (layout === 'grid'
-    ? { ...style, '--table-columns': columnsTemplate(columns) }
-    : style) as React.CSSProperties | undefined;
+  const rootStyle = {
+    ...style,
+    ...(maxHeight !== undefined ? { maxHeight: cssLength(maxHeight) } : {}),
+    ...(layout === 'grid' ? { '--table-columns': columnsTemplate(columns) } : {})
+  } as React.CSSProperties;
 
 
   // ----
@@ -336,8 +431,11 @@ function TableRoot(props: TableProps): React.ReactNode {
   return (
     <TableContext value={context}>
       <div
+        ref={handleRef}
         data-slot={'table'}
         data-layout={layout}
+        data-height={height}
+        data-sticky-header={stickyHeader || undefined}
         data-density={density}
         data-dividers={dividers}
         data-frame={frame}
@@ -397,7 +495,7 @@ function TableHead(props: TableHeadProps): React.ReactNode {
         role={'rowgroup'}
         data-slot={'table-head'}
         data-visually-hidden={visuallyHidden || undefined}
-        className={cn(SECTION, baseClasses, className)}
+        className={cn(SECTION, STICKY_HEAD, baseClasses, className)}
         {...rest}
       />
     </TableSectionContext>
@@ -689,6 +787,12 @@ export interface StrictTableColumnProps extends BaseProps {
   overflow?: TableColumnOverflow;
 
   /**
+   * Keep the column on this side while the table scrolls sideways. A pinned column has a `width`: the
+   * columns pinned after it stick at that width
+   */
+  pinned?: TableColumnPin;
+
+  /**
    * The order the rows follow by this column, `none` when they follow another. Given, with `onSort`, the
    * header is a button and reports `aria-sort`; left out, the column does not sort
    */
@@ -728,6 +832,7 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
     name,
     onSort,
     overflow = 'truncate',
+    pinned,
     sort,
     style,
     width,
@@ -743,6 +848,7 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
   const { store } = useTableContext();
   const { visuallyHidden } = useTableSection();
   const position = useTableSlot()?.position;
+  const registered = useTableColumn();
 
 
   // ----
@@ -751,10 +857,14 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
   const sizing = sizingOf({ width, minWidth, maxWidth, grow });
   const track = trackOf({ width, minWidth, maxWidth, grow });
 
+  const fixedWidth = width !== undefined ? cssLength(width) : undefined;
+
   /** `fit-content()` takes no floor: the header of a capped column holds its `minWidth` */
-  const headerStyle = sizing === 'capped' && minWidth !== undefined
-    ? { ...style, minWidth: cssLength(minWidth) }
-    : style;
+  const headerStyle = {
+    ...style,
+    ...(sizing === 'capped' && minWidth !== undefined ? { minWidth: cssLength(minWidth) } : {}),
+    ...pinStyle(registered)
+  };
 
 
   // ----
@@ -766,8 +876,8 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
       return undefined;
     }
 
-    return store.register({ name, position, track, sizing, align, overflow });
-  }, [ store, name, position, track, sizing, align, overflow ]);
+    return store.register({ name, position, track, sizing, align, overflow, pinned, width: fixedWidth });
+  }, [ store, name, position, track, sizing, align, overflow, pinned, fixedWidth ]);
 
 
   // ----
@@ -783,6 +893,8 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
       data-align={align}
       data-overflow={overflow}
       data-visually-hidden={visuallyHidden || undefined}
+      data-pinned={registered?.pinned}
+      data-pin-edge={registered?.pinEdge}
       data-sort={sort}
       aria-sort={sort && ARIA_SORT[sort]}
       className={cn(COLUMN, baseClasses, className)}
@@ -865,7 +977,14 @@ function TableCell(props: TableCellProps): React.ReactNode {
   // ----
   const span = colSpan !== undefined && colSpan > 1 ? colSpan : undefined;
 
-  const cellStyle = (span ? { ...style, '--table-cell-span': span } : style) as React.CSSProperties | undefined;
+  /** A cell covering more columns does not stick: its columns would have to be pinned alike, and they rarely are */
+  const pinned = span ? undefined : column;
+
+  const cellStyle = {
+    ...style,
+    ...(span ? { '--table-cell-span': span } : {}),
+    ...pinStyle(pinned)
+  } as React.CSSProperties;
 
 
   // ----
@@ -880,6 +999,8 @@ function TableCell(props: TableCellProps): React.ReactNode {
       data-sizing={column?.sizing}
       data-align={column?.align}
       data-overflow={column?.overflow}
+      data-pinned={pinned?.pinned}
+      data-pin-edge={pinned?.pinEdge}
       data-tone={tone}
       className={cn(CELL, span && SPANNING, tone !== 'default' && TONE_CLASSES.plain[tone], baseClasses, className)}
       style={cellStyle}

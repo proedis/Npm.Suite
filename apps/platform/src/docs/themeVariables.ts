@@ -104,6 +104,8 @@ const SINGLE: Readonly<Record<string, string>> = {
   '--table-foot-weight': 'The weight of the totals in the footer of a table. Undeclared, medium.',
   '--table-head-active-foreground': 'The name of the column the rows of a table follow, and of a sortable one under the pointer. Undeclared, --foreground.',
   '--table-sort-color': 'The arrows of a sortable column the rows do not follow. Undeclared, --muted-foreground at 60%.',
+  '--table-pin-shade-color': 'The shade a pinned column of a table throws over the columns scrolling under it. Undeclared, --foreground at 15%.',
+  '--table-pin-shade-size': 'How far that shade reaches. Undeclared, 8px.',
   '--radius-scale'    : 'A unitless multiplier over every radius step, xs to 4xl: 1 is Tailwind’s scale as documented.',
   '--background'      : 'The canvas. The application paints it; the package reads it only on the hover of the FileUpload drop zone.',
   '--foreground'      : 'The ink of a value.',

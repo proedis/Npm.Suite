@@ -28,6 +28,7 @@ import look from '@/examples/data/table-parts/look.tsx?example';
 import nested from '@/examples/data/table-parts/nested.tsx?example';
 import overflow from '@/examples/data/table-parts/overflow.tsx?example';
 import positions from '@/examples/data/table-parts/positions.tsx?example';
+import scrolling from '@/examples/data/table-parts/scrolling.tsx?example';
 import sorting from '@/examples/data/table-parts/sorting.tsx?example';
 import states from '@/examples/data/table-parts/states.tsx?example';
 import widths from '@/examples/data/table-parts/widths.tsx?example';
@@ -66,8 +67,8 @@ function TablePartsPage(): React.ReactNode {
         <Callout title={'Being rebuilt'}>
           These parts are rebuilt one piece at a time, and this page grows with them. Here today: the columns,
           their positions, their widths, their alignment, what a value too wide does, the density, the lines, the
-          variables of the theme, the states of a row, the footer, sorting, the empty and loading rows. Coming next:
-          scrolling and pinned columns, narrow screens, the actions and the selection of a row, expandable rows.
+          variables of the theme, the states of a row, the footer, sorting, the empty and loading rows, scrolling and
+          pinned columns. Coming next: narrow screens, the actions and the selection of a row, expandable rows.
         </Callout>
 
         <Example of={basic} align={'stretch'} />
@@ -326,6 +327,47 @@ function TablePartsPage(): React.ReactNode {
         </Section>
 
         <Section
+          title={'Scrolling and pinned columns'}
+          lead={'A table scrolls inside itself: its headers can stay above the rows, its columns at either side.'}
+        >
+          <Example of={scrolling} resizable align={'stretch'} />
+          <DocTable
+            head={[ 'Prop', 'On', 'What it does' ]}
+            rows={[
+              [ <InlineCode key={'p'}>maxHeight</InlineCode>, 'the table', 'the tallest it grows before its rows scroll inside it, pixels or a length' ],
+              [ <InlineCode key={'p'}>height=&quot;fill&quot;</InlineCode>, 'the table', 'takes the height of its container, which must have one, the rows scrolling inside' ],
+              [ <InlineCode key={'p'}>stickyHeader</InlineCode>, 'the table', 'keeps the headers above the rows while they scroll' ],
+              [ <InlineCode key={'p'}>pinned</InlineCode>, 'a column', 'start or end: keeps the column on its side while the table scrolls sideways' ]
+            ]}
+          />
+          <Prose>
+            <p>
+              A pinned column has a <InlineCode>width</InlineCode>, and the type refuses one without: the columns pinned
+              after it stick at that width, the variable of its name included, so a stylesheet that widens it moves
+              them too. Several columns can be pinned to each side. The inner one of a side throws a shade over the
+              columns scrolling under it, only while something is under it; the table writes that state on its root,
+              as <InlineCode>data-overflow-start</InlineCode> and <InlineCode>data-overflow-end</InlineCode>, without
+              rendering anything on a scroll. A cell covering more than one column does not stick.
+            </p>
+            <p>
+              The headers stick to the table, not to the page: a table that scrolls sideways is a scroller of its
+              own, and nothing inside it can stick to what is outside. A table that is the content of its page takes{' '}
+              <InlineCode>height=&quot;fill&quot;</InlineCode> in a container as tall as the room left, so its rows
+              scroll under headers that never move, with the page around it still.
+            </p>
+          </Prose>
+          <CodeBlock
+            title={'app.css'}
+            snippet={css`
+              :root {
+                --table-pin-shade-size: 10px;
+                --table-pin-shade-color: color-mix(in oklab, var(--foreground) 25%, transparent);
+              }
+            `}
+          />
+        </Section>
+
+        <Section
           title={'Density and lines'}
           lead={'How tall the rows are, the lines inside the table, the lines around it.'}
         >
@@ -460,14 +502,14 @@ function TablePartsPage(): React.ReactNode {
         >
           <SlotsInspector of={states}
             rows={[
-              { slot: 'table', part: 'The root, the scroller', attributes: [ 'data-layout', 'data-density', 'data-dividers', 'data-frame', 'data-striped', 'data-show-caption' ] },
+              { slot: 'table', part: 'The root, the scroller', attributes: [ 'data-layout', 'data-height', 'data-sticky-header', 'data-density', 'data-dividers', 'data-frame', 'data-striped', 'data-show-caption' ] },
               { slot: 'table-element', part: 'The <table>' },
               { slot: 'table-caption', part: 'The name of the table' },
               { slot: 'table-head', part: 'The <thead>', attributes: [ 'data-visually-hidden' ] },
               { slot: 'table-body', part: 'The <tbody>' },
               { slot: 'table-row', part: 'A row', attributes: [ 'data-tone', 'data-selected', 'data-highlighted', 'data-disabled' ] },
-              { slot: 'table-column', part: 'The header of a column', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow', 'data-visually-hidden', 'data-sort' ] },
-              { slot: 'table-cell', part: 'A value', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow', 'data-tone' ] }
+              { slot: 'table-column', part: 'The header of a column', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow', 'data-visually-hidden', 'data-pinned', 'data-pin-edge', 'data-sort' ] },
+              { slot: 'table-cell', part: 'A value', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow', 'data-pinned', 'data-pin-edge', 'data-tone' ] }
             ]}
           />
           <Prose>
