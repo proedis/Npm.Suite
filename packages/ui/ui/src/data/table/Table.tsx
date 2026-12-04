@@ -65,7 +65,7 @@ import type { TableColumnEntry, TableStore } from './tableStore';
  * is read through a chain of child combinators from the root, which stops at the nearest one.
  */
 const ROOT = [
-  '@container relative w-full overflow-auto bg-table text-table-foreground data-[height=fill]:h-full',
+  '@container relative w-full overflow-auto bg-table text-table-foreground data-[height=fill]:h-full table-pin-limit',
   'data-[frame=all]:rounded-table data-[frame=all]:border data-[frame=horizontal]:border-y border-table-border'
 ].join(' ');
 
@@ -358,10 +358,10 @@ function measurePins(root: HTMLElement, columns: readonly TableColumnEntry[]): n
 /**
  * The share of the visible width the pinned columns may take before they are released and scroll with
  * the others: past it, they would cover what scrolls and the table would look still. `--table-pin-limit`
- * on the table or above it, two thirds by default.
+ * on the table or above it, two thirds by default, resolved by the `table-pin-limit` utility of the root.
  */
 function pinLimit(root: HTMLElement): number {
-  const declared = Number.parseFloat(window.getComputedStyle(root).getPropertyValue('--table-pin-limit'));
+  const declared = Number.parseFloat(window.getComputedStyle(root).getPropertyValue('--table-pin-share'));
   return Number.isFinite(declared) && declared > 0 ? declared : 2 / 3;
 }
 

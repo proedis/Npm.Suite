@@ -150,11 +150,13 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
 - **The shade of a pinned column is a state the root writes itself**: `data-overflow-start` and
   `data-overflow-end`, from a scroll listener and a ResizeObserver, written on the element, so a scroll
   renders nothing. The mark of a highlighted row and the shade share the box-shadow of a cell through two
-  variables (`table-cell-shadows`), so a cell both highlighted and pinned keeps both. The shade is drawn
-  **inside** the inner pinned cell, on its inner edge: a 1px line and an inset shade (Marco's review,
-  2026-12-04). Thrown outside, it was cut by the cell, which clips what overflows it, and a negative spread
-  shortened it at the top and the bottom of every row: a dashed shade with a gap per row. Inside, each cell
-  draws it over its whole height and the rows join. Its colour is a key read through `table-pin-tint-*`:
+  variables (`table-cell-shadows`), so a cell both highlighted and pinned keeps both. The inner pinned
+  cell draws a 1px line on its inner edge (inset) and throws the shade outside, over the columns scrolling
+  under it (Marco's review, 2026-12-04). The shade has a spread of its size and an offset of as much back,
+  so it is taller than the row, and a `clip-path` of the cell cuts it at the top and the bottom and lets
+  it out on the inner side alone. ⚠️ Two shapes failed: a spread of minus the size shortened it at the top
+  and the bottom of every row, a gap per row; an inset shade inside the cell was continuous but made the
+  pinned column look sunk under the ones that scroll. Its colour is a key read through `table-pin-tint-*`:
   the reader of the platform cannot follow a knob whose default holds nested parentheses, and teaching it
   would have moved four variables of three other pages into the wrong group.
 - **Pinned columns are released past a share of the width** (Marco's review, 2026-12-04): at 320px the

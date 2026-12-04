@@ -629,32 +629,42 @@
 }
 
 /*
- * The edge of the inner pinned column while something scrolls under it: a line and a shade inside the
- * cell, on its inner side. Inside, so every cell draws it over its whole height and the rows join with no
- * gap; a shade thrown outside would be cut by the cell, which clips what overflows it.
+ * The edge of the inner pinned column while something scrolls under it: a line on its inner side, and a
+ * shade thrown over the columns under it. The shade is as tall as the row and more (a spread of its size,
+ * moved back by as much, so it starts at the edge), and the clip cuts it at the top and the bottom of the
+ * cell: the rows join with no gap and no darker seam, and it leaves the cell on its inner side alone.
  */
 @utility table-pin-shade-start {
   --table-cell-pin:
     inset -1px 0 0 0 var(--table-pin-tint),
-    inset calc(var(--table-pin-shade-size, 8px) * -1) 0 var(--table-pin-shade-size, 8px) calc(var(--table-pin-shade-size, 8px) * -0.5) var(--table-pin-tint);
+    calc(var(--table-pin-shade-size, 8px) * -1) 0 var(--table-pin-shade-size, 8px) var(--table-pin-shade-size, 8px) var(--table-pin-tint);
+  clip-path: inset(0 calc(var(--table-pin-shade-size, 8px) * -1) 0 0);
 
   &:dir(rtl) {
     --table-cell-pin:
       inset 1px 0 0 0 var(--table-pin-tint),
-      inset var(--table-pin-shade-size, 8px) 0 var(--table-pin-shade-size, 8px) calc(var(--table-pin-shade-size, 8px) * -0.5) var(--table-pin-tint);
+      var(--table-pin-shade-size, 8px) 0 var(--table-pin-shade-size, 8px) var(--table-pin-shade-size, 8px) var(--table-pin-tint);
+    clip-path: inset(0 0 0 calc(var(--table-pin-shade-size, 8px) * -1));
   }
 }
 
 @utility table-pin-shade-end {
   --table-cell-pin:
     inset 1px 0 0 0 var(--table-pin-tint),
-    inset var(--table-pin-shade-size, 8px) 0 var(--table-pin-shade-size, 8px) calc(var(--table-pin-shade-size, 8px) * -0.5) var(--table-pin-tint);
+    var(--table-pin-shade-size, 8px) 0 var(--table-pin-shade-size, 8px) var(--table-pin-shade-size, 8px) var(--table-pin-tint);
+  clip-path: inset(0 0 0 calc(var(--table-pin-shade-size, 8px) * -1));
 
   &:dir(rtl) {
     --table-cell-pin:
       inset -1px 0 0 0 var(--table-pin-tint),
-      inset calc(var(--table-pin-shade-size, 8px) * -1) 0 var(--table-pin-shade-size, 8px) calc(var(--table-pin-shade-size, 8px) * -0.5) var(--table-pin-tint);
+      calc(var(--table-pin-shade-size, 8px) * -1) 0 var(--table-pin-shade-size, 8px) var(--table-pin-shade-size, 8px) var(--table-pin-tint);
+    clip-path: inset(0 calc(var(--table-pin-shade-size, 8px) * -1) 0 0);
   }
+}
+
+/* The share of the visible width the pinned columns may take before they scroll with the others */
+@utility table-pin-limit {
+  --table-pin-share: var(--table-pin-limit, 0.6667);
 }
 
 

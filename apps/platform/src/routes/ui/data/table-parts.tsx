@@ -462,8 +462,8 @@ function TablePartsPage(): React.ReactNode {
               Any column can be pinned, several to each side, whatever its width: the table measures the headers on
               screen and writes where each pinned column sticks as a variable of the root, so a column sized by its
               content, widened by a stylesheet or hidden at a breakpoint moves the ones pinned after it. The inner one
-              of a side draws a line and a shade on its inner edge, over its whole height, only while something
-              scrolls under it; the table writes that state on its root, as{' '}
+              of a side draws a line on its inner edge and throws a shade over the columns scrolling under it, only
+              while something is under it; the table writes that state on its root, as{' '}
               <InlineCode>data-overflow-start</InlineCode> and <InlineCode>data-overflow-end</InlineCode>, without
               rendering anything on a scroll or a resize. A cell covering more than one column does not stick.
             </p>
@@ -472,7 +472,7 @@ function TablePartsPage(): React.ReactNode {
               with the others: past that share they would cover everything that scrolls, and the table would look
               still while it moves. Narrow the example above to a phone to see it. The root reports it as{' '}
               <InlineCode>data-pins-released</InlineCode>, and <InlineCode>--table-pin-limit</InlineCode>, a share
-              between 0 and 1 declared on the table or above it, moves the threshold.
+              between 0 and 1, moves the threshold.
             </p>
             <p>
               The headers stick to the table, not to the page: a table that scrolls sideways is a scroller of its
