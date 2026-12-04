@@ -110,11 +110,11 @@ interface NamedVariable {
 }
 
 /**
- * The group of a knob, by what its name says it moves: a width is a size, a colour or a background a
+ * The group of a knob, by what its name says it moves: a width, a size or an indent is a size, a colour or a background a
  * colour, anything else the finish of a fill
  */
 function knobGroup(variable: string): ThemeVariableGroup {
-  if (/-(?:width|size)$/.test(variable)) {
+  if (/-(?:width|size|indent)$/.test(variable)) {
     return 'Size';
   }
 

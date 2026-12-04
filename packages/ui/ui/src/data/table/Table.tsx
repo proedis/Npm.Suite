@@ -601,7 +601,7 @@ export interface StrictTableHeadProps extends BaseProps {
 export type TableHeadProps = StrictTableHeadProps & Omit<React.ComponentProps<'thead'>, keyof StrictTableHeadProps>;
 
 /** The row of the headers, where the columns of the table are declared */
-function TableHead(props: TableHeadProps): React.ReactNode {
+export function TableHead(props: TableHeadProps): React.ReactNode {
   const { className, visuallyHidden = false, ...others } = props;
   const { baseClasses, rest } = splitBaseProps(others);
 
@@ -632,7 +632,7 @@ export interface StrictTableBodyProps extends BaseProps {
 
 export type TableBodyProps = StrictTableBodyProps & Omit<React.ComponentProps<'tbody'>, keyof StrictTableBodyProps>;
 
-function TableBody(props: TableBodyProps): React.ReactNode {
+export function TableBody(props: TableBodyProps): React.ReactNode {
   const { busy = false, className, ...others } = props;
   const { baseClasses, rest } = splitBaseProps(others);
 
@@ -660,7 +660,7 @@ const FOOT_SECTION: TableSectionValue = { section: 'foot', visuallyHidden: false
  * The totals under the body: its rows on the fill of the footer, in its weight, with a line above them
  * whatever the dividers, where the values end and the totals begin
  */
-function TableFooter(props: TableFooterProps): React.ReactNode {
+export function TableFooter(props: TableFooterProps): React.ReactNode {
   const { className, ...others } = props;
   const { baseClasses, rest } = splitBaseProps(others);
 
@@ -803,7 +803,7 @@ function triggerOf(row: HTMLTableRowElement): HTMLElement | undefined {
   return [ ...row.querySelectorAll<HTMLElement>('[data-slot=table-row-trigger]') ].find((trigger) => trigger.closest('tr') === row);
 }
 
-function TableRow(props: TableRowProps): React.ReactNode {
+export function TableRow(props: TableRowProps): React.ReactNode {
 
   // ----
   // Props Deconstruct
@@ -957,7 +957,7 @@ export type TableRowTriggerProps<E extends React.ElementType = 'button'> = Polym
  * reaches it, and a press anywhere else on its row presses it, so the whole row is pressable while the
  * other controls of the row keep their own. In a disabled row it is disabled too.
  */
-function TableRowTrigger<E extends React.ElementType = 'button'>(props: TableRowTriggerProps<E>): React.ReactNode {
+export function TableRowTrigger<E extends React.ElementType = 'button'>(props: TableRowTriggerProps<E>): React.ReactNode {
 
   // ----
   // Props Deconstruct
@@ -1075,7 +1075,7 @@ export type TableColumnProps = StrictTableColumnProps
  * The header of a column, and the column itself: mounted, it registers the column at its position, so
  * the table counts its columns and lays them out, and every cell at that position belongs to it.
  */
-function TableColumn(props: TableColumnProps): React.ReactNode {
+export function TableColumn(props: TableColumnProps): React.ReactNode {
 
   // ----
   // Props Deconstruct
@@ -1220,7 +1220,7 @@ export type TableCellProps = StrictTableCellProps & Omit<React.ComponentProps<'t
  * A value, in the column at its position: it takes the alignment, the overflow and the sizing of that
  * column, and reports them with its name as `data-*`.
  */
-function TableCell(props: TableCellProps): React.ReactNode {
+export function TableCell(props: TableCellProps): React.ReactNode {
 
   // ----
   // Props Deconstruct
@@ -1322,7 +1322,7 @@ export interface StrictTableEmptyProps extends BaseProps {
 export type TableEmptyProps = StrictTableEmptyProps & Omit<React.ComponentProps<'tr'>, keyof StrictTableEmptyProps>;
 
 /** The one row of a table with nothing in it, across every column the headers declared */
-function TableEmpty(props: TableEmptyProps): React.ReactNode {
+export function TableEmpty(props: TableEmptyProps): React.ReactNode {
 
   // ----
   // Props Deconstruct
@@ -1373,7 +1373,7 @@ const DETAIL_CELL = [
  * that opens it `aria-controls` with that id and `aria-expanded`. It takes no position, so the rows
  * around it keep their columns, and the rows of a table nested in it are that table's.
  */
-function TableRowDetail(props: TableRowDetailProps): React.ReactNode {
+export function TableRowDetail(props: TableRowDetailProps): React.ReactNode {
 
   // ----
   // Props Deconstruct
@@ -1415,7 +1415,7 @@ export type TableSkeletonRowsProps = StrictTableSkeletonRowsProps;
  * of a width that changes from row to row, at the height of a real row, hidden from assistive
  * technology. The bars keep their width out of the count, so the columns take the width of their names.
  */
-function TableSkeletonRows(props: TableSkeletonRowsProps): React.ReactNode {
+export function TableSkeletonRows(props: TableSkeletonRowsProps): React.ReactNode {
   const { rows = 5 } = props;
   const columns = useTableColumns();
 
@@ -1453,6 +1453,11 @@ TableEmpty.displayName = 'Table.Empty';
 TableRowDetail.displayName = 'Table.RowDetail';
 TableSkeletonRows.displayName = 'Table.SkeletonRows';
 
+/*
+ * The parts are reached through the dot, and exported by their own names too: the subpath is a module of
+ * the client, and a Server Component cannot read a property of one, so `<Table.Row>` cannot be written
+ * there while `<TableRow>` can.
+ */
 export const Table = Object.assign(TableRoot, {
   Head        : TableHead,
   Body        : TableBody,

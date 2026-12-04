@@ -511,6 +511,12 @@ narrower stylesheet is the one you have to ask for.
   `E` through the property access, and the negative case still fails. ⚠️ The cost is real and it is
   tree-shaking: a part reachable from the root object cannot be dropped when unused. These parts are
   a few lines each, and the ergonomics were chosen over the bytes on purpose.
+  ⚠️ One exception, `data/table` (Marco, 2026-12-03, decision 2 of the rebuild of the table): its parts
+  are exported flat too (`TableRow`, `TableCell`…). The subpath is a client module, and a Server
+  Component of Next cannot read a property of a client module (`<Table.Row>` fails there, as Next
+  documents it; not reproduced in this repository, which has no Next application), while a table is the
+  first thing a page rendered on the server writes. The documentation writes the compound; the flat names
+  are for a Server Component.
 - **Variants go through `cva`, per-breakpoint classes do not.** A matrix of props → classes is a
   `cva` call; the responsive builders in `core/responsive.ts` stay hand-written maps, because `cva`
   has no notion of a breakpoint and expressing one would mean enumerating six prefixed variants per

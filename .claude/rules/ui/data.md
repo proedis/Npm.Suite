@@ -85,7 +85,7 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   a name used by a size or a weight is never also a colour.
 - **The theme reader of the platform knows the names a key adds to a namespace** (`--spacing-*` for the
   padding and height utilities, `--text-*`, `--font-weight-*`), with the variable they read first, and
-  files a knob ending in `-width` or `-size` among the sizes. A variable a utility sets (the sizes of a Heading) is
+  files a knob ending in `-width`, `-size` or `-indent` among the sizes, and one ending in `-color` or `-background` among the colours; it follows a functional utility of a colour (`table-row-fill-*`) to the key it reads. A variable a utility sets (the sizes of a Heading) is
   left out, since no product sets it. Compared on every page before and after: only the table changed.
 - **The measures of a column are the tracks of the grid, said plainly** (Marco, 2026-12-03, piece 1):
   `width` (a number of pixels or a length), nothing or `minWidth` (its content), `maxWidth` (its content
@@ -198,3 +198,7 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
 - **`depth` indents the first value of a row**, the first cell of a data column, through
   `:nth-child(1 of [data-kind=data])`, by `--table-row-indent` per level; the boxes and the controls before
   it stay put. A treegrid's keyboard and levels are the engine's.
+- **The parts are exported flat too** (piece 9, problem 9): `TableRow`, `TableCell` and the others, the
+  same components, for a Server Component, which cannot read a property of a client module. The exception
+  to the compound invariant is written in `packages/ui/ui/CLAUDE.md`; the documentation writes the
+  compound and shows the flat names in a section of their own.

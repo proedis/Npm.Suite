@@ -68,14 +68,6 @@ function TablePartsPage(): React.ReactNode {
       />
 
       <PageBody>
-        <Callout title={'Being rebuilt'}>
-          These parts are rebuilt one piece at a time, and this page grows with them. Here today: the columns,
-          their positions, their widths, their alignment, what a value too wide does, the density, the lines, the
-          variables of the theme, the states of a row, the footer, sorting, the empty and loading rows, scrolling,
-          pinned columns, narrow screens, the actions and the selection of a row, expandable rows. Coming next:
-          the exports for React Server Components and the last pass on the documentation.
-        </Callout>
-
         <Example of={basic} align={'stretch'} />
 
         <Section
@@ -169,6 +161,112 @@ function TablePartsPage(): React.ReactNode {
         </Section>
 
         <Section
+          title={'Widths'}
+          lead={'A column is fixed, as wide as its content, capped, or given a share of the room left: one way at a time.'}
+        >
+          <Example of={widths} resizable align={'stretch'} />
+          <DocTable
+            head={[ 'Declared', 'The column', 'Reported as' ]}
+            rows={[
+              [ <InlineCode key={'d'}>width={'{96}'}</InlineCode>, 'is 96 pixels wide; a longer value ends in an ellipsis', <InlineCode key={'a'}>data-sizing=&quot;fixed&quot;</InlineCode> ],
+              [ 'nothing', 'is as wide as its widest value, and never cuts one', <InlineCode key={'a'}>data-sizing=&quot;content&quot;</InlineCode> ],
+              [ <InlineCode key={'d'}>minWidth={'{80}'}</InlineCode>, 'is as wide as its widest value, 80 pixels at least', <InlineCode key={'a'}>data-sizing=&quot;content&quot;</InlineCode> ],
+              [ <InlineCode key={'d'}>maxWidth={'{120}'}</InlineCode>, 'follows its content up to 120 pixels, then ends in an ellipsis', <InlineCode key={'a'}>data-sizing=&quot;capped&quot;</InlineCode> ],
+              [ <InlineCode key={'d'}>grow</InlineCode>, 'takes what the others leave, never less than its header', <InlineCode key={'a'}>data-sizing=&quot;grow&quot;</InlineCode> ],
+              [ <InlineCode key={'d'}>grow={'{2}'} minWidth={'{160}'}</InlineCode>, 'takes two shares of it, never less than 160 pixels', <InlineCode key={'a'}>data-sizing=&quot;grow&quot;</InlineCode> ]
+            ]}
+          />
+          <Prose>
+            <p>
+              A number is a number of pixels, as in a <InlineCode>style</InlineCode> of React; a string is a length,{' '}
+              <InlineCode>&apos;8rem&apos;</InlineCode>, <InlineCode>&apos;12ch&apos;</InlineCode>, a{' '}
+              <InlineCode>calc()</InlineCode> or a <InlineCode>var()</InlineCode>, which is how a width follows the
+              scale of the theme. There is no percentage: the table is as wide as its columns ask, so a share of it
+              has nothing to be a share of, and the weights of <InlineCode>grow</InlineCode> do that job. A fixed
+              column takes no limit, and a column that grows takes no <InlineCode>maxWidth</InlineCode>, since a grid
+              cannot cap a share of the room: the type refuses both.
+            </p>
+            <p>
+              When the scroller is narrow the columns that grow give way first, down to their floor; the others keep
+              their width, and then the table scrolls. A long value in a column that grows never widens the table: it
+              takes the room it is given and ends in an ellipsis.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
+          title={'Alignment and overflow'}
+          lead={'Both are said once, on the column: its cells and its header follow.'}
+        >
+          <Example of={overflow} align={'stretch'} />
+          <Prose>
+            <p>
+              <InlineCode>align</InlineCode> puts the values at the <InlineCode>start</InlineCode>, the{' '}
+              <InlineCode>center</InlineCode> or the <InlineCode>end</InlineCode> of their cells; a number reads at
+              the end, so its digits line up. <InlineCode>overflow</InlineCode> says what a value wider than its column
+              does: <InlineCode>truncate</InlineCode>, the default, ends it in an ellipsis,{' '}
+              <InlineCode>wrap</InlineCode> takes it to a new line and makes its row taller, the other cells of the row
+              with it. It applies to a column whose width is not its content&apos;s: a column sized by its content has
+              nothing to cut.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
+          title={'Without a visible header'}
+          lead={'A table that shows no header still has one, hidden from the eye and read by a screen reader.'}
+        >
+          <Example of={headless} align={'stretch'} />
+          <Prose>
+            <p>
+              <InlineCode>visuallyHidden</InlineCode> on <InlineCode>Table.Head</InlineCode> keeps the headers in the
+              page for assistive technology, which announces every value with the name of its column, and for the
+              table, which still takes its columns from them: they stay in the grid at no height, so a column is still
+              at least as wide as its name. A table of data without headers is a defect for a
+              screen reader, not a lighter design.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
+          title={'Density and lines'}
+          lead={'How tall the rows are, the lines inside the table, the lines around it.'}
+        >
+          <Example of={look} align={'stretch'} />
+          <DocTable
+            head={[ 'Prop', 'Values', 'Reported as' ]}
+            rows={[
+              [ <InlineCode key={'p'}>density</InlineCode>, 'compact, regular (default), comfortable: the height of a row and the room of a cell', <InlineCode key={'a'}>data-density</InlineCode> ],
+              [ <InlineCode key={'p'}>dividers</InlineCode>, 'rows (default), columns, all, none: the lines inside', <InlineCode key={'a'}>data-dividers</InlineCode> ],
+              [ <InlineCode key={'p'}>frame</InlineCode>, 'none (default), horizontal, all: the lines around, the corner with all', <InlineCode key={'a'}>data-frame</InlineCode> ]
+            ]}
+          />
+          <Prose>
+            <p>
+              The line under the headers is drawn whatever the dividers: it is where the names end and the values
+              begin. The last row draws no line under it, since the frame or the card around the table closes it.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
+          title={'In a card'}
+          lead={'A table edge to edge in a card: a flush section gives it the sides, the frame the line above and below.'}
+        >
+          <Example of={flush} align={'stretch'} />
+          <Prose>
+            <p>
+              <InlineCode>frame=&quot;horizontal&quot;</InlineCode> draws the top and the bottom line with square
+              corners, and leaves the sides and the corners to the card. <InlineCode>--table-edge-x</InlineCode> is the
+              room before the first cell and after the last: given the padding of the card, the values line up with
+              its title. A table inside a section with its padding keeps <InlineCode>frame=&quot;none&quot;</InlineCode>,
+              and a table that stands alone takes <InlineCode>all</InlineCode>, its four lines and the corner of the
+              theme.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
           title={'States of a row'}
           lead={'A row has a tone, can be chosen, highlighted or disabled; the table can stripe its rows. One fill per row.'}
         >
@@ -227,58 +325,6 @@ function TablePartsPage(): React.ReactNode {
         </Section>
 
         <Section
-          title={'Widths'}
-          lead={'A column is fixed, as wide as its content, capped, or given a share of the room left: one way at a time.'}
-        >
-          <Example of={widths} resizable align={'stretch'} />
-          <DocTable
-            head={[ 'Declared', 'The column', 'Reported as' ]}
-            rows={[
-              [ <InlineCode key={'d'}>width={'{96}'}</InlineCode>, 'is 96 pixels wide; a longer value ends in an ellipsis', <InlineCode key={'a'}>data-sizing=&quot;fixed&quot;</InlineCode> ],
-              [ 'nothing', 'is as wide as its widest value, and never cuts one', <InlineCode key={'a'}>data-sizing=&quot;content&quot;</InlineCode> ],
-              [ <InlineCode key={'d'}>minWidth={'{80}'}</InlineCode>, 'is as wide as its widest value, 80 pixels at least', <InlineCode key={'a'}>data-sizing=&quot;content&quot;</InlineCode> ],
-              [ <InlineCode key={'d'}>maxWidth={'{120}'}</InlineCode>, 'follows its content up to 120 pixels, then ends in an ellipsis', <InlineCode key={'a'}>data-sizing=&quot;capped&quot;</InlineCode> ],
-              [ <InlineCode key={'d'}>grow</InlineCode>, 'takes what the others leave, never less than its header', <InlineCode key={'a'}>data-sizing=&quot;grow&quot;</InlineCode> ],
-              [ <InlineCode key={'d'}>grow={'{2}'} minWidth={'{160}'}</InlineCode>, 'takes two shares of it, never less than 160 pixels', <InlineCode key={'a'}>data-sizing=&quot;grow&quot;</InlineCode> ]
-            ]}
-          />
-          <Prose>
-            <p>
-              A number is a number of pixels, as in a <InlineCode>style</InlineCode> of React; a string is a length,{' '}
-              <InlineCode>&apos;8rem&apos;</InlineCode>, <InlineCode>&apos;12ch&apos;</InlineCode>, a{' '}
-              <InlineCode>calc()</InlineCode> or a <InlineCode>var()</InlineCode>, which is how a width follows the
-              scale of the theme. There is no percentage: the table is as wide as its columns ask, so a share of it
-              has nothing to be a share of, and the weights of <InlineCode>grow</InlineCode> do that job. A fixed
-              column takes no limit, and a column that grows takes no <InlineCode>maxWidth</InlineCode>, since a grid
-              cannot cap a share of the room: the type refuses both.
-            </p>
-            <p>
-              When the scroller is narrow the columns that grow give way first, down to their floor; the others keep
-              their width, and then the table scrolls. A long value in a column that grows never widens the table: it
-              takes the room it is given and ends in an ellipsis.
-            </p>
-          </Prose>
-        </Section>
-
-        <Section
-          title={'Alignment and overflow'}
-          lead={'Both are said once, on the column: its cells and its header follow.'}
-        >
-          <Example of={overflow} align={'stretch'} />
-          <Prose>
-            <p>
-              <InlineCode>align</InlineCode> puts the values at the <InlineCode>start</InlineCode>, the{' '}
-              <InlineCode>center</InlineCode> or the <InlineCode>end</InlineCode> of their cells; a number reads at
-              the end, so its digits line up. <InlineCode>overflow</InlineCode> says what a value wider than its column
-              does: <InlineCode>truncate</InlineCode>, the default, ends it in an ellipsis,{' '}
-              <InlineCode>wrap</InlineCode> takes it to a new line and makes its row taller, the other cells of the row
-              with it. It applies to a column whose width is not its content&apos;s: a column sized by its content has
-              nothing to cut.
-            </p>
-          </Prose>
-        </Section>
-
-        <Section
           title={'Sorting'}
           lead={'A header shows the order the rows follow and reports the press: the order itself is the caller\'s.'}
         >
@@ -329,69 +375,6 @@ function TablePartsPage(): React.ReactNode {
               <InlineCode>aria-busy</InlineCode>, so a screen reader announces the rows once they are there. The rows of
               a first load are for a table that has none yet: a refresh with rows on screen keeps them, and marks the
               body busy.
-            </p>
-          </Prose>
-        </Section>
-
-        <Section
-          title={'Scrolling and pinned columns'}
-          lead={'A table scrolls inside itself: its headers can stay above the rows, its columns at either side.'}
-        >
-          <Example of={scrolling} resizable align={'stretch'} />
-          <DocTable
-            head={[ 'Prop', 'On', 'What it does' ]}
-            rows={[
-              [ <InlineCode key={'p'}>maxHeight</InlineCode>, 'the table', 'the tallest it grows before its rows scroll inside it, pixels or a length' ],
-              [ <InlineCode key={'p'}>height=&quot;fill&quot;</InlineCode>, 'the table', 'takes the height of its container, which must have one, the rows scrolling inside' ],
-              [ <InlineCode key={'p'}>stickyHeader</InlineCode>, 'the table', 'keeps the headers above the rows while they scroll' ],
-              [ <InlineCode key={'p'}>pinned</InlineCode>, 'a column', 'start or end: keeps the column on its side while the table scrolls sideways, any width' ]
-            ]}
-          />
-          <Prose>
-            <p>
-              Any column can be pinned, several to each side, whatever its width: the table measures the headers on
-              screen and writes where each pinned column sticks as a variable of the root, so a column sized by its
-              content, widened by a stylesheet or hidden at a breakpoint moves the ones pinned after it. The inner one
-              of a side throws a shade over the columns scrolling under it, only while something is under it; the
-              table writes that state on its root, as <InlineCode>data-overflow-start</InlineCode> and{' '}
-              <InlineCode>data-overflow-end</InlineCode>, without rendering anything on a scroll or a resize. A cell
-              covering more than one column does not stick.
-            </p>
-            <p>
-              The headers stick to the table, not to the page: a table that scrolls sideways is a scroller of its
-              own, and nothing inside it can stick to what is outside. A table that is the content of its page takes{' '}
-              <InlineCode>height=&quot;fill&quot;</InlineCode> in a container as tall as the room left, so its rows
-              scroll under headers that never move, with the page around it still.
-            </p>
-          </Prose>
-          <CodeBlock
-            title={'app.css'}
-            snippet={css`
-              :root {
-                --table-pin-shade-size: 10px;
-                --table-pin-shade-color: color-mix(in oklab, var(--foreground) 25%, transparent);
-              }
-            `}
-          />
-        </Section>
-
-        <Section
-          title={'Narrow screens'}
-          lead={'A column a narrow screen can do without leaves first, said once on its header.'}
-        >
-          <Example of={narrow} resizable align={'stretch'} />
-          <Prose>
-            <p>
-              <InlineCode>hideBelow</InlineCode> and <InlineCode>hideFrom</InlineCode> on a{' '}
-              <InlineCode>Table.Column</InlineCode> take the column away below or from a breakpoint: its header, every
-              cell of it, the rows of a first load included, and its track, since the table writes one template of its
-              columns per breakpoint. A column shown only below a breakpoint can stand in for the ones that leave, as
-              the crew does above. A cell covering more columns covers the ones on screen: the total spans five columns
-              on a wide screen and three on a phone, and a cell whose columns have all left leaves with them.
-            </p>
-            <p>
-              A pinned column can leave too: while it is hidden it takes no room, and the columns pinned after it close
-              up. The breakpoints are the ones of the theme, so a product that moves them moves the columns with them.
             </p>
           </Prose>
         </Section>
@@ -461,39 +444,64 @@ function TablePartsPage(): React.ReactNode {
         </Section>
 
         <Section
-          title={'Density and lines'}
-          lead={'How tall the rows are, the lines inside the table, the lines around it.'}
+          title={'Scrolling and pinned columns'}
+          lead={'A table scrolls inside itself: its headers can stay above the rows, its columns at either side.'}
         >
-          <Example of={look} align={'stretch'} />
+          <Example of={scrolling} resizable align={'stretch'} />
           <DocTable
-            head={[ 'Prop', 'Values', 'Reported as' ]}
+            head={[ 'Prop', 'On', 'What it does' ]}
             rows={[
-              [ <InlineCode key={'p'}>density</InlineCode>, 'compact, regular (default), comfortable: the height of a row and the room of a cell', <InlineCode key={'a'}>data-density</InlineCode> ],
-              [ <InlineCode key={'p'}>dividers</InlineCode>, 'rows (default), columns, all, none: the lines inside', <InlineCode key={'a'}>data-dividers</InlineCode> ],
-              [ <InlineCode key={'p'}>frame</InlineCode>, 'none (default), horizontal, all: the lines around, the corner with all', <InlineCode key={'a'}>data-frame</InlineCode> ]
+              [ <InlineCode key={'p'}>maxHeight</InlineCode>, 'the table', 'the tallest it grows before its rows scroll inside it, pixels or a length' ],
+              [ <InlineCode key={'p'}>height=&quot;fill&quot;</InlineCode>, 'the table', 'takes the height of its container, which must have one, the rows scrolling inside' ],
+              [ <InlineCode key={'p'}>stickyHeader</InlineCode>, 'the table', 'keeps the headers above the rows while they scroll' ],
+              [ <InlineCode key={'p'}>pinned</InlineCode>, 'a column', 'start or end: keeps the column on its side while the table scrolls sideways, any width' ]
             ]}
           />
           <Prose>
             <p>
-              The line under the headers is drawn whatever the dividers: it is where the names end and the values
-              begin. The last row draws no line under it, since the frame or the card around the table closes it.
+              Any column can be pinned, several to each side, whatever its width: the table measures the headers on
+              screen and writes where each pinned column sticks as a variable of the root, so a column sized by its
+              content, widened by a stylesheet or hidden at a breakpoint moves the ones pinned after it. The inner one
+              of a side throws a shade over the columns scrolling under it, only while something is under it; the
+              table writes that state on its root, as <InlineCode>data-overflow-start</InlineCode> and{' '}
+              <InlineCode>data-overflow-end</InlineCode>, without rendering anything on a scroll or a resize. A cell
+              covering more than one column does not stick.
+            </p>
+            <p>
+              The headers stick to the table, not to the page: a table that scrolls sideways is a scroller of its
+              own, and nothing inside it can stick to what is outside. A table that is the content of its page takes{' '}
+              <InlineCode>height=&quot;fill&quot;</InlineCode> in a container as tall as the room left, so its rows
+              scroll under headers that never move, with the page around it still.
             </p>
           </Prose>
+          <CodeBlock
+            title={'app.css'}
+            snippet={css`
+              :root {
+                --table-pin-shade-size: 10px;
+                --table-pin-shade-color: color-mix(in oklab, var(--foreground) 25%, transparent);
+              }
+            `}
+          />
         </Section>
 
         <Section
-          title={'In a card'}
-          lead={'A table edge to edge in a card: a flush section gives it the sides, the frame the line above and below.'}
+          title={'Narrow screens'}
+          lead={'A column a narrow screen can do without leaves first, said once on its header.'}
         >
-          <Example of={flush} align={'stretch'} />
+          <Example of={narrow} resizable align={'stretch'} />
           <Prose>
             <p>
-              <InlineCode>frame=&quot;horizontal&quot;</InlineCode> draws the top and the bottom line with square
-              corners, and leaves the sides and the corners to the card. <InlineCode>--table-edge-x</InlineCode> is the
-              room before the first cell and after the last: given the padding of the card, the values line up with
-              its title. A table inside a section with its padding keeps <InlineCode>frame=&quot;none&quot;</InlineCode>,
-              and a table that stands alone takes <InlineCode>all</InlineCode>, its four lines and the corner of the
-              theme.
+              <InlineCode>hideBelow</InlineCode> and <InlineCode>hideFrom</InlineCode> on a{' '}
+              <InlineCode>Table.Column</InlineCode> take the column away below or from a breakpoint: its header, every
+              cell of it, the rows of a first load included, and its track, since the table writes one template of its
+              columns per breakpoint. A column shown only below a breakpoint can stand in for the ones that leave, as
+              the crew does above. A cell covering more columns covers the ones on screen: the total spans five columns
+              on a wide screen and three on a phone, and a cell whose columns have all left leaves with them.
+            </p>
+            <p>
+              A pinned column can leave too: while it is hidden it takes no room, and the columns pinned after it close
+              up. The breakpoints are the ones of the theme, so a product that moves them moves the columns with them.
             </p>
           </Prose>
         </Section>
@@ -513,22 +521,6 @@ function TablePartsPage(): React.ReactNode {
         </Section>
 
         <Section
-          title={'Without a visible header'}
-          lead={'A table that shows no header still has one, hidden from the eye and read by a screen reader.'}
-        >
-          <Example of={headless} align={'stretch'} />
-          <Prose>
-            <p>
-              <InlineCode>visuallyHidden</InlineCode> on <InlineCode>Table.Head</InlineCode> keeps the headers in the
-              page for assistive technology, which announces every value with the name of its column, and for the
-              table, which still takes its columns from them: they stay in the grid at no height, so a column is still
-              at least as wide as its name. A table of data without headers is a defect for a
-              screen reader, not a lighter design.
-            </p>
-          </Prose>
-        </Section>
-
-        <Section
           title={'Layout'}
           lead={'The browser lays out the table until the headers have registered, then a grid does.'}
         >
@@ -543,6 +535,48 @@ function TablePartsPage(): React.ReactNode {
               register before the first paint.
             </p>
           </Prose>
+        </Section>
+
+        <Section
+          title={'In a Server Component'}
+          lead={'The parts are exported by their own names too, for a page rendered on the server.'}
+        >
+          <Prose>
+            <p>
+              The subpath is a module of the client, and a Server Component cannot read a property of one:{' '}
+              <InlineCode>&lt;Table.Row&gt;</InlineCode> cannot be written there. Every part is exported by its own
+              name as well, the same component, so a page rendered on the server writes the table with them.
+            </p>
+          </Prose>
+          <CodeBlock
+            title={'page.tsx'}
+            snippet={tsx`
+              import { Table, TableBody, TableCell, TableColumn, TableHead, TableRow } from '@proedis/ui/data/table';
+
+              export default async function RoundsPage() {
+                const rounds = await getRounds();
+
+                return (
+                  <Table caption={'Rounds of today'}>
+                    <TableHead>
+                      <TableRow>
+                        <TableColumn name={'code'}>Round</TableColumn>
+                        <TableColumn name={'stops'} align={'end'}>Stops</TableColumn>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {rounds.map((round) => (
+                        <TableRow key={round.id}>
+                          <TableCell>{round.code}</TableCell>
+                          <TableCell>{round.stops}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                );
+              }
+            `}
+          />
         </Section>
 
         <Section title={'Accessibility'}>

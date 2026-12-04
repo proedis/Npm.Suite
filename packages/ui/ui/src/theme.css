@@ -597,11 +597,11 @@
   width: 100cqi;
 }
 
-/* The first value of a row nested at a depth moves in, one step of indent per level */
+/* The first value of a row nested at a depth moves in, one step of indent per level: the row writes its depth */
 @utility table-row-indent {
   padding-inline-start: calc(
     var(--table-cell-x, var(--table-density-cell-x, calc(var(--spacing) * 3)))
-    + var(--table-row-depth, 0) * var(--table-row-indent, calc(var(--spacing) * 5))
+    + var(--table-row-depth) * var(--table-row-indent, 1.25rem)
   );
 }
 

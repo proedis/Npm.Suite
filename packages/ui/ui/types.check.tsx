@@ -40,7 +40,7 @@ import { Radio, RadioGroup } from './src/forms/radio';
 import { RangeSlider } from './src/forms/range-slider';
 import { SegmentedControl } from './src/actions/segmented-control';
 import { Switch } from './src/forms/switch';
-import { Table } from './src/data/table';
+import { Table, TableCell, TableColumn, TableRow } from './src/data/table';
 import { Tabs } from './src/actions/tabs';
 import { Toggle, ToggleGroup } from './src/actions/toggle';
 
@@ -857,6 +857,9 @@ const wordDepth = <Table.Row depth={'one'} />;
 /** @ts-expect-error the detail takes every column, it has no span to give */
 const spannedDetail = <Table.RowDetail colSpan={2}>Stops</Table.RowDetail>;
 
+/* The flat names are the parts themselves, for a Server Component */
+const flatParts: [ typeof Table.Row, typeof Table.Cell, typeof Table.Column ] = [ TableRow, TableCell, TableColumn ];
+
 /* --------
  * Keep the compiler from pruning the assertions
  * -------- */
@@ -899,5 +902,5 @@ export const CHECKED = [
   emptyRow, spannedEmpty, skeletonColumns,
   pinnedColumn, pinnedContent, pinnedGrowth, scrollingTable, measuredHeight, narrowColumn, hiddenPin,
   actionsColumn, namelessActions, shownActions, selectionColumn, buttonTrigger, linkTrigger, hrefButton,
-  detailRow, nestedRow, wordDepth, spannedDetail
+  detailRow, nestedRow, wordDepth, spannedDetail, flatParts
 ];
