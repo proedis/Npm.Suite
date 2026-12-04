@@ -122,7 +122,7 @@ export function ChevronGlyph(): React.ReactNode {
       strokeLinejoin={'round'}
       aria-hidden={'true'}
       focusable={'false'}
-      className={'transition-transform duration-150 group-has-[[data-popup-open]]/list-field:rotate-180 motion-reduce:transition-none'}
+      className={'transition-transform duration-150 group-has-trigger-open/list-field:rotate-180 motion-reduce:transition-none'}
     >
       <path d={'M6 9l6 6 6-6'} />
     </svg>

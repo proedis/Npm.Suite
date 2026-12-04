@@ -41,7 +41,7 @@ Three choices that look improvable and are not:
   `tone` that its parts read from a context, and `.Icon` (an IconBox, its size the empty state's),
   `.Title`, `.Description`, `.Actions` (the application's Buttons). The `kind` that fixed the tone and the
   look of each action is gone: an application writes its own empty states once. The recipes the package
-  needs itself (clear the filters plain destructive with the x, retry solid muted, create soft primary)
+  needs itself (clear the filters subtle destructive with the x, retry solid muted, create soft primary)
   live in the components that know their case. An `inline` empty state draws only its icon and
   title, in the ink of the tone.
 

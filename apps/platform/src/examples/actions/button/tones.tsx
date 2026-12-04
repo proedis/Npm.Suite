@@ -3,7 +3,8 @@ import * as React from 'react';
 import { Button } from '@proedis/ui/actions/button';
 import { Stack } from '@proedis/ui/layout';
 
-import type { Tone, ToneFill } from '@proedis/ui/core';
+import type { ButtonFill } from '@proedis/ui/actions/button';
+import type { Tone } from '@proedis/ui/core';
 
 
 /** Each tone with an action that means it */
@@ -17,7 +18,7 @@ const TONES: readonly { tone: Tone; label: string }[] = [
   { tone: 'info', label: 'Details' }
 ];
 
-const FILLS: readonly ToneFill[] = [ 'solid', 'soft', 'plain' ];
+const FILLS: readonly ButtonFill[] = [ 'solid', 'soft', 'subtle', 'ghost' ];
 
 
 export default function Example(): React.ReactNode {

@@ -718,7 +718,7 @@ export const DatePickerField = React.forwardRef<HTMLInputElement, DatePickerFiel
               {footerText && <span data-slot={'date-picker-footer-text'} className={'px-1 text-xs text-muted-foreground'}>{footerText}</span>}
               <Stack gap={0} data-slot={'date-picker-footer-actions'} direction={'horizontal'} align={'center'} justify={'between'}>
                 {!isRange && (
-                  <Button data-slot={'date-picker-today'} size={'sm'} fill={'plain'} tone={'primary'} disabled={isDateUnavailable?.(today) || outOfLimits(today)} onClick={() => handleSelect(today)}>
+                  <Button data-slot={'date-picker-today'} size={'sm'} fill={'subtle'} tone={'primary'} disabled={isDateUnavailable?.(today) || outOfLimits(today)} onClick={() => handleSelect(today)}>
                     {(labels as DatePickerLabels).today}
                   </Button>
                 )}
@@ -726,7 +726,7 @@ export const DatePickerField = React.forwardRef<HTMLInputElement, DatePickerFiel
                   <Button
                     data-slot={'date-picker-footer-clear'}
                     size={'sm'}
-                    fill={'plain'}
+                    fill={'subtle'}
                     tone={'primary'}
                     className={'ms-auto'}
                     onClick={() => {

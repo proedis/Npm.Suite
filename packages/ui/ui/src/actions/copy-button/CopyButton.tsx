@@ -113,7 +113,7 @@ export const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>((
         data-status={status}
         label={label}
         icon={status === 'copied'
-          ? <span data-slot={'copy-button-done'} className={cn('contents', TONE_CLASSES.plain.success)}><DoneGlyph /></span>
+          ? <span data-slot={'copy-button-done'} className={cn('contents', TONE_CLASSES.subtle.success)}><DoneGlyph /></span>
           : (icon ?? <CopyGlyph />)}
         className={className}
         onClick={() => {

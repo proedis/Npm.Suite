@@ -526,7 +526,7 @@ const DetailItem = React.forwardRef<HTMLDivElement, DetailItemProps>((props, ref
             <Button
               data-slot={'detail-copy'}
               size={'sm'}
-              fill={'plain'}
+              fill={'subtle'}
               tone={'muted'}
               aria-label={labels.copy}
               leading={copied ? <CopiedGlyph /> : <CopyGlyph />}

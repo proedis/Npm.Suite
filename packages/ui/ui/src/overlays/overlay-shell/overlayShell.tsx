@@ -764,7 +764,7 @@ export function OverlayBody(props: OverlayBodyProps): React.ReactNode {
                       direction={'horizontal'}
                       align={'center'}
                       gap={1}
-                      className={cn('text-xs', TONE_CLASSES.plain.destructive)}
+                      className={cn('text-xs', TONE_CLASSES.subtle.destructive)}
                     >
                       <ToneGlyph tone={'destructive'} className={'size-3.5'} />
                       {errors}

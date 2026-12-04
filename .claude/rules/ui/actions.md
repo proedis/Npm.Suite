@@ -82,12 +82,26 @@ document kept, the long form runs its `go`.
   shadow) and, with `--button-highlight` and `--button-gradient`, an inset line and a `::before` gradient
   that do not need it. All zero, the button renders as it did. ⚠️ Two things are load-bearing. The
   border colour comes from `button-finish`, so the solid fill must **not** carry `border-transparent`:
-  it is set on `soft` and `plain` only, because a plain utility and a custom one have no order you
-  can rely on, and the first version had the border shade silently doing nothing. And the shadows are
+  it is set on `soft`, `subtle` and `ghost` only, because a plain utility and a custom one have no order
+  you can rely on, and the first version had the border shade silently doing nothing. And the shadows are
   written through `--tw-inset-shadow` and `--tw-shadow` into the same `box-shadow` list Tailwind
   composes, so `focus-visible:ring-*` still draws on top of the glow instead of replacing it.
   A size past `lg` is deliberately absent: a hero CTA is a `className`, not a control height.
   Every button also gives under the pointer, `button-press` (`scale: var(--button-press-scale, 0.98)` on
   `:active` when not disabled, none under reduced motion), which is why its transition is `transition`
   and not `transition-colors`: the scale has to animate too.
+- **`plain` became `subtle`, and `ghost` is a fill of a button alone** (Marco, 2026-12-04). The rename
+  runs through `ToneFill`, so Button, IconButton, Badge and IconBox keep one word for the ink with no
+  surface; a rename on Button only would have left a `subtle` button beside a `plain` badge. `ghost`
+  (`ButtonFill = ToneFill | 'ghost'`) writes with the ink of `subtle` at `--button-ghost-opacity` (0.8)
+  and goes to full strength under the pointer, the focus of the keyboard, a press and an open menu
+  (`button-ghost` in `theme.css`); no fill under the pointer, the ink layer on a press. It is not in
+  `ToneFill` because a badge or an icon box has no pointer to answer. Its use is the actions of the rows
+  of a table, through `Table.ActionIconButton`.
+- **Open is `trigger-open`, never `data-popup-open`** (2026-12-04). Base UI writes `data-popup-open` on
+  the trigger of a tooltip too, so an `IconButton` under the pointer took the layer of a press once its
+  tooltip showed, and a button inside a field drew the frame of the field open. `trigger-open`, a custom
+  variant of `theme.css`, is `aria-haspopup` with `aria-expanded="true"`, which a menu, a popover and a
+  list write on their trigger; `aria-expanded` alone would press the toggle of a row or a section while
+  it is open. Button, the frame of a text control and the chevron of a list field read it.
 

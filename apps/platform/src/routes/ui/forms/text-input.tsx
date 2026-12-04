@@ -234,7 +234,7 @@ function TextInputPage(): React.ReactNode {
                 <React.Fragment>
                   The props of an <Link to={'/ui/actions/button'} className={LINK}>IconButton</Link> but{' '}
                   <InlineCode>size</InlineCode>, <InlineCode>fill</InlineCode>, <InlineCode>tone</InlineCode> and{' '}
-                  <InlineCode>loading</InlineCode>, which the field decides: <InlineCode>plain</InlineCode>,{' '}
+                  <InlineCode>loading</InlineCode>, which the field decides: <InlineCode>subtle</InlineCode>,{' '}
                   <InlineCode>muted</InlineCode>, 24px square.
                 </React.Fragment>
               )}

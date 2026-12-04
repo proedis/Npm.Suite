@@ -67,7 +67,7 @@ function IconBoxPage(): React.ReactNode {
             <React.Fragment>
               Three independent axes: how it is filled, which tone, how big. <InlineCode>soft</InlineCode> is the tint of
               the tone and nothing around it; <InlineCode>solid</InlineCode> is the full colour
-              with the foreground as the glyph; <InlineCode>plain</InlineCode> has no surface and keeps the footprint.
+              with the foreground as the glyph; <InlineCode>subtle</InlineCode> has no surface and keeps the footprint.
             </React.Fragment>
           )}
         >
@@ -134,7 +134,7 @@ function IconBoxPage(): React.ReactNode {
           title={'In rows'}
           lead={(
             <React.Fragment>
-              <InlineCode>plain</InlineCode> keeps the footprint of the box without drawing it, so a column of rows stays
+              <InlineCode>subtle</InlineCode> keeps the footprint of the box without drawing it, so a column of rows stays
               aligned whether or not a row has a surface: the first glyph of every row starts at the same place.
             </React.Fragment>
           )}
@@ -202,8 +202,8 @@ function IconBoxPage(): React.ReactNode {
             <Guidance kind={'dont'} title={'Wrap it in a button'}>
               An icon that does something is an IconButton. Its tooltip and focus come with it.
             </Guidance>
-            <Guidance kind={'do'} title={'Use plain to keep a column aligned'}>
-              In a list where only some rows have a toned box, the others take a plain one of the same size.
+            <Guidance kind={'do'} title={'Use subtle to keep a column aligned'}>
+              In a list where only some rows have a toned box, the others take a subtle one of the same size.
             </Guidance>
             <Guidance kind={'dont'} title={'Halo in a header'}>
               The rings are for the one icon of an empty state. In a header they crowd the title.

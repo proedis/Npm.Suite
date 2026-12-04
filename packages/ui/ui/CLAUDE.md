@@ -663,7 +663,7 @@ narrower stylesheet is the one you have to ask for.
   opens a list (Select, MultiSelect, the multiple Combobox) is pressed too and has the hand, the arrow only
   when read only.
 - **`muted` is the neutral tone and writes with the standard ink** on its solid and soft fills (Marco,
-  2026-11-25): `bg-muted text-foreground`, where grey on grey read as a disabled control. Its plain row
+  2026-11-25): `bg-muted text-foreground`, where grey on grey read as a disabled control. Its subtle row
   keeps the quiet ink. In the neutral defaults it looks like `secondary`, and that is intended:
   `primary` and `secondary` are the application's own colours, `muted` is the package's grey.
 - **One table paints every tone, in `core/tone.ts`.** `TONE_CLASSES` and the `TONE_COMPOUNDS` built

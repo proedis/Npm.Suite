@@ -508,7 +508,7 @@ const TabsRoot = React.forwardRef<HTMLDivElement, TabsProps>((props, ref) => {
   const moreButton = (
     <Button
       size={'sm'}
-      fill={'plain'}
+      fill={'subtle'}
       tone={'muted'}
       trailing={<ChevronGlyph />}
       data-slot={'tabs-more'}

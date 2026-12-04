@@ -13,7 +13,7 @@ export default function Example(): React.ReactNode {
 
   return (
     <React.Fragment>
-      <Button fill={'plain'} tone={'destructive'} leading={<Trash2 />} onClick={() => setOpen(true)}>Delete the district</Button>
+      <Button fill={'subtle'} tone={'destructive'} leading={<Trash2 />} onClick={() => setOpen(true)}>Delete the district</Button>
 
       {/* With confirmText the field needs its label, hint and error: the type makes them required */}
       <AlertDialog

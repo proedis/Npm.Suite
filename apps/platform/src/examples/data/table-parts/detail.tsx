@@ -2,7 +2,6 @@ import * as React from 'react';
 
 import { ChevronRight } from 'lucide-react';
 
-import { IconButton } from '@proedis/ui/actions/button';
 import { Table } from '@proedis/ui/data/table';
 import { Surface } from '@proedis/ui/display/surface';
 
@@ -12,8 +11,8 @@ import { stopsOf } from './stops';
 
 /**
  * A row opens its detail, the row under it across every column: here a table of its own, with its own
- * density, lines and columns. The control is an IconButton of the application, which names what it
- * opens and says whether it is open.
+ * density, lines and columns. The control is an action of the row, which names what it opens and says
+ * whether it is open.
  */
 export default function Example(): React.ReactNode {
   const [ open, setOpen ] = React.useState<ReadonlySet<string>>(new Set([ FEW_ROUNDS[0]?.id ?? '' ]));
@@ -49,9 +48,8 @@ export default function Example(): React.ReactNode {
               <React.Fragment key={round.id}>
                 <Table.Row expanded={expanded}>
                   <Table.Cell>
-                    <IconButton
+                    <Table.ActionIconButton
                       size={'sm'}
-                      fill={'plain'}
                       label={expanded ? `Hide the stops of ${round.code}` : `Show the stops of ${round.code}`}
                       icon={<ChevronRight className={'transition-transform motion-reduce:transition-none [[data-expanded]_&]:rotate-90'} />}
                       aria-expanded={expanded}

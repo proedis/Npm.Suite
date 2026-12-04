@@ -20,7 +20,7 @@ export default function Example(): React.ReactNode {
       <Cluster gap={'sm'}>
         <Button size={'sm'} fill={'soft'} onClick={() => setValue((current) => Math.max(0, (current ?? 0) - 15))}>Less</Button>
         <Button size={'sm'} fill={'soft'} onClick={() => setValue((current) => Math.min(100, (current ?? 0) + 15))}>More</Button>
-        <Button size={'sm'} fill={'plain'} tone={'muted'} onClick={() => setValue(null)}>Indeterminate</Button>
+        <Button size={'sm'} fill={'subtle'} tone={'muted'} onClick={() => setValue(null)}>Indeterminate</Button>
       </Cluster>
     </Stack>
   );

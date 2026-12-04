@@ -68,7 +68,7 @@ function BadgePage(): React.ReactNode {
             <React.Fragment>
               <InlineCode>soft</InlineCode> is the default and the register of a list: a tenth of the tone behind its ink.{' '}
               <InlineCode>solid</InlineCode> is the full colour, for the one state that must catch the eye.{' '}
-              <InlineCode>plain</InlineCode> is the ink alone, with no surface and no padding of its own. A{' '}
+              <InlineCode>subtle</InlineCode> is the ink alone, with no surface and no padding of its own. A{' '}
               <InlineCode>success</InlineCode> badge and a <InlineCode>success</InlineCode> button on the same screen are the
               same green.
             </React.Fragment>

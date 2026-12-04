@@ -2,6 +2,7 @@ import * as React from 'react';
 
 import { createFileRoute } from '@tanstack/react-router';
 import bodyProps from 'virtual:ui-props/ui:StrictTableBodyProps';
+import actionIconButtonProps from 'virtual:ui-props/ui:StrictIconButtonProps';
 import cellProps from 'virtual:ui-props/ui:StrictTableCellProps';
 import columnProps from 'virtual:ui-props/ui:StrictTableColumnProps';
 import emptyProps from 'virtual:ui-props/ui:StrictTableEmptyProps';
@@ -88,6 +89,7 @@ function TablePartsPage(): React.ReactNode {
               [ <InlineCode key={'p'}>Table.Cell</InlineCode>, '<td>', 'a value, in the column at its position' ],
               [ <InlineCode key={'p'}>Table.RowTrigger</InlineCode>, '<button> or <a>', 'the control that opens a row, pressed by a press anywhere on it' ],
               [ <InlineCode key={'p'}>Table.RowDetail</InlineCode>, 'a <tr>', 'the detail a row opens, one cell across every column' ],
+              [ <InlineCode key={'p'}>Table.ActionIconButton</InlineCode>, '<button>', 'an action of a row: an IconButton, ghost unless it says another' ],
               [ <InlineCode key={'p'}>Table.SkeletonRows</InlineCode>, 'rows of <tr>', 'the rows of a first load, a bar in every column' ],
               [ <InlineCode key={'p'}>Table.Empty</InlineCode>, 'a <tr>', 'the one row of an empty list, across every column' ]
             ]}
@@ -391,6 +393,7 @@ function TablePartsPage(): React.ReactNode {
             rows={[
               [ <InlineCode key={'p'}>kind=&quot;selection&quot;</InlineCode>, 'a column of boxes, centred, as wide as a box: the boxes are yours, with their names' ],
               [ <InlineCode key={'p'}>kind=&quot;actions&quot;</InlineCode>, 'a column of controls at the end of their cells, as wide as the widest row of them; its header shows nothing, label names it' ],
+              [ <InlineCode key={'p'}>Table.ActionIconButton</InlineCode>, 'an action of the row: an IconButton whose fill is ghost unless it says another, faded until the pointer or the focus reaches it' ],
               [ <InlineCode key={'p'}>Table.RowTrigger</InlineCode>, 'the control that opens what a row stands for, a button or a link: a press anywhere on the row presses it' ]
             ]}
           />
@@ -434,9 +437,8 @@ function TablePartsPage(): React.ReactNode {
               <InlineCode>aria-expanded</InlineCode> and points at it with <InlineCode>aria-controls</InlineCode>.
             </p>
             <p>
-              That control is an <InlineCode>IconButton</InlineCode> of the application, not a part of the table: it
-              names what it opens in its tooltip, and the parts of a table stay free of the overlays a tooltip needs.
-              Its column is one of <InlineCode>actions</InlineCode>, aligned at the start: a control of the row, never
+              That control is a <InlineCode>Table.ActionIconButton</InlineCode>, which names what it opens in its
+              tooltip. Its column is one of <InlineCode>actions</InlineCode>, aligned at the start: a control of the row, never
               cut, and not the first value of a row nested under it.{' '}
               <InlineCode>expanded</InlineCode> on the row reports <InlineCode>data-expanded</InlineCode>, which turns
               its chevron with a class.
@@ -685,7 +687,8 @@ function TablePartsPage(): React.ReactNode {
               { slot: 'table-column', part: 'The header of a column', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow', 'data-kind', 'data-visually-hidden', 'data-pinned', 'data-pin-edge', 'data-sort' ] },
               { slot: 'table-cell', part: 'A value', attributes: [ 'data-column', 'data-kind', 'data-sizing', 'data-align', 'data-overflow', 'data-pinned', 'data-pin-edge', 'data-tone' ] },
               { slot: 'table-row-trigger', part: 'The control that opens a row', attributes: [ 'data-disabled' ] },
-              { slot: 'table-actions', part: 'The controls in a cell of actions' }
+              { slot: 'table-actions', part: 'The controls in a cell of actions' },
+              { slot: 'table-action', part: 'An action of a row, a ghost IconButton', attributes: [ 'data-fill', 'data-tone', 'data-size', 'data-icon-only', 'data-popup-open' ] }
             ]}
           />
           <Prose>
@@ -721,6 +724,12 @@ function TablePartsPage(): React.ReactNode {
             <PropsTable
               props={rowTriggerProps}
               rest={'Polymorphic, a button by default: as={\'a\'} with an href, or the link of a router, and every other prop goes to the element.'}
+            />
+          </SubSection>
+          <SubSection title={'Table.ActionIconButton'} id={'api-table-action-icon-button'}>
+            <PropsTable
+              props={actionIconButtonProps}
+              rest={'An IconButton: its fill defaults to ghost, and every prop of a Button but its text, its icons and block reaches it, its ref included.'}
             />
           </SubSection>
           <SubSection title={'Table.RowDetail'} id={'api-table-row-detail'}>

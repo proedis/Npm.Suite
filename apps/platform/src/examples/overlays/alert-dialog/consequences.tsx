@@ -29,7 +29,7 @@ export default function Example(): React.ReactNode {
 
   return (
     <React.Fragment>
-      <Button fill={'plain'} tone={'destructive'} leading={<Trash2 />} onClick={handleOpen}>Delete the container type</Button>
+      <Button fill={'subtle'} tone={'destructive'} leading={<Trash2 />} onClick={handleOpen}>Delete the container type</Button>
 
       <AlertDialog
         open={open}

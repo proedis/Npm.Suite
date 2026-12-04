@@ -102,7 +102,7 @@ const LAYOUT = {
 
 /** One line: the ink of the tone, the quiet one for `muted` */
 const INLINE_INK: Readonly<Record<Tone, string>> = {
-  ...TONE_CLASSES.plain,
+  ...TONE_CLASSES.subtle,
   muted      : 'text-muted-foreground',
   destructive: 'text-destructive'
 };

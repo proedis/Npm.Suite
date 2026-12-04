@@ -427,7 +427,7 @@ const FileUploadBase = React.forwardRef<HTMLDivElement, FileUploadProps>((props,
               actions={!readOnly && (
                 <React.Fragment>
                   {single && entry.status === 'ready' && (
-                    <Button size={'sm'} fill={'plain'} tone={'primary'} disabled={isDisabled} onClick={openPicker}>{labels.replace}</Button>
+                    <Button size={'sm'} fill={'subtle'} tone={'primary'} disabled={isDisabled} onClick={openPicker}>{labels.replace}</Button>
                   )}
                   <IconButton
                     label={labels.remove(entry.file.name, entry.duplicateIndex)}

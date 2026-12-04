@@ -488,11 +488,11 @@ export function FilterList(props: FilterListProps): React.ReactNode {
           className={LIST_FOOTER}
         >
           {footer === 'actions' && !remote
-            ? <Button size={'sm'} fill={'plain'} tone={'primary'} data-slot={'filter-list-select-all'} disabled={allChecked} onClick={selectAll}>{labels.selectAll}</Button>
+            ? <Button size={'sm'} fill={'subtle'} tone={'primary'} data-slot={'filter-list-select-all'} disabled={allChecked} onClick={selectAll}>{labels.selectAll}</Button>
             : <span />}
           <Button
             size={'sm'}
-            fill={'plain'}
+            fill={'subtle'}
             tone={'primary'}
             data-slot={'filter-list-clear'}
             disabled={footer === 'actions' && !remote ? noneChecked : value.length === 0}

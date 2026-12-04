@@ -9,7 +9,7 @@ import { splitBaseProps } from '../../core/base';
 import { cn } from '../../core/cn';
 import { linkProps } from '../../core/link';
 import { responsiveClasses, toResponsiveMap } from '../../core/responsive';
-import { TONE_COMPOUNDS } from '../../core/tone';
+import { TONE_CLASSES, TONE_COMPOUNDS, TONES } from '../../core/tone';
 
 import { Stack } from '../../layout/Stack';
 
@@ -33,6 +33,12 @@ import type { Tone, ToneFill } from '../../core/tone';
 export type ButtonSize = ControlSize;
 
 /**
+ * How a button paints its tone: the three fills every component shares, and `ghost`, the subtle one
+ * faded until it is reached, a fill of a button alone since only a control has a pointer to answer
+ */
+export type ButtonFill = ToneFill | 'ghost';
+
+/**
  * The corner of a button: `default`, the theme's (`--button-radius`, which falls back to the corner of
  * every control), or a step of the radius scale
  */
@@ -40,10 +46,11 @@ export type ButtonRadius = 'default' | 'none' | 'sm' | 'md' | 'lg' | 'xl' | '2xl
 
 export interface StrictButtonProps extends BaseProps {
   /**
-   * How the tone is painted: `solid` the action you want taken, `soft` the one beside it, `plain` the
-   * quiet one. Defaults to `solid`
+   * How the tone is painted: `solid` the action you want taken, `soft` the one beside it, `subtle` the
+   * quiet one, `ghost` the quiet one repeated on every row, faded (`--button-ghost-opacity`, 0.8) until
+   * the pointer, the focus or a press reaches it. Defaults to `solid`
    */
-  fill?: ToneFill;
+  fill?: ButtonFill;
 
   /** Which of the seven tones. Defaults to `primary` */
   tone?: Tone;
@@ -123,15 +130,23 @@ const COLOURED_TONES: readonly Tone[] = [ 'primary', 'success', 'warning', 'dest
 const VEIL_LAYER = [
   'not-data-disabled:hover:bg-linear-to-b not-data-disabled:hover:from-state-hover not-data-disabled:hover:to-state-hover',
   'not-data-disabled:active:bg-linear-to-b not-data-disabled:active:from-state-pressed not-data-disabled:active:to-state-pressed',
-  'data-popup-open:bg-linear-to-b data-popup-open:from-state-pressed data-popup-open:to-state-pressed'
+  'trigger-open:bg-linear-to-b trigger-open:from-state-pressed trigger-open:to-state-pressed'
 ].join(' ');
 
-/** The quiet fills take their own ink as the layer: 8% under the pointer, 16% pressed or open */
-const INK_LAYER = [
-  'not-data-disabled:hover:bg-linear-to-b not-data-disabled:hover:from-current/8 not-data-disabled:hover:to-current/8',
+/*
+ * The quiet fills take their own ink as the layer: 8% under the pointer, 16% pressed or open.
+ *
+ * ⚠️ Open is `trigger-open`, `aria-expanded` with `aria-haspopup`, which a menu, a popover or a list
+ * writes on its trigger, never `data-popup-open`: Base UI writes that one on the trigger of a tooltip too, and an icon
+ * button took the layer of a press once its tooltip showed, under a pointer that had pressed nothing.
+ * `aria-expanded` alone would press the toggle of a row or of a section while it is open.
+ */
+const PRESSED_INK = [
   'not-data-disabled:active:bg-linear-to-b not-data-disabled:active:from-current/16 not-data-disabled:active:to-current/16',
-  'data-popup-open:bg-linear-to-b data-popup-open:from-current/16 data-popup-open:to-current/16'
+  'trigger-open:bg-linear-to-b trigger-open:from-current/16 trigger-open:to-current/16'
 ].join(' ');
+
+const INK_LAYER = `not-data-disabled:hover:bg-linear-to-b not-data-disabled:hover:from-current/8 not-data-disabled:hover:to-current/8 ${PRESSED_INK}`;
 
 /** Between the icon and the label, on the content rather than the button: the spinner is out of the flow */
 const CONTENT_GAP: Readonly<Record<ButtonSize, SpacingValue>> = {
@@ -140,14 +155,22 @@ const CONTENT_GAP: Readonly<Record<ButtonSize, SpacingValue>> = {
   lg: 2
 };
 
+/** The layer of a `fill × tone`. A ghost answers the pointer with its opacity alone, and a press with the ink */
+function layerOf(fill: ButtonFill, tone: Tone): string {
+  if (fill === 'ghost') {
+    return PRESSED_INK;
+  }
+
+  return fill === 'solid' && COLOURED_TONES.includes(tone) ? VEIL_LAYER : INK_LAYER;
+}
+
 /** Which layer each `fill × tone` takes */
-const LAYER_COMPOUNDS = ([ 'solid', 'soft', 'plain' ] as const).flatMap((fill) => (
-  ([ 'muted', 'secondary', ...COLOURED_TONES ] as Tone[]).map((tone) => ({
-    class: fill === 'solid' && COLOURED_TONES.includes(tone) ? VEIL_LAYER : INK_LAYER,
-    fill,
-    tone
-  }))
+const LAYER_COMPOUNDS = ([ 'solid', 'soft', 'subtle', 'ghost' ] as const).flatMap((fill) => (
+  TONES.map((tone) => ({ class: layerOf(fill, tone), fill, tone }))
 ));
+
+/** A ghost writes with the ink of the subtle fill: the same quiet button, faded */
+const GHOST_COMPOUNDS = TONES.map((tone) => ({ class: TONE_CLASSES.subtle[tone], fill: 'ghost' as const, tone }));
 
 
 /* --------
@@ -217,7 +240,7 @@ const buttonVariants = cva(
        * The quiet fills have no border to show. The solid one takes its colour from `button-finish`,
        * the tone itself unless a theme shades it: a `border-transparent` there would beat the finish
        */
-      fill: { solid: '', soft: 'border-transparent', plain: 'border-transparent' },
+      fill: { solid: '', soft: 'border-transparent', subtle: 'border-transparent', ghost: 'border-transparent button-ghost' },
 
       /**
        * The focus follows the tone; amber on white is 2:1, so warning uses its darker ink. `tone-*` sets
@@ -235,7 +258,7 @@ const buttonVariants = cva(
     },
 
     /** The finish of the theme (gradient, border, highlight, glow) reaches the solid fill only: all zero by default */
-    compoundVariants: [ ...TONE_COMPOUNDS, ...LAYER_COMPOUNDS, { fill: 'solid', class: 'button-finish' } ],
+    compoundVariants: [ ...TONE_COMPOUNDS, ...GHOST_COMPOUNDS, ...LAYER_COMPOUNDS, { fill: 'solid', class: 'button-finish' } ],
 
     defaultVariants: DEFAULT_VARIANTS
   }
@@ -247,7 +270,7 @@ const buttonVariants = cva(
  * -------- */
 
 /**
- * The button: three fills, seven tones, three sizes, a corner of the theme's or of its own.
+ * The button: four fills, seven tones, three sizes, a corner of the theme's or of its own.
  *
  * Flat by default. A theme can give the solid fill a finish from `:root` (`--button-gradient`,
  * `--button-border-shade`, `--button-highlight`, `--button-glow`), each derived from `--tone`, the
@@ -256,14 +279,14 @@ const buttonVariants = cva(
  * ```tsx
  * <Button leading={<Plus />}>New signal</Button>
  * <Button fill={'soft'} loading loadingLabel={'Saving'}>Save</Button>
- * <Button to={navigation.signals.detail(id)} fill={'plain'}>Open</Button>
+ * <Button to={navigation.signals.detail(id)} fill={'subtle'}>Open</Button>
  * ```
  *
  * On Base UI's `Button`, which keeps a disabled button focusable when asked (`focusableWhenDisabled`)
  * and announces it as `aria-disabled`. A loading button is exactly that: it keeps the focus, cannot
  * be pressed again, keeps its width (the label stays, transparent, under the spinner) and announces
- * `loadingLabel`. The state "open" comes from `data-popup-open`, which a menu or popover writes on the
- * button that opened it.
+ * `loadingLabel`. The state "open" comes from `aria-expanded` with `aria-haspopup`, which a menu or a
+ * popover writes on the button that opened it.
  *
  * `type` defaults to `button`, as in Base UI: a submit is said out loud.
  *

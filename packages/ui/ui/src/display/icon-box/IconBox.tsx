@@ -57,9 +57,9 @@ const iconBoxVariants = cva(
     variants: {
       /** A `soft` box is its tint and nothing else: no hairline around it */
       fill: {
-        solid: '',
-        soft : '',
-        plain: 'bg-transparent'
+        solid : '',
+        soft  : '',
+        subtle: 'bg-transparent'
       },
 
       /**
@@ -173,7 +173,7 @@ export type IconBoxProps<E extends React.ElementType = 'span'> = PolymorphicProp
  * <IconBox><Truck /></IconBox>                                  // soft, muted, 40px
  * <IconBox tone={'destructive'} fill={'solid'}><Trash /></IconBox>
  * <IconBox size={'2xl'} tone={'primary'} halo><Inbox /></IconBox>  // an empty state
- * <IconBox radius={'full'} fill={'plain'}><Check /></IconBox>
+ * <IconBox radius={'full'} fill={'subtle'}><Check /></IconBox>
  * ```
  *
  * ⚠️ **Non-interactive by design**, and both frontends this draws on say the same thing in the same
@@ -185,7 +185,7 @@ export type IconBoxProps<E extends React.ElementType = 'span'> = PolymorphicProp
  * knows how big the glyph should be and nothing about where it came from.
  *
  * No boxless variant, deliberately, though one of the source implementations has it: without a box
- * there is no IconBox, only an icon. `fill={'plain'}` is the closest thing and it keeps the
+ * there is no IconBox, only an icon. `fill={'subtle'}` is the closest thing and it keeps the
  * footprint, so a column of rows stays aligned whether or not a row has a surface.
  */
 export function IconBox<E extends React.ElementType = 'span'>(props: IconBoxProps<E>): React.ReactNode {

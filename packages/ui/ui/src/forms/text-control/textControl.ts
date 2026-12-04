@@ -50,18 +50,20 @@ const BASE = [
 /**
  * The focus of a frame: the element inside it that the control marks `data-field-control` (the text
  * of a field, the trigger of a list), and nothing else. Open, the frame keeps the outline and loses
- * the halo, as the guides of the lists want.
+ * the halo, as the guides of the lists want. Open is `trigger-open` (a trigger with `aria-haspopup` and
+ * `aria-expanded`), never `data-popup-open`: Base UI writes that one on the trigger of a tooltip too, and
+ * a button of the field drew the frame open under the pointer once its tooltip showed.
  */
 export const TEXT_CONTROL_FRAME = [
   BASE,
   'has-[[data-field-control]:focus]:border-ring has-[[data-field-control]:focus]:outline-1 has-[[data-field-control]:focus]:outline-solid',
   'has-[[data-field-control]:focus]:outline-ring',
-  'not-has-[[data-popup-open]]:has-[[data-field-control]:focus]:ring-4',
-  'not-has-[[data-popup-open]]:has-[[data-field-control]:focus]:ring-ring/20',
-  'has-[[data-popup-open]]:border-ring has-[[data-popup-open]]:outline-1 has-[[data-popup-open]]:outline-solid has-[[data-popup-open]]:outline-ring',
+  'not-has-trigger-open:has-[[data-field-control]:focus]:ring-4',
+  'not-has-trigger-open:has-[[data-field-control]:focus]:ring-ring/20',
+  'has-trigger-open:border-ring has-trigger-open:outline-1 has-trigger-open:outline-solid has-trigger-open:outline-ring',
   /* A status keeps its colour under the focus: the border, the outline and the halo, not the grey of the ring */
-  'data-invalid:has-[[data-field-control]:focus]:border-destructive data-invalid:has-[[data-popup-open]]:border-destructive',
-  'data-invalid:has-[[data-field-control]:focus]:outline-destructive data-invalid:has-[[data-popup-open]]:outline-destructive',
+  'data-invalid:has-[[data-field-control]:focus]:border-destructive data-invalid:has-trigger-open:border-destructive',
+  'data-invalid:has-[[data-field-control]:focus]:outline-destructive data-invalid:has-trigger-open:outline-destructive',
   'data-invalid:has-[[data-field-control]:focus]:ring-destructive/20',
   'data-[status=warning]:has-[[data-field-control]:focus]:border-warning-soft-foreground',
   'data-[status=warning]:has-[[data-field-control]:focus]:outline-warning-soft-foreground',

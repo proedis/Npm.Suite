@@ -320,7 +320,7 @@ function LiveSlotsInspector(props: SlotsInspectorProps): React.ReactNode {
             it, and a part that is not in the DOM appears once the example opens it.
             {modal && ' While it is open the page behind is inert: pick the part and write the rule first, then open it.'}
           </span>
-          <Button size={'sm'} fill={'plain'} tone={'muted'} className={'shrink-0'} aria-expanded={showCode} onClick={() => setShowCode((value) => !value)}>
+          <Button size={'sm'} fill={'subtle'} tone={'muted'} className={'shrink-0'} aria-expanded={showCode} onClick={() => setShowCode((value) => !value)}>
             {showCode ? 'Hide the code' : 'Show the code'}
           </Button>
         </Stack>
@@ -446,7 +446,7 @@ function LiveSlotsInspector(props: SlotsInspectorProps): React.ReactNode {
         <Stack gap={'xs'}>
           <Cluster justify={'between'}>
             <Label as={'span'} emphasis={'quiet'}>In your stylesheet</Label>
-            <Button size={'sm'} fill={'plain'} tone={'muted'} disabled={!declarations} onClick={() => setDeclarations('')}>Clear</Button>
+            <Button size={'sm'} fill={'subtle'} tone={'muted'} disabled={!declarations} onClick={() => setDeclarations('')}>Clear</Button>
           </Cluster>
           <pre className={'overflow-x-auto rounded-md bg-muted/60 px-3 py-2 font-mono text-xs text-foreground'}>
             {`${selector} {\n  ${(cleanDeclarations(declarations).trim() || DECLARATIONS_PLACEHOLDER).split('\n').join('\n  ')}\n}`}

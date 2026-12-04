@@ -81,7 +81,7 @@ function PagePatternPage(): React.ReactNode {
         <Section title={'Guidelines'}>
           <GuidanceGrid>
             <Guidance kind={'do'} title={'One solid button per page header'}>
-              The action the page exists for. Every other action beside it is soft or plain, so the eye finds the first one
+              The action the page exists for. Every other action beside it is soft or subtle, so the eye finds the first one
               at once.
             </Guidance>
             <Guidance kind={'dont'} title={'A bordered box written by hand'}>

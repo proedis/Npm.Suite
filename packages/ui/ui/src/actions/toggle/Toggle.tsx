@@ -157,7 +157,7 @@ const [ ToggleGroupContext, useToggleGroupContext ] = optionalContextBuilder<Tog
  * -------- */
 
 /**
- * A button that stays on, in a bar: a view option or a tool. Off it is a `plain muted` button, on it
+ * A button that stays on, in a bar: a view option or a tool. Off it is a `subtle muted` button, on it
  * is filled with `primary`. Not for forms: a value in a form is a Checkbox.
  *
  * ```tsx

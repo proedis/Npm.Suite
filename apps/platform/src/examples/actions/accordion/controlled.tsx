@@ -19,7 +19,7 @@ export default function Example(): React.ReactNode {
     <Stack gap={'md'} className={'w-full max-w-lg'}>
       <Stack direction={'horizontal'} gap={'sm'}>
         <Button size={'sm'} fill={'soft'} onClick={() => setOpen(SECTIONS.map((section) => section.id))}>Open all</Button>
-        <Button size={'sm'} fill={'plain'} tone={'muted'} onClick={() => setOpen([])}>Close all</Button>
+        <Button size={'sm'} fill={'subtle'} tone={'muted'} onClick={() => setOpen([])}>Close all</Button>
       </Stack>
 
       <Accordion value={open} onValueChange={setOpen}>

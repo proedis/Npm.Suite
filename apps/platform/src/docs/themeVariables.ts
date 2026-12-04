@@ -64,6 +64,7 @@ const SINGLE: Readonly<Record<string, string>> = {
   '--button-border-shade': 'The border of the solid fill: the tone mixed with this much black, 0% for a border the colour of the fill.',
   '--button-highlight': 'From 0 to 1: a light line inside the top edge.',
   '--button-press-scale': 'How much a button gives under the pointer: 0.98 of its size, 1 for none.',
+  '--button-ghost-opacity': 'The opacity of a ghost button until the pointer, the focus or a press reaches it: 0.8, 1 for none.',
   '--button-press-translate': 'How far a button moves under the pointer: none by default, 0 1px to sink it a pixel.',
   '--button-glow'     : 'From 0 to 1: a soft shadow under the button, in the colour of its tone.',
   '--loading-bar-radius': 'The corner of a LoadingBar that declares no radius, and of its segment. Undeclared, square.',
@@ -161,7 +162,7 @@ export function describeVariable(variable: string): string {
 
   switch (variable.slice(tone.length + 3)) {
     case '':
-      return `The ${tone} tone: a solid fill, the ink of a plain fill, a focus ring of that tone.`;
+      return `The ${tone} tone: a solid fill, the ink of a subtle fill, a focus ring of that tone.`;
     case 'foreground':
       return `The ink on a solid ${tone} fill.`;
     case 'soft':

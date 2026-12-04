@@ -135,7 +135,7 @@ function JobRow(props: { job: Job; labels: JobsPanelLabels; store: Notifications
     );
   }
   else if (action?.onClick) {
-    actionButton = <Button size={'sm'} fill={'plain'} tone={'primary'} onClick={action.onClick}>{action.label}</Button>;
+    actionButton = <Button size={'sm'} fill={'subtle'} tone={'primary'} onClick={action.onClick}>{action.label}</Button>;
   }
 
   return (
@@ -167,10 +167,10 @@ function JobRow(props: { job: Job; labels: JobsPanelLabels; store: Notifications
 
       <Stack data-slot={'toast-job-actions'} direction={'horizontal'} align={'center'} gap={0.5} className={'-my-0.5 shrink-0'}>
         {job.status === 'running' && job.onStop && (
-          <Button size={'sm'} fill={'plain'} tone={'primary'} onClick={() => store.stop(job.id)}>{labels.stop}</Button>
+          <Button size={'sm'} fill={'subtle'} tone={'primary'} onClick={() => store.stop(job.id)}>{labels.stop}</Button>
         )}
         {job.status === 'failed' && job.retry && (
-          <Button size={'sm'} fill={'plain'} tone={'primary'} onClick={() => store.retry(job.id)}>{labels.retry}</Button>
+          <Button size={'sm'} fill={'subtle'} tone={'primary'} onClick={() => store.retry(job.id)}>{labels.retry}</Button>
         )}
         {actionButton}
         {concluded && (
@@ -325,7 +325,7 @@ function JobsPanelView(props: JobsPanelViewProps): React.ReactNode {
                 {countsText && <span aria-hidden className={'ms-2 text-xs text-muted-foreground'}>{countsText}</span>}
               </div>
               {summary.ready + summary.errors > 0 && (
-                <Button size={'sm'} fill={'plain'} tone={'muted'} onClick={() => store.clearConcluded()}>{labels.clear}</Button>
+                <Button size={'sm'} fill={'subtle'} tone={'muted'} onClick={() => store.clearConcluded()}>{labels.clear}</Button>
               )}
               <IconButton label={labels.collapse} icon={<CollapseGlyph />} size={'sm'} onClick={collapse} />
             </Stack>

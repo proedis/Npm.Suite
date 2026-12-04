@@ -358,10 +358,10 @@ const MultiSelectBase = React.forwardRef<HTMLButtonElement, MultiSelectProps>((p
 
   const footer = (
     <Stack data-slot={'multi-select-footer'} direction={'horizontal'} align={'center'} justify={'between'} gap={1} className={LIST_FOOTER}>
-      <Button data-slot={'multi-select-select-all'} size={'sm'} fill={'plain'} tone={'primary'} disabled={allChecked} onClick={selectAll}>
+      <Button data-slot={'multi-select-select-all'} size={'sm'} fill={'subtle'} tone={'primary'} disabled={allChecked} onClick={selectAll}>
         {labels.selectAll}
       </Button>
-      <Button data-slot={'multi-select-clear-all'} size={'sm'} fill={'plain'} tone={'primary'} disabled={noneChecked} onClick={clearAll}>
+      <Button data-slot={'multi-select-clear-all'} size={'sm'} fill={'subtle'} tone={'primary'} disabled={noneChecked} onClick={clearAll}>
         {labels.clear}
       </Button>
     </Stack>

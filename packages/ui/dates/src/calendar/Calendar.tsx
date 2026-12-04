@@ -154,7 +154,7 @@ function CalendarHeader(props: CalendarHeaderProps): React.ReactNode {
       />
       <Button
         size={'sm'}
-        fill={'plain'}
+        fill={'subtle'}
         tone={'muted'}
         aria-label={`${props.title}, ${props.titleLabel}`}
         aria-live={'polite'}

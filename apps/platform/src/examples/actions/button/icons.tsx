@@ -11,7 +11,7 @@ export default function Example(): React.ReactNode {
     <Cluster gap={3}>
       <Button leading={<Plus />}>New project</Button>
       <Button fill={'soft'} trailing={<ChevronDown />}>Options</Button>
-      <Button fill={'plain'} trailing={<ArrowRight />}>Continue</Button>
+      <Button fill={'subtle'} trailing={<ArrowRight />}>Continue</Button>
       <Button fill={'soft'} tone={'secondary'} leading={<Upload />} trailing={<ChevronDown />}>Import</Button>
     </Cluster>
   );

@@ -2,7 +2,6 @@ import * as React from 'react';
 
 import { Ellipsis, MapPin, Pencil, Trash2 } from 'lucide-react';
 
-import { IconButton } from '@proedis/ui/actions/button';
 import { Menu } from '@proedis/ui/actions/menu';
 import { Table } from '@proedis/ui/data/table';
 import { Surface } from '@proedis/ui/display/surface';
@@ -78,11 +77,11 @@ export default function Example(): React.ReactNode {
                 <Table.Cell>{round.driver.name}</Table.Cell>
                 <Table.Cell>{round.stops}</Table.Cell>
                 <Table.Cell>
-                  {!cancelled && <IconButton size={'sm'} fill={'plain'} label={`Edit ${round.code}`} icon={<Pencil />} />}
-                  <IconButton size={'sm'} fill={'plain'} label={`Show ${round.code} on the map`} icon={<MapPin />} />
+                  {!cancelled && <Table.ActionIconButton size={'sm'} label={`Edit ${round.code}`} icon={<Pencil />} />}
+                  <Table.ActionIconButton size={'sm'} label={`Show ${round.code} on the map`} icon={<MapPin />} />
                   <Menu
                     aria-label={`More actions on ${round.code}`}
-                    trigger={<IconButton size={'sm'} fill={'plain'} label={'More actions'} icon={<Ellipsis />} />}
+                    trigger={<Table.ActionIconButton size={'sm'} label={'More actions'} icon={<Ellipsis />} />}
                   >
                     <Menu.Item icon={<Trash2 />} tone={'destructive'} onSelect={() => window.console.info('Cancel', round.code)}>
                       Cancel the round

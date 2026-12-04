@@ -59,7 +59,7 @@ export type IconButtonProps = StrictIconButtonProps & ButtonLoadingProps & Omit<
  * accessible name says. The icon keeps the interface free of redundant text, and the tooltip is the
  * price that makes that acceptable.
  *
- * Quiet by default (`plain muted`), the register of a toolbar or a row. Disabled, it stays focusable
+ * Quiet by default (`subtle muted`), the register of a toolbar or a row. Disabled, it stays focusable
  * (`aria-disabled`), so the tooltip still says what it is and, through `description`, why it is off.
  * Loading, the spinner takes the place of the icon and the tooltip stays.
  */
@@ -71,7 +71,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>((
   const {
     className,
     description,
-    fill = 'plain',
+    fill = 'subtle',
     focusableWhenDisabled = true,
     icon,
     label,

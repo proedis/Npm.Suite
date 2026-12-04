@@ -32,7 +32,7 @@ export default function Example(): React.ReactNode {
             <EmptyState.Title>{`No vehicle for “${query}”`}</EmptyState.Title>
             <EmptyState.Description>Check the plate, or search by model.</EmptyState.Description>
             <EmptyState.Actions>
-              <Button size={'sm'} fill={'plain'} tone={'destructive'} leading={<X />} onClick={() => setQuery('')}>
+              <Button size={'sm'} fill={'subtle'} tone={'destructive'} leading={<X />} onClick={() => setQuery('')}>
                 Clear the search
               </Button>
             </EmptyState.Actions>

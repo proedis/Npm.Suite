@@ -107,7 +107,7 @@ function HistoryRow(props: {
         </Stack>
       </div>
       {undoOpen && entry.undo && (
-        <Button size={'sm'} fill={'plain'} tone={'primary'} onClick={() => onUndo(entry.id)}>{labels.undo}</Button>
+        <Button size={'sm'} fill={'subtle'} tone={'primary'} onClick={() => onUndo(entry.id)}>{labels.undo}</Button>
       )}
     </Stack>
   );

@@ -22,7 +22,7 @@ export default function Example(): React.ReactNode {
         <Heading.Description>The last one was 14,800 km ago</Heading.Description>
       </Item.Heading>
       <Item.Actions>
-        <Button size={'sm'} fill={'plain'} tone={'muted'}>Later</Button>
+        <Button size={'sm'} fill={'subtle'} tone={'muted'}>Later</Button>
         <Button size={'sm'}>Book it</Button>
       </Item.Actions>
     </Item>

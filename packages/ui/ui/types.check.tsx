@@ -860,6 +860,21 @@ const spannedDetail = <Table.RowDetail colSpan={2}>Stops</Table.RowDetail>;
 /* The flat names are the parts themselves, for a Server Component */
 const flatParts: [ typeof Table.Row, typeof Table.Cell, typeof Table.Column ] = [ TableRow, TableCell, TableColumn ];
 
+const ghostButton = <Button fill={'ghost'} tone={'muted'}>Edit</Button>;
+
+/** @ts-expect-error `plain` is `subtle` since 3.0 */
+const plainButton = <Button fill={'plain'}>Edit</Button>;
+
+/** @ts-expect-error `ghost` is a fill of a button alone: a badge has no pointer to answer */
+const ghostBadge = <Badge fill={'ghost'}>New</Badge>;
+
+const rowAction = <Table.ActionIconButton label={'Edit RD-24001'} icon={'E'} />;
+
+const subtleAction = <Table.ActionIconButton label={'Edit'} icon={'E'} fill={'subtle'} ref={React.createRef<HTMLButtonElement>()} />;
+
+/** @ts-expect-error an action shows no text, so its name is `label`, required */
+const namelessAction = <Table.ActionIconButton icon={'E'} />;
+
 /* --------
  * Keep the compiler from pruning the assertions
  * -------- */
@@ -902,5 +917,6 @@ export const CHECKED = [
   emptyRow, spannedEmpty, skeletonColumns,
   pinnedColumn, pinnedContent, pinnedGrowth, scrollingTable, measuredHeight, narrowColumn, hiddenPin,
   actionsColumn, namelessActions, shownActions, selectionColumn, buttonTrigger, linkTrigger, hrefButton,
-  detailRow, nestedRow, wordDepth, spannedDetail, flatParts
+  detailRow, nestedRow, wordDepth, spannedDetail, flatParts,
+  ghostButton, plainButton, ghostBadge, rowAction, subtleAction, namelessAction
 ];

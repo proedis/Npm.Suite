@@ -38,8 +38,8 @@ export default function Example(): React.ReactNode {
         </Button>
       ))}
       {filters.length > 0
-        ? <Button size={'sm'} fill={'plain'} tone={'muted'} onClick={handleClear}>Clear all</Button>
-        : <Button size={'sm'} fill={'plain'} onClick={handleReset}>Restore</Button>}
+        ? <Button size={'sm'} fill={'subtle'} tone={'muted'} onClick={handleClear}>Clear all</Button>
+        : <Button size={'sm'} fill={'subtle'} onClick={handleReset}>Restore</Button>}
       <Badge size={'sm'} fill={'soft'} tone={'muted'}>{filters.length} active</Badge>
     </Cluster>
   );

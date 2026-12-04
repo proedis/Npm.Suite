@@ -38,13 +38,13 @@ export function StatusMark(props: { status: JobStatus; className?: string }): Re
 
   switch (status) {
     case 'running':
-      return <Spinner size={'sm'} className={cn(TONE_CLASSES.plain.info, className)} />;
+      return <Spinner size={'sm'} className={cn(TONE_CLASSES.subtle.info, className)} />;
     case 'done':
-      return <ToneGlyph tone={'success'} className={cn('size-4 shrink-0', TONE_CLASSES.plain.success, className)} />;
+      return <ToneGlyph tone={'success'} className={cn('size-4 shrink-0', TONE_CLASSES.subtle.success, className)} />;
     case 'warning':
-      return <ToneGlyph tone={'warning'} className={cn('size-4 shrink-0', TONE_CLASSES.plain.warning, className)} />;
+      return <ToneGlyph tone={'warning'} className={cn('size-4 shrink-0', TONE_CLASSES.subtle.warning, className)} />;
     case 'failed':
-      return <ToneGlyph tone={'destructive'} className={cn('size-4 shrink-0', TONE_CLASSES.plain.destructive, className)} />;
+      return <ToneGlyph tone={'destructive'} className={cn('size-4 shrink-0', TONE_CLASSES.subtle.destructive, className)} />;
     default:
       return <ToneGlyph tone={'info'} className={cn('size-4 shrink-0 text-muted-foreground', className)} />;
   }

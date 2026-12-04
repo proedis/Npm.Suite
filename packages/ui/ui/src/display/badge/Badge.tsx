@@ -62,9 +62,9 @@ const badgeVariants = cva(
   {
     variants: {
       fill: {
-        solid: '',
-        soft : '',
-        plain: ''
+        solid : '',
+        soft  : '',
+        subtle: ''
       },
 
       tone: {
@@ -188,17 +188,17 @@ export function Badge<E extends React.ElementType = 'span'>(props: BadgeProps<E>
   // ----
 
   /**
-   * A `plain` badge has no surface, so it has no business reserving room for one — and the class that
+   * A `subtle` badge has no surface, so it has no business reserving room for one — and the class that
    * drops the padding is appended **after** the variants rather than declared inside `fill`.
    *
    * ⚠️ Inside one `cva` call the winner of two conflicting variants is the order of the config keys,
-   * and `size` comes after `fill`: declared there, `px-0` lost to the size's own `px-1.5` and a plain
+   * and `size` comes after `fill`: declared there, `px-0` lost to the size's own `px-1.5` and a subtle
    * badge kept a padding it does not want. Caught by a render assertion, since the code reads
    * correctly either way. Same shape as `shape: 'round'` in `IconBox`.
    */
   const classes = cn(
     badgeVariants({ fill, size, tone }),
-    fill === 'plain' && 'px-0',
+    fill === 'subtle' && 'px-0',
     baseClasses,
     className
   );

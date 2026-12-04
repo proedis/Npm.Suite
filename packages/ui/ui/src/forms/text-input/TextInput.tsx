@@ -172,7 +172,7 @@ const textInputVariants = cva(
  * <TextInput trailing={<TextInput.Action label={'Clear'} icon={<X />} onClick={clear} />} />
  * ```
  *
- * An `IconButton`, so its name and its tooltip are the same required `label`. Quiet (`plain muted`),
+ * An `IconButton`, so its name and its tooltip are the same required `label`. Quiet (`subtle muted`),
  * 24 square in every size, 4px from the border, with an inner focus and no halo. It is not rendered
  * while the field is disabled or read only, where it would act on a value that cannot change.
  */
@@ -202,7 +202,7 @@ const TextInputAction = React.forwardRef<HTMLButtonElement, TextInputActionProps
       {...rest}
       ref={ref}
       size={size === 'sm' ? 'sm' : 'md'}
-      fill={'plain'}
+      fill={'subtle'}
       tone={'muted'}
       data-slot={'text-input-action'}
       className={cn(
@@ -264,7 +264,7 @@ const TextInputCopy = React.forwardRef<HTMLButtonElement, TextInputCopyProps>((p
       ref={forkedRef}
       value={value ?? fieldValue}
       size={size === 'sm' ? 'sm' : 'md'}
-      fill={'plain'}
+      fill={'subtle'}
       tone={'muted'}
       data-slot={'text-input-copy'}
       className={cn(

@@ -179,7 +179,7 @@ export const AttachmentList = React.forwardRef<HTMLUListElement, AttachmentListP
                 {/* Silent: the second line already says it */}
                 {item.status === 'uploading' && <Spinner size={'sm'} className={'size-3.5'} />}
                 {item.status === 'failed' && onRetry && (
-                  <Button size={'sm'} fill={'plain'} tone={'primary'} onClick={() => onRetry(item)}>{labels.retry}</Button>
+                  <Button size={'sm'} fill={'subtle'} tone={'primary'} onClick={() => onRetry(item)}>{labels.retry}</Button>
                 )}
                 {item.status === 'done' && (
                   <IconButton label={labels.download(item.name)} icon={<DownloadGlyph />} size={'sm'} onClick={() => onDownload(item)} />

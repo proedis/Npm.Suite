@@ -30,7 +30,7 @@ export default function Example(): React.ReactNode {
           <EmptyState.Title>No stop for “via rma”</EmptyState.Title>
           <EmptyState.Description>Check the spelling or clear the filters.</EmptyState.Description>
           <EmptyState.Actions>
-            <Button size={'sm'} fill={'plain'} tone={'destructive'} leading={<X />}>Clear filters</Button>
+            <Button size={'sm'} fill={'subtle'} tone={'destructive'} leading={<X />}>Clear filters</Button>
           </EmptyState.Actions>
         </EmptyState>
       </Surface>

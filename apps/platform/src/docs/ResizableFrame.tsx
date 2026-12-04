@@ -228,7 +228,7 @@ export function ResizableFrame(props: ResizableFrameProps): React.ReactNode {
             <Button
               key={preset.name}
               size={'sm'}
-              fill={breakpoint === preset.name ? 'soft' : 'plain'}
+              fill={breakpoint === preset.name ? 'soft' : 'subtle'}
               tone={breakpoint === preset.name ? 'primary' : 'muted'}
               className={'min-w-0 px-2 font-mono'}
               aria-label={`${preset.name}, ${preset.width} pixels`}
@@ -239,7 +239,7 @@ export function ResizableFrame(props: ResizableFrameProps): React.ReactNode {
           ))}
           <Button
             size={'sm'}
-            fill={chosenWidth === null ? 'soft' : 'plain'}
+            fill={chosenWidth === null ? 'soft' : 'subtle'}
             tone={chosenWidth === null ? 'primary' : 'muted'}
             className={'min-w-0 px-2'}
             onClick={() => setChosenWidth(null)}

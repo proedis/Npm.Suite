@@ -31,7 +31,7 @@ export default function Example(): React.ReactNode {
         </Stack>
       </Surface.Section>
       <Surface.Footer muted>
-        <Button fill={'plain'} tone={'muted'}>Cancel</Button>
+        <Button fill={'subtle'} tone={'muted'}>Cancel</Button>
         <Button>Move</Button>
       </Surface.Footer>
     </Surface>

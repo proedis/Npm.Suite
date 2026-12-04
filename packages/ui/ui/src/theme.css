@@ -37,6 +37,15 @@
 @import './ui.css';
 
 /*
+ * A trigger whose popup is open: a menu, a popover or a list writes `aria-haspopup` and `aria-expanded` on
+ * the control that opened it. Never `data-popup-open`, which Base UI writes on the trigger of a tooltip
+ * as well, so an icon button and the frame around it drew a press and an open list under a pointer that
+ * had opened nothing. Not `aria-expanded` alone either: the toggle of a row or of a section is expanded,
+ * not pressed.
+ */
+@custom-variant trigger-open (&[aria-haspopup]:is([aria-expanded='true']));
+
+/*
  * The classes the interactive components build from a value per breakpoint, which no scanner can
  * find in the source: the span and the new row of a `Field` in a form section and of a `Detail.Item`
  * in its grid, the layout of a group of checkboxes or radios, the width of a `block` button. Each list
@@ -136,14 +145,14 @@
 
   /*
    * The layers a pressed or hovered SOLID fill gets on top of its tone: a translucent veil, so one
-   * pair serves all five coloured tones. The quiet fills (soft, plain, and the two surface tones) need
+   * pair serves all five coloured tones. The quiet fills (soft, subtle, and the two surface tones) need
    * no token: their layer is their own text colour at 8% and 16%.
    */
   --color-state-hover: var(--state-hover);
   --color-state-pressed: var(--state-pressed);
 
   /*
-   * The soft register of each tone: a tinted surface, and the ink that reads on it. The plain fill
+   * The soft register of each tone: a tinted surface, and the ink that reads on it. The subtle fill
    * writes with the same ink on no surface at all.
    *
    * ⚠️ The fallback lives HERE, in the mapping, and not as a `:root` default, and the difference is
@@ -826,6 +835,19 @@
       scale: none;
       translate: none;
     }
+  }
+}
+
+/*
+ * The ghost fill: the subtle button at `--button-ghost-opacity` (0.8, 1 for none), at full strength once
+ * the pointer, the keyboard or a press reaches it, or while the menu it opened is open. A disabled ghost
+ * takes the opacity of every disabled button, which comes later and wins.
+ */
+@utility button-ghost {
+  opacity: var(--button-ghost-opacity, 0.8);
+
+  &:is(:hover, :focus-visible, :active, [aria-expanded='true']):not(:disabled, [data-disabled]) {
+    opacity: 1;
   }
 }
 

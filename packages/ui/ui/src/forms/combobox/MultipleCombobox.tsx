@@ -340,7 +340,7 @@ export const MultipleCombobox = React.forwardRef<HTMLButtonElement, MultipleComb
 
             <Stack data-slot={'combobox-footer'} direction={'horizontal'} align={'center'} justify={'between'} gap={1} className={LIST_FOOTER}>
               <span />
-              <Button size={'sm'} fill={'plain'} tone={'primary'} disabled={chosen.length === 0} onClick={() => change([])}>
+              <Button size={'sm'} fill={'subtle'} tone={'primary'} disabled={chosen.length === 0} onClick={() => change([])}>
                 {labels.clearAll}
               </Button>
             </Stack>

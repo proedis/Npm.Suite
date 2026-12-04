@@ -32,9 +32,9 @@ export default function Example(): React.ReactNode {
       </Surface.Header>
 
       <Surface.Footer muted justify={'between'}>
-        <Button fill={'plain'} tone={'destructive'}>Cancel the round</Button>
+        <Button fill={'subtle'} tone={'destructive'}>Cancel the round</Button>
         <Stack direction={'horizontal'} gap={2}>
-          <Button fill={'plain'} tone={'muted'}>Close</Button>
+          <Button fill={'subtle'} tone={'muted'}>Close</Button>
           <Button>Start the round</Button>
         </Stack>
       </Surface.Footer>

@@ -98,7 +98,7 @@ function OverviewPage(): React.ReactNode {
                 export function Toolbar() {
                   return (
                     <Stack direction={'horizontal'} gap={2}>
-                      <Button fill={'plain'}>Cancel</Button>
+                      <Button fill={'subtle'}>Cancel</Button>
                       <Button>Save</Button>
                     </Stack>
                   );

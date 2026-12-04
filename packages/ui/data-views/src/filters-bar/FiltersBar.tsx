@@ -348,7 +348,7 @@ export const FiltersBar = React.forwardRef<HTMLDivElement, FiltersBarProps>((pro
       )}
 
       {anyActive && (
-        <Button size={'sm'} fill={'plain'} tone={'destructive'} data-slot={'filters-bar-clear'} className={'shrink-0'} onClick={handleClear}>
+        <Button size={'sm'} fill={'subtle'} tone={'destructive'} data-slot={'filters-bar-clear'} className={'shrink-0'} onClick={handleClear}>
           {labels.clearAll}
         </Button>
       )}
@@ -371,7 +371,7 @@ export const FiltersBar = React.forwardRef<HTMLDivElement, FiltersBarProps>((pro
             </Button>
           </Stack>
           <Stack gap={0} as={'span'} data-copy={'clear'} data-slot={'filters-bar-measure-clear'} inline direction={'horizontal'}>
-            <Button tabIndex={-1} size={'sm'} fill={'plain'} tone={'destructive'}>{labels.clearAll}</Button>
+            <Button tabIndex={-1} size={'sm'} fill={'subtle'} tone={'destructive'}>{labels.clearAll}</Button>
           </Stack>
         </Stack>
       </div>

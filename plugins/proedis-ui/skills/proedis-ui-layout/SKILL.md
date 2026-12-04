@@ -95,7 +95,7 @@ export function RoundsPage(): React.ReactNode {
             </Item.Heading>
           </Surface.Header>
           <Surface.Footer>
-            <Button fill={'plain'} tone={'muted'}>Open</Button>
+            <Button fill={'subtle'} tone={'muted'}>Open</Button>
           </Surface.Footer>
         </Surface>
       </Stack>

@@ -27,8 +27,8 @@ export type Tone = 'muted' | 'secondary' | 'primary' | 'success' | 'warning' | '
  * Constants Definition
  * -------- */
 
-/** How a tone is painted: the surface carries it, a tenth of it, or nothing at all */
-export type ToneFill = 'solid' | 'soft' | 'plain';
+/** How a tone is painted: the surface carries it, a tenth of it, or nothing at all (`subtle`, the ink alone) */
+export type ToneFill = 'solid' | 'soft' | 'subtle';
 
 
 /**
@@ -42,12 +42,12 @@ export type ToneFill = 'solid' | 'soft' | 'plain';
  * safelist entry — a component builds its variants **from** this table rather than interpolating
  * class names at runtime.
  *
- * The soft and plain rows read the `{tone}-soft` / `{tone}-soft-foreground` tokens of `theme.css`.
+ * The soft and subtle rows read the `{tone}-soft` / `{tone}-soft-foreground` tokens of `theme.css`.
  * With nothing declared they resolve to what these rows used to write by hand (a tenth of the tone,
  * the tone as ink), so a product that has no soft palette sees no change; one that has it declares
  * fourteen variables and every badge, icon box and button follows.
  *
- * The one exception in the plain row is `destructive`, which writes with the tone itself: an error,
+ * The one exception in the subtle row is `destructive`, which writes with the tone itself: an error,
  * a destructive action and the border of an invalid field are one red, and the soft ink of the
  * destructive pair is darker, made to sit on its tinted fill, not on a white surface.
  *
@@ -57,8 +57,8 @@ export type ToneFill = 'solid' | 'soft' | 'plain';
  *
  * ⚠️ `muted` writes with the standard ink (`text-foreground`) on its solid and soft fills (Marco,
  * 2026-11-25): grey on grey read as a disabled control. It is the neutral tone of the package, the one a
- * secondary action takes; `primary` and `secondary` are the application's own. Its plain row keeps the
- * quiet ink, since a plain button has no surface to carry it and the standard ink would weigh it.
+ * secondary action takes; `primary` and `secondary` are the application's own. Its subtle row keeps the
+ * quiet ink, since a subtle button has no surface to carry it and the standard ink would weigh it.
  */
 export const TONE_CLASSES: Readonly<Record<ToneFill, Readonly<Record<Tone, string>>>> = {
   solid: {
@@ -81,7 +81,7 @@ export const TONE_CLASSES: Readonly<Record<ToneFill, Readonly<Record<Tone, strin
     info       : 'bg-info-soft text-info-soft-foreground'
   },
 
-  plain: {
+  subtle: {
     muted      : 'text-muted-soft-foreground',
     secondary  : 'text-secondary-soft-foreground',
     primary    : 'text-primary-soft-foreground',

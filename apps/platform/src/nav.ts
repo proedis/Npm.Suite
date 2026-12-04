@@ -208,7 +208,7 @@ export const NAV: readonly NavGroup[] = [
     description: 'What a user presses: buttons, menus, views, tabs.',
     items      : [
       { title: 'Accordion', to: '/ui/actions/accordion', subpath: '@proedis/ui/actions/accordion', peers: BASE_UI, description: 'Sections that open and close from their header, in four looks.', icon: ChevronsUpDown, ready: true },
-      { title: 'Button', to: '/ui/actions/button', subpath: '@proedis/ui/actions/button', peers: BASE_UI, description: 'Three fills, seven tones, three sizes, and IconButton with the tooltip it always carries.', icon: MousePointerClick, ready: true },
+      { title: 'Button', to: '/ui/actions/button', subpath: '@proedis/ui/actions/button', peers: BASE_UI, description: 'Four fills, seven tones, three sizes, and IconButton with the tooltip it always carries.', icon: MousePointerClick, ready: true },
       { title: 'CopyButton', to: '/ui/actions/copy-button', subpath: '@proedis/ui/actions/copy-button', peers: BASE_UI, description: 'Copies a value to the clipboard and says so, in a field too.', icon: Copy, ready: true },
       { title: 'Menu', to: '/ui/actions/menu', subpath: '@proedis/ui/actions/menu', peers: BASE_UI, description: 'The actions on a thing, with groups, view choices and one level of submenu.', icon: Ellipsis, ready: true },
       { title: 'SegmentedControl', to: '/ui/actions/segmented-control', subpath: '@proedis/ui/actions/segmented-control', peers: BASE_UI, description: 'One choice among a few views of the same thing.', icon: Columns2, ready: true },
@@ -278,7 +278,7 @@ export const NAV: readonly NavGroup[] = [
     title      : 'Data',
     description: 'The detail of a record and the parts a table is drawn with.',
     items      : [
-      { title: 'Table parts', to: '/ui/data/table-parts', subpath: '@proedis/ui/data/table', description: 'The parts a table is drawn with: the columns, declared once by their headers, and the cells.', icon: Rows3, ready: true },
+      { title: 'Table parts', to: '/ui/data/table-parts', subpath: '@proedis/ui/data/table', peers: BASE_UI, description: 'The parts a table is drawn with: the columns, declared once by their headers, and the cells.', icon: Rows3, ready: true },
       { title: 'Detail', to: '/ui/data/detail', subpath: '@proedis/ui/data/detail', peers: BASE_UI, description: 'The fields of one record, on the grid of its form.', icon: Grid3x3, ready: true }
     ]
   },

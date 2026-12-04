@@ -12,7 +12,8 @@ export default function Example(): React.ReactNode {
       <Cluster gap={3}>
         <IconButton label={'Add'} icon={<Plus />} fill={'solid'} tone={'primary'} />
         <IconButton label={'Edit'} icon={<Pencil />} fill={'soft'} tone={'primary'} />
-        <IconButton label={'Share'} icon={<Share2 />} fill={'plain'} tone={'primary'} />
+        <IconButton label={'Share'} icon={<Share2 />} fill={'subtle'} tone={'primary'} />
+        <IconButton label={'Share'} icon={<Share2 />} fill={'ghost'} tone={'primary'} />
       </Cluster>
       <Cluster gap={3}>
         <IconButton label={'Add'} icon={<Plus />} size={'sm'} fill={'soft'} />

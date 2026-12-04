@@ -44,7 +44,7 @@ function TogglePage(): React.ReactNode {
         lead={(
           <React.Fragment>
             A button that stays on, in a bar: a view option or a tool. Off it is a quiet{' '}
-            <InlineCode>plain muted</InlineCode> button, on it is filled with <InlineCode>primary</InlineCode>.{' '}
+            <InlineCode>subtle muted</InlineCode> button, on it is filled with <InlineCode>primary</InlineCode>.{' '}
             <InlineCode>ToggleGroup</InlineCode> holds several that may be on together. Neither belongs in a form,
             where a value that is on or off is a Checkbox.
           </React.Fragment>

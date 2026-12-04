@@ -38,7 +38,7 @@ function Panel(props: { title: string; demo: string }): React.ReactNode {
       <Cluster>
         <Button size={'sm'} leading={<Check />}>Confirm</Button>
         <Button size={'sm'} fill={'soft'}>Draft</Button>
-        <Button size={'sm'} fill={'plain'}>Cancel</Button>
+        <Button size={'sm'} fill={'subtle'}>Cancel</Button>
       </Cluster>
       <Cluster>
         <Badge fill={'solid'} tone={'primary'}>Live</Badge>

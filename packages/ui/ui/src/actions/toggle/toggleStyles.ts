@@ -1,6 +1,6 @@
 /*
  * The look of a button that stays on, shared by `Toggle` and the items of `SegmentedControl`. Off it
- * is a `plain muted` button, on it is filled with `primary`; the layers under the pointer and the
+ * is a `subtle muted` button, on it is filled with `primary`; the layers under the pointer and the
  * disabled state follow the guides of the two components.
  */
 

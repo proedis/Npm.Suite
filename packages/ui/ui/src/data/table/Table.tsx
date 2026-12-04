@@ -14,6 +14,7 @@ import { Stack } from '../../layout/Stack';
 import { Skeleton } from '../../primitives/Skeleton';
 import { VisuallyHidden } from '../../primitives/VisuallyHidden';
 
+import { IconButton } from '../../actions/button/IconButton';
 
 import {
   TableContext,
@@ -35,6 +36,8 @@ import type { BaseProps } from '../../core/base';
 import type { PolymorphicProps } from '../../core/polymorphic';
 import type { MediaBreakpoint } from '../../core/responsive';
 import type { Tone } from '../../core/tone';
+
+import type { IconButtonProps, StrictIconButtonProps } from '../../actions/button/IconButton';
 
 import type { TableContextValue, TableRowValue, TableSectionValue, TableSlot } from './tableContext';
 import type {
@@ -1293,7 +1296,7 @@ export function TableCell(props: TableCellProps): React.ReactNode {
       className={cn(
         CELL,
         span && SPANNING,
-        tone !== 'default' && TONE_CLASSES.plain[tone],
+        tone !== 'default' && TONE_CLASSES.subtle[tone],
         span ? splitBaseProps(spanVisibility(spans)).baseClasses : hiddenClasses(column),
         baseClasses,
         className
@@ -1424,6 +1427,28 @@ export function TableRowDetail(props: TableRowDetailProps): React.ReactNode {
 
 }
 
+/* --------
+ * Action
+ * -------- */
+
+/** The action is an `IconButton`: the props are its own */
+export type StrictTableActionIconButtonProps = StrictIconButtonProps;
+
+export type TableActionIconButtonProps = IconButtonProps & { ref?: React.Ref<HTMLButtonElement> };
+
+/**
+ * An action of a row: an `IconButton` whose fill is `ghost` unless it says another, so the controls
+ * repeated on every row stay quiet until the pointer reaches one. Its `label` names the record it acts on
+ * (`Edit RD-24001`), as its tooltip and its accessible name. It takes its ref, so it can be the trigger of
+ * a menu.
+ */
+export function TableActionIconButton(props: TableActionIconButtonProps): React.ReactNode {
+  const { fill = 'ghost', ...rest } = props;
+
+  return <IconButton data-slot={'table-action'} fill={fill} {...rest} />;
+}
+
+
 export interface StrictTableSkeletonRowsProps {
   /** How many rows stand in for the ones loading. Defaults to `5` */
   rows?: number;
@@ -1472,6 +1497,7 @@ TableColumn.displayName = 'Table.Column';
 TableCell.displayName = 'Table.Cell';
 TableEmpty.displayName = 'Table.Empty';
 TableRowDetail.displayName = 'Table.RowDetail';
+TableActionIconButton.displayName = 'Table.ActionIconButton';
 TableSkeletonRows.displayName = 'Table.SkeletonRows';
 
 /*
@@ -1480,14 +1506,15 @@ TableSkeletonRows.displayName = 'Table.SkeletonRows';
  * there while `<TableRow>` can.
  */
 export const Table = Object.assign(TableRoot, {
-  Head        : TableHead,
-  Body        : TableBody,
-  Footer      : TableFooter,
-  Row         : TableRow,
-  RowTrigger  : TableRowTrigger,
-  RowDetail   : TableRowDetail,
-  Column      : TableColumn,
-  Cell        : TableCell,
-  Empty       : TableEmpty,
-  SkeletonRows: TableSkeletonRows
+  Head            : TableHead,
+  Body            : TableBody,
+  Footer          : TableFooter,
+  Row             : TableRow,
+  RowTrigger      : TableRowTrigger,
+  RowDetail       : TableRowDetail,
+  ActionIconButton: TableActionIconButton,
+  Column          : TableColumn,
+  Cell            : TableCell,
+  Empty           : TableEmpty,
+  SkeletonRows    : TableSkeletonRows
 });

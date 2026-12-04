@@ -67,12 +67,12 @@ const NAME_ROW = cn(
 
 /** The button of "More filters", or "Filters" in a narrow bar: with active filters inside, their colour and count */
 export function moreFiltersButtonProps(narrow: boolean, active: number, labels: FiltersBarLabels): {
-  fill: 'plain' | 'soft';
+  fill: 'subtle' | 'soft';
   tone: 'secondary' | 'primary';
   children: React.ReactNode;
 } {
   return {
-    fill    : active > 0 ? 'soft' : 'plain',
+    fill    : active > 0 ? 'soft' : 'subtle',
     tone    : active > 0 ? 'primary' : 'secondary',
     children: (
       <React.Fragment>

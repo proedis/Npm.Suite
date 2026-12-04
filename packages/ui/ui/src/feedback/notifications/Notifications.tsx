@@ -66,7 +66,7 @@ function ConfirmationRows(props: { labels: NotificationsLabels; store: Notificat
       {toast.data?.undo && (
         <Button
           size={'sm'}
-          fill={'plain'}
+          fill={'subtle'}
           tone={'primary'}
           onClick={() => {
             if (toast.data?.historyId) {

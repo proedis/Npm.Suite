@@ -18,7 +18,7 @@ const TONES: readonly { tone: Tone; icon: React.ReactNode }[] = [
   { tone: 'info', icon: <CircleHelp /> }
 ];
 
-const FILLS: readonly ToneFill[] = [ 'soft', 'solid', 'plain' ];
+const FILLS: readonly ToneFill[] = [ 'soft', 'solid', 'subtle' ];
 
 
 export default function Example(): React.ReactNode {

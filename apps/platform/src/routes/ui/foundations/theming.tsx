@@ -39,7 +39,7 @@ const SOURCE_DIRECTIVE = '@source ".";';
 
 /** The four variables of a tone */
 const TONE_ROWS: readonly (readonly [ string, string, string ])[] = [
-  [ '--primary', 'The tone: a solid fill, the ink of a plain fill, the focus of a field of that tone', 'Required' ],
+  [ '--primary', 'The tone: a solid fill, the ink of a subtle fill, the focus of a field of that tone', 'Required' ],
   [ '--primary-foreground', 'The ink on a solid fill. Pick it for contrast against the tone', 'Required' ],
   [ '--primary-soft', 'The tinted surface of a soft fill', 'Optional: a tenth of the tone (half of the surface for muted and secondary)' ],
   [ '--primary-soft-foreground', 'The ink on a soft fill', 'Optional: the tone itself (the foreground for muted and secondary)' ]

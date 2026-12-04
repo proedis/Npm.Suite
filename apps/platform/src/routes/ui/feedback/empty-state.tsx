@@ -89,7 +89,7 @@ function EmptyStatePage(): React.ReactNode {
             head={[ 'Case', 'Tone', 'The action the package uses itself' ]}
             rows={[
               [ 'First use', <InlineCode key={'t'}>primary</InlineCode>, 'Create: soft primary in a panel, solid on a page' ],
-              [ 'No results', <InlineCode key={'t'}>muted</InlineCode>, 'Clear the filters: plain destructive, with the x' ],
+              [ 'No results', <InlineCode key={'t'}>muted</InlineCode>, 'Clear the filters: subtle destructive, with the x' ],
               [ 'Failed', <InlineCode key={'t'}>destructive</InlineCode>, 'Try again: solid muted' ],
               [ 'Not found', <InlineCode key={'t'}>muted</InlineCode>, 'Back: solid muted, a link' ],
               [ 'A view that needs more', <InlineCode key={'t'}>warning</InlineCode>, 'None, or the control that completes it' ]
@@ -161,7 +161,7 @@ function EmptyStatePage(): React.ReactNode {
                     <EmptyState.Title>{t('noResultsFor', { query: props.query })}</EmptyState.Title>
                     <EmptyState.Description>{t('checkSpelling')}</EmptyState.Description>
                     <EmptyState.Actions>
-                      <Button size={'sm'} fill={'plain'} tone={'destructive'} leading={<X />} onClick={props.onClear}>
+                      <Button size={'sm'} fill={'subtle'} tone={'destructive'} leading={<X />} onClick={props.onClear}>
                         {t('clearFilters')}
                       </Button>
                     </EmptyState.Actions>

@@ -554,7 +554,7 @@ heading with `[data-slot='heading'][data-size='lg'] { --heading-title-size: var(
 <Badge tone={'destructive'} fill={'solid'} size={'sm'}>3</Badge>
 ```
 
-Same three axes as `IconBox` — `fill` (`solid` · `soft` · `plain`), `tone` (the seven), `size`
+Same three axes as `IconBox` — `fill` (`solid` · `soft` · `subtle`), `tone` (the seven), `size`
 (`sm` · `md` · `lg`) — and painted from the **same table**, `TONE_CLASSES` in `@proedis/ui/core`. That
 is why a `success` badge and a `success` icon box are the same green at the same strength. The two
 implementations this comes from each carried their own colour table and agreed with each other on none
@@ -612,12 +612,12 @@ Three independent axes: **how** it is filled, **which** tone, **how big**.
 <IconBox><Truck /></IconBox>                                      // soft · muted · 40px
 <IconBox fill={'solid'} tone={'destructive'}><Trash /></IconBox>
 <IconBox size={'2xl'} tone={'primary'} halo><Inbox /></IconBox>   // an empty state
-<IconBox radius={'full'} fill={'plain'}><Check /></IconBox>
+<IconBox radius={'full'} fill={'subtle'}><Check /></IconBox>
 ```
 
 | Axis | Values |
 | --- | --- |
-| `fill` | `solid` (the tone carries the surface) · `soft` (a tenth of it, nothing around) · `plain` (no surface, same footprint) |
+| `fill` | `solid` (the tone carries the surface) · `soft` (a tenth of it, nothing around) · `subtle` (no surface, same footprint) |
 | `tone` | `muted` · `secondary` · `primary` · `success` · `warning` · `destructive` · `info` |
 | `size` | `xs` 24 · `sm` 32 · `md` 40 · `lg` 56 · `xl` 72 · `2xl` 88, one scale for the box, the glyph (half of it), the corner and the halo |
 | `radius` | `default` (the theme's `--icon-box-radius`, `2xl` undeclared) · `none` · `xs` … `3xl` · `full`. A step is what a `md` box shows, scaled with the size |
@@ -778,7 +778,7 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | --- | --- |
 | `display/person` | `Avatar` (with `radius` and an `indicator` on its corner), `AvatarGroup`, `Person` |
 | `actions/accordion` | `Accordion` (`.Item`): sections that open and close from their header, in four variants |
-| `actions/button` | `Button`, `IconButton` |
+| `actions/button` | `Button`, `IconButton`: `solid`, `soft`, `subtle` and `ghost`, the subtle one faded until it is reached (`--button-ghost-opacity`) |
 | `actions/menu` | `Menu` (`.Item`, `.Group`, `.Separator`, `.RadioGroup`, `.RadioItem`, `.CheckboxItem`, `.Submenu`) |
 | `actions/segmented-control` | `SegmentedControl` (`.Item`) |
 | `actions/tabs` | `Tabs` (`.Panel`), with "More" for the tabs that do not fit |
@@ -816,7 +816,7 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | `overlays/alert-dialog` | `AlertDialog`, in three grades |
 | `overlays/popover` | `Popover` (`.Submit`) |
 | `data/detail` | `Detail` (`.Section`, `.Grid`, `.Item`), `DETAIL_SPAN`: the read-only content of a record |
-| `data/table` | `Table` (`.Head`, `.Body`, `.Footer`, `.Row`, `.RowTrigger`, `.RowDetail`, `.Column`, `.Cell`, `.Empty`, `.SkeletonRows`): the parts a table is drawn with, no data and no engine. The headers of `Table.Head` declare the columns once, every cell belongs to the column at its position (`colSpan` counted, `column` to name it) and takes its alignment and overflow. A column is `width` (pixels or a length), sized by its content within `minWidth` and `maxWidth`, or `grow`, a share of the room left; `--table-column-<name>-width` replaces its width from a stylesheet. `density`, `dividers` (the lines inside) and `frame` (the lines around: `horizontal` for a table edge to edge in a flush `Surface.Section`), and every measure and colour a `--table-*` variable of the theme. `tableProps` for the `<table>` itself. A row has a `tone` (not `primary`, the colour of the selection), can be `selected`, `highlighted` or `disabled`, and the table `striped`; a cell has the `tone` of its ink; `Table.Footer` holds the totals. A column sorts with `sort` and `onSort` together, the header a button as large as its cell. `Table.SkeletonRows` and `Table.Empty` count the columns themselves, `busy` on the body reports a wait. `maxHeight`, `height="fill"` and `stickyHeader` let the rows scroll under their headers, `pinned` keeps any column at either side, several per side, where the table measures it, and lets them scroll when they would take more than `--table-pin-limit` of the width (two thirds). `hideBelow` and `hideFrom` on a column take away its header, its cells and its track, with a template per breakpoint and spans that follow. `kind="selection"` and `kind="actions"` are columns sized by what they hold, `Table.RowTrigger` the control that opens a row, pressed by a press anywhere on it. `Table.RowDetail` is the detail a row opens, across every column and in view while the columns scroll, `depth` and `expanded` on a row draw rows under a row. The parts are exported by their own names too (`TableRow`, `TableCell`…), for a Server Component, which cannot reach a part through the dot of a client module. No optional peer |
+| `data/table` | `Table` (`.Head`, `.Body`, `.Footer`, `.Row`, `.RowTrigger`, `.RowDetail`, `.ActionIconButton`, `.Column`, `.Cell`, `.Empty`, `.SkeletonRows`): the parts a table is drawn with, no data and no engine. The headers of `Table.Head` declare the columns once, every cell belongs to the column at its position (`colSpan` counted, `column` to name it) and takes its alignment and overflow. A column is `width` (pixels or a length), sized by its content within `minWidth` and `maxWidth`, or `grow`, a share of the room left; `--table-column-<name>-width` replaces its width from a stylesheet. `density`, `dividers` (the lines inside) and `frame` (the lines around: `horizontal` for a table edge to edge in a flush `Surface.Section`), and every measure and colour a `--table-*` variable of the theme. `tableProps` for the `<table>` itself. A row has a `tone` (not `primary`, the colour of the selection), can be `selected`, `highlighted` or `disabled`, and the table `striped`; a cell has the `tone` of its ink; `Table.Footer` holds the totals. A column sorts with `sort` and `onSort` together, the header a button as large as its cell. `Table.SkeletonRows` and `Table.Empty` count the columns themselves, `busy` on the body reports a wait. `maxHeight`, `height="fill"` and `stickyHeader` let the rows scroll under their headers, `pinned` keeps any column at either side, several per side, where the table measures it, and lets them scroll when they would take more than `--table-pin-limit` of the width (two thirds). `hideBelow` and `hideFrom` on a column take away its header, its cells and its track, with a template per breakpoint and spans that follow. `kind="selection"` and `kind="actions"` are columns sized by what they hold, `Table.ActionIconButton` an `IconButton` with the `ghost` fill for the actions of a row, `Table.RowTrigger` the control that opens a row, pressed by a press anywhere on it. `Table.RowDetail` is the detail a row opens, across every column and in view while the columns scroll, `depth` and `expanded` on a row draw rows under a row. The parts are exported by their own names too (`TableRow`, `TableCell`…), for a Server Component, which cannot reach a part through the dot of a client module. Needs `@base-ui/react`, for the tooltip of `Table.ActionIconButton` |
 
 The date and time controls are in [`@proedis/dates`](../dates), the table, the filters bar and the modal
 selector in [`@proedis/data-views`](../data-views): packages of their own since 3.0, built on this one.
@@ -835,7 +835,7 @@ selector in [`@proedis/data-views`](../data-views): packages of their own since 
 
   <Button form={'signal'} type={'submit'}>Save</Button>
   <IconButton label={'Delete'} icon={<Trash />} />
-  <Button to={{ href: '/signals', go: () => navigate('/signals') }} fill={'plain'}>All signals</Button>
+  <Button to={{ href: '/signals', go: () => navigate('/signals') }} fill={'subtle'}>All signals</Button>
 </TooltipProvider>
 ```
 
@@ -1274,6 +1274,8 @@ on it; nothing else of their API changed. The rest of 3.0 is in the rows below.
 | `dayjs`, `@tanstack/react-table` as optional peers of this package | not peers of this package any more: `dayjs` is a peer of the two packages above |
 | | new: `@proedis/ui/data/table`, the parts a table is drawn with, with no data and no engine: the columns are declared once by the headers |
 | the building blocks of the components, private to this package | `@proedis/ui/kit` exports the ones the two packages above are made of, public API one name at a time |
+| `fill="plain"` on `Button`, `IconButton`, `Badge` and `IconBox`, `TONE_CLASSES.plain`, `data-fill="plain"` | `subtle`, the same look under a name that says it: a rule of a skin on `[data-fill='plain']` targets `[data-fill='subtle']` |
+| | new: `fill="ghost"` on `Button` and `IconButton`, the subtle fill faded until it is reached |
 
 ## 🔀 Migrating to 2.0
 

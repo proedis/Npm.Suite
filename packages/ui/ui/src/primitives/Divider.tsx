@@ -52,7 +52,7 @@ export type DividerProps = StrictDividerProps & Omit<React.ComponentProps<'div'>
  * Constants Definition
  * -------- */
 
-/** The colour of the line per tone: the ink of the plain fill, which is what a line of that tone is */
+/** The colour of the line per tone: the ink of the subtle fill, which is what a line of that tone is */
 const LINE_TONE: Readonly<Record<DividerTone, string>> = {
   default    : 'border-border',
   muted      : 'border-muted-soft-foreground',
