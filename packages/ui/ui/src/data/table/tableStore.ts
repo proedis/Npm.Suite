@@ -1,4 +1,8 @@
+import { BREAKPOINTS } from '../../core/responsive';
+
 import { columnVariable } from './tableSizing';
+
+import type { Breakpoint, MediaBreakpoint } from '../../core/responsive';
 
 import type { TableColumnAlign, TableColumnOverflow, TableColumnPin, TableColumnSizing } from './tableSizing';
 
@@ -30,6 +34,12 @@ export interface TableColumnDeclaration {
 
   /** The width of a fixed column, as a length: what a pinned column after it is offset by */
   readonly width?: string;
+
+  /** The column leaves below this breakpoint, its header, its cells and its track */
+  readonly hideBelow?: MediaBreakpoint;
+
+  /** The column leaves from this breakpoint up */
+  readonly hideFrom?: MediaBreakpoint;
 }
 
 /**
@@ -68,6 +78,13 @@ export interface TableStore {
   readonly register: (declaration: TableColumnDeclaration) => () => void;
 
   /**
+   * How many columns on screen a cell covering `span` columns from `position` covers at each breakpoint,
+   * as one string (`2,2,1,1,1,1`): a string compares by value, so a cell renders again only when its spans
+   * change, not when any column does
+   */
+  readonly getSpansAt: (position: number, span: number) => string;
+
+  /**
    * Report a mistake of the markup once per table, in development: a table re-renders often, and a
    * console with the same line a hundred times hides the one that matters.
    */
@@ -81,6 +98,22 @@ export interface TableStore {
 
 /** The columns of a table before its headers have registered, and on the server */
 export const NO_COLUMNS: readonly TableColumnEntry[] = [];
+
+
+/* --------
+ * Breakpoints
+ * -------- */
+
+/** Whether a column is on screen at a breakpoint: from its `hideBelow` up, below its `hideFrom` */
+export function isShownAt(column: TableColumnDeclaration, breakpoint: Breakpoint): boolean {
+  const at = BREAKPOINTS.indexOf(breakpoint);
+
+  if (column.hideBelow !== undefined && at < BREAKPOINTS.indexOf(column.hideBelow)) {
+    return false;
+  }
+
+  return column.hideFrom === undefined || at < BREAKPOINTS.indexOf(column.hideFrom);
+}
 
 
 /* --------
@@ -182,6 +215,11 @@ export function createTableStore(): TableStore {
 
     getColumnByName: (name) => columns.find((column) => column.name === name),
 
+    getSpansAt: (position, span) => {
+      const covered = columns.filter((column) => column.position >= position && column.position < position + span);
+      return BREAKPOINTS.map((breakpoint) => covered.filter((column) => isShownAt(column, breakpoint)).length).join(',');
+    },
+
     register: (declaration) => {
       const { name, position } = declaration;
       const twin = columns.find((column) => column.name === name && column.position !== position);
@@ -216,6 +254,18 @@ export function createTableStore(): TableStore {
  * The tracks of the grid, one per column in the order of their positions. Each one reads the variable of
  * its column first, so a stylesheet sets the width of a column by its name without touching the markup.
  */
-export function columnsTemplate(columns: readonly TableColumnEntry[]): string {
-  return columns.map((column) => `var(${columnVariable(column.name)}, ${column.track})`).join(' ');
+export function columnsTemplate(columns: readonly TableColumnEntry[], breakpoint: Breakpoint = 'base'): string {
+  const shown = columns.filter((column) => isShownAt(column, breakpoint));
+  return shown.length ? shown.map((column) => `var(${columnVariable(column.name)}, ${column.track})`).join(' ') : 'none';
+}
+
+/**
+ * The template at every breakpoint, as the variables the classes of the table read: `--table-columns`
+ * below the first breakpoint, `--table-columns-sm` from it, and so on
+ */
+export function columnsTemplates(columns: readonly TableColumnEntry[]): Record<string, string> {
+  return Object.fromEntries(BREAKPOINTS.map((breakpoint) => [
+    breakpoint === 'base' ? '--table-columns' : `--table-columns-${breakpoint}`,
+    columnsTemplate(columns, breakpoint)
+  ]));
 }

@@ -6,6 +6,7 @@ import { useEnhancedEffect, useForkRef } from '@proedis/react';
 
 import { splitBaseProps } from '../../core/base';
 import { cn } from '../../core/cn';
+import { BREAKPOINTS } from '../../core/responsive';
 import { TONE_CLASSES } from '../../core/tone';
 
 import { Stack } from '../../layout/Stack';
@@ -21,12 +22,14 @@ import {
   useTableColumns,
   useTableContext,
   useTableSection,
-  useTableSlot
+  useTableSlot,
+  useTableSpans
 } from './tableContext';
 import { cssLength, sizingOf, trackOf } from './tableSizing';
-import { columnsTemplate, createTableStore, NO_COLUMNS } from './tableStore';
+import { columnsTemplates, createTableStore, NO_COLUMNS } from './tableStore';
 
 import type { BaseProps } from '../../core/base';
+import type { MediaBreakpoint } from '../../core/responsive';
 import type { Tone } from '../../core/tone';
 
 import type { TableContextValue, TableSectionValue, TableSlot } from './tableContext';
@@ -82,6 +85,11 @@ const TABLE = [
   'w-full border-separate border-spacing-0 text-sm',
   // eslint-disable-next-line no-restricted-syntax -- tracks counted from the headers: no layout primitive renders a <table>
   '[[data-layout=grid]>&]:grid [[data-layout=grid]>&]:grid-cols-(--table-columns)',
+
+  /* One template per breakpoint, so a column hidden at a width leaves its track too */
+  '[[data-layout=grid]>&]:sm:grid-cols-(--table-columns-sm) [[data-layout=grid]>&]:md:grid-cols-(--table-columns-md)',
+  '[[data-layout=grid]>&]:lg:grid-cols-(--table-columns-lg) [[data-layout=grid]>&]:xl:grid-cols-(--table-columns-xl)',
+  '[[data-layout=grid]>&]:2xl:grid-cols-(--table-columns-2xl)',
   '[[data-layout=grid]>&]:w-max [[data-layout=grid]>&]:min-w-full'
 ].join(' ');
 
@@ -225,8 +233,58 @@ function SortGlyph(props: { sort: TableSortDirection }): React.ReactNode {
   );
 }
 
-/** A cell covering more than one column: `colSpan` in the browser's table, the same span in the grid */
-const SPANNING = 'col-span-(--table-cell-span)';
+/**
+ * A cell covering more than one column: `colSpan` in the browser's table, the same span in the grid,
+ * shorter at a breakpoint where one of its columns is hidden
+ */
+const SPANNING = [
+  'col-span-(--table-cell-span) sm:col-span-(--table-cell-span-sm) md:col-span-(--table-cell-span-md)',
+  'lg:col-span-(--table-cell-span-lg) xl:col-span-(--table-cell-span-xl) 2xl:col-span-(--table-cell-span-2xl)'
+].join(' ');
+
+/** The spans the store wrote, as the variables the classes above read */
+function spanStyle(spans: string | undefined): Record<string, number> {
+  if (!spans) {
+    return {};
+  }
+
+  const values = spans.split(',').map(Number);
+  return Object.fromEntries(BREAKPOINTS.map((breakpoint, index) => [
+    breakpoint === 'base' ? '--table-cell-span' : `--table-cell-span-${breakpoint}`,
+    Math.max(1, values[index] ?? 1)
+  ]));
+}
+
+/**
+ * A cell covering more columns leaves where none of them is on screen: below the first breakpoint that
+ * shows one, from the one after the last. A gap in the middle (a column leaving from md, the next one
+ * showing from lg) has no class to say it: the cell stays there, on one column.
+ */
+function spanVisibility(spans: string | undefined): BaseProps {
+  const counts = spans?.split(',').map(Number) ?? [];
+  const first = counts.findIndex((count) => count > 0);
+
+  if (first === -1) {
+    return {};
+  }
+
+  const last = counts.length - 1 - [ ...counts ].reverse().findIndex((count) => count > 0);
+  const from = BREAKPOINTS[last + 1];
+
+  return {
+    hideBelow: first > 0 ? BREAKPOINTS[first] as MediaBreakpoint : undefined,
+    hideFrom : from !== undefined && from !== 'base' ? from : undefined
+  };
+}
+
+/**
+ * The classes of a column hidden at a breakpoint, the ones `hideBelow` and `hideFrom` write on any part.
+ * Not for a cell covering more columns: it stays while one of them is on screen, its span shrinking to them,
+ * and leaves where none is
+ */
+function hiddenClasses(column: TableColumnEntry | undefined): string[] {
+  return column ? splitBaseProps({ hideBelow: column.hideBelow, hideFrom: column.hideFrom }).baseClasses : [];
+}
 
 /** Where a cell of a pinned column sticks: an inline length, the one measure the registry worked out */
 function pinStyle(column: TableColumnEntry | undefined): React.CSSProperties {
@@ -421,7 +479,7 @@ function TableRoot(props: TableProps): React.ReactNode {
   const rootStyle = {
     ...style,
     ...(maxHeight !== undefined ? { maxHeight: cssLength(maxHeight) } : {}),
-    ...(layout === 'grid' ? { '--table-columns': columnsTemplate(columns) } : {})
+    ...(layout === 'grid' ? columnsTemplates(columns) : {})
   } as React.CSSProperties;
 
 
@@ -827,6 +885,8 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
     children,
     className,
     grow,
+    hideBelow,
+    hideFrom,
     maxWidth,
     minWidth,
     name,
@@ -839,7 +899,7 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
     ...others
   } = props;
 
-  const { baseClasses, rest } = splitBaseProps(others);
+  const { baseClasses, rest } = splitBaseProps({ ...others, hideBelow, hideFrom });
 
 
   // ----
@@ -876,8 +936,8 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
       return undefined;
     }
 
-    return store.register({ name, position, track, sizing, align, overflow, pinned, width: fixedWidth });
-  }, [ store, name, position, track, sizing, align, overflow, pinned, fixedWidth ]);
+    return store.register({ name, position, track, sizing, align, overflow, pinned, width: fixedWidth, hideBelow, hideFrom });
+  }, [ store, name, position, track, sizing, align, overflow, pinned, fixedWidth, hideBelow, hideFrom ]);
 
 
   // ----
@@ -970,6 +1030,7 @@ function TableCell(props: TableCellProps): React.ReactNode {
   // ----
   const { cellRole } = useTableContext();
   const column = useTableColumn(columnName);
+  const spans = useTableSpans(colSpan !== undefined && colSpan > 1 ? colSpan : undefined);
 
 
   // ----
@@ -982,7 +1043,7 @@ function TableCell(props: TableCellProps): React.ReactNode {
 
   const cellStyle = {
     ...style,
-    ...(span ? { '--table-cell-span': span } : {}),
+    ...(span ? spanStyle(spans ?? String(span)) : {}),
     ...pinStyle(pinned)
   } as React.CSSProperties;
 
@@ -1002,7 +1063,14 @@ function TableCell(props: TableCellProps): React.ReactNode {
       data-pinned={pinned?.pinned}
       data-pin-edge={pinned?.pinEdge}
       data-tone={tone}
-      className={cn(CELL, span && SPANNING, tone !== 'default' && TONE_CLASSES.plain[tone], baseClasses, className)}
+      className={cn(
+        CELL,
+        span && SPANNING,
+        tone !== 'default' && TONE_CLASSES.plain[tone],
+        span ? splitBaseProps(spanVisibility(spans)).baseClasses : hiddenClasses(column),
+        baseClasses,
+        className
+      )}
       style={cellStyle}
       {...rest}
     />

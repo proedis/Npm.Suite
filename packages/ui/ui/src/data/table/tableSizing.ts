@@ -35,12 +35,22 @@ export type TableColumnSizing = 'fixed' | 'content' | 'capped' | 'grow';
  * The measures of a column, one way at a time: a `width`, or limits around its content, or a share of the
  * room left. A fixed column takes no limit, and a column that grows takes no `maxWidth`, since a grid
  * cannot cap a share of the room. Only a fixed column is pinned: the columns pinned after it stick at
- * its width, which only a fixed column knows.
+ * its width, which only a fixed column knows. A pinned column is never hidden at a breakpoint: the
+ * columns pinned after it would stick at a width that is not on screen.
  */
 export type TableColumnSizingProps =
-  | { width: TableColumnLength; minWidth?: never; maxWidth?: never; grow?: false; pinned?: TableColumnPin }
+  | (FixedMeasures & { pinned: TableColumnPin; hideBelow?: never; hideFrom?: never })
+  | (FixedMeasures & { pinned?: undefined })
   | { width?: never; minWidth?: TableColumnLength; maxWidth?: TableColumnLength; grow?: false; pinned?: never }
   | { width?: never; minWidth?: TableColumnLength; maxWidth?: never; grow: true | number; pinned?: never };
+
+/** A column of a width of its own takes no limit and does not grow */
+interface FixedMeasures {
+  width: TableColumnLength;
+  minWidth?: never;
+  maxWidth?: never;
+  grow?: false;
+}
 
 /** The order the rows follow by a column: `none` when it can sort them and they follow another */
 export type TableSortDirection = 'asc' | 'desc' | 'none';

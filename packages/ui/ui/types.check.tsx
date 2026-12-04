@@ -824,6 +824,12 @@ const scrollingTable = <Table caption={'Rounds'} height={'fill'} maxHeight={'32r
 /** @ts-expect-error a height is auto or fill: a measure goes in maxHeight */
 const measuredHeight = <Table caption={'Rounds'} height={400} />;
 
+/* Narrow screens: a column leaves below or from a breakpoint, a pinned one never */
+const narrowColumn = <Table.Column name={'driver'} hideBelow={'md'}>Driver</Table.Column>;
+
+/** @ts-expect-error the columns pinned after it would stick at a width that is not on screen */
+const hiddenPin = <Table.Column name={'code'} width={96} pinned={'start'} hideBelow={'md'}>Round</Table.Column>;
+
 /* --------
  * Keep the compiler from pruning the assertions
  * -------- */
@@ -864,5 +870,5 @@ export const CHECKED = [
   unitlessColumn, namedCell, lookedTable, oldBorders, wrongFrame,
   statedRow, primaryRow, inkedCell, wrongInk, stripedTable, sortedColumn, deafSort, blindSort, falseSort,
   emptyRow, spannedEmpty, skeletonColumns,
-  pinnedColumn, pinnedContent, pinnedGrowth, scrollingTable, measuredHeight
+  pinnedColumn, pinnedContent, pinnedGrowth, scrollingTable, measuredHeight, narrowColumn, hiddenPin
 ];

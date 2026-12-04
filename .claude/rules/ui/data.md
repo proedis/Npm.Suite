@@ -157,3 +157,18 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
 - **The headers stick to the table, never to the page** (decision 3): a table that scrolls sideways is a
   scroller, and nothing inside it sticks to what is outside. `height="fill"` in a container as tall as the
   room left is the pattern of a page that is a table.
+- **A column leaves at a breakpoint on its header** (piece 7, the rest of problem 12): `hideBelow` and
+  `hideFrom` on `Table.Column` are registered, the cells take the classes of the shared props for their
+  column (`not-md:hidden`, `lg:hidden`, already in the safelist), and the root writes one template per
+  breakpoint (`--table-columns`, `--table-columns-sm`… read by literal `sm:grid-cols-(…)` classes), so the
+  track leaves with the cells. A cell covering more columns covers the ones on screen: the store gives its
+  spans per breakpoint as one string, which compares by value, so the cell renders again only when they
+  change. Such a cell never takes the hiding of the column it starts on (the review of piece 7 found it
+  vanishing with its first column while it still covered one on screen): it leaves only where none of its
+  columns shows, through the same `not-<bp>:hidden` and `<bp>:hidden`; a gap in the middle has no class,
+  and the cell stays there on one column. Measured with a span over the driver and the vehicle: gone at
+  400px, one column at 820, two at 1200. A pinned column is never hidden (a branch of the sizing union): the columns pinned after it
+  would stick at a width that is not on screen. Measured at 400, 820 and 1200px: four, four and five
+  tracks, the total over three, three and four columns, aligned with the stops at every width.
+- **Columns dropped by a measured fit, by priority, are left to the engine of data-views**: they need the
+  width of the container, a state the parts do not keep.

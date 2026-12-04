@@ -109,3 +109,22 @@ export function useTableColumns(): readonly TableColumnEntry[] {
 
   return React.useSyncExternalStore(store?.subscribe ?? subscribeToNothing, store?.getColumns ?? noColumns, noColumns);
 }
+
+
+const noSpans = (): undefined => undefined;
+
+/**
+ * The spans of a cell covering more than one column, at every breakpoint, as the store writes them
+ * (`2,2,1,1,1,1`): a column hidden at a breakpoint takes a column off the span there. `undefined` for a
+ * cell covering one column, which reads nothing.
+ */
+export function useTableSpans(span: number | undefined): string | undefined {
+  const { store } = useTableContext();
+  const position = useTableSlot()?.position;
+
+  return React.useSyncExternalStore(
+    store?.subscribe ?? subscribeToNothing,
+    () => (store && position !== undefined && span !== undefined ? store.getSpansAt(position, span) : undefined),
+    noSpans
+  );
+}

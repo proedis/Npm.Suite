@@ -25,6 +25,7 @@ import flush from '@/examples/data/table-parts/flush.tsx?example';
 import headless from '@/examples/data/table-parts/headless.tsx?example';
 import loading from '@/examples/data/table-parts/loading.tsx?example';
 import look from '@/examples/data/table-parts/look.tsx?example';
+import narrow from '@/examples/data/table-parts/narrow.tsx?example';
 import nested from '@/examples/data/table-parts/nested.tsx?example';
 import overflow from '@/examples/data/table-parts/overflow.tsx?example';
 import positions from '@/examples/data/table-parts/positions.tsx?example';
@@ -67,8 +68,8 @@ function TablePartsPage(): React.ReactNode {
         <Callout title={'Being rebuilt'}>
           These parts are rebuilt one piece at a time, and this page grows with them. Here today: the columns,
           their positions, their widths, their alignment, what a value too wide does, the density, the lines, the
-          variables of the theme, the states of a row, the footer, sorting, the empty and loading rows, scrolling and
-          pinned columns. Coming next: narrow screens, the actions and the selection of a row, expandable rows.
+          variables of the theme, the states of a row, the footer, sorting, the empty and loading rows, scrolling,
+          pinned columns and narrow screens. Coming next: the actions and the selection of a row, expandable rows.
         </Callout>
 
         <Example of={basic} align={'stretch'} />
@@ -365,6 +366,28 @@ function TablePartsPage(): React.ReactNode {
               }
             `}
           />
+        </Section>
+
+        <Section
+          title={'Narrow screens'}
+          lead={'A column a narrow screen can do without leaves first, said once on its header.'}
+        >
+          <Example of={narrow} resizable align={'stretch'} />
+          <Prose>
+            <p>
+              <InlineCode>hideBelow</InlineCode> and <InlineCode>hideFrom</InlineCode> on a{' '}
+              <InlineCode>Table.Column</InlineCode> take the column away below or from a breakpoint: its header, every
+              cell of it, the rows of a first load included, and its track, since the table writes one template of its
+              columns per breakpoint. A column shown only below a breakpoint can stand in for the ones that leave, as
+              the crew does above. A cell covering more columns covers the ones on screen: the total spans five columns
+              on a wide screen and three on a phone, and a cell whose columns have all left leaves with them.
+            </p>
+            <p>
+              A pinned column is never hidden, and the type refuses one that is: the columns pinned after it would stick
+              at a width that is not on screen. The breakpoints are the ones of the theme, so a product that moves them
+              moves the columns with them.
+            </p>
+          </Prose>
         </Section>
 
         <Section
