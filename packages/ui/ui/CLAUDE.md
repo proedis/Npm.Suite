@@ -126,7 +126,7 @@ is emitted once and both subpaths reuse it. A context two subpaths share lives i
   so no `stack`, `cluster` or `grid` slot reaches the DOM of a component, and a primitive named that
   way writes no layout attribute (`layout/layoutAttributes.ts`): its `data-mode` or `data-inline`
   would read like the component's contract. The exceptions are rare and each one says why on an
-  `eslint-disable-next-line`: today twelve, all a layout the primitives cannot express (named grid
+  `eslint-disable-next-line`: today thirteen, all a layout the primitives cannot express (named grid
   tracks and subgrids, tracks counted from the data, `gap-x` apart from `gap-y`, a display switched by
   a container query).
 - `suite/ui-control-height` (in the same block, with an exemption for its one source): an

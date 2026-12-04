@@ -15,14 +15,16 @@ import type { ClassValue } from 'clsx';
 const twMerge = extendTailwindMerge<'scrollbar'>({
   extend: {
     theme: {
-      spacing      : [ 'control-sm', 'control-md', 'control-lg', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', 'surface' ],
+      spacing      : [
+        'control-sm', 'control-md', 'control-lg', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', 'surface', 'table-cell-x', 'table-cell-y', 'table-edge-x', 'table-row'
+      ],
       shadow       : [ 'surface' ],
       font         : [ 'heading' ],
-      text         : [ 'heading-eyebrow', 'heading-title', 'heading-description' ],
-      'font-weight': [ 'heading-title' ],
+      text         : [ 'heading-eyebrow', 'heading-title', 'heading-description', 'table-head' ],
+      'font-weight': [ 'heading-title', 'table-head' ],
       radius       : [
         'control', 'control-inner', 'button', 'accordion', 'loading-bar', 'icon-box', 'surface', 'avatar', 'progress',
-        'list-panel', 'list-item', 'segmented', 'segmented-inner', 'tabs', 'tabs-inner', 'overlay'
+        'list-panel', 'list-item', 'segmented', 'segmented-inner', 'tabs', 'tabs-inner', 'overlay', 'table'
       ]
     },
     classGroups: {

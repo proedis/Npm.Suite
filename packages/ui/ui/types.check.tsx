@@ -767,6 +767,15 @@ const unitlessColumn = <Table.Column name={'notes'} width={'120'} />;
 
 const namedCell = <Table.Cell column={'street'}>Via Roma 1</Table.Cell>;
 
+/* The look of a table: a density, the lines inside, the lines around */
+const lookedTable = <Table caption={'Rounds'} density={'compact'} dividers={'all'} frame={'horizontal'} />;
+
+/** @ts-expect-error `borders` became `dividers`, the lines inside: the lines around are `frame` */
+const oldBorders = <Table caption={'Rounds'} borders={'rows'} />;
+
+/** @ts-expect-error a frame is none, horizontal or all */
+const wrongFrame = <Table caption={'Rounds'} frame={'vertical'} />;
+
 /* --------
  * Keep the compiler from pruning the assertions
  * -------- */
@@ -804,5 +813,5 @@ export const CHECKED = [
   namedEnds, namelessEnds,
   namedTable, namelessTable, namedColumn, namelessColumn, spanningColumn, spanningCell, wrongTableSpan, hiddenHead,
   fixedColumn, lengthColumn, growingColumn, cappedColumn, fixedWithLimit, cappedGrowth, fixedGrowth, percentColumn,
-  unitlessColumn, namedCell
+  unitlessColumn, namedCell, lookedTable, oldBorders, wrongFrame
 ];

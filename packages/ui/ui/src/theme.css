@@ -484,6 +484,73 @@
 }
 
 /*
+ * The table. Each variable a product sets (`--table-*`, on `:root` or on any ancestor) wins over the
+ * default of the density, which the root of every table declares under names of its own
+ * (`--table-density-*`): a table nested in another one declares its own, so the outer density never
+ * reaches it. The lines read their width from the dividers the root declares, the same way.
+ *
+ *   :root { --table-cell-x: 1rem; }                                       every density
+ *   [data-slot='table'][data-density='compact'] { --table-row-height: 1.5rem; }   one of them
+ *
+ * `--table-edge-x` is the room before the first cell and after the last, the room of a cell by default:
+ * a table edge to edge in a card gives it the padding of the card, so its values line up with the title.
+ */
+@theme inline {
+  --spacing-table-cell-x: var(--table-cell-x, var(--table-density-cell-x, calc(var(--spacing) * 3)));
+  --spacing-table-cell-y: var(--table-cell-y, var(--table-density-cell-y, calc(var(--spacing) * 1.5)));
+  --spacing-table-edge-x: var(--table-edge-x, var(--table-cell-x, var(--table-density-cell-x, calc(var(--spacing) * 3))));
+  --spacing-table-row: var(--table-row-height, var(--table-density-row-height, calc(var(--spacing) * 8)));
+  --color-table: var(--table-background, var(--card));
+  --color-table-foreground: var(--table-foreground, var(--card-foreground));
+  --color-table-head-background: var(--table-head-background, var(--muted));
+  --color-table-head-foreground: var(--table-head-foreground, var(--muted-foreground));
+  --text-table-head: var(--table-head-size, var(--text-xs));
+  --text-table-head--line-height: var(--table-head-line-height, var(--text-xs--line-height));
+  --font-weight-table-head: var(--table-head-weight, var(--font-weight-semibold));
+  --color-table-border: var(--table-border-color, var(--border));
+  --radius-table: var(--table-radius, var(--radius-lg));
+}
+
+@utility table-density-compact {
+  --table-density-cell-x: calc(var(--spacing) * 2);
+  --table-density-cell-y: calc(var(--spacing) * 1);
+  --table-density-row-height: calc(var(--spacing) * 7);
+}
+
+@utility table-density-regular {
+  --table-density-cell-x: calc(var(--spacing) * 3);
+  --table-density-cell-y: calc(var(--spacing) * 1.5);
+  --table-density-row-height: calc(var(--spacing) * 8);
+}
+
+@utility table-density-comfortable {
+  --table-density-cell-x: calc(var(--spacing) * 4);
+  --table-density-cell-y: calc(var(--spacing) * 2.5);
+  --table-density-row-height: calc(var(--spacing) * 10);
+}
+
+/* The lines between the rows and between the columns, as widths every cell reads: `--table-divider-width` retunes both */
+@utility table-dividers-rows {
+  --table-rule-row: var(--table-divider-width, 1px);
+  --table-rule-column: 0px;
+}
+
+@utility table-dividers-columns {
+  --table-rule-row: 0px;
+  --table-rule-column: var(--table-divider-width, 1px);
+}
+
+@utility table-dividers-all {
+  --table-rule-row: var(--table-divider-width, 1px);
+  --table-rule-column: var(--table-divider-width, 1px);
+}
+
+@utility table-dividers-none {
+  --table-rule-row: 0px;
+  --table-rule-column: 0px;
+}
+
+/*
  * The proportions of an IconBox, from one number. Every size sets `--icon-box-scale` (`md` is 1, a box of
  * 2.5rem); the corner is the radius step times that number, so a box, its glyph (half the box, a step of
  * the spacing scale), its corner and its halo keep the same proportions at every size. The step is what a

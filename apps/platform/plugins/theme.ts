@@ -92,7 +92,22 @@ interface Sheets {
    * `button-finish`): a knob of the theme, off until a product declares it
    */
   readonly knobs: ReadonlyMap<string, string>;
+
+  /**
+   * A class of a name the theme adds to a namespace of Tailwind (`px-table-cell-x`, `text-table-head`,
+   * `font-table-head`), with the variables it reads first and the group they belong to
+   */
+  readonly named: ReadonlyMap<string, readonly NamedVariable[]>;
 }
+
+interface NamedVariable {
+  readonly variable: string;
+  readonly fallback: string;
+  readonly group: ThemeVariableGroup;
+}
+
+/** The utilities that take a step of the spacing namespace, for a name the theme adds to it */
+const SPACING_UTILITIES = [ 'p', 'px', 'py', 'ps', 'pe', 'pt', 'pb', 'h', 'min-h', 'max-h', 'w', 'min-w', 'max-w' ];
 
 
 /* --------
@@ -414,6 +429,11 @@ class ThemeReader {
     const defaults = new Map<string, { variable: string; fallback: string }>();
     const knobs = new Map<string, string>();
     const setByUtilities = new Set<string>();
+    const named = new Map<string, NamedVariable[]>();
+
+    const addNamed = (utility: string, variable: string, fallback: string, group: ThemeVariableGroup): void => {
+      named.set(utility, [ ...(named.get(utility) ?? []), { variable, fallback, group } ]);
+    };
 
     for (const sheet of SHEETS) {
       const css = fs.readFileSync(path.join(this._sourceRoot, sheet), 'utf8');
@@ -448,6 +468,23 @@ class ThemeReader {
           }
           else if (!variables.has(name) && /^--(?:spacing-control|container|text|font)-/.test(name) && !name.includes('--line-height')) {
             variables.set(name, { light: value });
+          }
+
+          /* A name the theme adds to the spacing, the sizes or the weights, read first from a variable of the product */
+          const spacing = /^--spacing-(?!control-)([a-z][\w-]*)$/.exec(name);
+          const text = /^--text-([a-z][\w-]*?)(?:--line-height)?$/.exec(name);
+          const weight = /^--font-weight-([a-z][\w-]*)$/.exec(name);
+
+          if (read?.fallback && spacing) {
+            for (const utility of SPACING_UTILITIES) {
+              addNamed(`${utility}-${spacing[1]}`, read.variable, read.fallback, 'Size');
+            }
+          }
+          else if (read?.fallback && text) {
+            addNamed(`text-${text[1]}`, read.variable, read.fallback, 'Typography');
+          }
+          else if (read?.fallback && weight) {
+            addNamed(`font-${weight[1]}`, read.variable, read.fallback, 'Typography');
           }
         }
       }
@@ -484,7 +521,12 @@ class ThemeReader {
       knobs.delete(name);
     }
 
-    this._sheets = { variables, colours, utilities, defaults, knobs };
+    /* A variable a utility sets is the component's to choose (the sizes of a Heading): no product sets it */
+    for (const [ utility, entries ] of named) {
+      named.set(utility, entries.filter((entry) => !setByUtilities.has(entry.variable)));
+    }
+
+    this._sheets = { variables, colours, utilities, defaults, knobs, named };
     return this._sheets;
   }
 
@@ -571,8 +613,12 @@ class ThemeReader {
             add(variable, /^--z-/.test(variable) ? 'Layer' : 'Colour', bare);
           }
           else if (sheets.knobs.has(variable)) {
-            add(variable, 'Finish', bare);
+            add(variable, /-width$/.test(variable) ? 'Size' : 'Finish', bare);
           }
+        }
+
+        for (const entry of sheets.named.get(bare) ?? []) {
+          add(entry.variable, entry.group, bare);
         }
 
         const defaultClass = sheets.defaults.get(bare);
@@ -632,7 +678,13 @@ class ThemeReader {
       variable,
       group,
       via    : via.slice(0, 4),
-      default: readableValue(declared?.light ?? defaultOf?.fallback ?? colourOf?.fallback ?? sheets.knobs.get(variable)),
+      default: readableValue(
+        declared?.light
+        ?? defaultOf?.fallback
+        ?? colourOf?.fallback
+        ?? sheets.knobs.get(variable)
+        ?? [ ...sheets.named.values() ].flat().find((entry) => entry.variable === variable)?.fallback
+      ),
       dark   : readableValue(declared?.dark)
     };
   }

@@ -34,8 +34,29 @@ import type { TableColumnEntry, TableStore } from './tableStore';
 /**
  * The root is the scroller, and it reports how the table is laid out: `native` until the headers have
  * registered their columns (the first paint of a page rendered on the server), `grid` after.
+ *
+ * ⚠️ No part reads the root through a `group-*` variant: a group variant matches any ancestor, so a table
+ * nested in a cell of another would take the layout, the density and the lines of the outer one. The
+ * density and the lines are variables the root declares, which a nested root declares again; the layout
+ * is read through a chain of child combinators from the root, which stops at the nearest one.
  */
-const ROOT = 'group relative w-full overflow-auto bg-card text-card-foreground';
+const ROOT = [
+  'relative w-full overflow-auto bg-table text-table-foreground',
+  'data-[frame=all]:rounded-table data-[frame=all]:border data-[frame=horizontal]:border-y border-table-border'
+].join(' ');
+
+const DENSITY: Readonly<Record<TableDensity, string>> = {
+  compact    : 'table-density-compact',
+  regular    : 'table-density-regular',
+  comfortable: 'table-density-comfortable'
+};
+
+const DIVIDERS: Readonly<Record<TableDividers, string>> = {
+  rows   : 'table-dividers-rows',
+  columns: 'table-dividers-columns',
+  all    : 'table-dividers-all',
+  none   : 'table-dividers-none'
+};
 
 /*
  * In the grid the `<table>` holds the tracks, one per column, and is as wide as its content asks, the
@@ -45,18 +66,24 @@ const ROOT = 'group relative w-full overflow-auto bg-card text-card-foreground';
 const TABLE = [
   'w-full border-separate border-spacing-0 text-sm',
   // eslint-disable-next-line no-restricted-syntax -- tracks counted from the headers: no layout primitive renders a <table>
-  'group-data-[layout=grid]:grid group-data-[layout=grid]:grid-cols-(--table-columns)',
-  'group-data-[layout=grid]:w-max group-data-[layout=grid]:min-w-full'
+  '[[data-layout=grid]>&]:grid [[data-layout=grid]>&]:grid-cols-(--table-columns)',
+  '[[data-layout=grid]>&]:w-max [[data-layout=grid]>&]:min-w-full'
 ].join(' ');
 
 /*
  * A section and a row are subgrids spanning every track: the widest cell of a column sizes it in every
  * row, as the browser's table does, while each row stays a box of its own.
  */
-const SUBGRID = [
-  // eslint-disable-next-line no-restricted-syntax -- a section or a row on the tracks of the table: no primitive renders one
-  'group-data-[layout=grid]:grid group-data-[layout=grid]:grid-cols-subgrid',
-  'group-data-[layout=grid]:col-span-full'
+const SECTION = [
+  // eslint-disable-next-line no-restricted-syntax -- a section on the tracks of the table: no layout primitive renders one
+  '[[data-layout=grid]>table>&]:grid [[data-layout=grid]>table>&]:grid-cols-subgrid',
+  '[[data-layout=grid]>table>&]:col-span-full'
+].join(' ');
+
+const ROW = [
+  // eslint-disable-next-line no-restricted-syntax -- a row on the tracks of the table: no layout primitive renders one
+  '[[data-layout=grid]>table>*>&]:grid [[data-layout=grid]>table>*>&]:grid-cols-subgrid',
+  '[[data-layout=grid]>table>*>&]:col-span-full'
 ].join(' ');
 
 /**
@@ -64,10 +91,14 @@ const SUBGRID = [
  * one, in the grid it is `min-height`, so a value that wraps makes its row taller and the row stays
  * aligned. Every cell clips what overflows it, which does not let it shrink: only a column with a width
  * of its own (`fixed`, `capped`) lets its cells be narrower than their value, and ends them in an ellipsis.
+ * The lines are the widths the dividers of the root declare, in the colour of the theme.
  */
 const CELL_BASE = [
-  'h-8 px-3 py-1.5 align-middle whitespace-nowrap border-b border-border overflow-clip text-ellipsis',
-  'group-data-[layout=grid]:h-auto group-data-[layout=grid]:min-h-8 group-data-[layout=grid]:content-center',
+  'h-table-row px-table-cell-x first:ps-table-edge-x last:pe-table-edge-x py-table-cell-y',
+  'align-middle whitespace-nowrap overflow-clip text-ellipsis',
+  'border-table-border border-b-(length:--table-rule-row) border-e-(length:--table-rule-column) last:border-e-0',
+  '[[data-layout=grid]>table>*>tr>&]:h-auto [[data-layout=grid]>table>*>tr>&]:min-h-table-row',
+  '[[data-layout=grid]>table>*>tr>&]:content-center',
   'data-[sizing=fixed]:min-w-0 data-[sizing=capped]:min-w-0',
   'data-[overflow=wrap]:whitespace-normal data-[overflow=wrap]:wrap-break-word',
   'data-[align=center]:text-center data-[align=end]:text-end',
@@ -77,20 +108,25 @@ const CELL_BASE = [
 /*
  * The cells of a column that grows keep their width out of the count (`contain: inline-size`): a long
  * value would otherwise widen the whole table, where it is meant to take the room left and end in an
- * ellipsis. The header is not contained, so the column is never narrower than its name.
+ * ellipsis. The header is not contained, so the column is never narrower than its name. The last row
+ * draws no line under it: the frame, or the card around the table, closes it.
  */
 const CELL = cn(
   CELL_BASE,
-  'text-foreground group-last/row:border-b-0',
+  '[tr:last-child>&]:border-b-0',
   'data-[sizing=grow]:min-w-0 data-[sizing=grow]:contain-inline-size'
 );
 
-/** A header hidden from the eye stays in the grid at no height, so the columns keep the width it gives them */
+/**
+ * The line under the headers is drawn whatever the dividers: it is where the names end and the values
+ * begin. A header hidden from the eye stays in the grid at no height and with no line, so the columns
+ * keep the width it gives them.
+ */
 const COLUMN = cn(
   CELL_BASE,
-  'bg-muted text-start text-xs font-semibold text-muted-foreground',
+  'border-b bg-table-head-background text-start text-table-head font-table-head text-table-head-foreground',
   'data-visually-hidden:h-0 data-visually-hidden:py-0 data-visually-hidden:border-0',
-  'group-data-[layout=grid]:data-visually-hidden:h-0 group-data-[layout=grid]:data-visually-hidden:min-h-0'
+  '[[data-layout=grid]>table>*>tr>&]:data-visually-hidden:h-0 [[data-layout=grid]>table>*>tr>&]:data-visually-hidden:min-h-0'
 );
 
 /** A cell covering more than one column: `colSpan` in the browser's table, the same span in the grid */
@@ -101,12 +137,36 @@ const SPANNING = 'col-span-(--table-cell-span)';
  * Root
  * -------- */
 
+/** How tall the rows are and how much room the cells keep: each one a set of defaults of the theme */
+export type TableDensity = 'compact' | 'regular' | 'comfortable';
+
+/** The lines inside the table: between the rows, between the columns, both, or none */
+export type TableDividers = 'rows' | 'columns' | 'all' | 'none';
+
+/**
+ * The lines around the table: none (it sits in a card that has its own), the top and the bottom one
+ * (edge to edge in a section of a card, with square corners), or all four with the corner of the theme
+ */
+export type TableFrame = 'none' | 'horizontal' | 'all';
+
 export interface StrictTableProps extends BaseProps {
   /** The name of the table, for assistive technology; visible only with `showCaption` */
   caption: string;
 
   /** Show the caption above the table. Defaults to `false`, read by assistive technology alone */
   showCaption?: boolean;
+
+  /** Defaults to `regular` */
+  density?: TableDensity;
+
+  /** Defaults to `rows` */
+  dividers?: TableDividers;
+
+  /**
+   * Defaults to `none`, for a table in a `Surface`. `horizontal` for a table edge to edge in a flush
+   * `Surface.Section`, `all` for a table that stands alone
+   */
+  frame?: TableFrame;
 
   /**
    * The props of the `<table>` inside the root, which is its scroller: its ref, a `role` of `grid`, its
@@ -118,6 +178,11 @@ export interface StrictTableProps extends BaseProps {
 }
 
 export type TableProps = StrictTableProps & Omit<React.ComponentProps<'div'>, keyof StrictTableProps>;
+
+const DEFAULT_VARIANTS = { density: 'regular', dividers: 'rows', frame: 'none' } as const satisfies Pick<
+  StrictTableProps,
+  'density' | 'dividers' | 'frame'
+>;
 
 /** On the server no header has registered yet: the table is the browser's until the client takes over */
 const serverColumns = (): readonly TableColumnEntry[] => NO_COLUMNS;
@@ -136,6 +201,9 @@ function TableRoot(props: TableProps): React.ReactNode {
     caption,
     children,
     className,
+    density = DEFAULT_VARIANTS.density,
+    dividers = DEFAULT_VARIANTS.dividers,
+    frame = DEFAULT_VARIANTS.frame,
     showCaption = false,
     style,
     tableProps,
@@ -178,8 +246,11 @@ function TableRoot(props: TableProps): React.ReactNode {
       <div
         data-slot={'table'}
         data-layout={layout}
+        data-density={density}
+        data-dividers={dividers}
+        data-frame={frame}
         data-show-caption={showCaption || undefined}
-        className={cn(ROOT, baseClasses, className)}
+        className={cn(ROOT, DENSITY[density], DIVIDERS[dividers], baseClasses, className)}
         style={rootStyle}
         {...rest}
       >
@@ -190,7 +261,7 @@ function TableRoot(props: TableProps): React.ReactNode {
         <table role={'table'} {...tableProps} data-slot={'table-element'} className={TABLE}>
           <caption
             data-slot={'table-caption'}
-            className={showCaption ? 'col-span-full pb-2 text-start text-sm font-semibold text-foreground' : 'sr-only'}
+            className={showCaption ? 'col-span-full pb-2 text-start text-sm font-semibold text-table-foreground' : 'sr-only'}
           >
             {caption}
           </caption>
@@ -233,7 +304,7 @@ function TableHead(props: TableHeadProps): React.ReactNode {
         role={'rowgroup'}
         data-slot={'table-head'}
         data-visually-hidden={visuallyHidden || undefined}
-        className={cn(SUBGRID, baseClasses, className)}
+        className={cn(SECTION, baseClasses, className)}
         {...rest}
       />
     </TableSectionContext>
@@ -249,7 +320,7 @@ export type TableBodyProps = StrictTableBodyProps & Omit<React.ComponentProps<'t
 function TableBody(props: TableBodyProps): React.ReactNode {
   const { className, ...others } = props;
   const { baseClasses, rest } = splitBaseProps(others);
-  return <tbody role={'rowgroup'} data-slot={'table-body'} className={cn(SUBGRID, baseClasses, className)} {...rest} />;
+  return <tbody role={'rowgroup'} data-slot={'table-body'} className={cn(SECTION, baseClasses, className)} {...rest} />;
 }
 
 
@@ -399,7 +470,7 @@ function TableRow(props: TableRowProps): React.ReactNode {
       ref={handleRef}
       role={'row'}
       data-slot={'table-row'}
-      className={cn('group/row', SUBGRID, baseClasses, className)}
+      className={cn(ROW, baseClasses, className)}
       {...rest}
     >
       {cells.map((cell, index) => (

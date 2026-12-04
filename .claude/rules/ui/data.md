@@ -64,10 +64,29 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   the cells into `gridcell`.
 - **`tableProps` reaches the `<table>`.** The root is the scroller, so the role of a grid, its `aria-*`,
   its ref and the handlers of a keyboard model go through `tableProps`; everything else on the root.
-- **The root is the unnamed `group`.** A `group-data-[…]/name:` variant reads as an arbitrary value to
-  the `proedis/tailwind` rule (`]` followed by `/`). ⚠️ It leaks into a table nested in a cell, since a
-  group variant matches any ancestor: piece 2 moves the settings of the table into variables of the root,
-  which inheritance resolves to the nearest table.
+- **No part reads the root through a `group-*` variant** (piece 2, 2026-12-04). A group variant matches
+  any ancestor, so a table nested in a cell took the layout, the density and the lines of the outer one.
+  The layout is read through a chain of child combinators from the root (`[[data-layout=grid]>table>*>tr>&]:`),
+  which stops at the nearest root; the density and the lines are variables the root declares through a
+  utility (`table-density-*`, `table-dividers-*`), which a nested root declares again; the last row is
+  `[tr:last-child>&]`, not `group-last/row`. Measured on a comfortable table with every line around a
+  compact one with the lines of its rows: 16px and 41px rows outside, 8px and 29px inside, no column line.
+- **A variable of the product always wins over the default of a density.** The density utilities declare
+  `--table-density-*`, names of their own; the keys of the theme read `--table-cell-x` (and the others)
+  first. A utility that set `--table-cell-x` itself would shadow a `:root` declaration, the defect of
+  problem 2 of the review. One density alone is retuned with `[data-slot='table'][data-density=…]`.
+- **`dividers` is the lines inside, `frame` the lines around** (Marco, 2026-12-04, renaming `borders`):
+  one enum for the frame rather than a border and a radius, since a corner without its lines, or two sides
+  with corners, draws nothing coherent. `none` for a table in a card, `horizontal` for a table edge to
+  edge in a flush `Surface.Section`, `all` with `--table-radius`. `--table-edge-x`, the room of the first
+  and the last cell, lines the values up with the title of the card (measured: 378px both).
+- **`bg-table-head-background`, not `bg-table-head`.** A colour key `--color-table-head` made Tailwind read
+  `text-table-head` as a colour, and the size of the headers was lost (measured 14px instead of 12px):
+  a name used by a size or a weight is never also a colour.
+- **The theme reader of the platform knows the names a key adds to a namespace** (`--spacing-*` for the
+  padding and height utilities, `--text-*`, `--font-weight-*`), with the variable they read first, and
+  files a knob ending in `-width` among the sizes. A variable a utility sets (the sizes of a Heading) is
+  left out, since no product sets it. Compared on every page before and after: only the table changed.
 - **The measures of a column are the tracks of the grid, said plainly** (Marco, 2026-12-03, piece 1):
   `width` (a number of pixels or a length), nothing or `minWidth` (its content), `maxWidth` (its content
   up to a limit), `grow` (a share of the room left, `true` or a weight). One way at a time, by the union

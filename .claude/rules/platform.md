@@ -81,6 +81,9 @@ package:
   Customization section, and `virtual:ui-theme/all` feeds the Customization page of Foundations, so a page
   cannot promise a variable the component does not read. The layout primitives and the class builders are
   left out of a component's graph: components render them with props of their own.
+  A key the theme adds to a namespace of Tailwind (`--spacing-table-cell-x`, `--text-table-head`,
+  `--font-weight-table-head`) is followed to the variable it reads first, unless a utility of the package
+  sets that variable (2026-12-04, for the table).
 
 **The slots of a component are inspected on a live example, never listed from memory.** Every slots
 section is a `SlotsInspector` (`src/docs/SlotsInspector.tsx`) over the example that shows the most of

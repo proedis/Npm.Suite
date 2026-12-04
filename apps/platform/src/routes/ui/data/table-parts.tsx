@@ -17,7 +17,10 @@ import { css, tsx } from '@/docs/snippet';
 import { SlotsInspector } from '@/docs/SlotsInspector';
 import { DocTable, PropsTable } from '@/docs/Tables';
 import basic from '@/examples/data/table-parts/basic.tsx?example';
+import flush from '@/examples/data/table-parts/flush.tsx?example';
 import headless from '@/examples/data/table-parts/headless.tsx?example';
+import look from '@/examples/data/table-parts/look.tsx?example';
+import nested from '@/examples/data/table-parts/nested.tsx?example';
 import overflow from '@/examples/data/table-parts/overflow.tsx?example';
 import positions from '@/examples/data/table-parts/positions.tsx?example';
 import widths from '@/examples/data/table-parts/widths.tsx?example';
@@ -55,9 +58,9 @@ function TablePartsPage(): React.ReactNode {
       <PageBody>
         <Callout title={'Being rebuilt'}>
           These parts are rebuilt one piece at a time, and this page grows with them. Here today: the columns,
-          their positions, their widths, their alignment and what a value too wide does. Coming next: the
-          variables of the theme, the states of a row, sorting, the empty and loading rows, scrolling and pinned
-          columns, narrow screens, the actions and the selection of a row, expandable rows.
+          their positions, their widths, their alignment, what a value too wide does, the density, the lines and
+          the variables of the theme. Coming next: the states of a row, sorting, the empty and loading rows,
+          scrolling and pinned columns, narrow screens, the actions and the selection of a row, expandable rows.
         </Callout>
 
         <Example of={basic} align={'stretch'} />
@@ -200,6 +203,58 @@ function TablePartsPage(): React.ReactNode {
         </Section>
 
         <Section
+          title={'Density and lines'}
+          lead={'How tall the rows are, the lines inside the table, the lines around it.'}
+        >
+          <Example of={look} align={'stretch'} />
+          <DocTable
+            head={[ 'Prop', 'Values', 'Reported as' ]}
+            rows={[
+              [ <InlineCode key={'p'}>density</InlineCode>, 'compact, regular (default), comfortable: the height of a row and the room of a cell', <InlineCode key={'a'}>data-density</InlineCode> ],
+              [ <InlineCode key={'p'}>dividers</InlineCode>, 'rows (default), columns, all, none: the lines inside', <InlineCode key={'a'}>data-dividers</InlineCode> ],
+              [ <InlineCode key={'p'}>frame</InlineCode>, 'none (default), horizontal, all: the lines around, the corner with all', <InlineCode key={'a'}>data-frame</InlineCode> ]
+            ]}
+          />
+          <Prose>
+            <p>
+              The line under the headers is drawn whatever the dividers: it is where the names end and the values
+              begin. The last row draws no line under it, since the frame or the card around the table closes it.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
+          title={'In a card'}
+          lead={'A table edge to edge in a card: a flush section gives it the sides, the frame the line above and below.'}
+        >
+          <Example of={flush} align={'stretch'} />
+          <Prose>
+            <p>
+              <InlineCode>frame=&quot;horizontal&quot;</InlineCode> draws the top and the bottom line with square
+              corners, and leaves the sides and the corners to the card. <InlineCode>--table-edge-x</InlineCode> is the
+              room before the first cell and after the last: given the padding of the card, the values line up with
+              its title. A table inside a section with its padding keeps <InlineCode>frame=&quot;none&quot;</InlineCode>,
+              and a table that stands alone takes <InlineCode>all</InlineCode>, its four lines and the corner of the
+              theme.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
+          title={'Nested tables'}
+          lead={'A table in a cell of another keeps its own density, its own lines and its own columns.'}
+        >
+          <Example of={nested} align={'stretch'} />
+          <Prose>
+            <p>
+              No part reads the table it is in through an ancestor selector, which would match the outer table too.
+              The density and the lines are variables each table declares on its root, so the nearest one wins; the
+              layout is read from the nearest root alone. The columns of each table are its own registry.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
           title={'Without a visible header'}
           lead={'A table that shows no header still has one, hidden from the eye and read by a screen reader.'}
         >
@@ -248,12 +303,41 @@ function TablePartsPage(): React.ReactNode {
         <Customization theme={themeDoc} name={PAGE.title} />
 
         <Section
+          title={'Theme'}
+          lead={'Every measure and colour of a table is a variable: on :root for every table, on one table for that one.'}
+        >
+          <CodeBlock
+            title={'app.css'}
+            snippet={css`
+              :root {
+                --table-cell-x: 1rem;                 /* the room at the sides of a cell, every density */
+                --table-row-height: 2.5rem;           /* the least a row is tall */
+                --table-head-background: var(--card);
+                --table-head-weight: 500;
+                --table-border-color: var(--muted);
+                --table-radius: var(--radius-xl);     /* the corner of frame="all" */
+              }
+
+              /* One density only: the defaults of each density are declared by the table itself */
+              [data-slot='table'][data-density='compact'] { --table-row-height: 1.5rem; }
+            `}
+          />
+          <Prose>
+            <p>
+              A variable set by a product always wins over the default of the density: the root of a table declares
+              those defaults under names of its own (<InlineCode>--table-density-*</InlineCode>), which is also what
+              keeps a nested table from taking the density of the outer one.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
           title={'Slots and data attributes'}
           lead={'Every part a stylesheet can reach, and what each one reports.'}
         >
           <SlotsInspector of={widths}
             rows={[
-              { slot: 'table', part: 'The root, the scroller', attributes: [ 'data-layout', 'data-show-caption' ] },
+              { slot: 'table', part: 'The root, the scroller', attributes: [ 'data-layout', 'data-density', 'data-dividers', 'data-frame', 'data-show-caption' ] },
               { slot: 'table-element', part: 'The <table>' },
               { slot: 'table-caption', part: 'The name of the table' },
               { slot: 'table-head', part: 'The <thead>', attributes: [ 'data-visually-hidden' ] },
