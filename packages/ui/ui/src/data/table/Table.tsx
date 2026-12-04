@@ -65,7 +65,7 @@ import type { TableColumnEntry, TableStore } from './tableStore';
  * is read through a chain of child combinators from the root, which stops at the nearest one.
  */
 const ROOT = [
-  'relative w-full overflow-auto bg-table text-table-foreground data-[height=fill]:h-full',
+  '@container relative w-full overflow-auto bg-table text-table-foreground data-[height=fill]:h-full',
   'data-[frame=all]:rounded-table data-[frame=all]:border data-[frame=horizontal]:border-y border-table-border'
 ].join(' ');
 
@@ -168,6 +168,9 @@ const CELL = cn(
 
   /* The fill of the row over the surface of the table: a soft tone is translucent, a cell stays opaque */
   'bg-table bg-linear-to-b from-(--table-row-fill) to-(--table-row-fill)',
+
+  /* The first value of a row nested at a depth moves in, the boxes and the controls before it staying put */
+  '[tr[data-depth]>&:nth-child(1_of_[data-kind=data])]:table-row-indent',
 
   /* A highlighted row is marked at its start, where the eye begins to read it */
   'first:[tr[data-highlighted]>&]:table-row-mark first:[tr[data-highlighted]>&]:shadow-table-row-mark'
@@ -736,6 +739,18 @@ export interface StrictTableRowProps extends BaseProps {
   disabled?: boolean;
 
   /**
+   * How deep the row sits in a hierarchy of rows with the same columns, a stop under its round: its first
+   * value moves in by `--table-row-indent` per level. Defaults to `0`
+   */
+  depth?: number;
+
+  /**
+   * The row is open: its detail or its rows below it are shown. Reported as `data-expanded`, for the
+   * glyph of the control that opens it; that control says it with its own `aria-expanded`
+   */
+  expanded?: boolean;
+
+  /**
    * The cells of the row. The n-th cell belongs to the n-th column, counted with the span of the cells
    * before it; an empty child takes no position, the cells of a Fragment take one each
    */
@@ -796,11 +811,14 @@ function TableRow(props: TableRowProps): React.ReactNode {
   const {
     children,
     className,
+    depth = 0,
     disabled = false,
+    expanded = false,
     highlighted = false,
     onClick,
     ref,
     selected = false,
+    style,
     tone = 'default',
     ...others
   } = props;
@@ -904,8 +922,11 @@ function TableRow(props: TableRowProps): React.ReactNode {
       data-selected={selected || undefined}
       data-highlighted={highlighted || undefined}
       data-disabled={disabled || undefined}
+      data-depth={depth > 0 ? depth : undefined}
+      data-expanded={expanded || undefined}
       aria-disabled={disabled || undefined}
       className={cn(ROW, section !== 'head' && fill, ROW_STATES, baseClasses, className)}
+      style={(depth > 0 ? { ...style, '--table-row-depth': depth } : style) as React.CSSProperties | undefined}
       onClick={handleClick}
       {...rest}
     >
@@ -1261,7 +1282,7 @@ function TableCell(props: TableCellProps): React.ReactNode {
     >
       {column?.kind === 'actions'
         ? (
-          <Stack data-slot={'table-actions'} direction={'horizontal'} align={'center'} justify={'end'} gap={'xs'}>
+          <Stack data-slot={'table-actions'} direction={'horizontal'} align={'center'} justify={SORT_JUSTIFY[column.align]} gap={'xs'}>
             {children}
           </Stack>
         )
@@ -1331,6 +1352,57 @@ function TableEmpty(props: TableEmptyProps): React.ReactNode {
 
 }
 
+export interface StrictTableRowDetailProps extends BaseProps {
+  /**
+   * What the row above opens: a form, a summary, a table of its own. As wide as the table shows, it stays
+   * in view while the columns scroll sideways
+   */
+  children?: React.ReactNode;
+}
+
+export type TableRowDetailProps = StrictTableRowDetailProps & Omit<React.ComponentProps<'tr'>, keyof StrictTableRowDetailProps>;
+
+/** The cell of a row of detail spans every track and draws the line of the rows under it */
+const DETAIL_CELL = [
+  'col-span-full p-0 bg-table-detail whitespace-normal',
+  'border-table-border border-b-(length:--table-rule-row) [tr:last-child>&]:border-b-0'
+].join(' ');
+
+/**
+ * The row of detail of the row above it, one cell across every column: give it an `id`, and the control
+ * that opens it `aria-controls` with that id and `aria-expanded`. It takes no position, so the rows
+ * around it keep their columns, and the rows of a table nested in it are that table's.
+ */
+function TableRowDetail(props: TableRowDetailProps): React.ReactNode {
+
+  // ----
+  // Props Deconstruct
+  // ----
+  const { children, className, ...others } = props;
+
+  const { baseClasses, rest } = splitBaseProps(others);
+
+
+  // ----
+  // Internal Hooks
+  // ----
+  const { cellRole } = useTableContext();
+  const columns = useTableColumns();
+
+
+  // ----
+  // Component Render
+  // ----
+  return (
+    <tr role={'row'} data-slot={'table-row-detail'} className={cn(ROW, ROW_PLAIN, baseClasses, className)} {...rest}>
+      <td role={cellRole} colSpan={columns.length || undefined} data-slot={'table-row-detail-cell'} className={DETAIL_CELL}>
+        <Stack data-slot={'table-row-detail-content'} gap={0} className={'table-detail-content p-table-cell-x'}>{children}</Stack>
+      </td>
+    </tr>
+  );
+
+}
+
 export interface StrictTableSkeletonRowsProps {
   /** How many rows stand in for the ones loading. Defaults to `5` */
   rows?: number;
@@ -1378,6 +1450,7 @@ TableRowTrigger.displayName = 'Table.RowTrigger';
 TableColumn.displayName = 'Table.Column';
 TableCell.displayName = 'Table.Cell';
 TableEmpty.displayName = 'Table.Empty';
+TableRowDetail.displayName = 'Table.RowDetail';
 TableSkeletonRows.displayName = 'Table.SkeletonRows';
 
 export const Table = Object.assign(TableRoot, {
@@ -1386,6 +1459,7 @@ export const Table = Object.assign(TableRoot, {
   Footer      : TableFooter,
   Row         : TableRow,
   RowTrigger  : TableRowTrigger,
+  RowDetail   : TableRowDetail,
   Column      : TableColumn,
   Cell        : TableCell,
   Empty       : TableEmpty,

@@ -562,6 +562,7 @@
   --color-table-row-highlighted: var(--table-row-highlighted-background, color-mix(in oklab, var(--primary) 5%, transparent));
   --color-table-row-stripe: var(--table-row-stripe-background, color-mix(in oklab, var(--muted) 60%, transparent));
   --color-table-row-hover: var(--table-row-hover-background, var(--accent));
+  --color-table-detail: var(--table-detail-background, var(--table-background, var(--card)));
   --color-table-row-mark: var(--table-row-mark-color, var(--primary));
   --color-table-pin-shade: var(--table-pin-shade-color, color-mix(in oklab, var(--foreground) 15%, transparent));
   --color-table-foot: var(--table-foot-background, var(--muted));
@@ -583,6 +584,25 @@
 
 @utility table-row-unfilled {
   --table-row-fill: transparent;
+}
+
+/*
+ * The content of a row of detail is as wide as the scroller shows, and stays in view while the columns
+ * scroll sideways: the root is a container, so 100cqi is the width of the nearest table, a nested one
+ * included.
+ */
+@utility table-detail-content {
+  position: sticky;
+  inset-inline-start: 0;
+  width: 100cqi;
+}
+
+/* The first value of a row nested at a depth moves in, one step of indent per level */
+@utility table-row-indent {
+  padding-inline-start: calc(
+    var(--table-cell-x, var(--table-density-cell-x, calc(var(--spacing) * 3)))
+    + var(--table-row-depth, 0) * var(--table-row-indent, calc(var(--spacing) * 5))
+  );
 }
 
 /*

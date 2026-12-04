@@ -846,6 +846,17 @@ const linkTrigger = <Table.RowTrigger as={'a'} href={'/rounds/1'}>RD-24001</Tabl
 /** @ts-expect-error a button has no href: a link is `as={'a'}` */
 const hrefButton = <Table.RowTrigger href={'/rounds/1'}>RD-24001</Table.RowTrigger>;
 
+/* Expandable rows: a row of detail, a depth, an open row */
+const detailRow = <Table.RowDetail id={'stops-of-1'}>Stops</Table.RowDetail>;
+
+const nestedRow = <Table.Row depth={1} expanded />;
+
+/** @ts-expect-error a depth is a number of levels */
+const wordDepth = <Table.Row depth={'one'} />;
+
+/** @ts-expect-error the detail takes every column, it has no span to give */
+const spannedDetail = <Table.RowDetail colSpan={2}>Stops</Table.RowDetail>;
+
 /* --------
  * Keep the compiler from pruning the assertions
  * -------- */
@@ -887,5 +898,6 @@ export const CHECKED = [
   statedRow, primaryRow, inkedCell, wrongInk, stripedTable, sortedColumn, deafSort, blindSort, falseSort,
   emptyRow, spannedEmpty, skeletonColumns,
   pinnedColumn, pinnedContent, pinnedGrowth, scrollingTable, measuredHeight, narrowColumn, hiddenPin,
-  actionsColumn, namelessActions, shownActions, selectionColumn, buttonTrigger, linkTrigger, hrefButton
+  actionsColumn, namelessActions, shownActions, selectionColumn, buttonTrigger, linkTrigger, hrefButton,
+  detailRow, nestedRow, wordDepth, spannedDetail
 ];

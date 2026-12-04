@@ -186,3 +186,15 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   (`INTERACTIVE`), in a row of a nested table or at the end of a selection of text; the keyboard reaches
   the trigger, a real button or link. The row writes `data-interactive` itself when it holds a trigger of
   its own, which the hand and the hover read; a disabled row takes neither and disables its trigger.
+- **Expandable rows have no toggle part** (piece 8b): `IconButton` brings the Tooltip of Base UI, which
+  the rule on icon-only controls requires, and `data/table` has no optional peer; a part holding it would
+  make every table install Base UI. The toggle is the application's `IconButton`, with `aria-expanded`
+  and `aria-controls`, in a column of `actions` aligned at the start, so it is never cut and a nested row
+  indents its first value, not the toggle. `expanded` on a row reports `data-expanded` for its chevron.
+- **`Table.RowDetail` is one cell across every column, its content sticky at the start and `100cqi`
+  wide**: the root is a container (`@container`), so the content is as wide as the nearest table shows and
+  stays in view while the columns scroll (measured at 168px with the rows scrolled by 60). It is not a
+  `Table.Row`, so it takes no position and the rows around it keep their columns.
+- **`depth` indents the first value of a row**, the first cell of a data column, through
+  `:nth-child(1 of [data-kind=data])`, by `--table-row-indent` per level; the boxes and the controls before
+  it stay put. A treegrid's keyboard and levels are the engine's.

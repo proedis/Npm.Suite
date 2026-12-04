@@ -22,8 +22,10 @@ import { SlotsInspector } from '@/docs/SlotsInspector';
 import { DocTable, PropsTable } from '@/docs/Tables';
 import actions from '@/examples/data/table-parts/actions.tsx?example';
 import basic from '@/examples/data/table-parts/basic.tsx?example';
+import detail from '@/examples/data/table-parts/detail.tsx?example';
 import flush from '@/examples/data/table-parts/flush.tsx?example';
 import headless from '@/examples/data/table-parts/headless.tsx?example';
+import hierarchy from '@/examples/data/table-parts/hierarchy.tsx?example';
 import loading from '@/examples/data/table-parts/loading.tsx?example';
 import look from '@/examples/data/table-parts/look.tsx?example';
 import narrow from '@/examples/data/table-parts/narrow.tsx?example';
@@ -70,7 +72,8 @@ function TablePartsPage(): React.ReactNode {
           These parts are rebuilt one piece at a time, and this page grows with them. Here today: the columns,
           their positions, their widths, their alignment, what a value too wide does, the density, the lines, the
           variables of the theme, the states of a row, the footer, sorting, the empty and loading rows, scrolling,
-          pinned columns, narrow screens, the actions and the selection of a row. Coming next: expandable rows.
+          pinned columns, narrow screens, the actions and the selection of a row, expandable rows. Coming next:
+          the exports for React Server Components and the last pass on the documentation.
         </Callout>
 
         <Example of={basic} align={'stretch'} />
@@ -90,6 +93,7 @@ function TablePartsPage(): React.ReactNode {
               [ <InlineCode key={'p'}>Table.Column</InlineCode>, '<th>', 'the header of a column, and the column itself' ],
               [ <InlineCode key={'p'}>Table.Cell</InlineCode>, '<td>', 'a value, in the column at its position' ],
               [ <InlineCode key={'p'}>Table.RowTrigger</InlineCode>, '<button> or <a>', 'the control that opens a row, pressed by a press anywhere on it' ],
+              [ <InlineCode key={'p'}>Table.RowDetail</InlineCode>, 'a <tr>', 'the detail a row opens, one cell across every column' ],
               [ <InlineCode key={'p'}>Table.SkeletonRows</InlineCode>, 'rows of <tr>', 'the rows of a first load, a bar in every column' ],
               [ <InlineCode key={'p'}>Table.Empty</InlineCode>, 'a <tr>', 'the one row of an empty list, across every column' ]
             ]}
@@ -424,6 +428,39 @@ function TablePartsPage(): React.ReactNode {
         </Section>
 
         <Section
+          title={'Expandable rows'}
+          lead={'A row opens a detail under it, or rows of its own under it: both are yours to show, the table draws them.'}
+        >
+          <Example of={detail} align={'stretch'} />
+          <Prose>
+            <p>
+              <InlineCode>Table.RowDetail</InlineCode> is the row of detail of the row above it: one cell across every
+              column, its content as wide as the table shows and in view while the columns scroll sideways. It takes no
+              position, so the rows around it keep their columns, and a table nested in it keeps its own density, lines
+              and columns. Give it an <InlineCode>id</InlineCode>; the control that opens it says{' '}
+              <InlineCode>aria-expanded</InlineCode> and points at it with <InlineCode>aria-controls</InlineCode>.
+            </p>
+            <p>
+              That control is an <InlineCode>IconButton</InlineCode> of the application, not a part of the table: it
+              names what it opens in its tooltip, and the parts of a table stay free of the overlays a tooltip needs.
+              Its column is one of <InlineCode>actions</InlineCode>, aligned at the start: a control of the row, never
+              cut, and not the first value of a row nested under it.{' '}
+              <InlineCode>expanded</InlineCode> on the row reports <InlineCode>data-expanded</InlineCode>, which turns
+              its chevron with a class.
+            </p>
+          </Prose>
+          <Example of={hierarchy} align={'stretch'} />
+          <Prose>
+            <p>
+              Rows under a row with the same columns take a <InlineCode>depth</InlineCode>: their first value moves in
+              by <InlineCode>--table-row-indent</InlineCode> per level, the boxes and the controls before it staying
+              put. The order, the opening and the depth are the caller&apos;s; a keyboard of a tree, with its arrows and
+              its levels announced, is the role of a treegrid, which a data table brings.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
           title={'Density and lines'}
           lead={'How tall the rows are, the lines inside the table, the lines around it.'}
         >
@@ -576,7 +613,9 @@ function TablePartsPage(): React.ReactNode {
               <InlineCode>table-skeleton-row</InlineCode>, a row of a first load, and <InlineCode>table-empty</InlineCode>{' '}
               with its <InlineCode>table-empty-cell</InlineCode>; <InlineCode>data-busy</InlineCode> on{' '}
               <InlineCode>table-body</InlineCode> while it loads; the states of a row and its tones are in the example
-              of the states;
+              of the states; <InlineCode>table-row-detail</InlineCode>, <InlineCode>table-row-detail-cell</InlineCode> and{' '}
+              <InlineCode>table-row-detail-content</InlineCode> for a row of detail, <InlineCode>data-depth</InlineCode>{' '}
+              and <InlineCode>data-expanded</InlineCode> on a row;
               in a sortable header, <InlineCode>table-sort</InlineCode> (the button, with the room of the cell),{' '}
               <InlineCode>table-sort-label</InlineCode> and <InlineCode>table-sort-glyph</InlineCode> (the arrows,
               with <InlineCode>data-sort</InlineCode>).
