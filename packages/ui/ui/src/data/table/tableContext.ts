@@ -47,6 +47,19 @@ export const [ TableSectionContext, useTableSection ] = optionalContextBuilder<T
 
 
 /* --------
+ * Row
+ * -------- */
+
+/** What a row says to the parts inside it */
+export interface TableRowValue {
+  /** The row cannot be acted on: its trigger is disabled too */
+  readonly disabled: boolean;
+}
+
+export const [ TableRowContext, useTableRow ] = optionalContextBuilder<TableRowValue>('Table.Row', { disabled: false });
+
+
+/* --------
  * Position in a row
  * -------- */
 
@@ -59,7 +72,7 @@ export interface TableSlot {
   readonly span: number;
 }
 
-export const [ TableSlotContext, useTableSlot ] = optionalContextBuilder<TableSlot | null>('Table.Row', null);
+export const [ TableSlotContext, useTableSlot ] = optionalContextBuilder<TableSlot | null>('Table.Slot', null);
 
 
 /* --------

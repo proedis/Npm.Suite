@@ -12,29 +12,35 @@ import { TONE_CLASSES } from '../../core/tone';
 import { Stack } from '../../layout/Stack';
 
 import { Skeleton } from '../../primitives/Skeleton';
+import { VisuallyHidden } from '../../primitives/VisuallyHidden';
 
 
 import {
   TableContext,
+  TableRowContext,
   TableSectionContext,
   TableSlotContext,
   useTableColumn,
   useTableColumns,
   useTableContext,
+  useTableRow,
   useTableSection,
   useTableSlot,
   useTableSpans
 } from './tableContext';
-import { cssLength, sizingOf, trackOf } from './tableSizing';
+import { cssLength, pinVariable, sizingOf, trackOf } from './tableSizing';
 import { columnsTemplates, createTableStore, NO_COLUMNS } from './tableStore';
 
 import type { BaseProps } from '../../core/base';
+import type { PolymorphicProps } from '../../core/polymorphic';
 import type { MediaBreakpoint } from '../../core/responsive';
 import type { Tone } from '../../core/tone';
 
-import type { TableContextValue, TableSectionValue, TableSlot } from './tableContext';
+import type { TableContextValue, TableRowValue, TableSectionValue, TableSlot } from './tableContext';
 import type {
   TableColumnAlign,
+  TableColumnKind,
+  TableColumnKindProps,
   TableColumnLength,
   TableColumnOverflow,
   TableColumnPin,
@@ -134,6 +140,10 @@ const CELL_BASE = [
   'data-[sizing=fixed]:min-w-0 data-[sizing=capped]:min-w-0',
   'data-[overflow=wrap]:whitespace-normal data-[overflow=wrap]:wrap-break-word',
   'data-[align=center]:text-center data-[align=end]:text-end',
+
+  /* The boxes and the controls are never cut, so their focus rings show, and they set the height of the row */
+  'data-[kind=selection]:overflow-visible data-[kind=actions]:overflow-visible',
+  'data-[kind=selection]:py-0 data-[kind=actions]:py-0',
   'focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring',
 
   /*
@@ -177,6 +187,21 @@ const ROW_TONE: Readonly<Record<Exclude<TableRowTone, 'default'>, string>> = {
 const ROW_PLAIN = 'table-row-unfilled';
 
 const ROW_STRIPED = 'table-row-unfilled even:table-row-fill-table-row-stripe';
+
+/**
+ * A row with a trigger is pressable: the pointer, and the fill of the hover over any fill but the
+ * selection. A disabled row is faded and takes neither.
+ */
+const ROW_STATES = [
+  'data-disabled:opacity-60',
+  'data-interactive:not-data-disabled:cursor-pointer',
+  'data-interactive:not-data-disabled:not-data-selected:hover:table-row-fill-table-row-hover'
+].join(' ');
+
+const ROW_TRIGGER = [
+  'cursor-pointer rounded-sm text-start text-inherit hover:underline underline-offset-2 disabled:cursor-default disabled:no-underline',
+  'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring'
+].join(' ');
 
 /**
  * The line under the headers is drawn whatever the dividers: it is where the names end and the values
@@ -286,13 +311,36 @@ function hiddenClasses(column: TableColumnEntry | undefined): string[] {
   return column ? splitBaseProps({ hideBelow: column.hideBelow, hideFrom: column.hideFrom }).baseClasses : [];
 }
 
-/** Where a cell of a pinned column sticks: an inline length, the one measure the registry worked out */
+/** Where a cell of a pinned column sticks: the variable of its column, which the root measures and writes */
 function pinStyle(column: TableColumnEntry | undefined): React.CSSProperties {
   if (!column?.pinned) {
     return {};
   }
 
-  return column.pinned === 'start' ? { insetInlineStart: column.offset } : { insetInlineEnd: column.offset };
+  const offset = `var(${pinVariable(column.name)}, 0px)`;
+  return column.pinned === 'start' ? { insetInlineStart: offset } : { insetInlineEnd: offset };
+}
+
+/**
+ * Where every pinned column sticks, measured: the widths on screen of the headers pinned between it and its
+ * side, summed, written on the root as the variable of the column. A column of any width can be pinned,
+ * one sized by its content or hidden at a breakpoint included, which counts for nothing while hidden.
+ */
+function measurePins(root: HTMLElement, columns: readonly TableColumnEntry[]): void {
+  const headers = new Map(
+    [ ...root.querySelectorAll<HTMLElement>(':scope > table > thead > tr > th[data-column]') ]
+      .map((header) => [ header.dataset.column, header ])
+  );
+
+  for (const side of [ 'start', 'end' ] as const) {
+    const pinned = columns.filter((column) => column.pinned === side);
+    let offset = 0;
+
+    for (const column of side === 'start' ? pinned : [ ...pinned ].reverse()) {
+      root.style.setProperty(pinVariable(column.name), `${offset}px`);
+      offset += headers.get(column.name)?.getBoundingClientRect().width ?? 0;
+    }
+  }
 }
 
 
@@ -430,10 +478,11 @@ function TableRoot(props: TableProps): React.ReactNode {
   // Lifecycle Events
   // ----
   /*
-   * With a pinned column the root reports whether something is scrolled under each side, as attributes
-   * it writes itself: a scroll renders nothing, and the shades of the pinned columns read them.
+   * With a pinned column the root measures where each one sticks, before the paint, and reports whether
+   * something is scrolled under each side, as attributes and variables it writes itself: a scroll or a
+   * resize renders nothing, and the cells read what it wrote.
    */
-  React.useEffect(() => {
+  useEnhancedEffect(() => {
     const root = rootRef.current;
     if (!root || !columns.some((column) => column.pinned)) {
       return undefined;
@@ -445,13 +494,18 @@ function TableRoot(props: TableProps): React.ReactNode {
       root.toggleAttribute('data-overflow-end', scrolled < root.scrollWidth - root.clientWidth - 1);
     };
 
-    const observer = new ResizeObserver(update);
+    const measure = (): void => {
+      measurePins(root, columns);
+      update();
+    };
+
+    const observer = new ResizeObserver(measure);
     observer.observe(root);
-    if (root.firstElementChild) {
-      observer.observe(root.firstElementChild);
+    for (const header of root.querySelectorAll(':scope > table > thead > tr > th[data-pinned]')) {
+      observer.observe(header);
     }
 
-    update();
+    measure();
     root.addEventListener('scroll', update, { passive: true });
 
     return () => {
@@ -459,6 +513,9 @@ function TableRoot(props: TableProps): React.ReactNode {
       observer.disconnect();
       root.removeAttribute('data-overflow-start');
       root.removeAttribute('data-overflow-end');
+      for (const column of columns) {
+        root.style.removeProperty(pinVariable(column.name));
+      }
     };
   }, [ columns ]);
 
@@ -717,6 +774,20 @@ function checkRow(row: HTMLTableRowElement, store: TableStore): void {
   }
 }
 
+/**
+ * What answers a press on its own: a click on it is its, never the row's. The trigger is among them, so a
+ * press on the trigger is not forwarded to itself.
+ */
+const INTERACTIVE = [
+  'a[href]', 'button', 'input', 'select', 'textarea', 'label', 'summary',
+  '[role=button]', '[role=checkbox]', '[role=link]', '[role=menuitem]', '[role=switch]', '[tabindex]:not([tabindex="-1"])'
+].join(', ');
+
+/** The trigger of this row, not one of a table nested in one of its cells */
+function triggerOf(row: HTMLTableRowElement): HTMLElement | undefined {
+  return [ ...row.querySelectorAll<HTMLElement>('[data-slot=table-row-trigger]') ].find((trigger) => trigger.closest('tr') === row);
+}
+
 function TableRow(props: TableRowProps): React.ReactNode {
 
   // ----
@@ -727,6 +798,7 @@ function TableRow(props: TableRowProps): React.ReactNode {
     className,
     disabled = false,
     highlighted = false,
+    onClick,
     ref,
     selected = false,
     tone = 'default',
@@ -756,6 +828,8 @@ function TableRow(props: TableRowProps): React.ReactNode {
   const cells = cellsOf(children);
   const slots = slotsOf(cells);
 
+  const rowValue: TableRowValue = { disabled };
+
   /** One fill, in a fixed order: the footer's, the selection, the highlight, the tone, the stripes */
   const fill = section === 'foot'
     ? 'table-row-fill-table-foot'
@@ -765,8 +839,43 @@ function TableRow(props: TableRowProps): React.ReactNode {
 
 
   // ----
+  // Handlers
+  // ----
+  /**
+   * A press anywhere on a row with a trigger presses the trigger: not on a control of the row, which
+   * answers on its own, not on a row of a table nested in a cell, not at the end of a selection of text.
+   * The keyboard reaches the trigger itself, a real control, so the row needs no focus of its own.
+   */
+  const handleClick = (event: React.MouseEvent<HTMLTableRowElement>): void => {
+    onClick?.(event);
+
+    const row = event.currentTarget;
+    const target = event.target as Element;
+    const trigger = triggerOf(row);
+
+    if (event.defaultPrevented || disabled || !trigger || target.closest('tr') !== row) {
+      return;
+    }
+
+    if (target.closest(INTERACTIVE) || window.getSelection()?.toString()) {
+      return;
+    }
+
+    trigger.click();
+  };
+
+
+  // ----
   // Lifecycle Events
   // ----
+  /** The row reports a trigger of its own, the one thing that makes it pressable: the pointer and the hover read it */
+  useEnhancedEffect(() => {
+    const row = rowRef.current;
+    if (row) {
+      row.toggleAttribute('data-interactive', triggerOf(row) !== undefined);
+    }
+  });
+
   /** On the next task: the cells learn their columns in a render that follows the one of the headers */
   React.useEffect(() => {
     if (process.env.NODE_ENV === 'production' || section === 'head' || !store) {
@@ -796,13 +905,69 @@ function TableRow(props: TableRowProps): React.ReactNode {
       data-highlighted={highlighted || undefined}
       data-disabled={disabled || undefined}
       aria-disabled={disabled || undefined}
-      className={cn(ROW, section !== 'head' && fill, 'data-disabled:opacity-60', baseClasses, className)}
+      className={cn(ROW, section !== 'head' && fill, ROW_STATES, baseClasses, className)}
+      onClick={handleClick}
       {...rest}
     >
-      {cells.map((cell, index) => (
-        <TableSlotContext key={keyOf(cell, index)} value={slots[index] ?? null}>{cell}</TableSlotContext>
-      ))}
+      <TableRowContext value={rowValue}>
+        {cells.map((cell, index) => (
+          <TableSlotContext key={keyOf(cell, index)} value={slots[index] ?? null}>{cell}</TableSlotContext>
+        ))}
+      </TableRowContext>
     </tr>
+  );
+
+}
+
+
+/* --------
+ * Row trigger
+ * -------- */
+
+export interface StrictTableRowTriggerProps extends BaseProps {
+  /** The name of what the row opens: the code of a record, its title */
+  children?: React.ReactNode;
+}
+
+export type TableRowTriggerProps<E extends React.ElementType = 'button'> = PolymorphicProps<E, StrictTableRowTriggerProps>;
+
+/**
+ * The one control that opens what a row stands for: a button, or a link with `as={'a'}`. The keyboard
+ * reaches it, and a press anywhere else on its row presses it, so the whole row is pressable while the
+ * other controls of the row keep their own. In a disabled row it is disabled too.
+ */
+function TableRowTrigger<E extends React.ElementType = 'button'>(props: TableRowTriggerProps<E>): React.ReactNode {
+
+  // ----
+  // Props Deconstruct
+  // ----
+  const { as: Component = 'button', className, ...others } = props as TableRowTriggerProps<'button'>;
+
+  const { baseClasses, rest } = splitBaseProps(others);
+
+
+  // ----
+  // Internal Hooks
+  // ----
+  const { disabled } = useTableRow();
+
+
+  // ----
+  // Component Render
+  // ----
+  /** A button is disabled; anything else is announced so, and leaves the order of the keyboard */
+  const state = Component === 'button'
+    ? { type: 'button' as const, disabled }
+    : { 'aria-disabled': disabled || undefined, tabIndex: disabled ? -1 : undefined };
+
+  return (
+    <Component
+      data-slot={'table-row-trigger'}
+      data-disabled={disabled || undefined}
+      className={cn(ROW_TRIGGER, baseClasses, className)}
+      {...state}
+      {...rest}
+    />
   );
 
 }
@@ -835,7 +1000,10 @@ export interface StrictTableColumnProps extends BaseProps {
    */
   grow?: boolean | number;
 
-  /** Where the values sit in their cells, the header with them. Defaults to `start`; a number reads at the end */
+  /**
+   * Where the values sit in their cells, the header with them; a number reads at the end. Defaults to
+   * `start`, `center` in a column of `selection`, `end` in one of `actions`
+   */
   align?: TableColumnAlign;
 
   /**
@@ -845,8 +1013,18 @@ export interface StrictTableColumnProps extends BaseProps {
   overflow?: TableColumnOverflow;
 
   /**
-   * Keep the column on this side while the table scrolls sideways. A pinned column has a `width`: the
-   * columns pinned after it stick at that width
+   * What the column holds. `selection`, the boxes that choose a row, centred; `actions`, the controls of a
+   * row, at its end, and a header that shows nothing. Both are as wide as what they hold, never cut, and
+   * usually pinned. Defaults to `data`
+   */
+  kind?: TableColumnKind;
+
+  /** The name of a column whose header shows nothing, for assistive technology: required for `actions` */
+  label?: string;
+
+  /**
+   * Keep the column on this side while the table scrolls sideways. Any column can be pinned, several to a
+   * side: the table measures where each one sticks
    */
   pinned?: TableColumnPin;
 
@@ -869,6 +1047,7 @@ export interface StrictTableColumnProps extends BaseProps {
 export type TableColumnProps = StrictTableColumnProps
   & TableColumnSizingProps
   & TableColumnSortProps
+  & TableColumnKindProps
   & Omit<React.ComponentProps<'th'>, keyof StrictTableColumnProps | 'colSpan' | 'scope'>;
 
 /**
@@ -881,12 +1060,14 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
   // Props Deconstruct
   // ----
   const {
-    align = 'start',
+    align: declaredAlign,
     children,
     className,
     grow,
     hideBelow,
     hideFrom,
+    kind = 'data',
+    label,
     maxWidth,
     minWidth,
     name,
@@ -914,10 +1095,11 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
   // ----
   // Layout Computation
   // ----
+  /** The boxes read centred and the controls at the end, unless the column says otherwise */
+  const align = declaredAlign ?? (kind === 'actions' ? 'end' : kind === 'selection' ? 'center' : 'start');
+
   const sizing = sizingOf({ width, minWidth, maxWidth, grow });
   const track = trackOf({ width, minWidth, maxWidth, grow });
-
-  const fixedWidth = width !== undefined ? cssLength(width) : undefined;
 
   /** `fit-content()` takes no floor: the header of a capped column holds its `minWidth` */
   const headerStyle = {
@@ -936,8 +1118,8 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
       return undefined;
     }
 
-    return store.register({ name, position, track, sizing, align, overflow, pinned, width: fixedWidth, hideBelow, hideFrom });
-  }, [ store, name, position, track, sizing, align, overflow, pinned, fixedWidth, hideBelow, hideFrom ]);
+    return store.register({ name, position, track, sizing, align, overflow, kind, pinned, hideBelow, hideFrom });
+  }, [ store, name, position, track, sizing, align, overflow, kind, pinned, hideBelow, hideFrom ]);
 
 
   // ----
@@ -949,6 +1131,7 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
       role={'columnheader'}
       data-slot={'table-column'}
       data-column={name}
+      data-kind={kind}
       data-sizing={sizing}
       data-align={align}
       data-overflow={overflow}
@@ -957,6 +1140,7 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
       data-pin-edge={registered?.pinEdge}
       data-sort={sort}
       aria-sort={sort && ARIA_SORT[sort]}
+      aria-label={kind === 'actions' ? undefined : label}
       className={cn(COLUMN, baseClasses, className)}
       style={headerStyle}
       {...rest}
@@ -978,7 +1162,7 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
             <SortGlyph sort={sort} />
           </Stack>
         )
-        : children}
+        : kind === 'actions' ? <VisuallyHidden>{label}</VisuallyHidden> : children}
     </th>
   );
 
@@ -1020,7 +1204,7 @@ function TableCell(props: TableCellProps): React.ReactNode {
   // ----
   // Props Deconstruct
   // ----
-  const { className, colSpan, column: columnName, style, tone = 'default', ...others } = props;
+  const { children, className, colSpan, column: columnName, style, tone = 'default', ...others } = props;
 
   const { baseClasses, rest } = splitBaseProps(others);
 
@@ -1060,6 +1244,7 @@ function TableCell(props: TableCellProps): React.ReactNode {
       data-sizing={column?.sizing}
       data-align={column?.align}
       data-overflow={column?.overflow}
+      data-kind={column?.kind}
       data-pinned={pinned?.pinned}
       data-pin-edge={pinned?.pinEdge}
       data-tone={tone}
@@ -1073,7 +1258,15 @@ function TableCell(props: TableCellProps): React.ReactNode {
       )}
       style={cellStyle}
       {...rest}
-    />
+    >
+      {column?.kind === 'actions'
+        ? (
+          <Stack data-slot={'table-actions'} direction={'horizontal'} align={'center'} justify={'end'} gap={'xs'}>
+            {children}
+          </Stack>
+        )
+        : children}
+    </td>
   );
 
 }
@@ -1093,6 +1286,12 @@ const EMPTY_CELL = 'col-span-full bg-table p-table-cell-x whitespace-normal cont
 const SKELETON_WIDTHS = [ 'w-3/4', 'w-1/2', 'w-2/3', 'w-5/6', 'w-2/5' ] as const;
 
 const SKELETON_ALIGN: Readonly<Record<TableColumnAlign, string>> = { start: '', center: 'mx-auto', end: 'ms-auto' };
+
+/** A box and a control stand in for what those columns hold, at their size, not a bar of text */
+const SKELETON_SHAPES: Readonly<Partial<Record<TableColumnKind, string>>> = {
+  selection: 'size-4 rounded-sm',
+  actions  : 'size-control-sm rounded-control'
+};
 
 export interface StrictTableEmptyProps extends BaseProps {
   /** What the table says when it has no rows: an `EmptyState`, most of the time */
@@ -1152,7 +1351,13 @@ function TableSkeletonRows(props: TableSkeletonRowsProps): React.ReactNode {
     <TableRow key={row} aria-hidden={'true'} data-slot={'table-skeleton-row'}>
       {columns.map((column, index) => (
         <TableCell key={column.name} column={column.name} className={'contain-inline-size'}>
-          <Skeleton className={cn(SKELETON_WIDTHS[(row + index) % SKELETON_WIDTHS.length], SKELETON_ALIGN[column.align])} />
+          <Skeleton
+            shape={column.kind === 'data' ? 'text' : 'block'}
+            className={cn(
+              SKELETON_SHAPES[column.kind] ?? SKELETON_WIDTHS[(row + index) % SKELETON_WIDTHS.length],
+              SKELETON_ALIGN[column.align]
+            )}
+          />
         </TableCell>
       ))}
     </TableRow>
@@ -1169,6 +1374,7 @@ TableHead.displayName = 'Table.Head';
 TableBody.displayName = 'Table.Body';
 TableFooter.displayName = 'Table.Footer';
 TableRow.displayName = 'Table.Row';
+TableRowTrigger.displayName = 'Table.RowTrigger';
 TableColumn.displayName = 'Table.Column';
 TableCell.displayName = 'Table.Cell';
 TableEmpty.displayName = 'Table.Empty';
@@ -1179,6 +1385,7 @@ export const Table = Object.assign(TableRoot, {
   Body        : TableBody,
   Footer      : TableFooter,
   Row         : TableRow,
+  RowTrigger  : TableRowTrigger,
   Column      : TableColumn,
   Cell        : TableCell,
   Empty       : TableEmpty,

@@ -810,25 +810,41 @@ const spannedEmpty = <Table.Empty colSpan={4}>Nothing</Table.Empty>;
 /** @ts-expect-error the rows of a first load take a count of rows, the columns are the table's */
 const skeletonColumns = <Table.SkeletonRows columns={4} />;
 
-/* Scrolling: a pinned column has a width, the others stick at it */
+/* Scrolling: any column can be pinned, the table measures where each one sticks */
 const pinnedColumn = <Table.Column name={'code'} width={96} pinned={'start'}>Round</Table.Column>;
 
-/** @ts-expect-error a column sized by its content cannot be pinned: the ones after it would not know where to stick */
-const pinnedContent = <Table.Column name={'code'} pinned={'start'}>Round</Table.Column>;
+const pinnedContent = <Table.Column name={'select'} pinned={'start'}>Round</Table.Column>;
 
-/** @ts-expect-error a column that grows cannot be pinned either */
-const pinnedGrowth = <Table.Column name={'notes'} grow pinned={'end'}>Notes</Table.Column>;
+/** @ts-expect-error a column keeps to a side, start or end */
+const pinnedGrowth = <Table.Column name={'notes'} grow pinned={'left'}>Notes</Table.Column>;
 
 const scrollingTable = <Table caption={'Rounds'} height={'fill'} maxHeight={'32rem'} stickyHeader />;
 
 /** @ts-expect-error a height is auto or fill: a measure goes in maxHeight */
 const measuredHeight = <Table caption={'Rounds'} height={400} />;
 
-/* Narrow screens: a column leaves below or from a breakpoint, a pinned one never */
+/* Narrow screens: a column leaves below or from a breakpoint, a pinned one too */
 const narrowColumn = <Table.Column name={'driver'} hideBelow={'md'}>Driver</Table.Column>;
 
-/** @ts-expect-error the columns pinned after it would stick at a width that is not on screen */
-const hiddenPin = <Table.Column name={'code'} width={96} pinned={'start'} hideBelow={'md'}>Round</Table.Column>;
+const hiddenPin = <Table.Column name={'code'} pinned={'start'} hideBelow={'md'}>Round</Table.Column>;
+
+/* Actions and selection: columns sized by what they hold, a name for the header that shows nothing */
+const actionsColumn = <Table.Column name={'actions'} kind={'actions'} label={'Actions'} pinned={'end'} />;
+
+/** @ts-expect-error a column of actions shows nothing in its header, so it is named */
+const namelessActions = <Table.Column name={'actions'} kind={'actions'} />;
+
+/** @ts-expect-error a column of actions shows nothing in its header: its name is `label` */
+const shownActions = <Table.Column name={'actions'} kind={'actions'} label={'Actions'}>Actions</Table.Column>;
+
+const selectionColumn = <Table.Column name={'select'} kind={'selection'} pinned={'start'} />;
+
+const buttonTrigger = <Table.RowTrigger onClick={() => undefined}>RD-24001</Table.RowTrigger>;
+
+const linkTrigger = <Table.RowTrigger as={'a'} href={'/rounds/1'}>RD-24001</Table.RowTrigger>;
+
+/** @ts-expect-error a button has no href: a link is `as={'a'}` */
+const hrefButton = <Table.RowTrigger href={'/rounds/1'}>RD-24001</Table.RowTrigger>;
 
 /* --------
  * Keep the compiler from pruning the assertions
@@ -870,5 +886,6 @@ export const CHECKED = [
   unitlessColumn, namedCell, lookedTable, oldBorders, wrongFrame,
   statedRow, primaryRow, inkedCell, wrongInk, stripedTable, sortedColumn, deafSort, blindSort, falseSort,
   emptyRow, spannedEmpty, skeletonColumns,
-  pinnedColumn, pinnedContent, pinnedGrowth, scrollingTable, measuredHeight, narrowColumn, hiddenPin
+  pinnedColumn, pinnedContent, pinnedGrowth, scrollingTable, measuredHeight, narrowColumn, hiddenPin,
+  actionsColumn, namelessActions, shownActions, selectionColumn, buttonTrigger, linkTrigger, hrefButton
 ];

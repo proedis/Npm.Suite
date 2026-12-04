@@ -21,6 +21,20 @@ export type TableColumnAlign = 'start' | 'center' | 'end';
 /** The side a column keeps to while the table scrolls sideways */
 export type TableColumnPin = 'start' | 'end';
 
+/**
+ * What a column holds: values, the boxes that choose a row, or the controls of a row. The last two are as
+ * wide as what they hold, never cut, the boxes centred and the controls at the end.
+ */
+export type TableColumnKind = 'data' | 'selection' | 'actions';
+
+/**
+ * A column of actions shows no header, so it has a name for assistive technology: `label`, and nothing to
+ * show in its place
+ */
+export type TableColumnKindProps =
+  | { kind?: 'data' | 'selection'; label?: string }
+  | { kind: 'actions'; label: string; children?: never };
+
 /** What a value wider than its column does: it ends in an ellipsis, or it goes on a new line */
 export type TableColumnOverflow = 'truncate' | 'wrap';
 
@@ -34,23 +48,12 @@ export type TableColumnSizing = 'fixed' | 'content' | 'capped' | 'grow';
 /**
  * The measures of a column, one way at a time: a `width`, or limits around its content, or a share of the
  * room left. A fixed column takes no limit, and a column that grows takes no `maxWidth`, since a grid
- * cannot cap a share of the room. Only a fixed column is pinned: the columns pinned after it stick at
- * its width, which only a fixed column knows. A pinned column is never hidden at a breakpoint: the
- * columns pinned after it would stick at a width that is not on screen.
+ * cannot cap a share of the room.
  */
 export type TableColumnSizingProps =
-  | (FixedMeasures & { pinned: TableColumnPin; hideBelow?: never; hideFrom?: never })
-  | (FixedMeasures & { pinned?: undefined })
-  | { width?: never; minWidth?: TableColumnLength; maxWidth?: TableColumnLength; grow?: false; pinned?: never }
-  | { width?: never; minWidth?: TableColumnLength; maxWidth?: never; grow: true | number; pinned?: never };
-
-/** A column of a width of its own takes no limit and does not grow */
-interface FixedMeasures {
-  width: TableColumnLength;
-  minWidth?: never;
-  maxWidth?: never;
-  grow?: false;
-}
+  | { width: TableColumnLength; minWidth?: never; maxWidth?: never; grow?: false }
+  | { width?: never; minWidth?: TableColumnLength; maxWidth?: TableColumnLength; grow?: false }
+  | { width?: never; minWidth?: TableColumnLength; maxWidth?: never; grow: true | number };
 
 /** The order the rows follow by a column: `none` when it can sort them and they follow another */
 export type TableSortDirection = 'asc' | 'desc' | 'none';
@@ -135,4 +138,9 @@ export function trackOf(measures: ColumnMeasures): string {
  */
 export function columnVariable(name: string): string {
   return `--table-column-${name.replace(/[^\w-]/g, '_')}-width`;
+}
+
+/** Where the cells of a pinned column stick, measured by the root and written on it as a variable */
+export function pinVariable(name: string): string {
+  return `--table-pin-${name.replace(/[^\w-]/g, '_')}`;
 }

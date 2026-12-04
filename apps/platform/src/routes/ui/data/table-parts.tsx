@@ -20,6 +20,7 @@ import { PageBody, PageHeader, Prose, Section, SubSection } from '@/docs/Page';
 import { css, tsx } from '@/docs/snippet';
 import { SlotsInspector } from '@/docs/SlotsInspector';
 import { DocTable, PropsTable } from '@/docs/Tables';
+import actions from '@/examples/data/table-parts/actions.tsx?example';
 import basic from '@/examples/data/table-parts/basic.tsx?example';
 import flush from '@/examples/data/table-parts/flush.tsx?example';
 import headless from '@/examples/data/table-parts/headless.tsx?example';
@@ -69,7 +70,7 @@ function TablePartsPage(): React.ReactNode {
           These parts are rebuilt one piece at a time, and this page grows with them. Here today: the columns,
           their positions, their widths, their alignment, what a value too wide does, the density, the lines, the
           variables of the theme, the states of a row, the footer, sorting, the empty and loading rows, scrolling,
-          pinned columns and narrow screens. Coming next: the actions and the selection of a row, expandable rows.
+          pinned columns, narrow screens, the actions and the selection of a row. Coming next: expandable rows.
         </Callout>
 
         <Example of={basic} align={'stretch'} />
@@ -88,6 +89,7 @@ function TablePartsPage(): React.ReactNode {
               [ <InlineCode key={'p'}>Table.Row</InlineCode>, '<tr>', 'a row, with its tone and its states: it works out the position of each of its cells' ],
               [ <InlineCode key={'p'}>Table.Column</InlineCode>, '<th>', 'the header of a column, and the column itself' ],
               [ <InlineCode key={'p'}>Table.Cell</InlineCode>, '<td>', 'a value, in the column at its position' ],
+              [ <InlineCode key={'p'}>Table.RowTrigger</InlineCode>, '<button> or <a>', 'the control that opens a row, pressed by a press anywhere on it' ],
               [ <InlineCode key={'p'}>Table.SkeletonRows</InlineCode>, 'rows of <tr>', 'the rows of a first load, a bar in every column' ],
               [ <InlineCode key={'p'}>Table.Empty</InlineCode>, 'a <tr>', 'the one row of an empty list, across every column' ]
             ]}
@@ -338,17 +340,18 @@ function TablePartsPage(): React.ReactNode {
               [ <InlineCode key={'p'}>maxHeight</InlineCode>, 'the table', 'the tallest it grows before its rows scroll inside it, pixels or a length' ],
               [ <InlineCode key={'p'}>height=&quot;fill&quot;</InlineCode>, 'the table', 'takes the height of its container, which must have one, the rows scrolling inside' ],
               [ <InlineCode key={'p'}>stickyHeader</InlineCode>, 'the table', 'keeps the headers above the rows while they scroll' ],
-              [ <InlineCode key={'p'}>pinned</InlineCode>, 'a column', 'start or end: keeps the column on its side while the table scrolls sideways' ]
+              [ <InlineCode key={'p'}>pinned</InlineCode>, 'a column', 'start or end: keeps the column on its side while the table scrolls sideways, any width' ]
             ]}
           />
           <Prose>
             <p>
-              A pinned column has a <InlineCode>width</InlineCode>, and the type refuses one without: the columns pinned
-              after it stick at that width, the variable of its name included, so a stylesheet that widens it moves
-              them too. Several columns can be pinned to each side. The inner one of a side throws a shade over the
-              columns scrolling under it, only while something is under it; the table writes that state on its root,
-              as <InlineCode>data-overflow-start</InlineCode> and <InlineCode>data-overflow-end</InlineCode>, without
-              rendering anything on a scroll. A cell covering more than one column does not stick.
+              Any column can be pinned, several to each side, whatever its width: the table measures the headers on
+              screen and writes where each pinned column sticks as a variable of the root, so a column sized by its
+              content, widened by a stylesheet or hidden at a breakpoint moves the ones pinned after it. The inner one
+              of a side throws a shade over the columns scrolling under it, only while something is under it; the
+              table writes that state on its root, as <InlineCode>data-overflow-start</InlineCode> and{' '}
+              <InlineCode>data-overflow-end</InlineCode>, without rendering anything on a scroll or a resize. A cell
+              covering more than one column does not stick.
             </p>
             <p>
               The headers stick to the table, not to the page: a table that scrolls sideways is a scroller of its
@@ -383,9 +386,39 @@ function TablePartsPage(): React.ReactNode {
               on a wide screen and three on a phone, and a cell whose columns have all left leaves with them.
             </p>
             <p>
-              A pinned column is never hidden, and the type refuses one that is: the columns pinned after it would stick
-              at a width that is not on screen. The breakpoints are the ones of the theme, so a product that moves them
-              moves the columns with them.
+              A pinned column can leave too: while it is hidden it takes no room, and the columns pinned after it close
+              up. The breakpoints are the ones of the theme, so a product that moves them moves the columns with them.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
+          title={'Actions and selection'}
+          lead={'The boxes that choose a row, the controls that act on it, and the one that opens it.'}
+        >
+          <Example of={actions} align={'stretch'} />
+          <DocTable
+            head={[ 'Part or prop', 'What it does' ]}
+            rows={[
+              [ <InlineCode key={'p'}>kind=&quot;selection&quot;</InlineCode>, 'a column of boxes, centred, as wide as a box: the boxes are yours, with their names' ],
+              [ <InlineCode key={'p'}>kind=&quot;actions&quot;</InlineCode>, 'a column of controls at the end of their cells, as wide as the widest row of them; its header shows nothing, label names it' ],
+              [ <InlineCode key={'p'}>Table.RowTrigger</InlineCode>, 'the control that opens what a row stands for, a button or a link: a press anywhere on the row presses it' ]
+            ]}
+          />
+          <Prose>
+            <p>
+              Neither column is told how wide it is: each one is as wide as what it holds, measured by the browser on
+              every row, so a row with one action less or a control of another size changes nothing. Both are usually
+              pinned, the boxes to the start and the actions to the end, and the columns pinned after them stick at
+              the width they take on screen, which the table measures. A <InlineCode>width</InlineCode> still fixes
+              either, as on any column.
+            </p>
+            <p>
+              <InlineCode>Table.RowTrigger</InlineCode> is the one control the keyboard reaches to open a row; a press
+              anywhere else on the row presses it, but not on a control of the row, which answers on its own, nor at
+              the end of a selection of text. A row with a trigger shows the hand and a fill under the pointer; a
+              disabled row neither, and its trigger is disabled. The boxes say which rows are chosen to a screen
+              reader, with their own names.
             </p>
           </Prose>
         </Section>
@@ -523,16 +556,18 @@ function TablePartsPage(): React.ReactNode {
           title={'Slots and data attributes'}
           lead={'Every part a stylesheet can reach, and what each one reports.'}
         >
-          <SlotsInspector of={states}
+          <SlotsInspector of={actions}
             rows={[
               { slot: 'table', part: 'The root, the scroller', attributes: [ 'data-layout', 'data-height', 'data-sticky-header', 'data-density', 'data-dividers', 'data-frame', 'data-striped', 'data-show-caption' ] },
               { slot: 'table-element', part: 'The <table>' },
               { slot: 'table-caption', part: 'The name of the table' },
               { slot: 'table-head', part: 'The <thead>', attributes: [ 'data-visually-hidden' ] },
               { slot: 'table-body', part: 'The <tbody>' },
-              { slot: 'table-row', part: 'A row', attributes: [ 'data-tone', 'data-selected', 'data-highlighted', 'data-disabled' ] },
-              { slot: 'table-column', part: 'The header of a column', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow', 'data-visually-hidden', 'data-pinned', 'data-pin-edge', 'data-sort' ] },
-              { slot: 'table-cell', part: 'A value', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow', 'data-pinned', 'data-pin-edge', 'data-tone' ] }
+              { slot: 'table-row', part: 'A row', attributes: [ 'data-tone', 'data-selected', 'data-highlighted', 'data-disabled', 'data-interactive' ] },
+              { slot: 'table-column', part: 'The header of a column', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow', 'data-kind', 'data-visually-hidden', 'data-pinned', 'data-pin-edge', 'data-sort' ] },
+              { slot: 'table-cell', part: 'A value', attributes: [ 'data-column', 'data-kind', 'data-sizing', 'data-align', 'data-overflow', 'data-pinned', 'data-pin-edge', 'data-tone' ] },
+              { slot: 'table-row-trigger', part: 'The control that opens a row', attributes: [ 'data-disabled' ] },
+              { slot: 'table-actions', part: 'The controls in a cell of actions' }
             ]}
           />
           <Prose>
@@ -540,7 +575,8 @@ function TablePartsPage(): React.ReactNode {
               Not in this example: <InlineCode>table-footer</InlineCode>, the <InlineCode>&lt;tfoot&gt;</InlineCode>;{' '}
               <InlineCode>table-skeleton-row</InlineCode>, a row of a first load, and <InlineCode>table-empty</InlineCode>{' '}
               with its <InlineCode>table-empty-cell</InlineCode>; <InlineCode>data-busy</InlineCode> on{' '}
-              <InlineCode>table-body</InlineCode> while it loads;
+              <InlineCode>table-body</InlineCode> while it loads; the states of a row and its tones are in the example
+              of the states;
               in a sortable header, <InlineCode>table-sort</InlineCode> (the button, with the room of the cell),{' '}
               <InlineCode>table-sort-label</InlineCode> and <InlineCode>table-sort-glyph</InlineCode> (the arrows,
               with <InlineCode>data-sort</InlineCode>).

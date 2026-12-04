@@ -100,6 +100,7 @@ const SINGLE: Readonly<Record<string, string>> = {
   '--table-row-mark-color': 'The mark at the start of a highlighted row of a table. Undeclared, --primary.',
   '--table-row-mark-width': 'How wide the mark at the start of a highlighted row is. Undeclared, 2px.',
   '--table-row-stripe-background': 'The fill of every other row of a striped table. Undeclared, --muted at 60%.',
+  '--table-row-hover-background': 'The fill of a row with a trigger under the pointer, over any fill but the selection. Undeclared, --accent.',
   '--table-foot-background': 'The fill of the rows of the footer of a table. Undeclared, --muted.',
   '--table-foot-weight': 'The weight of the totals in the footer of a table. Undeclared, medium.',
   '--table-head-active-foreground': 'The name of the column the rows of a table follow, and of a sortable one under the pointer. Undeclared, --foreground.',

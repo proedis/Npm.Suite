@@ -140,12 +140,13 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   columns take the width of their names, and widen to their values when the rows arrive (measured
   62/416/60/58 loading, 91/338/108/58 with rows). The bars take the side the values of their column read.
   `busy` on the body is `aria-busy`, for a first load and a refresh alike.
-- **Pinned columns are resolved by the registry** (piece 6, problems 11 and 12): a header declares
-  `pinned` and its width, and the store works out the offset of each one, the sum of the widths of the
-  columns pinned between it and its side (each through `--table-column-<name>-width`, so a stylesheet that
-  widens one moves the others), and which one is the inner one of its side. An entry keeps its object while
-  nothing of it changes, so the cells of untouched columns do not render. Only a fixed column is pinned
-  (the union of the sizing props), and a cell covering more than one column does not stick.
+- **Where a pinned column sticks is measured, not computed** (piece 8, Marco, 2026-12-04, reversing the
+  rule of piece 6 that a pinned column must have a width): the root, in a layout effect with a
+  ResizeObserver on the pinned headers, sums the widths on screen of the headers pinned between a column
+  and its side and writes them on itself as `--table-pin-<name>`, which the cells read inline. Any column
+  can be pinned, sized by its content (the selection, the actions) or hidden at a breakpoint, where it
+  counts for nothing. The store still tells the inner column of each side. Measured: the selection 40px,
+  the code pinned after it at 40px, the district of the scrolling example at 96px.
 - **The shade of a pinned column is a state the root writes itself**: `data-overflow-start` and
   `data-overflow-end`, from a scroll listener and a ResizeObserver, written on the element, so a scroll
   renders nothing. The mark of a highlighted row and the shade share the box-shadow of a cell through two
@@ -167,8 +168,21 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   vanishing with its first column while it still covered one on screen): it leaves only where none of its
   columns shows, through the same `not-<bp>:hidden` and `<bp>:hidden`; a gap in the middle has no class,
   and the cell stays there on one column. Measured with a span over the driver and the vehicle: gone at
-  400px, one column at 820, two at 1200. A pinned column is never hidden (a branch of the sizing union): the columns pinned after it
-  would stick at a width that is not on screen. Measured at 400, 820 and 1200px: four, four and five
-  tracks, the total over three, three and four columns, aligned with the stops at every width.
+  400px, one column at 820, two at 1200. A pinned column can be hidden too: while it is, it takes no
+  room, and the ones pinned after it close up, since where they stick is measured. Measured at 400, 820
+  and 1200px: four, four and five tracks, the total over three, three and four columns, aligned with the
+  stops at every width.
 - **Columns dropped by a measured fit, by priority, are left to the engine of data-views**: they need the
   width of the container, a state the parts do not keep.
+- **No `actions={n}`, no width computed from the controls** (Marco, 2026-12-04): a number of actions is
+  wrong on the first row with one less or one more, and a formula of sizes and gaps drifts from the
+  controls in silence. `kind="actions"` and `kind="selection"` are sized by their content, which a subgrid
+  makes the same on every row (measured: 128px for three `sm` icon buttons and the padding, kept on the row
+  with two). The kind lays the cell out (controls at the end in a `Stack`, boxes centred), never cuts it,
+  so the focus rings show, gives the skeleton a box or a control, and an actions header only a `label`.
+- **A row is pressed through `Table.RowTrigger`, by forwarding, not by a stretched `::after`**: a sticky
+  cell is a containing block, so an overlay from a pinned trigger stayed inside its cell, and it covered
+  the other controls of the row. The row forwards a click to its trigger unless the click is on a control
+  (`INTERACTIVE`), in a row of a nested table or at the end of a selection of text; the keyboard reaches
+  the trigger, a real button or link. The row writes `data-interactive` itself when it holds a trigger of
+  its own, which the hand and the hover read; a disabled row takes neither and disables its trigger.

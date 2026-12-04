@@ -4,7 +4,7 @@ import { columnVariable } from './tableSizing';
 
 import type { Breakpoint, MediaBreakpoint } from '../../core/responsive';
 
-import type { TableColumnAlign, TableColumnOverflow, TableColumnPin, TableColumnSizing } from './tableSizing';
+import type { TableColumnAlign, TableColumnKind, TableColumnOverflow, TableColumnPin, TableColumnSizing } from './tableSizing';
 
 
 /* --------
@@ -29,11 +29,11 @@ export interface TableColumnDeclaration {
 
   readonly overflow: TableColumnOverflow;
 
+  /** What the column holds, which decides how its cells lay their content out */
+  readonly kind: TableColumnKind;
+
   /** The side the column keeps to while the table scrolls sideways */
   readonly pinned?: TableColumnPin;
-
-  /** The width of a fixed column, as a length: what a pinned column after it is offset by */
-  readonly width?: string;
 
   /** The column leaves below this breakpoint, its header, its cells and its track */
   readonly hideBelow?: MediaBreakpoint;
@@ -44,12 +44,10 @@ export interface TableColumnDeclaration {
 
 /**
  * A column as the table knows it: what its header declared, and what only the other columns can tell,
- * where a pinned column sticks and whether it is the last of its side, the one that draws the edge.
+ * whether a pinned column is the inner one of its side, the one that draws the shade. Where it sticks is
+ * measured on screen by the root, which writes it as a variable of the column.
  */
 export interface TableColumnEntry extends TableColumnDeclaration {
-  /** How far from its side a pinned column sticks: the widths of the pinned columns between it and the side */
-  readonly offset?: string;
-
   /** The pinned column at the inner edge of its side, which draws the shade over what scrolls under it */
   readonly pinEdge?: TableColumnPin;
 }
@@ -120,32 +118,16 @@ export function isShownAt(column: TableColumnDeclaration, breakpoint: Breakpoint
  * Pins
  * -------- */
 
-/** The width of a column as the template reads it: the variable of its name first */
-function widthOf(column: TableColumnDeclaration): string {
-  return `var(${columnVariable(column.name)}, ${column.width ?? '0px'})`;
-}
-
-/**
- * Where a pinned column sticks: the widths of the columns pinned to the same side between it and that
- * side, summed, and whether it is the inner one of its side.
- */
+/** Whether a pinned column is the inner one of its side: the last pinned to the start, the first to the end */
 function resolve(column: TableColumnDeclaration, ordered: readonly TableColumnDeclaration[]): TableColumnEntry {
   if (!column.pinned) {
     return column;
   }
 
   const side = ordered.filter((other) => other.pinned === column.pinned);
-  const before = column.pinned === 'start'
-    ? side.filter((other) => other.position < column.position)
-    : side.filter((other) => other.position > column.position);
-
   const inner = column.pinned === 'start' ? side.at(-1) : side[0];
 
-  return {
-    ...column,
-    offset : before.length ? `calc(${before.map(widthOf).join(' + ')})` : '0px',
-    pinEdge: inner === column ? column.pinned : undefined
-  };
+  return inner === column ? { ...column, pinEdge: column.pinned } : column;
 }
 
 function sameEntry(a: TableColumnEntry, b: TableColumnEntry): boolean {
