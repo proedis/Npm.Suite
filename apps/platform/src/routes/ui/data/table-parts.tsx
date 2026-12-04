@@ -6,7 +6,9 @@ import cellProps from 'virtual:ui-props/ui:StrictTableCellProps';
 import columnProps from 'virtual:ui-props/ui:StrictTableColumnProps';
 import emptyProps from 'virtual:ui-props/ui:StrictTableEmptyProps';
 import headProps from 'virtual:ui-props/ui:StrictTableHeadProps';
+import rowDetailProps from 'virtual:ui-props/ui:StrictTableRowDetailProps';
 import rowProps from 'virtual:ui-props/ui:StrictTableRowProps';
+import rowTriggerProps from 'virtual:ui-props/ui:StrictTableRowTriggerProps';
 import skeletonRowsProps from 'virtual:ui-props/ui:StrictTableSkeletonRowsProps';
 import tableProps from 'virtual:ui-props/ui:StrictTableProps';
 import themeDoc from 'virtual:ui-theme/data/table';
@@ -292,7 +294,7 @@ function TablePartsPage(): React.ReactNode {
             </p>
             <p>
               <InlineCode>selected</InlineCode> is a look: a screen reader learns that a row is chosen from its
-              checkbox, which the column of the selection brings in a later piece. <InlineCode>aria-selected</InlineCode>{' '}
+              checkbox, in a column of the selection (see Actions and selection). <InlineCode>aria-selected</InlineCode>{' '}
               means something only in a table with the role and the keyboard of a grid, which a data table gives through{' '}
               <InlineCode>tableProps</InlineCode> and the props of its rows.
             </p>
@@ -415,6 +417,14 @@ function TablePartsPage(): React.ReactNode {
           lead={'A row opens a detail under it, or rows of its own under it: both are yours to show, the table draws them.'}
         >
           <Example of={detail} align={'stretch'} />
+          <DocTable
+            head={[ 'Part or prop', 'On', 'What it does', 'Reported as' ]}
+            rows={[
+              [ <InlineCode key={'p'}>Table.RowDetail</InlineCode>, 'the body, after its row', 'the detail the row above opens, one cell across every column', <InlineCode key={'a'}>table-row-detail</InlineCode> ],
+              [ <InlineCode key={'p'}>expanded</InlineCode>, 'a row', 'the row is open: its detail or its rows are shown under it', <InlineCode key={'a'}>data-expanded</InlineCode> ],
+              [ <InlineCode key={'p'}>depth</InlineCode>, 'a row', 'how deep the row sits under others with the same columns: its first value moves in', <InlineCode key={'a'}>data-depth</InlineCode> ]
+            ]}
+          />
           <Prose>
             <p>
               <InlineCode>Table.RowDetail</InlineCode> is the row of detail of the row above it: one cell across every
@@ -441,6 +451,15 @@ function TablePartsPage(): React.ReactNode {
               its levels announced, is the role of a treegrid, which a data table brings.
             </p>
           </Prose>
+          <CodeBlock
+            title={'app.css'}
+            snippet={css`
+              :root {
+                --table-row-indent: 1.5rem;                 /* the step of a level, 1.25rem undeclared */
+                --table-detail-background: var(--muted);    /* the row of detail, the surface of the table undeclared */
+              }
+            `}
+          />
         </Section>
 
         <Section
@@ -498,6 +517,13 @@ function TablePartsPage(): React.ReactNode {
           lead={'A column a narrow screen can do without leaves first, said once on its header.'}
         >
           <Example of={narrow} resizable align={'stretch'} />
+          <DocTable
+            head={[ 'Prop', 'On', 'What it does' ]}
+            rows={[
+              [ <InlineCode key={'p'}>hideBelow</InlineCode>, 'a column', 'takes the column away below a breakpoint: its header, its cells, its track' ],
+              [ <InlineCode key={'p'}>hideFrom</InlineCode>, 'a column', 'takes the column away from a breakpoint up, for one that stands in for others on a narrow screen' ]
+            ]}
+          />
           <Prose>
             <p>
               <InlineCode>hideBelow</InlineCode> and <InlineCode>hideFrom</InlineCode> on a{' '}
@@ -598,6 +624,19 @@ function TablePartsPage(): React.ReactNode {
               into <InlineCode>gridcell</InlineCode>: the keyboard model that role promises is the caller&apos;s.
             </p>
           </Prose>
+          <DocTable
+            head={[ 'What', 'What assistive technology gets' ]}
+            rows={[
+              [ 'The headers', 'every value announced with the name of its column, the headers hidden from the eye included (visuallyHidden)' ],
+              [ 'A sortable column', 'a button in the header, and aria-sort on the header with the order the rows follow' ],
+              [ 'A column of actions', 'a name from label, since its header shows nothing; the type requires it' ],
+              [ 'The selection', 'the boxes, with their own names: selected on a row is a look, and says nothing' ],
+              [ 'Table.RowTrigger', 'the one stop of the keyboard that opens a row, a real button or link; a press on the rest of the row is for the pointer' ],
+              [ 'A row that opens', 'the control that opens it says aria-expanded, and aria-controls the id of its Table.RowDetail' ],
+              [ 'A wait', 'aria-busy on the body (busy); the rows of a first load are hidden, so nothing reads the bars' ],
+              [ 'A disabled row', 'aria-disabled on the row, and its trigger disabled with it; the other controls of the row are yours to disable' ]
+            ]}
+          />
         </Section>
 
         <Customization theme={themeDoc} name={PAGE.title} />
@@ -677,6 +716,18 @@ function TablePartsPage(): React.ReactNode {
           </SubSection>
           <SubSection title={'Table.Row'} id={'api-table-row'}>
             <PropsTable props={rowProps} rest={'The native props of a <tr> reach the row.'} />
+          </SubSection>
+          <SubSection title={'Table.RowTrigger'} id={'api-table-row-trigger'}>
+            <PropsTable
+              props={rowTriggerProps}
+              rest={'Polymorphic, a button by default: as={\'a\'} with an href, or the link of a router, and every other prop goes to the element.'}
+            />
+          </SubSection>
+          <SubSection title={'Table.RowDetail'} id={'api-table-row-detail'}>
+            <PropsTable
+              props={rowDetailProps}
+              rest={'The native props of a <tr> reach the row: its id is what the control that opens it points at.'}
+            />
           </SubSection>
           <SubSection title={'Table.Column'} id={'api-table-column'}>
             <PropsTable
