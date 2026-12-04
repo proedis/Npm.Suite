@@ -628,20 +628,32 @@
   --table-pin-tint: --value(--color-*);
 }
 
-/* The shade of the inner pinned column, thrown over the columns that scroll under it */
+/*
+ * The edge of the inner pinned column while something scrolls under it: a line and a shade inside the
+ * cell, on its inner side. Inside, so every cell draws it over its whole height and the rows join with no
+ * gap; a shade thrown outside would be cut by the cell, which clips what overflows it.
+ */
 @utility table-pin-shade-start {
-  --table-cell-pin: var(--table-pin-shade-size, 8px) 0 var(--table-pin-shade-size, 8px) calc(var(--table-pin-shade-size, 8px) * -1) var(--table-pin-tint);
+  --table-cell-pin:
+    inset -1px 0 0 0 var(--table-pin-tint),
+    inset calc(var(--table-pin-shade-size, 8px) * -1) 0 var(--table-pin-shade-size, 8px) calc(var(--table-pin-shade-size, 8px) * -0.5) var(--table-pin-tint);
 
   &:dir(rtl) {
-    --table-cell-pin: calc(var(--table-pin-shade-size, 8px) * -1) 0 var(--table-pin-shade-size, 8px) calc(var(--table-pin-shade-size, 8px) * -1) var(--table-pin-tint);
+    --table-cell-pin:
+      inset 1px 0 0 0 var(--table-pin-tint),
+      inset var(--table-pin-shade-size, 8px) 0 var(--table-pin-shade-size, 8px) calc(var(--table-pin-shade-size, 8px) * -0.5) var(--table-pin-tint);
   }
 }
 
 @utility table-pin-shade-end {
-  --table-cell-pin: calc(var(--table-pin-shade-size, 8px) * -1) 0 var(--table-pin-shade-size, 8px) calc(var(--table-pin-shade-size, 8px) * -1) var(--table-pin-tint);
+  --table-cell-pin:
+    inset 1px 0 0 0 var(--table-pin-tint),
+    inset var(--table-pin-shade-size, 8px) 0 var(--table-pin-shade-size, 8px) calc(var(--table-pin-shade-size, 8px) * -0.5) var(--table-pin-tint);
 
   &:dir(rtl) {
-    --table-cell-pin: var(--table-pin-shade-size, 8px) 0 var(--table-pin-shade-size, 8px) calc(var(--table-pin-shade-size, 8px) * -1) var(--table-pin-tint);
+    --table-cell-pin:
+      inset -1px 0 0 0 var(--table-pin-tint),
+      inset calc(var(--table-pin-shade-size, 8px) * -1) 0 var(--table-pin-shade-size, 8px) calc(var(--table-pin-shade-size, 8px) * -0.5) var(--table-pin-tint);
   }
 }
 

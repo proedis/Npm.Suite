@@ -150,11 +150,20 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
 - **The shade of a pinned column is a state the root writes itself**: `data-overflow-start` and
   `data-overflow-end`, from a scroll listener and a ResizeObserver, written on the element, so a scroll
   renders nothing. The mark of a highlighted row and the shade share the box-shadow of a cell through two
-  variables (`table-cell-shadows`), so a cell both highlighted and pinned keeps both. The shade comes out
-  sideways only: x, blur and a spread of minus the size (a spread of twice the size, the first version,
-  never left the cell). Its colour is a key read through `table-pin-tint-*`: the reader of the platform
-  cannot follow a knob whose default holds nested parentheses, and teaching it would have moved four
-  variables of three other pages into the wrong group.
+  variables (`table-cell-shadows`), so a cell both highlighted and pinned keeps both. The shade is drawn
+  **inside** the inner pinned cell, on its inner edge: a 1px line and an inset shade (Marco's review,
+  2026-12-04). Thrown outside, it was cut by the cell, which clips what overflows it, and a negative spread
+  shortened it at the top and the bottom of every row: a dashed shade with a gap per row. Inside, each cell
+  draws it over its whole height and the rows join. Its colour is a key read through `table-pin-tint-*`:
+  the reader of the platform cannot follow a knob whose default holds nested parentheses, and teaching it
+  would have moved four variables of three other pages into the wrong group.
+- **Pinned columns are released past a share of the width** (Marco's review, 2026-12-04): at 320px the
+  three pinned columns of the scrolling example took 282px of a 270px scroller, so the table scrolled under
+  them and looked frozen. The root sums the measured widths of the pinned headers with the offsets, and
+  past `--table-pin-limit` of its visible width (two thirds when undeclared, read with
+  `getComputedStyle`, so a stylesheet sets it) writes `data-pins-released`, which makes the cells static
+  and turns the shades off. The widths do not change with it, so it cannot flip back and forth. Measured:
+  released at 320 (scrolled 300 by 300 with the wheel), pinned at 600 with both edges drawn.
 - **The headers stick to the table, never to the page** (decision 3): a table that scrolls sideways is a
   scroller, and nothing inside it sticks to what is outside. `height="fill"` in a container as tall as the
   room left is the pattern of a page that is a table.

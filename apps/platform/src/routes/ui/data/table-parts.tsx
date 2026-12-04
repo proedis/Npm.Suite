@@ -462,10 +462,17 @@ function TablePartsPage(): React.ReactNode {
               Any column can be pinned, several to each side, whatever its width: the table measures the headers on
               screen and writes where each pinned column sticks as a variable of the root, so a column sized by its
               content, widened by a stylesheet or hidden at a breakpoint moves the ones pinned after it. The inner one
-              of a side throws a shade over the columns scrolling under it, only while something is under it; the
-              table writes that state on its root, as <InlineCode>data-overflow-start</InlineCode> and{' '}
-              <InlineCode>data-overflow-end</InlineCode>, without rendering anything on a scroll or a resize. A cell
-              covering more than one column does not stick.
+              of a side draws a line and a shade on its inner edge, over its whole height, only while something
+              scrolls under it; the table writes that state on its root, as{' '}
+              <InlineCode>data-overflow-start</InlineCode> and <InlineCode>data-overflow-end</InlineCode>, without
+              rendering anything on a scroll or a resize. A cell covering more than one column does not stick.
+            </p>
+            <p>
+              Pinned columns that would take more than two thirds of the width on screen are released, and scroll
+              with the others: past that share they would cover everything that scrolls, and the table would look
+              still while it moves. Narrow the example above to a phone to see it. The root reports it as{' '}
+              <InlineCode>data-pins-released</InlineCode>, and <InlineCode>--table-pin-limit</InlineCode>, a share
+              between 0 and 1 declared on the table or above it, moves the threshold.
             </p>
             <p>
               The headers stick to the table, not to the page: a table that scrolls sideways is a scroller of its
@@ -480,6 +487,7 @@ function TablePartsPage(): React.ReactNode {
               :root {
                 --table-pin-shade-size: 10px;
                 --table-pin-shade-color: color-mix(in oklab, var(--foreground) 25%, transparent);
+                --table-pin-limit: 0.5;
               }
             `}
           />
@@ -629,7 +637,7 @@ function TablePartsPage(): React.ReactNode {
         >
           <SlotsInspector of={actions}
             rows={[
-              { slot: 'table', part: 'The root, the scroller', attributes: [ 'data-layout', 'data-height', 'data-sticky-header', 'data-density', 'data-dividers', 'data-frame', 'data-striped', 'data-show-caption' ] },
+              { slot: 'table', part: 'The root, the scroller', attributes: [ 'data-layout', 'data-height', 'data-sticky-header', 'data-density', 'data-dividers', 'data-frame', 'data-striped', 'data-show-caption', 'data-overflow-start', 'data-overflow-end', 'data-pins-released' ] },
               { slot: 'table-element', part: 'The <table>' },
               { slot: 'table-caption', part: 'The name of the table' },
               { slot: 'table-head', part: 'The <thead>', attributes: [ 'data-visually-hidden' ] },

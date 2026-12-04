@@ -151,8 +151,11 @@ const CELL_BASE = [
    * inner one of its side throws a shade over them, only while there is something under it
    */
   'table-cell-shadows table-pin-tint-table-pin-shade data-pinned:sticky data-pinned:z-10',
-  '[[data-overflow-start]>table>*>tr>&]:data-[pin-edge=start]:table-pin-shade-start',
-  '[[data-overflow-end]>table>*>tr>&]:data-[pin-edge=end]:table-pin-shade-end'
+  '[[data-overflow-start]:not([data-pins-released])>table>*>tr>&]:data-[pin-edge=start]:table-pin-shade-start',
+  '[[data-overflow-end]:not([data-pins-released])>table>*>tr>&]:data-[pin-edge=end]:table-pin-shade-end',
+
+  /* Pinned columns that would take too much of the width are released: they scroll with the others */
+  '[[data-pins-released]>table>*>tr>&]:static'
 ].join(' ');
 
 /*
@@ -329,11 +332,13 @@ function pinStyle(column: TableColumnEntry | undefined): React.CSSProperties {
  * side, summed, written on the root as the variable of the column. A column of any width can be pinned,
  * one sized by its content or hidden at a breakpoint included, which counts for nothing while hidden.
  */
-function measurePins(root: HTMLElement, columns: readonly TableColumnEntry[]): void {
+function measurePins(root: HTMLElement, columns: readonly TableColumnEntry[]): number {
   const headers = new Map(
     [ ...root.querySelectorAll<HTMLElement>(':scope > table > thead > tr > th[data-column]') ]
       .map((header) => [ header.dataset.column, header ])
   );
+
+  let total = 0;
 
   for (const side of [ 'start', 'end' ] as const) {
     const pinned = columns.filter((column) => column.pinned === side);
@@ -343,7 +348,21 @@ function measurePins(root: HTMLElement, columns: readonly TableColumnEntry[]): v
       root.style.setProperty(pinVariable(column.name), `${offset}px`);
       offset += headers.get(column.name)?.getBoundingClientRect().width ?? 0;
     }
+
+    total += offset;
   }
+
+  return total;
+}
+
+/**
+ * The share of the visible width the pinned columns may take before they are released and scroll with
+ * the others: past it, they would cover what scrolls and the table would look still. `--table-pin-limit`
+ * on the table or above it, two thirds by default.
+ */
+function pinLimit(root: HTMLElement): number {
+  const declared = Number.parseFloat(window.getComputedStyle(root).getPropertyValue('--table-pin-limit'));
+  return Number.isFinite(declared) && declared > 0 ? declared : 2 / 3;
 }
 
 
@@ -498,7 +517,8 @@ function TableRoot(props: TableProps): React.ReactNode {
     };
 
     const measure = (): void => {
-      measurePins(root, columns);
+      const pinnedWidth = measurePins(root, columns);
+      root.toggleAttribute('data-pins-released', pinnedWidth > root.clientWidth * pinLimit(root));
       update();
     };
 
@@ -516,6 +536,7 @@ function TableRoot(props: TableProps): React.ReactNode {
       observer.disconnect();
       root.removeAttribute('data-overflow-start');
       root.removeAttribute('data-overflow-end');
+      root.removeAttribute('data-pins-released');
       for (const column of columns) {
         root.style.removeProperty(pinVariable(column.name));
       }
