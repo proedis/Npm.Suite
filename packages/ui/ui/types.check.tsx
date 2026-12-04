@@ -789,6 +789,18 @@ const wrongInk = <Table.Cell tone={'red'}>Late</Table.Cell>;
 
 const stripedTable = <Table caption={'Rounds'} striped><Table.Footer /></Table>;
 
+/* A sortable column takes its order and the press together */
+const sortedColumn = <Table.Column name={'stops'} sort={'asc'} onSort={() => undefined}>Stops</Table.Column>;
+
+/** @ts-expect-error a header that shows an order and does nothing when pressed */
+const deafSort = <Table.Column name={'stops'} sort={'asc'}>Stops</Table.Column>;
+
+/** @ts-expect-error a press with no order to show */
+const blindSort = <Table.Column name={'stops'} onSort={() => undefined}>Stops</Table.Column>;
+
+/** @ts-expect-error a column that sorts but is not followed is `none`, not `false` */
+const falseSort = <Table.Column name={'stops'} sort={false} onSort={() => undefined}>Stops</Table.Column>;
+
 /* --------
  * Keep the compiler from pruning the assertions
  * -------- */
@@ -827,5 +839,5 @@ export const CHECKED = [
   namedTable, namelessTable, namedColumn, namelessColumn, spanningColumn, spanningCell, wrongTableSpan, hiddenHead,
   fixedColumn, lengthColumn, growingColumn, cappedColumn, fixedWithLimit, cappedGrowth, fixedGrowth, percentColumn,
   unitlessColumn, namedCell, lookedTable, oldBorders, wrongFrame,
-  statedRow, primaryRow, inkedCell, wrongInk, stripedTable
+  statedRow, primaryRow, inkedCell, wrongInk, stripedTable, sortedColumn, deafSort, blindSort, falseSort
 ];

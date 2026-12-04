@@ -8,6 +8,8 @@ import { splitBaseProps } from '../../core/base';
 import { cn } from '../../core/cn';
 import { TONE_CLASSES } from '../../core/tone';
 
+import { Stack } from '../../layout/Stack';
+
 
 import {
   TableContext,
@@ -25,7 +27,14 @@ import type { BaseProps } from '../../core/base';
 import type { Tone } from '../../core/tone';
 
 import type { TableContextValue, TableSectionValue, TableSlot } from './tableContext';
-import type { TableColumnAlign, TableColumnLength, TableColumnOverflow, TableColumnSizingProps } from './tableSizing';
+import type {
+  TableColumnAlign,
+  TableColumnLength,
+  TableColumnOverflow,
+  TableColumnSizingProps,
+  TableColumnSortProps,
+  TableSortDirection
+} from './tableSizing';
 import type { TableColumnEntry, TableStore } from './tableStore';
 
 
@@ -148,9 +157,52 @@ const ROW_STRIPED = 'table-row-unfilled even:table-row-fill-table-row-stripe';
 const COLUMN = cn(
   CELL_BASE,
   'border-b bg-table-head-background text-start text-table-head font-table-head text-table-head-foreground',
+
+  /* A sortable header gives its room to its button, which fills it: the whole cell is what is pressed */
+  'data-sort:p-0 data-[sort=asc]:text-table-head-active data-[sort=desc]:text-table-head-active',
   'data-visually-hidden:h-0 data-visually-hidden:py-0 data-visually-hidden:border-0',
   '[[data-layout=grid]>table>*>tr>&]:data-visually-hidden:h-0 [[data-layout=grid]>table>*>tr>&]:data-visually-hidden:min-h-0'
 );
+
+/** The button of a sortable header takes the room the cell gave up, the room of the edges included */
+const SORT_BUTTON = [
+  'w-full min-h-table-row cursor-pointer text-inherit hover:text-table-head-active',
+  'px-table-cell-x py-table-cell-y [th:first-child>&]:ps-table-edge-x [th:last-child>&]:pe-table-edge-x',
+  'focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring'
+].join(' ');
+
+/** The arrows: quiet on a column the rows do not follow, before the name of a column that reads at its end */
+const SORT_GLYPH = 'size-3.5 shrink-0 data-[sort=none]:text-table-sort [th[data-align=end]_&]:order-first';
+
+const SORT_JUSTIFY = { start: 'start', center: 'center', end: 'end' } as const;
+
+const ARIA_SORT = { asc: 'ascending', desc: 'descending', none: 'none' } as const;
+
+const SORT_PATHS: Readonly<Record<TableSortDirection, readonly string[]>> = {
+  asc : [ 'm5 12 7-7 7 7', 'M12 19V5' ],
+  desc: [ 'M12 5v14', 'm19 12-7 7-7-7' ],
+  none: [ 'm7 15 5 5 5-5', 'm7 9 5-5 5 5' ]
+};
+
+function SortGlyph(props: { sort: TableSortDirection }): React.ReactNode {
+  return (
+    <svg
+      viewBox={'0 0 24 24'}
+      fill={'none'}
+      stroke={'currentColor'}
+      strokeWidth={2}
+      strokeLinecap={'round'}
+      strokeLinejoin={'round'}
+      aria-hidden={'true'}
+      focusable={'false'}
+      data-slot={'table-sort-glyph'}
+      data-sort={props.sort}
+      className={SORT_GLYPH}
+    >
+      {SORT_PATHS[props.sort].map((path) => <path key={path} d={path} />)}
+    </svg>
+  );
+}
 
 /** A cell covering more than one column: `colSpan` in the browser's table, the same span in the grid */
 const SPANNING = 'col-span-(--table-cell-span)';
@@ -617,12 +669,25 @@ export interface StrictTableColumnProps extends BaseProps {
    */
   overflow?: TableColumnOverflow;
 
+  /**
+   * The order the rows follow by this column, `none` when they follow another. Given, with `onSort`, the
+   * header is a button and reports `aria-sort`; left out, the column does not sort
+   */
+  sort?: TableSortDirection;
+
+  /**
+   * The press on the header of a sortable column, with its event, so Shift can add a second column. The
+   * order is the caller's: the header only shows the one it is given
+   */
+  onSort?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+
   /** What the header shows */
   children?: React.ReactNode;
 }
 
 export type TableColumnProps = StrictTableColumnProps
   & TableColumnSizingProps
+  & TableColumnSortProps
   & Omit<React.ComponentProps<'th'>, keyof StrictTableColumnProps | 'colSpan' | 'scope'>;
 
 /**
@@ -636,12 +701,15 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
   // ----
   const {
     align = 'start',
+    children,
     className,
     grow,
     maxWidth,
     minWidth,
     name,
+    onSort,
     overflow = 'truncate',
+    sort,
     style,
     width,
     ...others
@@ -696,10 +764,31 @@ function TableColumn(props: TableColumnProps): React.ReactNode {
       data-align={align}
       data-overflow={overflow}
       data-visually-hidden={visuallyHidden || undefined}
+      data-sort={sort}
+      aria-sort={sort && ARIA_SORT[sort]}
       className={cn(COLUMN, baseClasses, className)}
       style={headerStyle}
       {...rest}
-    />
+    >
+      {sort
+        ? (
+          <Stack
+            as={'button'}
+            type={'button'}
+            data-slot={'table-sort'}
+            direction={'horizontal'}
+            align={'center'}
+            justify={SORT_JUSTIFY[align]}
+            gap={'xs'}
+            onClick={onSort}
+            className={SORT_BUTTON}
+          >
+            <span data-slot={'table-sort-label'} className={'min-w-0 overflow-clip text-ellipsis'}>{children}</span>
+            <SortGlyph sort={sort} />
+          </Stack>
+        )
+        : children}
+    </th>
   );
 
 }

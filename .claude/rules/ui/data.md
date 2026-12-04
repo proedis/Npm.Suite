@@ -127,3 +127,10 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   `shadow-table-row-mark`), so it takes no width (measured: 91px on every row, marked or not).
 - **`aria-selected` is gone from a plain table**: it means something only under the role of a grid. The
   checkbox of the selection column (piece 8) says it; a grid gives it through the props of its rows.
+- **`sort` and `onSort` are one fragment, `TableColumnSortProps`** (piece 4, problem 8 of the review):
+  `sort` is `asc`, `desc` or `none`, never `false` or `undefined` for "sortable and not followed", so
+  leaving it out can only mean "does not sort". A sortable header gives its padding to its button
+  (`data-sort:p-0`), which takes the room of the cell and of the edges, so the whole cell is pressed
+  (measured: the button 32px in a 33px header, the line under it). The arrows stand before the name in a
+  column aligned at its end. A native `<button>`, as the package allows for the header of a sortable
+  column.

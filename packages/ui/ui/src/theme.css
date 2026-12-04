@@ -566,6 +566,15 @@
   --font-weight-table-foot: var(--table-foot-weight, var(--font-weight-medium));
 }
 
+/*
+ * Sorting: the name of the column the rows follow writes with the ink of the values, the others with the
+ * quiet one of the headers; the arrows of a sortable column that is not followed are quieter still.
+ */
+@theme inline {
+  --color-table-head-active: var(--table-head-active-foreground, var(--foreground));
+  --color-table-sort: var(--table-sort-color, color-mix(in oklab, var(--muted-foreground) 60%, transparent));
+}
+
 @utility table-row-fill-* {
   --table-row-fill: --value(--color-*);
 }

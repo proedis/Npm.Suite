@@ -24,6 +24,7 @@ import look from '@/examples/data/table-parts/look.tsx?example';
 import nested from '@/examples/data/table-parts/nested.tsx?example';
 import overflow from '@/examples/data/table-parts/overflow.tsx?example';
 import positions from '@/examples/data/table-parts/positions.tsx?example';
+import sorting from '@/examples/data/table-parts/sorting.tsx?example';
 import states from '@/examples/data/table-parts/states.tsx?example';
 import widths from '@/examples/data/table-parts/widths.tsx?example';
 import { pageAt } from '@/nav';
@@ -61,7 +62,7 @@ function TablePartsPage(): React.ReactNode {
         <Callout title={'Being rebuilt'}>
           These parts are rebuilt one piece at a time, and this page grows with them. Here today: the columns,
           their positions, their widths, their alignment, what a value too wide does, the density, the lines, the
-          variables of the theme, the states of a row and the footer. Coming next: sorting, the empty and loading
+          variables of the theme, the states of a row, the footer and sorting. Coming next: the empty and loading
           rows, scrolling and pinned columns, narrow screens, the actions and the selection of a row, expandable
           rows.
         </Callout>
@@ -265,6 +266,38 @@ function TablePartsPage(): React.ReactNode {
         </Section>
 
         <Section
+          title={'Sorting'}
+          lead={'A header shows the order the rows follow and reports the press: the order itself is the caller\'s.'}
+        >
+          <Example of={sorting} align={'stretch'} />
+          <Prose>
+            <p>
+              <InlineCode>sort</InlineCode> and <InlineCode>onSort</InlineCode> come together, or not at all: a header
+              that shows an order and does nothing when pressed, or one that sorts and shows nothing, does not compile.{' '}
+              <InlineCode>sort</InlineCode> is <InlineCode>asc</InlineCode>, <InlineCode>desc</InlineCode>, or{' '}
+              <InlineCode>none</InlineCode> for a column that can sort the rows and is not the one they follow. Given,
+              the header is a button as large as its cell, and it reports <InlineCode>aria-sort</InlineCode> and{' '}
+              <InlineCode>data-sort</InlineCode>.
+            </p>
+            <p>
+              <InlineCode>onSort</InlineCode> receives the event of the press, so Shift can add a column to the order,
+              as the example does; the next order is decided by whoever holds the rows. The name of a column the rows
+              follow writes with the ink of the values, and the arrows of a column they do not follow are quieter; in a
+              column that reads at its end the arrows stand before the name, so the names line up with the values.
+            </p>
+          </Prose>
+          <CodeBlock
+            title={'app.css'}
+            snippet={css`
+              :root {
+                --table-head-active-foreground: var(--primary);   /* the name of the column the rows follow */
+                --table-sort-color: var(--border);                 /* the arrows of the other ones */
+              }
+            `}
+          />
+        </Section>
+
+        <Section
           title={'Density and lines'}
           lead={'How tall the rows are, the lines inside the table, the lines around it.'}
         >
@@ -405,11 +438,18 @@ function TablePartsPage(): React.ReactNode {
               { slot: 'table-head', part: 'The <thead>', attributes: [ 'data-visually-hidden' ] },
               { slot: 'table-body', part: 'The <tbody>' },
               { slot: 'table-row', part: 'A row', attributes: [ 'data-tone', 'data-selected', 'data-highlighted', 'data-disabled' ] },
-              { slot: 'table-column', part: 'The header of a column', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow', 'data-visually-hidden' ] },
-              { slot: 'table-cell', part: 'A value', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow', 'data-tone' ] },
-              { slot: 'table-footer', part: 'The <tfoot>' }
+              { slot: 'table-column', part: 'The header of a column', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow', 'data-visually-hidden', 'data-sort' ] },
+              { slot: 'table-cell', part: 'A value', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow', 'data-tone' ] }
             ]}
           />
+          <Prose>
+            <p>
+              Not in this example: <InlineCode>table-footer</InlineCode>, the <InlineCode>&lt;tfoot&gt;</InlineCode>;
+              in a sortable header, <InlineCode>table-sort</InlineCode> (the button, with the room of the cell),{' '}
+              <InlineCode>table-sort-label</InlineCode> and <InlineCode>table-sort-glyph</InlineCode> (the arrows,
+              with <InlineCode>data-sort</InlineCode>).
+            </p>
+          </Prose>
         </Section>
 
         <Section title={'API'}>

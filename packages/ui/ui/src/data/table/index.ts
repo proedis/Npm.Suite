@@ -13,5 +13,7 @@ export type {
   TableColumnLength,
   TableColumnOverflow,
   TableColumnSizing,
-  TableColumnSizingProps
+  TableColumnSizingProps,
+  TableColumnSortProps,
+  TableSortDirection
 } from './tableSizing';

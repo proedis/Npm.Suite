@@ -181,7 +181,8 @@ What every component with behaviour does, on top of the recipe of the `ui-compon
 - **A native `<button>` is allowed inside the package where a `Button` cannot be the element**
   (Marco, 2026-11-26), and never in an application: text inside a sentence (the choose action of
   `FileUpload`), a name in a row that opens or previews something (`AttachmentList`, `Person`), the
-  trigger a frame of the package draws around itself, inside `FieldShell`. It is always `type={'button'}`, carries its `data-slot` and a visible focus of its own, and it is never a
+  trigger a frame of the package draws around itself, inside `FieldShell`; the header of a sortable
+  column of a table, a button as large as its cell (Marco, 2026-11-20, in Mirror's `ui-conventions`). It is always `type={'button'}`, carries its `data-slot` and a visible focus of its own, and it is never a
   way around the look of `Button`: what looks like a button is one.
 - **Every part has its `data-slot`, every resolved variant and state its `data-*`.** That is the
   surface a product's skin targets with unlayered rules, so a rename is a major.

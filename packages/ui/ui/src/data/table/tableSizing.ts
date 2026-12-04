@@ -1,3 +1,6 @@
+import type * as React from 'react';
+
+
 /* --------
  * Types Definition
  * -------- */
@@ -34,6 +37,17 @@ export type TableColumnSizingProps =
   | { width: TableColumnLength; minWidth?: never; maxWidth?: never; grow?: false }
   | { width?: never; minWidth?: TableColumnLength; maxWidth?: TableColumnLength; grow?: false }
   | { width?: never; minWidth?: TableColumnLength; maxWidth?: never; grow: true | number };
+
+/** The order the rows follow by a column: `none` when it can sort them and they follow another */
+export type TableSortDirection = 'asc' | 'desc' | 'none';
+
+/**
+ * A sortable column takes both: the order it shows and the press that asks for another. A header that
+ * shows an order and does nothing when pressed is a lie, and one that sorts and shows nothing a puzzle.
+ */
+export type TableColumnSortProps =
+  | { sort?: never; onSort?: never }
+  | { sort: TableSortDirection; onSort: (event: React.MouseEvent<HTMLButtonElement>) => void };
 
 /** The measures as a column receives them, before the union has been narrowed */
 interface ColumnMeasures {
