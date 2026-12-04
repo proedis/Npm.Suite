@@ -4,6 +4,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import cellProps from 'virtual:ui-props/ui:StrictTableCellProps';
 import columnProps from 'virtual:ui-props/ui:StrictTableColumnProps';
 import headProps from 'virtual:ui-props/ui:StrictTableHeadProps';
+import rowProps from 'virtual:ui-props/ui:StrictTableRowProps';
 import tableProps from 'virtual:ui-props/ui:StrictTableProps';
 import themeDoc from 'virtual:ui-theme/data/table';
 
@@ -23,6 +24,7 @@ import look from '@/examples/data/table-parts/look.tsx?example';
 import nested from '@/examples/data/table-parts/nested.tsx?example';
 import overflow from '@/examples/data/table-parts/overflow.tsx?example';
 import positions from '@/examples/data/table-parts/positions.tsx?example';
+import states from '@/examples/data/table-parts/states.tsx?example';
 import widths from '@/examples/data/table-parts/widths.tsx?example';
 import { pageAt } from '@/nav';
 
@@ -58,9 +60,10 @@ function TablePartsPage(): React.ReactNode {
       <PageBody>
         <Callout title={'Being rebuilt'}>
           These parts are rebuilt one piece at a time, and this page grows with them. Here today: the columns,
-          their positions, their widths, their alignment, what a value too wide does, the density, the lines and
-          the variables of the theme. Coming next: the states of a row, sorting, the empty and loading rows,
-          scrolling and pinned columns, narrow screens, the actions and the selection of a row, expandable rows.
+          their positions, their widths, their alignment, what a value too wide does, the density, the lines, the
+          variables of the theme, the states of a row and the footer. Coming next: sorting, the empty and loading
+          rows, scrolling and pinned columns, narrow screens, the actions and the selection of a row, expandable
+          rows.
         </Callout>
 
         <Example of={basic} align={'stretch'} />
@@ -75,7 +78,8 @@ function TablePartsPage(): React.ReactNode {
               [ <InlineCode key={'p'}>Table</InlineCode>, 'a scroller around the <table>', 'the name of the table, and the registry of its columns' ],
               [ <InlineCode key={'p'}>Table.Head</InlineCode>, '<thead>', 'the row of the headers, where the columns are declared' ],
               [ <InlineCode key={'p'}>Table.Body</InlineCode>, '<tbody>', 'the rows' ],
-              [ <InlineCode key={'p'}>Table.Row</InlineCode>, '<tr>', 'a row: it works out the position of each of its cells' ],
+              [ <InlineCode key={'p'}>Table.Footer</InlineCode>, '<tfoot>', 'the totals, on a fill of their own' ],
+              [ <InlineCode key={'p'}>Table.Row</InlineCode>, '<tr>', 'a row, with its tone and its states: it works out the position of each of its cells' ],
               [ <InlineCode key={'p'}>Table.Column</InlineCode>, '<th>', 'the header of a column, and the column itself' ],
               [ <InlineCode key={'p'}>Table.Cell</InlineCode>, '<td>', 'a value, in the column at its position' ]
             ]}
@@ -148,6 +152,64 @@ function TablePartsPage(): React.ReactNode {
               </Table.Row>
             `}
           />
+        </Section>
+
+        <Section
+          title={'States of a row'}
+          lead={'A row has a tone, can be chosen, highlighted or disabled; the table can stripe its rows. One fill per row.'}
+        >
+          <Example of={states} align={'stretch'} />
+          <DocTable
+            head={[ 'Prop', 'On', 'The row', 'Reported as' ]}
+            rows={[
+              [ <InlineCode key={'p'}>tone</InlineCode>, 'a row', 'takes the soft colour of the tone, the one every soft fill of the package reads', <InlineCode key={'a'}>data-tone</InlineCode> ],
+              [ <InlineCode key={'p'}>selected</InlineCode>, 'a row', 'is chosen: the stronger tint of the primary', <InlineCode key={'a'}>data-selected</InlineCode> ],
+              [ <InlineCode key={'p'}>highlighted</InlineCode>, 'a row', 'asks for the eye: a faint tint and a mark at its start, which takes no width', <InlineCode key={'a'}>data-highlighted</InlineCode> ],
+              [ <InlineCode key={'p'}>disabled</InlineCode>, 'a row', 'is there and cannot be acted on: faded', <InlineCode key={'a'}>data-disabled</InlineCode> ],
+              [ <InlineCode key={'p'}>striped</InlineCode>, 'the table', 'fills every other row of the body that has no fill of its own', <InlineCode key={'a'}>data-striped</InlineCode> ],
+              [ <InlineCode key={'p'}>tone</InlineCode>, 'a cell', 'writes its value in the colour of the tone', <InlineCode key={'a'}>data-tone</InlineCode> ]
+            ]}
+          />
+          <Prose>
+            <p>
+              A row takes one fill, in this order: the selection, the highlight, its tone, the stripes. A row chosen and
+              highlighted shows the selection and keeps the mark. There is no <InlineCode>primary</InlineCode> tone
+              for a row: it is the colour of the selection, and a row of that tone would read as chosen. Every cell
+              paints the fill of its row over the surface of the table, so a cell stays opaque under a translucent
+              tone.
+            </p>
+            <p>
+              <InlineCode>selected</InlineCode> is a look: a screen reader learns that a row is chosen from its
+              checkbox, which the column of the selection brings in a later piece. <InlineCode>aria-selected</InlineCode>{' '}
+              means something only in a table with the role and the keyboard of a grid, which a data table gives through{' '}
+              <InlineCode>tableProps</InlineCode> and the props of its rows.
+            </p>
+          </Prose>
+          <CodeBlock
+            title={'app.css'}
+            snippet={css`
+              :root {
+                --table-row-selected-background: color-mix(in oklab, var(--primary) 20%, transparent);
+                --table-row-highlighted-background: var(--warning-soft);
+                --table-row-mark-color: var(--warning);
+                --table-row-mark-width: 3px;
+                --table-row-stripe-background: var(--muted);
+              }
+            `}
+          />
+        </Section>
+
+        <Section
+          title={'Footer'}
+          lead={'The totals under the body, on a fill of their own and a line above them, whatever the dividers.'}
+        >
+          <Prose>
+            <p>
+              <InlineCode>Table.Footer</InlineCode> holds rows like the body, with the same positions: the example of the
+              positions above closes with one, its first cell covering every column but the last.{' '}
+              <InlineCode>--table-foot-background</InlineCode> and <InlineCode>--table-foot-weight</InlineCode> retune it.
+            </p>
+          </Prose>
         </Section>
 
         <Section
@@ -335,16 +397,17 @@ function TablePartsPage(): React.ReactNode {
           title={'Slots and data attributes'}
           lead={'Every part a stylesheet can reach, and what each one reports.'}
         >
-          <SlotsInspector of={widths}
+          <SlotsInspector of={states}
             rows={[
-              { slot: 'table', part: 'The root, the scroller', attributes: [ 'data-layout', 'data-density', 'data-dividers', 'data-frame', 'data-show-caption' ] },
+              { slot: 'table', part: 'The root, the scroller', attributes: [ 'data-layout', 'data-density', 'data-dividers', 'data-frame', 'data-striped', 'data-show-caption' ] },
               { slot: 'table-element', part: 'The <table>' },
               { slot: 'table-caption', part: 'The name of the table' },
               { slot: 'table-head', part: 'The <thead>', attributes: [ 'data-visually-hidden' ] },
               { slot: 'table-body', part: 'The <tbody>' },
-              { slot: 'table-row', part: 'A row' },
+              { slot: 'table-row', part: 'A row', attributes: [ 'data-tone', 'data-selected', 'data-highlighted', 'data-disabled' ] },
               { slot: 'table-column', part: 'The header of a column', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow', 'data-visually-hidden' ] },
-              { slot: 'table-cell', part: 'A value', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow' ] }
+              { slot: 'table-cell', part: 'A value', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow', 'data-tone' ] },
+              { slot: 'table-footer', part: 'The <tfoot>' }
             ]}
           />
         </Section>
@@ -356,6 +419,9 @@ function TablePartsPage(): React.ReactNode {
           <SubSection title={'Table.Head'} id={'api-table-head'}>
             <PropsTable props={headProps} rest={'The native props of a <thead> reach the section.'} />
           </SubSection>
+          <SubSection title={'Table.Row'} id={'api-table-row'}>
+            <PropsTable props={rowProps} rest={'The native props of a <tr> reach the row.'} />
+          </SubSection>
           <SubSection title={'Table.Column'} id={'api-table-column'}>
             <PropsTable
               props={columnProps}
@@ -365,10 +431,10 @@ function TablePartsPage(): React.ReactNode {
           <SubSection title={'Table.Cell'} id={'api-table-cell'}>
             <PropsTable props={cellProps} rest={'The native props of a <td> reach the cell.'} />
           </SubSection>
-          <SubSection title={'Table.Body, Table.Row'} id={'api-table-body-row'}>
+          <SubSection title={'Table.Body, Table.Footer'} id={'api-table-body-footer'}>
             <Prose>
               <p>Their children and the native props of a <InlineCode>&lt;tbody&gt;</InlineCode> and a{' '}
-                <InlineCode>&lt;tr&gt;</InlineCode>.</p>
+                <InlineCode>&lt;tfoot&gt;</InlineCode>.</p>
             </Prose>
           </SubSection>
         </Section>

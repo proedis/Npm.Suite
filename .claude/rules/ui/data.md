@@ -108,3 +108,22 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   their columns in the render after the headers'): it must cover every column, each cell in a column of
   its own. A component rendering two cells shows up as two cells on one column. One
   message per table and per kind (`warnOnce` of the store); two columns with one name warn too.
+- **A row declares one fill, and its cells paint it over the surface of the table** (piece 3,
+  2026-12-04): `--table-row-fill`, chosen in JS by the row in a fixed order (the footer's, the selection,
+  the highlight, the tone, the stripes) and set by one class, so no two rules of CSS compete; the one
+  exception is a striped row, `table-row-unfilled` and `even:table-row-fill-table-row-stripe`, where the
+  variant wins by the order Tailwind gives variants after bare utilities; each cell
+  paints `bg-table` under a gradient of it, so a cell stays opaque under a translucent tone (pinned cells,
+  piece 6). The tones go through the functional utility `table-row-fill-*`, which reads the `--color-*`
+  keys with `--value()`: `--color-success-soft` is inlined by `@theme inline` and never emitted as a
+  variable, so `var(--color-success-soft)` would read nothing, and copying its chain would make a second
+  table of tones (problem 4 of the review). `ROW_TONE` maps the tones to those classes because a class
+  built at runtime is invisible to the scanner; it is typed on `TableRowTone`, so a new tone does not
+  compile until it has its fill, and it holds names, not colours. The stripes come from the context, not from a variable of the
+  root, which the reader of the platform could not see.
+- **No `primary` tone for a row** (Marco's review, problem 5): it is the colour of the selection, and a
+  row of that tone read as chosen. The selection is the stronger tint (12%), the highlight a faint one
+  (5%) with a mark; the mark is an inset shadow on the first cell (`table-row-mark`, colour through
+  `shadow-table-row-mark`), so it takes no width (measured: 91px on every row, marked or not).
+- **`aria-selected` is gone from a plain table**: it means something only under the role of a grid. The
+  checkbox of the selection column (piece 8) says it; a grid gives it through the props of its rows.

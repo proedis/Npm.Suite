@@ -13,13 +13,16 @@ export interface TableContextValue {
   /** The registry of the columns, `null` outside a table */
   readonly store: TableStore | null;
 
+  /** The even rows of the body with no fill of their own take the stripe */
+  readonly striped: boolean;
+
   /** The role a cell takes: `gridcell` when the table is a grid or a treegrid, `cell` otherwise */
   readonly cellRole: 'cell' | 'gridcell';
 }
 
 export const [ TableContext, useTableContext ] = optionalContextBuilder<TableContextValue>(
   'Table',
-  { store: null, cellRole: 'cell' }
+  { store: null, striped: false, cellRole: 'cell' }
 );
 
 
@@ -29,7 +32,7 @@ export const [ TableContext, useTableContext ] = optionalContextBuilder<TableCon
 
 /** The section a row is in: the row of the headers declares the columns, the others read them */
 export interface TableSectionValue {
-  readonly section: 'head' | 'body';
+  readonly section: 'head' | 'body' | 'foot';
 
   /** The headers are hidden from the eye, and kept for assistive technology and for the widths */
   readonly visuallyHidden: boolean;

@@ -6,6 +6,7 @@ import { useEnhancedEffect, useForkRef } from '@proedis/react';
 
 import { splitBaseProps } from '../../core/base';
 import { cn } from '../../core/cn';
+import { TONE_CLASSES } from '../../core/tone';
 
 
 import {
@@ -21,6 +22,7 @@ import { cssLength, sizingOf, trackOf } from './tableSizing';
 import { columnsTemplate, createTableStore, NO_COLUMNS } from './tableStore';
 
 import type { BaseProps } from '../../core/base';
+import type { Tone } from '../../core/tone';
 
 import type { TableContextValue, TableSectionValue, TableSlot } from './tableContext';
 import type { TableColumnAlign, TableColumnLength, TableColumnOverflow, TableColumnSizingProps } from './tableSizing';
@@ -113,9 +115,30 @@ const CELL_BASE = [
  */
 const CELL = cn(
   CELL_BASE,
-  '[tr:last-child>&]:border-b-0',
-  'data-[sizing=grow]:min-w-0 data-[sizing=grow]:contain-inline-size'
+  '[tr:last-child>&]:border-b-0 [tfoot>tr:first-child>&]:border-t',
+  'data-[sizing=grow]:min-w-0 data-[sizing=grow]:contain-inline-size',
+
+  /* The fill of the row over the surface of the table: a soft tone is translucent, a cell stays opaque */
+  'bg-table bg-linear-to-b from-(--table-row-fill) to-(--table-row-fill)',
+
+  /* A highlighted row is marked at its start, where the eye begins to read it */
+  'first:[tr[data-highlighted]>&]:table-row-mark first:[tr[data-highlighted]>&]:shadow-table-row-mark'
 );
+
+/** The fill of a row by its tone: the soft colour of the tone, the one every soft fill of the package reads */
+const ROW_TONE: Readonly<Record<Exclude<TableRowTone, 'default'>, string>> = {
+  muted      : 'table-row-fill-muted-soft',
+  secondary  : 'table-row-fill-secondary-soft',
+  success    : 'table-row-fill-success-soft',
+  warning    : 'table-row-fill-warning-soft',
+  destructive: 'table-row-fill-destructive-soft',
+  info       : 'table-row-fill-info-soft'
+};
+
+/** A row with no fill of its own: the stripe on the even rows of a striped table, nothing on the others */
+const ROW_PLAIN = 'table-row-unfilled';
+
+const ROW_STRIPED = 'table-row-unfilled even:table-row-fill-table-row-stripe';
 
 /**
  * The line under the headers is drawn whatever the dividers: it is where the names end and the values
@@ -149,6 +172,15 @@ export type TableDividers = 'rows' | 'columns' | 'all' | 'none';
  */
 export type TableFrame = 'none' | 'horizontal' | 'all';
 
+/**
+ * The tone of a row, or `default` for none: a soft fill of the tone across the row. Not `primary`, the
+ * colour of the selection in a table: a row of that tone would read as chosen
+ */
+export type TableRowTone = Exclude<Tone, 'primary'> | 'default';
+
+/** The ink of a value, or `default` for the standard one: the colour of the tone as plain text */
+export type TableCellTone = Tone | 'default';
+
 export interface StrictTableProps extends BaseProps {
   /** The name of the table, for assistive technology; visible only with `showCaption` */
   caption: string;
@@ -167,6 +199,9 @@ export interface StrictTableProps extends BaseProps {
    * `Surface.Section`, `all` for a table that stands alone
    */
   frame?: TableFrame;
+
+  /** A fill on every other row of the body, under the fill of a tone or of a state */
+  striped?: boolean;
 
   /**
    * The props of the `<table>` inside the root, which is its scroller: its ref, a `role` of `grid`, its
@@ -205,6 +240,7 @@ function TableRoot(props: TableProps): React.ReactNode {
     dividers = DEFAULT_VARIANTS.dividers,
     frame = DEFAULT_VARIANTS.frame,
     showCaption = false,
+    striped = false,
     style,
     tableProps,
     ...others
@@ -230,6 +266,7 @@ function TableRoot(props: TableProps): React.ReactNode {
 
   const context: TableContextValue = {
     store,
+    striped,
     cellRole: role === 'grid' || role === 'treegrid' ? 'gridcell' : 'cell'
   };
 
@@ -249,6 +286,7 @@ function TableRoot(props: TableProps): React.ReactNode {
         data-density={density}
         data-dividers={dividers}
         data-frame={frame}
+        data-striped={striped || undefined}
         data-show-caption={showCaption || undefined}
         className={cn(ROOT, DENSITY[density], DIVIDERS[dividers], baseClasses, className)}
         style={rootStyle}
@@ -323,6 +361,34 @@ function TableBody(props: TableBodyProps): React.ReactNode {
   return <tbody role={'rowgroup'} data-slot={'table-body'} className={cn(SECTION, baseClasses, className)} {...rest} />;
 }
 
+export interface StrictTableFooterProps extends BaseProps {
+  children?: React.ReactNode;
+}
+
+export type TableFooterProps = StrictTableFooterProps & Omit<React.ComponentProps<'tfoot'>, keyof StrictTableFooterProps>;
+
+const FOOT_SECTION: TableSectionValue = { section: 'foot', visuallyHidden: false };
+
+/**
+ * The totals under the body: its rows on the fill of the footer, in its weight, with a line above them
+ * whatever the dividers, where the values end and the totals begin
+ */
+function TableFooter(props: TableFooterProps): React.ReactNode {
+  const { className, ...others } = props;
+  const { baseClasses, rest } = splitBaseProps(others);
+
+  return (
+    <TableSectionContext value={FOOT_SECTION}>
+      <tfoot
+        role={'rowgroup'}
+        data-slot={'table-footer'}
+        className={cn(SECTION, 'font-table-foot', baseClasses, className)}
+        {...rest}
+      />
+    </TableSectionContext>
+  );
+}
+
 
 /* --------
  * Row
@@ -373,6 +439,18 @@ function keyOf(cell: React.ReactNode, index: number): React.Key {
 }
 
 export interface StrictTableRowProps extends BaseProps {
+  /** A soft fill of a tone across the row. Defaults to `default`, none */
+  tone?: TableRowTone;
+
+  /** The row is chosen: the fill of the selection, over any tone. Its checkbox, if it has one, says it to a screen reader */
+  selected?: boolean;
+
+  /** The row asks for the eye: a new one, the one just edited, the one a link pointed at. A mark at its start */
+  highlighted?: boolean;
+
+  /** The row is there and cannot be acted on: drawn faded */
+  disabled?: boolean;
+
   /**
    * The cells of the row. The n-th cell belongs to the n-th column, counted with the span of the cells
    * before it; an empty child takes no position, the cells of a Fragment take one each
@@ -417,7 +495,16 @@ function TableRow(props: TableRowProps): React.ReactNode {
   // ----
   // Props Deconstruct
   // ----
-  const { children, className, ref, ...others } = props;
+  const {
+    children,
+    className,
+    disabled = false,
+    highlighted = false,
+    ref,
+    selected = false,
+    tone = 'default',
+    ...others
+  } = props;
 
   const { baseClasses, rest } = splitBaseProps(others);
 
@@ -425,7 +512,7 @@ function TableRow(props: TableRowProps): React.ReactNode {
   // ----
   // Internal Hooks
   // ----
-  const { store } = useTableContext();
+  const { store, striped } = useTableContext();
   const { section } = useTableSection();
 
 
@@ -442,13 +529,20 @@ function TableRow(props: TableRowProps): React.ReactNode {
   const cells = cellsOf(children);
   const slots = slotsOf(cells);
 
+  /** One fill, in a fixed order: the footer's, the selection, the highlight, the tone, the stripes */
+  const fill = section === 'foot'
+    ? 'table-row-fill-table-foot'
+    : selected ? 'table-row-fill-table-row-selected'
+      : highlighted ? 'table-row-fill-table-row-highlighted'
+        : tone !== 'default' ? ROW_TONE[tone] : striped ? ROW_STRIPED : ROW_PLAIN;
+
 
   // ----
   // Lifecycle Events
   // ----
   /** On the next task: the cells learn their columns in a render that follows the one of the headers */
   React.useEffect(() => {
-    if (process.env.NODE_ENV === 'production' || section !== 'body' || !store) {
+    if (process.env.NODE_ENV === 'production' || section === 'head' || !store) {
       return undefined;
     }
 
@@ -470,7 +564,12 @@ function TableRow(props: TableRowProps): React.ReactNode {
       ref={handleRef}
       role={'row'}
       data-slot={'table-row'}
-      className={cn(ROW, baseClasses, className)}
+      data-tone={tone}
+      data-selected={selected || undefined}
+      data-highlighted={highlighted || undefined}
+      data-disabled={disabled || undefined}
+      aria-disabled={disabled || undefined}
+      className={cn(ROW, section !== 'head' && fill, 'data-disabled:opacity-60', baseClasses, className)}
       {...rest}
     >
       {cells.map((cell, index) => (
@@ -624,6 +723,9 @@ export interface StrictTableCellProps extends BaseProps {
    */
   column?: string;
 
+  /** The ink of the value: the colour of the tone as plain text. Defaults to `default`, the ink of the table */
+  tone?: TableCellTone;
+
   children?: React.ReactNode;
 }
 
@@ -638,7 +740,7 @@ function TableCell(props: TableCellProps): React.ReactNode {
   // ----
   // Props Deconstruct
   // ----
-  const { className, colSpan, column: columnName, style, ...others } = props;
+  const { className, colSpan, column: columnName, style, tone = 'default', ...others } = props;
 
   const { baseClasses, rest } = splitBaseProps(others);
 
@@ -670,7 +772,8 @@ function TableCell(props: TableCellProps): React.ReactNode {
       data-sizing={column?.sizing}
       data-align={column?.align}
       data-overflow={column?.overflow}
-      className={cn(CELL, span && SPANNING, baseClasses, className)}
+      data-tone={tone}
+      className={cn(CELL, span && SPANNING, tone !== 'default' && TONE_CLASSES.plain[tone], baseClasses, className)}
       style={cellStyle}
       {...rest}
     />
@@ -686,6 +789,7 @@ function TableCell(props: TableCellProps): React.ReactNode {
 TableRoot.displayName = 'Table';
 TableHead.displayName = 'Table.Head';
 TableBody.displayName = 'Table.Body';
+TableFooter.displayName = 'Table.Footer';
 TableRow.displayName = 'Table.Row';
 TableColumn.displayName = 'Table.Column';
 TableCell.displayName = 'Table.Cell';
@@ -693,6 +797,7 @@ TableCell.displayName = 'Table.Cell';
 export const Table = Object.assign(TableRoot, {
   Head  : TableHead,
   Body  : TableBody,
+  Footer: TableFooter,
   Row   : TableRow,
   Column: TableColumn,
   Cell  : TableCell

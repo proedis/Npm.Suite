@@ -98,12 +98,27 @@ interface Sheets {
    * `font-table-head`), with the variables it reads first and the group they belong to
    */
   readonly named: ReadonlyMap<string, readonly NamedVariable[]>;
+
+  /** The prefixes of the functional utilities that take a colour of the theme (`table-row-fill-*`) */
+  readonly colourUtilities: readonly string[];
 }
 
 interface NamedVariable {
   readonly variable: string;
   readonly fallback: string;
   readonly group: ThemeVariableGroup;
+}
+
+/**
+ * The group of a knob, by what its name says it moves: a width is a size, a colour or a background a
+ * colour, anything else the finish of a fill
+ */
+function knobGroup(variable: string): ThemeVariableGroup {
+  if (/-width$/.test(variable)) {
+    return 'Size';
+  }
+
+  return /-(?:color|background)$/.test(variable) ? 'Colour' : 'Finish';
 }
 
 /** The utilities that take a step of the spacing namespace, for a name the theme adds to it */
@@ -430,6 +445,7 @@ class ThemeReader {
     const knobs = new Map<string, string>();
     const setByUtilities = new Set<string>();
     const named = new Map<string, NamedVariable[]>();
+    const colourUtilities: string[] = [];
 
     const addNamed = (utility: string, variable: string, fallback: string, group: ThemeVariableGroup): void => {
       named.set(utility, [ ...(named.get(utility) ?? []), { variable, fallback, group } ]);
@@ -489,6 +505,14 @@ class ThemeReader {
         }
       }
 
+      for (const match of css.matchAll(/@utility\s+([\w-]+)-\*\s*\{/g)) {
+        const body = blocks(css.slice(match.index), /^@utility\s+[\w-]+-\*\s*\{/)[0] ?? '';
+
+        if (body.includes('--value(--color-*)')) {
+          colourUtilities.push(match[1]);
+        }
+      }
+
       for (const match of css.matchAll(/@utility\s+([\w-]+)\s*\{/g)) {
         const body = blocks(css.slice(match.index), /^@utility\s+[\w-]+\s*\{/)[0] ?? '';
         const read = [ ...new Set([ ...body.matchAll(/var\((--[\w-]+)/g) ].map((m) => m[1].replace(/^--color-/, '--'))) ];
@@ -526,7 +550,7 @@ class ThemeReader {
       named.set(utility, entries.filter((entry) => !setByUtilities.has(entry.variable)));
     }
 
-    this._sheets = { variables, colours, utilities, defaults, knobs, named };
+    this._sheets = { variables, colours, utilities, defaults, knobs, named, colourUtilities };
     return this._sheets;
   }
 
@@ -613,12 +637,21 @@ class ThemeReader {
             add(variable, /^--z-/.test(variable) ? 'Layer' : 'Colour', bare);
           }
           else if (sheets.knobs.has(variable)) {
-            add(variable, /-width$/.test(variable) ? 'Size' : 'Finish', bare);
+            add(variable, knobGroup(variable), bare);
           }
         }
 
         for (const entry of sheets.named.get(bare) ?? []) {
           add(entry.variable, entry.group, bare);
+        }
+
+        /* A functional utility of a colour: `table-row-fill-success-soft` reads `--color-success-soft` */
+        for (const prefix of sheets.colourUtilities) {
+          const colour = bare.startsWith(`${prefix}-`) ? sheets.colours.get(bare.slice(prefix.length + 1)) : undefined;
+
+          if (colour) {
+            add(colour.variable, 'Colour', bare);
+          }
         }
 
         const defaultClass = sheets.defaults.get(bare);

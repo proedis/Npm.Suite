@@ -551,6 +551,42 @@
 }
 
 /*
+ * The fills of a row. A row declares one fill, `--table-row-fill`, and each of its cells paints it over
+ * the surface of the table, so a cell is opaque whatever the fill. The colour of a tone is the soft
+ * colour every component reads (`table-row-fill-success-soft` takes `--color-success-soft`), the states
+ * have colours of their own, distinct by default: the selection is the stronger tint of the primary, a
+ * highlighted row a faint one with a mark at its start, the stripes half the muted surface.
+ */
+@theme inline {
+  --color-table-row-selected: var(--table-row-selected-background, color-mix(in oklab, var(--primary) 12%, transparent));
+  --color-table-row-highlighted: var(--table-row-highlighted-background, color-mix(in oklab, var(--primary) 5%, transparent));
+  --color-table-row-stripe: var(--table-row-stripe-background, color-mix(in oklab, var(--muted) 60%, transparent));
+  --color-table-row-mark: var(--table-row-mark-color, var(--primary));
+  --color-table-foot: var(--table-foot-background, var(--muted));
+  --font-weight-table-foot: var(--table-foot-weight, var(--font-weight-medium));
+}
+
+@utility table-row-fill-* {
+  --table-row-fill: --value(--color-*);
+}
+
+@utility table-row-unfilled {
+  --table-row-fill: transparent;
+}
+
+/*
+ * The mark at the start of a highlighted row, a shadow inside its first cell: it takes no width from the
+ * cell. Its colour is a key of the theme, read by `shadow-table-row-mark` as Tailwind reads a shadow colour.
+ */
+@utility table-row-mark {
+  box-shadow: inset var(--table-row-mark-width, 2px) 0 0 0 var(--tw-shadow-color, currentColor);
+
+  &:dir(rtl) {
+    box-shadow: inset calc(var(--table-row-mark-width, 2px) * -1) 0 0 0 var(--tw-shadow-color, currentColor);
+  }
+}
+
+/*
  * The proportions of an IconBox, from one number. Every size sets `--icon-box-scale` (`md` is 1, a box of
  * 2.5rem); the corner is the radius step times that number, so a box, its glyph (half the box, a step of
  * the spacing scale), its corner and its halo keep the same proportions at every size. The step is what a

@@ -776,6 +776,19 @@ const oldBorders = <Table caption={'Rounds'} borders={'rows'} />;
 /** @ts-expect-error a frame is none, horizontal or all */
 const wrongFrame = <Table caption={'Rounds'} frame={'vertical'} />;
 
+/* The states of a row and the ink of a cell: primary is the colour of the selection, not a tone of a row */
+const statedRow = <Table.Row tone={'warning'} selected highlighted disabled />;
+
+/** @ts-expect-error a row of the primary tone would read as chosen */
+const primaryRow = <Table.Row tone={'primary'} />;
+
+const inkedCell = <Table.Cell tone={'destructive'}>Late</Table.Cell>;
+
+/** @ts-expect-error the ink of a cell is a tone of the vocabulary */
+const wrongInk = <Table.Cell tone={'red'}>Late</Table.Cell>;
+
+const stripedTable = <Table caption={'Rounds'} striped><Table.Footer /></Table>;
+
 /* --------
  * Keep the compiler from pruning the assertions
  * -------- */
@@ -813,5 +826,6 @@ export const CHECKED = [
   namedEnds, namelessEnds,
   namedTable, namelessTable, namedColumn, namelessColumn, spanningColumn, spanningCell, wrongTableSpan, hiddenHead,
   fixedColumn, lengthColumn, growingColumn, cappedColumn, fixedWithLimit, cappedGrowth, fixedGrowth, percentColumn,
-  unitlessColumn, namedCell, lookedTable, oldBorders, wrongFrame
+  unitlessColumn, namedCell, lookedTable, oldBorders, wrongFrame,
+  statedRow, primaryRow, inkedCell, wrongInk, stripedTable
 ];

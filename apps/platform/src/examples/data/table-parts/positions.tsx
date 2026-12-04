@@ -28,7 +28,7 @@ export default function Example(): React.ReactNode {
               <Table.Column name={'code'}>Round</Table.Column>
               <Table.Column name={'district'}>District</Table.Column>
               {withDriver && <Table.Column name={'driver'}>Driver</Table.Column>}
-              <Table.Column name={'stops'}>Stops</Table.Column>
+              <Table.Column name={'stops'} align={'end'}>Stops</Table.Column>
             </Table.Row>
           </Table.Head>
           <Table.Body>
@@ -40,11 +40,13 @@ export default function Example(): React.ReactNode {
                 <Table.Cell>{round.stops}</Table.Cell>
               </Table.Row>
             ))}
-            <Table.Row>
-              <Table.Cell colSpan={withDriver ? 3 : 2} className={'font-semibold'}>Total</Table.Cell>
-              <Table.Cell className={'font-semibold'}>{stops}</Table.Cell>
-            </Table.Row>
           </Table.Body>
+          <Table.Footer>
+            <Table.Row>
+              <Table.Cell colSpan={withDriver ? 3 : 2}>Total</Table.Cell>
+              <Table.Cell>{stops}</Table.Cell>
+            </Table.Row>
+          </Table.Footer>
         </Table>
       </Surface>
     </Stack>
