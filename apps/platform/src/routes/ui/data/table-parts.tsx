@@ -1,10 +1,13 @@
 import * as React from 'react';
 
 import { createFileRoute } from '@tanstack/react-router';
+import bodyProps from 'virtual:ui-props/ui:StrictTableBodyProps';
 import cellProps from 'virtual:ui-props/ui:StrictTableCellProps';
 import columnProps from 'virtual:ui-props/ui:StrictTableColumnProps';
+import emptyProps from 'virtual:ui-props/ui:StrictTableEmptyProps';
 import headProps from 'virtual:ui-props/ui:StrictTableHeadProps';
 import rowProps from 'virtual:ui-props/ui:StrictTableRowProps';
+import skeletonRowsProps from 'virtual:ui-props/ui:StrictTableSkeletonRowsProps';
 import tableProps from 'virtual:ui-props/ui:StrictTableProps';
 import themeDoc from 'virtual:ui-theme/data/table';
 
@@ -20,6 +23,7 @@ import { DocTable, PropsTable } from '@/docs/Tables';
 import basic from '@/examples/data/table-parts/basic.tsx?example';
 import flush from '@/examples/data/table-parts/flush.tsx?example';
 import headless from '@/examples/data/table-parts/headless.tsx?example';
+import loading from '@/examples/data/table-parts/loading.tsx?example';
 import look from '@/examples/data/table-parts/look.tsx?example';
 import nested from '@/examples/data/table-parts/nested.tsx?example';
 import overflow from '@/examples/data/table-parts/overflow.tsx?example';
@@ -62,9 +66,8 @@ function TablePartsPage(): React.ReactNode {
         <Callout title={'Being rebuilt'}>
           These parts are rebuilt one piece at a time, and this page grows with them. Here today: the columns,
           their positions, their widths, their alignment, what a value too wide does, the density, the lines, the
-          variables of the theme, the states of a row, the footer and sorting. Coming next: the empty and loading
-          rows, scrolling and pinned columns, narrow screens, the actions and the selection of a row, expandable
-          rows.
+          variables of the theme, the states of a row, the footer, sorting, the empty and loading rows. Coming next:
+          scrolling and pinned columns, narrow screens, the actions and the selection of a row, expandable rows.
         </Callout>
 
         <Example of={basic} align={'stretch'} />
@@ -82,7 +85,9 @@ function TablePartsPage(): React.ReactNode {
               [ <InlineCode key={'p'}>Table.Footer</InlineCode>, '<tfoot>', 'the totals, on a fill of their own' ],
               [ <InlineCode key={'p'}>Table.Row</InlineCode>, '<tr>', 'a row, with its tone and its states: it works out the position of each of its cells' ],
               [ <InlineCode key={'p'}>Table.Column</InlineCode>, '<th>', 'the header of a column, and the column itself' ],
-              [ <InlineCode key={'p'}>Table.Cell</InlineCode>, '<td>', 'a value, in the column at its position' ]
+              [ <InlineCode key={'p'}>Table.Cell</InlineCode>, '<td>', 'a value, in the column at its position' ],
+              [ <InlineCode key={'p'}>Table.SkeletonRows</InlineCode>, 'rows of <tr>', 'the rows of a first load, a bar in every column' ],
+              [ <InlineCode key={'p'}>Table.Empty</InlineCode>, 'a <tr>', 'the one row of an empty list, across every column' ]
             ]}
           />
         </Section>
@@ -298,6 +303,29 @@ function TablePartsPage(): React.ReactNode {
         </Section>
 
         <Section
+          title={'Loading and empty'}
+          lead={'The rows of a first load, and the one row of a list with nothing in it. Neither is told how many columns there are.'}
+        >
+          <Example of={loading} align={'stretch'} />
+          <Prose>
+            <p>
+              Both read the columns the headers declared. <InlineCode>Table.SkeletonRows</InlineCode> draws a bar in
+              every column, at the side its values read and of a width that changes from row to row, at the height of
+              a real row and hidden from assistive technology; <InlineCode>Table.Empty</InlineCode> is one cell across
+              every column, for an <InlineCode>EmptyState</InlineCode>. Neither widens a column: while they are on
+              screen the columns take the width of their names, and those sized by their content widen when the rows
+              arrive. A column with a <InlineCode>width</InlineCode> of its own does not move.
+            </p>
+            <p>
+              <InlineCode>busy</InlineCode> on <InlineCode>Table.Body</InlineCode> reports the wait as{' '}
+              <InlineCode>aria-busy</InlineCode>, so a screen reader announces the rows once they are there. The rows of
+              a first load are for a table that has none yet: a refresh with rows on screen keeps them, and marks the
+              body busy.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
           title={'Density and lines'}
           lead={'How tall the rows are, the lines inside the table, the lines around it.'}
         >
@@ -444,7 +472,10 @@ function TablePartsPage(): React.ReactNode {
           />
           <Prose>
             <p>
-              Not in this example: <InlineCode>table-footer</InlineCode>, the <InlineCode>&lt;tfoot&gt;</InlineCode>;
+              Not in this example: <InlineCode>table-footer</InlineCode>, the <InlineCode>&lt;tfoot&gt;</InlineCode>;{' '}
+              <InlineCode>table-skeleton-row</InlineCode>, a row of a first load, and <InlineCode>table-empty</InlineCode>{' '}
+              with its <InlineCode>table-empty-cell</InlineCode>; <InlineCode>data-busy</InlineCode> on{' '}
+              <InlineCode>table-body</InlineCode> while it loads;
               in a sortable header, <InlineCode>table-sort</InlineCode> (the button, with the room of the cell),{' '}
               <InlineCode>table-sort-label</InlineCode> and <InlineCode>table-sort-glyph</InlineCode> (the arrows,
               with <InlineCode>data-sort</InlineCode>).
@@ -459,6 +490,9 @@ function TablePartsPage(): React.ReactNode {
           <SubSection title={'Table.Head'} id={'api-table-head'}>
             <PropsTable props={headProps} rest={'The native props of a <thead> reach the section.'} />
           </SubSection>
+          <SubSection title={'Table.Body'} id={'api-table-body'}>
+            <PropsTable props={bodyProps} rest={'The native props of a <tbody> reach the section.'} />
+          </SubSection>
           <SubSection title={'Table.Row'} id={'api-table-row'}>
             <PropsTable props={rowProps} rest={'The native props of a <tr> reach the row.'} />
           </SubSection>
@@ -471,10 +505,15 @@ function TablePartsPage(): React.ReactNode {
           <SubSection title={'Table.Cell'} id={'api-table-cell'}>
             <PropsTable props={cellProps} rest={'The native props of a <td> reach the cell.'} />
           </SubSection>
-          <SubSection title={'Table.Body, Table.Footer'} id={'api-table-body-footer'}>
+          <SubSection title={'Table.Empty'} id={'api-table-empty'}>
+            <PropsTable props={emptyProps} rest={'The native props of a <tr> reach the row.'} />
+          </SubSection>
+          <SubSection title={'Table.SkeletonRows'} id={'api-table-skeleton-rows'}>
+            <PropsTable props={skeletonRowsProps} />
+          </SubSection>
+          <SubSection title={'Table.Footer'} id={'api-table-footer'}>
             <Prose>
-              <p>Their children and the native props of a <InlineCode>&lt;tbody&gt;</InlineCode> and a{' '}
-                <InlineCode>&lt;tfoot&gt;</InlineCode>.</p>
+              <p>Its children and the native props of a <InlineCode>&lt;tfoot&gt;</InlineCode>.</p>
             </Prose>
           </SubSection>
         </Section>

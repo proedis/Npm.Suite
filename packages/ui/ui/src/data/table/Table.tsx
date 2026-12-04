@@ -10,12 +10,15 @@ import { TONE_CLASSES } from '../../core/tone';
 
 import { Stack } from '../../layout/Stack';
 
+import { Skeleton } from '../../primitives/Skeleton';
+
 
 import {
   TableContext,
   TableSectionContext,
   TableSlotContext,
   useTableColumn,
+  useTableColumns,
   useTableContext,
   useTableSection,
   useTableSlot
@@ -402,15 +405,31 @@ function TableHead(props: TableHeadProps): React.ReactNode {
 }
 
 export interface StrictTableBodyProps extends BaseProps {
+  /**
+   * The rows are loading: reported as `aria-busy`, so a screen reader waits for them, and as `data-busy`.
+   * The rows of a first load are `Table.SkeletonRows`
+   */
+  busy?: boolean;
+
   children?: React.ReactNode;
 }
 
 export type TableBodyProps = StrictTableBodyProps & Omit<React.ComponentProps<'tbody'>, keyof StrictTableBodyProps>;
 
 function TableBody(props: TableBodyProps): React.ReactNode {
-  const { className, ...others } = props;
+  const { busy = false, className, ...others } = props;
   const { baseClasses, rest } = splitBaseProps(others);
-  return <tbody role={'rowgroup'} data-slot={'table-body'} className={cn(SECTION, baseClasses, className)} {...rest} />;
+
+  return (
+    <tbody
+      role={'rowgroup'}
+      data-slot={'table-body'}
+      data-busy={busy || undefined}
+      aria-busy={busy || undefined}
+      className={cn(SECTION, baseClasses, className)}
+      {...rest}
+    />
+  );
 }
 
 export interface StrictTableFooterProps extends BaseProps {
@@ -872,6 +891,87 @@ function TableCell(props: TableCellProps): React.ReactNode {
 
 
 /* --------
+ * States
+ * -------- */
+
+/*
+ * The one cell of an empty table spans every track, and keeps its width out of the count: an empty state
+ * wider than the columns would otherwise widen the table it stands in.
+ */
+const EMPTY_CELL = 'col-span-full bg-table p-table-cell-x whitespace-normal contain-inline-size';
+
+/** The widths of the bars of a first load, in turn, so the rows do not read as one block */
+const SKELETON_WIDTHS = [ 'w-3/4', 'w-1/2', 'w-2/3', 'w-5/6', 'w-2/5' ] as const;
+
+const SKELETON_ALIGN: Readonly<Record<TableColumnAlign, string>> = { start: '', center: 'mx-auto', end: 'ms-auto' };
+
+export interface StrictTableEmptyProps extends BaseProps {
+  /** What the table says when it has no rows: an `EmptyState`, most of the time */
+  children?: React.ReactNode;
+}
+
+export type TableEmptyProps = StrictTableEmptyProps & Omit<React.ComponentProps<'tr'>, keyof StrictTableEmptyProps>;
+
+/** The one row of a table with nothing in it, across every column the headers declared */
+function TableEmpty(props: TableEmptyProps): React.ReactNode {
+
+  // ----
+  // Props Deconstruct
+  // ----
+  const { children, className, ...others } = props;
+
+  const { baseClasses, rest } = splitBaseProps(others);
+
+
+  // ----
+  // Internal Hooks
+  // ----
+  const { cellRole } = useTableContext();
+  const columns = useTableColumns();
+
+
+  // ----
+  // Component Render
+  // ----
+  return (
+    <tr role={'row'} data-slot={'table-empty'} className={cn(ROW, ROW_PLAIN, baseClasses, className)} {...rest}>
+      <td role={cellRole} colSpan={columns.length || undefined} data-slot={'table-empty-cell'} className={EMPTY_CELL}>
+        {children}
+      </td>
+    </tr>
+  );
+
+}
+
+export interface StrictTableSkeletonRowsProps {
+  /** How many rows stand in for the ones loading. Defaults to `5` */
+  rows?: number;
+}
+
+export type TableSkeletonRowsProps = StrictTableSkeletonRowsProps;
+
+/**
+ * The rows of a first load: a bar in every column the headers declared, at the side its values read and
+ * of a width that changes from row to row, at the height of a real row, hidden from assistive
+ * technology. The bars keep their width out of the count, so the columns take the width of their names.
+ */
+function TableSkeletonRows(props: TableSkeletonRowsProps): React.ReactNode {
+  const { rows = 5 } = props;
+  const columns = useTableColumns();
+
+  return Array.from({ length: rows }, (_, row) => (
+    <TableRow key={row} aria-hidden={'true'} data-slot={'table-skeleton-row'}>
+      {columns.map((column, index) => (
+        <TableCell key={column.name} column={column.name} className={'contain-inline-size'}>
+          <Skeleton className={cn(SKELETON_WIDTHS[(row + index) % SKELETON_WIDTHS.length], SKELETON_ALIGN[column.align])} />
+        </TableCell>
+      ))}
+    </TableRow>
+  ));
+}
+
+
+/* --------
  * Compound
  * -------- */
 
@@ -882,12 +982,16 @@ TableFooter.displayName = 'Table.Footer';
 TableRow.displayName = 'Table.Row';
 TableColumn.displayName = 'Table.Column';
 TableCell.displayName = 'Table.Cell';
+TableEmpty.displayName = 'Table.Empty';
+TableSkeletonRows.displayName = 'Table.SkeletonRows';
 
 export const Table = Object.assign(TableRoot, {
-  Head  : TableHead,
-  Body  : TableBody,
-  Footer: TableFooter,
-  Row   : TableRow,
-  Column: TableColumn,
-  Cell  : TableCell
+  Head        : TableHead,
+  Body        : TableBody,
+  Footer      : TableFooter,
+  Row         : TableRow,
+  Column      : TableColumn,
+  Cell        : TableCell,
+  Empty       : TableEmpty,
+  SkeletonRows: TableSkeletonRows
 });

@@ -2,6 +2,8 @@ import * as React from 'react';
 
 import { optionalContextBuilder } from '@proedis/react';
 
+import { NO_COLUMNS } from './tableStore';
+
 import type { TableColumnEntry, TableStore } from './tableStore';
 
 
@@ -93,4 +95,17 @@ export function useTableColumn(column?: string): TableColumnEntry | undefined {
     },
     noColumn
   );
+}
+
+
+const noColumns = (): readonly TableColumnEntry[] => NO_COLUMNS;
+
+/**
+ * Every column of the table, for the parts that span them or stand in for them (the empty row, the rows
+ * of a first load): they render again when a column comes or goes, and only then.
+ */
+export function useTableColumns(): readonly TableColumnEntry[] {
+  const { store } = useTableContext();
+
+  return React.useSyncExternalStore(store?.subscribe ?? subscribeToNothing, store?.getColumns ?? noColumns, noColumns);
 }

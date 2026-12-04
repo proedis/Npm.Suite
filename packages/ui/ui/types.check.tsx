@@ -801,6 +801,15 @@ const blindSort = <Table.Column name={'stops'} onSort={() => undefined}>Stops</T
 /** @ts-expect-error a column that sorts but is not followed is `none`, not `false` */
 const falseSort = <Table.Column name={'stops'} sort={false} onSort={() => undefined}>Stops</Table.Column>;
 
+/* The empty row and the rows of a first load count the columns themselves */
+const emptyRow = <Table.Body busy><Table.SkeletonRows rows={3} /><Table.Empty>Nothing</Table.Empty></Table.Body>;
+
+/** @ts-expect-error the empty row counts the columns from the headers: there is no span to give it */
+const spannedEmpty = <Table.Empty colSpan={4}>Nothing</Table.Empty>;
+
+/** @ts-expect-error the rows of a first load take a count of rows, the columns are the table's */
+const skeletonColumns = <Table.SkeletonRows columns={4} />;
+
 /* --------
  * Keep the compiler from pruning the assertions
  * -------- */
@@ -839,5 +848,6 @@ export const CHECKED = [
   namedTable, namelessTable, namedColumn, namelessColumn, spanningColumn, spanningCell, wrongTableSpan, hiddenHead,
   fixedColumn, lengthColumn, growingColumn, cappedColumn, fixedWithLimit, cappedGrowth, fixedGrowth, percentColumn,
   unitlessColumn, namedCell, lookedTable, oldBorders, wrongFrame,
-  statedRow, primaryRow, inkedCell, wrongInk, stripedTable, sortedColumn, deafSort, blindSort, falseSort
+  statedRow, primaryRow, inkedCell, wrongInk, stripedTable, sortedColumn, deafSort, blindSort, falseSort,
+  emptyRow, spannedEmpty, skeletonColumns
 ];

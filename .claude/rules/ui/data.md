@@ -134,3 +134,9 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   (measured: the button 32px in a 33px header, the line under it). The arrows stand before the name in a
   column aligned at its end. A native `<button>`, as the package allows for the header of a sortable
   column.
+- **The empty row and the rows of a first load read the registry** (piece 5, the rest of problem 7):
+  `useTableColumns` subscribes to the columns, so neither takes a count. Their cells are
+  `contain: inline-size`, so an empty state or a bar never widens a column: while they are on screen the
+  columns take the width of their names, and widen to their values when the rows arrive (measured
+  62/416/60/58 loading, 91/338/108/58 with rows). The bars take the side the values of their column read.
+  `busy` on the body is `aria-busy`, for a first load and a refresh alike.
