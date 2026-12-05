@@ -227,10 +227,10 @@ const ROW_STRIPED = 'table-row-unfilled even:table-row-fill-table-row-stripe';
 
 /**
  * A row with a trigger is pressable: the pointer, and the fill of the hover over any fill but the
- * selection. A disabled row is faded and takes neither.
+ * selection. A disabled row takes neither: it is the muted tone with the quiet ink, its fill chosen below.
  */
 const ROW_STATES = [
-  'data-disabled:opacity-60',
+  'data-disabled:text-muted-foreground',
   'data-interactive:not-data-disabled:cursor-pointer',
   'data-interactive:not-data-disabled:not-data-selected:hover:table-row-fill-table-row-hover'
 ].join(' ');
@@ -788,13 +788,13 @@ export interface StrictTableRowProps extends BaseProps {
   /** A soft fill of a tone across the row. Defaults to `default`, none */
   tone?: TableRowTone;
 
-  /** The row is chosen: the fill of the selection, over any tone. Its checkbox, if it has one, says it to a screen reader */
+  /** The row is chosen: the primary tone, over any tone. Its checkbox, if it has one, says it to a screen reader */
   selected?: boolean;
 
   /** The row asks for the eye: a new one, the one just edited, the one a link pointed at. A mark at its start */
   highlighted?: boolean;
 
-  /** The row is there and cannot be acted on: drawn faded */
+  /** The row is there and cannot be acted on: the muted tone with the quiet ink, over any other fill */
   disabled?: boolean;
 
   /**
@@ -907,20 +907,25 @@ export function TableRow(props: TableRowProps): React.ReactNode {
 
   const rowValue: TableRowValue = { disabled };
 
-  /** One fill, in a fixed order: the footer's, the selection, the highlight, the tone, the stripes */
+  /**
+   * One fill, in a fixed order: the footer's, the disabled row (the muted tone: a row that cannot be used
+   * cannot be chosen either), the selection, the highlight, the tone, the stripes
+   */
   const fill = section === 'foot'
     ? 'table-row-fill-table-foot'
-    : selected ? 'table-row-fill-table-row-selected'
-      : highlighted ? 'table-row-fill-table-row-highlighted'
-        : tone !== 'default' ? ROW_TONE[tone] : striped ? ROW_STRIPED : ROW_PLAIN;
+    : disabled ? ROW_TONE.muted
+      : selected ? 'table-row-fill-table-row-selected'
+        : highlighted ? 'table-row-fill-table-row-highlighted'
+          : tone !== 'default' ? ROW_TONE[tone] : striped ? ROW_STRIPED : ROW_PLAIN;
 
   /**
-   * A row with a state frames itself in the ink of its fill: the lines between its columns, the one under
-   * it, and one over it that covers the line of the row above. The stripes and the footer are not a state
+   * A row with a state frames itself in the ink of its fill, in the same order: the lines between its
+   * columns and the ones over and under it. The stripes and the footer are not a state
    */
-  const rule = section !== 'foot' && (selected || highlighted)
-    ? 'table-row-rule-primary-soft-foreground'
-    : section !== 'foot' && tone !== 'default' ? ROW_RULE[tone] : 'table-row-rule-none';
+  const rule = section === 'foot' ? 'table-row-rule-none'
+    : disabled ? ROW_RULE.muted
+      : selected || highlighted ? 'table-row-rule-primary-soft-foreground'
+        : tone !== 'default' ? ROW_RULE[tone] : 'table-row-rule-none';
 
   const framed = section === 'body' && rule !== 'table-row-rule-none';
 

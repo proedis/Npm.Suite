@@ -151,9 +151,15 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   by a functional utility alone is invisible to the reader of the platform. The frame of the table and the
   line under the headers stay grey (Marco: not worth breaking anything for).
 - **No `primary` tone for a row** (Marco's review, problem 5): it is the colour of the selection, and a
-  row of that tone read as chosen. The selection is the stronger tint (12%), the highlight a faint one
-  (5%) with a mark; the mark is an inset shadow on the first cell (`table-row-mark`, colour through
-  `shadow-table-row-mark`), so it takes no width (measured: 91px on every row, marked or not).
+  row of that tone read as chosen. **The states are tones** (Marco, 2026-12-05): the selection is the primary
+  tone (`--primary-soft`, the default of `--color-primary-soft` written again in its key, since an inlined
+  key is no variable), the highlight half of it with a mark, a disabled row the muted tone with the quiet ink
+  (`text-muted-foreground`, no opacity), each one framed in the ink of its fill. The order of the fills is
+  disabled, selected, highlighted, tone, stripes: a row that cannot be used cannot be chosen, and a toned
+  row that is disabled loses its tone. The mark is an inset shadow on the first cell (`table-row-mark`,
+  colour through `shadow-table-row-mark`), so it takes no width (measured: 91px on every row, marked or not).
+  With the neutral defaults the primary is near black, so the frame of the selection is a darker grey than
+  the frames of the tones; a coloured primary tints it.
 - **`aria-selected` is gone from a plain table**: it means something only under the role of a grid. The
   checkbox of the selection column (piece 8) says it; a grid gives it through the props of its rows.
 - **`sort` and `onSort` are one fragment, `TableColumnSortProps`** (piece 4, problem 8 of the review):

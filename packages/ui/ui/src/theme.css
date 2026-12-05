@@ -579,8 +579,9 @@
  * highlighted row a faint one with a mark at its start, the stripes half the muted surface.
  */
 @theme inline {
-  --color-table-row-selected: var(--table-row-selected-background, color-mix(in oklab, var(--primary) 12%, transparent));
-  --color-table-row-highlighted: var(--table-row-highlighted-background, color-mix(in oklab, var(--primary) 5%, transparent));
+  /* The selection is the soft primary every component reads (the default of --color-primary-soft), the highlight half of it */
+  --color-table-row-selected: var(--table-row-selected-background, var(--primary-soft, color-mix(in oklab, var(--primary) 10%, transparent)));
+  --color-table-row-highlighted: var(--table-row-highlighted-background, color-mix(in oklab, var(--primary-soft, color-mix(in oklab, var(--primary) 10%, transparent)) 50%, transparent));
   --color-table-row-stripe: var(--table-row-stripe-background, color-mix(in oklab, var(--muted) 60%, transparent));
   --color-table-row-hover: var(--table-row-hover-background, var(--accent));
   --color-table-detail: var(--table-detail-background, var(--table-background, var(--card)));

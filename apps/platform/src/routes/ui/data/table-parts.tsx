@@ -244,17 +244,19 @@ function TablePartsPage(): React.ReactNode {
             head={[ 'Prop', 'On', 'The row', 'Reported as' ]}
             rows={[
               [ <InlineCode key={'p'}>tone</InlineCode>, 'a row', 'takes the soft colour of the tone, the one every soft fill of the package reads: success, warning, destructive, info, muted, secondary, or default, none', <InlineCode key={'a'}>data-tone</InlineCode> ],
-              [ <InlineCode key={'p'}>selected</InlineCode>, 'a row', 'is chosen: the stronger tint of the primary', <InlineCode key={'a'}>data-selected</InlineCode> ],
-              [ <InlineCode key={'p'}>highlighted</InlineCode>, 'a row', 'asks for the eye: a faint tint and a mark at its start, which takes no width', <InlineCode key={'a'}>data-highlighted</InlineCode> ],
-              [ <InlineCode key={'p'}>disabled</InlineCode>, 'a row', 'is there and cannot be acted on: faded', <InlineCode key={'a'}>data-disabled</InlineCode> ],
+              [ <InlineCode key={'p'}>selected</InlineCode>, 'a row', 'is chosen: the primary tone, the soft primary every component reads', <InlineCode key={'a'}>data-selected</InlineCode> ],
+              [ <InlineCode key={'p'}>highlighted</InlineCode>, 'a row', 'asks for the eye: half the selection, and a mark at its start that takes no width', <InlineCode key={'a'}>data-highlighted</InlineCode> ],
+              [ <InlineCode key={'p'}>disabled</InlineCode>, 'a row', 'is there and cannot be acted on: the muted tone, with the quiet ink', <InlineCode key={'a'}>data-disabled</InlineCode> ],
               [ <InlineCode key={'p'}>striped</InlineCode>, 'the table', 'fills every other row of the body that has no fill of its own', <InlineCode key={'a'}>data-striped</InlineCode> ],
               [ <InlineCode key={'p'}>tone</InlineCode>, 'a cell', 'writes its value in the colour of the tone', <InlineCode key={'a'}>data-tone</InlineCode> ]
             ]}
           />
           <Prose>
             <p>
-              A row takes one fill, in this order: the selection, the highlight, its tone, the stripes. A row chosen and
-              highlighted shows the selection and keeps the mark. There is no <InlineCode>primary</InlineCode> tone
+              A row takes one fill, in this order: disabled, the selection, the highlight, its tone, the stripes. The
+              states are tones too: the selection is the primary one, the highlight half of it, a disabled row the
+              muted one, and a row that cannot be used cannot be chosen either. A row chosen and highlighted shows
+              the selection and keeps the mark. There is no <InlineCode>primary</InlineCode> tone
               for a row: it is the colour of the selection, and a row of that tone would read as chosen. Every cell
               paints the fill of its row over the surface of the table, so a cell stays opaque under a translucent
               tone.
