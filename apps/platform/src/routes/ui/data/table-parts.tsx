@@ -260,6 +260,12 @@ function TablePartsPage(): React.ReactNode {
               tone.
             </p>
             <p>
+              A row with a state draws its lines in the ink of its fill, a quarter of it over the surface of the
+              table: the lines between its columns, the one under it, and one over it that covers the grey line of
+              the row above. A toned, chosen or highlighted row is framed in its own colour on its four sides; the
+              stripes and the footer keep the grey of the table, and so does a table nested in one of its cells.
+            </p>
+            <p>
               <InlineCode>selected</InlineCode> is a look: a screen reader learns that a row is chosen from its
               checkbox, in a column of the selection (see Actions and selection). <InlineCode>aria-selected</InlineCode>{' '}
               means something only in a table with the role and the keyboard of a grid, which a data table gives through{' '}
@@ -275,6 +281,7 @@ function TablePartsPage(): React.ReactNode {
                 --table-row-mark-color: var(--warning);
                 --table-row-mark-width: 3px;
                 --table-row-stripe-background: var(--muted);
+                --table-row-rule-strength: 35%;       /* the ink of the lines of a row with a state, 25% undeclared */
               }
             `}
           />

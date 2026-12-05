@@ -134,6 +134,18 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   built at runtime is invisible to the scanner; it is typed on `TableRowTone`, so a new tone does not
   compile until it has its fill, and it holds names, not colours. The stripes come from the context, not from a variable of the
   root, which the reader of the platform could not see.
+- **A row with a state frames itself in the ink of its fill** (Marco, 2026-12-05): a grey line beside a
+  green fill read badly. The row picks its lines with its fill, in JS (`ROW_RULE`, the selection and the
+  highlight in primary): `table-row-rule-*` mixes the soft ink of the tone, `--table-row-rule-strength`
+  (25%) of it, with the surface of the table, opaque, so the four sides are one colour. The cells draw the
+  lines between the columns and under the row in it (`border-(color:--table-row-rule)`), and a line over
+  the row, as tall as the line between the rows, through `--table-cell-rule` in `table-cell-shadows`,
+  covering the line the row above draws (later in the paint order). With `dividers="none"` it has no
+  height. The other choice, translucent lines that darken any fill, was weighed and dropped: the line over
+  a toned row belongs to the row above and stays grey. `table-row-rule-none` on the plain rows and on the
+  root resets it, so a table nested in a cell keeps its grey, and declares the share the rows read: a knob
+  read by a functional utility alone is invisible to the reader of the platform. ⚠️ In a pinned column the
+  cell of the row above is positioned and paints over the line, which stays grey there.
 - **No `primary` tone for a row** (Marco's review, problem 5): it is the colour of the selection, and a
   row of that tone read as chosen. The selection is the stronger tint (12%), the highlight a faint one
   (5%) with a mark; the mark is an inset shadow on the first cell (`table-row-mark`, colour through

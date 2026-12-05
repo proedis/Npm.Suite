@@ -632,7 +632,28 @@
  * it. Each one is a variable a class sets, so a cell both highlighted and pinned keeps both.
  */
 @utility table-cell-shadows {
-  box-shadow: var(--table-cell-mark, 0 0 #0000), var(--table-cell-pin, 0 0 #0000);
+  box-shadow: var(--table-cell-rule, 0 0 #0000), var(--table-cell-mark, 0 0 #0000), var(--table-cell-pin, 0 0 #0000);
+}
+
+/*
+ * The lines of a row with a state of its own (a tone, the selection, the highlight): the ink of its fill,
+ * `--table-row-rule-strength` of it over the surface of the table, opaque, so the four sides are one
+ * colour. The cells draw the lines between the columns and under the row in it, and a line over the row,
+ * as tall as the line between the rows, that covers the one the row above draws.
+ */
+@utility table-row-rule-* {
+  --table-row-rule: color-mix(in oklab, --value(--color-*) var(--table-row-rule-mix), var(--table-background, var(--card)));
+  --table-cell-rule: 0 calc(var(--table-rule-row) * -1) 0 0 var(--table-row-rule);
+}
+
+/*
+ * A row with no state draws the grey lines of the table. The root declares it too, for a table nested in
+ * a cell of a row with a state, and the share of the ink, which the rows with a state read from it
+ */
+@utility table-row-rule-none {
+  --table-row-rule-mix: var(--table-row-rule-strength, 25%);
+  --table-row-rule: var(--table-border-color, var(--border));
+  --table-cell-rule: initial;
 }
 
 /* The colour of the mark is a key of the theme, read by `shadow-table-row-mark` as Tailwind reads a shadow colour */

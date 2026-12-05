@@ -69,6 +69,9 @@ import type { TableColumnEntry, TableStore } from './tableStore';
  */
 const ROOT = [
   '@container relative w-full overflow-auto bg-table text-table-foreground data-[height=fill]:h-full table-pin-limit',
+
+  /* The lines of a row of an outer table stop here: a table nested in its cell draws its own */
+  'table-row-rule-none',
   'data-[frame=all]:rounded-table data-[frame=all]:border data-[frame=horizontal]:border-y border-table-border'
 ].join(' ');
 
@@ -175,6 +178,9 @@ const CELL = cn(
   /* The fill of the row over the surface of the table: a soft tone is translucent, a cell stays opaque */
   'bg-table bg-linear-to-b from-(--table-row-fill) to-(--table-row-fill)',
 
+  /* The lines of a row with a state are in the ink of its fill, the grey of the table otherwise */
+  'border-(color:--table-row-rule)',
+
   /* The first value of a row nested at a depth moves in, the boxes and the controls before it staying put */
   '[tr[data-depth]>&:nth-child(1_of_[data-kind=data])]:table-row-indent',
 
@@ -190,6 +196,19 @@ const ROW_TONE: Readonly<Record<Exclude<TableRowTone, 'default'>, string>> = {
   warning    : 'table-row-fill-warning-soft',
   destructive: 'table-row-fill-destructive-soft',
   info       : 'table-row-fill-info-soft'
+};
+
+/**
+ * The lines of a row by its tone: the ink every soft fill of the package writes with, a share of it over
+ * the surface of the table. A class built at runtime is invisible to the scanner, hence the map
+ */
+const ROW_RULE: Readonly<Record<Exclude<TableRowTone, 'default'>, string>> = {
+  muted      : 'table-row-rule-muted-soft-foreground',
+  secondary  : 'table-row-rule-secondary-soft-foreground',
+  success    : 'table-row-rule-success-soft-foreground',
+  warning    : 'table-row-rule-warning-soft-foreground',
+  destructive: 'table-row-rule-destructive-soft-foreground',
+  info       : 'table-row-rule-info-soft-foreground'
 };
 
 /** A row with no fill of its own: the stripe on the even rows of a striped table, nothing on the others */
@@ -886,6 +905,14 @@ export function TableRow(props: TableRowProps): React.ReactNode {
       : highlighted ? 'table-row-fill-table-row-highlighted'
         : tone !== 'default' ? ROW_TONE[tone] : striped ? ROW_STRIPED : ROW_PLAIN;
 
+  /**
+   * A row with a state frames itself in the ink of its fill: the lines between its columns, the one under
+   * it, and one over it that covers the line of the row above. The stripes and the footer are not a state
+   */
+  const rule = section !== 'foot' && (selected || highlighted)
+    ? 'table-row-rule-primary-soft-foreground'
+    : section !== 'foot' && tone !== 'default' ? ROW_RULE[tone] : 'table-row-rule-none';
+
 
   // ----
   // Handlers
@@ -956,7 +983,7 @@ export function TableRow(props: TableRowProps): React.ReactNode {
       data-depth={depth > 0 ? depth : undefined}
       data-expanded={expanded || undefined}
       aria-disabled={disabled || undefined}
-      className={cn(ROW, section !== 'head' && fill, ROW_STATES, baseClasses, className)}
+      className={cn(ROW, section !== 'head' && fill, section !== 'head' && rule, ROW_STATES, baseClasses, className)}
       style={(depth > 0 ? { ...style, '--table-row-depth': depth } : style) as React.CSSProperties | undefined}
       onClick={handleClick}
       {...rest}
