@@ -25,6 +25,7 @@ import { SlotsInspector } from '@/docs/SlotsInspector';
 import { DocTable, PropsTable } from '@/docs/Tables';
 import actions from '@/examples/data/table-parts/actions.tsx?example';
 import basic from '@/examples/data/table-parts/basic.tsx?example';
+import cells from '@/examples/data/table-parts/cells.tsx?example';
 import detail from '@/examples/data/table-parts/detail.tsx?example';
 import hierarchy from '@/examples/data/table-parts/hierarchy.tsx?example';
 import loading from '@/examples/data/table-parts/loading.tsx?example';
@@ -212,6 +213,47 @@ function TablePartsPage(): React.ReactNode {
               nothing to cut.
             </p>
           </Prose>
+        </Section>
+
+        <Section
+          title={'Inside a cell'}
+          lead={'A cell is its value, or a title with what stands around it: an eyebrow, a description, a leading and a trailing element.'}
+        >
+          <Example of={cells} align={'stretch'} />
+          <DocTable
+            head={[ 'Prop', 'What it draws' ]}
+            rows={[
+              [ <InlineCode key={'p'}>leading</InlineCode>, 'before the text: an Avatar, an icon, a badge' ],
+              [ <InlineCode key={'p'}>eyebrow</InlineCode>, 'the small line above the title, in capitals' ],
+              [ <InlineCode key={'p'}>title</InlineCode>, 'the value, in the ink of the table and medium; required for the others' ],
+              [ <InlineCode key={'p'}>description</InlineCode>, 'the line under the title, smaller and quieter' ],
+              [ <InlineCode key={'p'}>trailing</InlineCode>, 'after the text: a unit, a count, a mark' ]
+            ]}
+          />
+          <Prose>
+            <p>
+              Given a <InlineCode>title</InlineCode>, the cell draws an <InlineCode>Item</InlineCode>, so a row of a
+              table and a row of a list read the same: the eyebrow, the title and the description of a{' '}
+              <InlineCode>Heading</InlineCode> of size <InlineCode>sm</InlineCode>, with a title of the weight of
+              the table, between the leading and the trailing element. A cell is its children or its props, never
+              both, and the type refuses a cell given both. Each line ends in an ellipsis when the column is narrower
+              than it, or wraps in a column that wraps; the alignment of the column moves the text, and the leading
+              element stays at its start. A cell on two lines makes its row taller, and the other cells of the row
+              centre on it.
+            </p>
+            <p>
+              <InlineCode>title</InlineCode> is the title of the cell, not the native tooltip of a{' '}
+              <InlineCode>&lt;td&gt;</InlineCode>: a cell that wants one sets it on an element inside its value.
+            </p>
+          </Prose>
+          <CodeBlock
+            title={'app.css'}
+            snippet={css`
+              :root {
+                --table-cell-title-weight: 600;   /* medium undeclared */
+              }
+            `}
+          />
         </Section>
 
         <Section
@@ -653,6 +695,7 @@ function TablePartsPage(): React.ReactNode {
               { slot: 'table-cell', part: 'A value', attributes: [ 'data-column', 'data-kind', 'data-sizing', 'data-align', 'data-overflow', 'data-pinned', 'data-pin-edge', 'data-tone' ] },
               { slot: 'table-row-trigger', part: 'The control that opens a row', attributes: [ 'data-disabled' ] },
               { slot: 'table-actions', part: 'The controls in a cell of actions' },
+              { slot: 'table-cell-item', part: 'The Item of a cell drawn from its props, with its item-icon, item-heading and item-trailing' },
               { slot: 'table-action', part: 'An action of a row, a ghost IconButton', attributes: [ 'data-fill', 'data-tone', 'data-size', 'data-icon-only', 'data-popup-open' ] }
             ]}
           />

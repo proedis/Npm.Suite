@@ -875,6 +875,14 @@ const subtleAction = <Table.ActionIconButton label={'Edit'} icon={'E'} fill={'su
 /** @ts-expect-error an action shows no text, so its name is `label`, required */
 const namelessAction = <Table.ActionIconButton icon={'E'} />;
 
+const itemCell = <Table.Cell leading={'A'} eyebrow={'Santa Rita'} title={'RD-24001'} description={'2026-11-05'} trailing={'km'} />;
+
+/** @ts-expect-error a cell is its children or its props: given both, one would be dropped in silence */
+const bothCell = <Table.Cell title={'RD-24001'}>RD-24001</Table.Cell>;
+
+/** @ts-expect-error the props of a cell start from its title */
+const untitledCell = <Table.Cell description={'2026-11-05'} />;
+
 /* --------
  * Keep the compiler from pruning the assertions
  * -------- */
@@ -918,5 +926,5 @@ export const CHECKED = [
   pinnedColumn, pinnedContent, pinnedGrowth, scrollingTable, measuredHeight, narrowColumn, hiddenPin,
   actionsColumn, namelessActions, shownActions, selectionColumn, buttonTrigger, linkTrigger, hrefButton,
   detailRow, nestedRow, wordDepth, spannedDetail, flatParts,
-  ghostButton, plainButton, ghostBadge, rowAction, subtleAction, namelessAction
+  ghostButton, plainButton, ghostBadge, rowAction, subtleAction, namelessAction, itemCell, bothCell, untitledCell
 ];

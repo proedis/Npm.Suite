@@ -14,7 +14,12 @@ import { Stack } from '../../layout/Stack';
 import { Skeleton } from '../../primitives/Skeleton';
 import { VisuallyHidden } from '../../primitives/VisuallyHidden';
 
+import { isPresent } from '../../internal/presence';
+
 import { IconButton } from '../../actions/button/IconButton';
+
+import { Heading } from '../../display/heading/Heading';
+import { Item } from '../../display/item/Item';
 
 import {
   TableContext,
@@ -196,6 +201,9 @@ const CELL = cn(
   /* A highlighted row is marked at its start, where the eye begins to read it */
   'first:[tr[data-highlighted]>&]:table-row-mark first:[tr[data-highlighted]>&]:shadow-table-row-mark'
 );
+
+/** The item of a cell drawn from its props sits where the column aligns its values */
+const CELL_ITEM = 'min-w-0 [td[data-align=center]>&]:justify-center [td[data-align=end]>&]:justify-end';
 
 /** The fill of a row by its tone: the soft colour of the tone, the one every soft fill of the package reads */
 const ROW_TONE: Readonly<Record<Exclude<TableRowTone, 'default'>, string>> = {
@@ -1286,10 +1294,75 @@ export interface StrictTableCellProps extends BaseProps {
   /** The ink of the value: the colour of the tone as plain text. Defaults to `default`, the ink of the table */
   tone?: TableCellTone;
 
+  /** Before the text of a cell drawn from its props: an `Avatar`, an icon, a badge */
+  leading?: React.ReactNode;
+
+  /** The small line above the title, in capitals */
+  eyebrow?: React.ReactNode;
+
+  /**
+   * The value of a cell drawn from its props, in the ink of the table and medium: given, the cell is an
+   * `Item` with the eyebrow, the title and the description, the leading and the trailing around them
+   */
+  title?: React.ReactNode;
+
+  /** The line under the title, smaller and quieter */
+  description?: React.ReactNode;
+
+  /** After the text: a unit, a count, a mark */
+  trailing?: React.ReactNode;
+
+  /** The value as it is, for a cell not drawn from its props */
   children?: React.ReactNode;
 }
 
-export type TableCellProps = StrictTableCellProps & Omit<React.ComponentProps<'td'>, keyof StrictTableCellProps>;
+/**
+ * A cell is its children or its props, never both: a cell given both would drop one in silence. The props
+ * start from a title, the line the others stand around.
+ */
+export type TableCellContentProps =
+  | { children?: React.ReactNode; leading?: never; eyebrow?: never; title?: never; description?: never; trailing?: never }
+  | {
+    children?: never;
+    leading?: React.ReactNode;
+    eyebrow?: React.ReactNode;
+    title: React.ReactNode;
+    description?: React.ReactNode;
+    trailing?: React.ReactNode;
+  };
+
+/** `title` is the title of the cell, not the native tooltip of a `<td>` */
+export type TableCellProps = StrictTableCellProps
+  & TableCellContentProps
+  & Omit<React.ComponentProps<'td'>, keyof StrictTableCellProps>;
+
+/**
+ * The inside of a cell drawn from its props: an `Item`, so a row of a table and a row of a list read the
+ * same, with the type of a `Heading` of size `sm` and a title of the weight of the table (medium). Each
+ * line ends in an ellipsis unless the column wraps; the alignment of the column moves the text.
+ */
+function CellItem(props: {
+  leading?: React.ReactNode;
+  eyebrow?: React.ReactNode;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  trailing?: React.ReactNode;
+  lines?: 1;
+}): React.ReactNode {
+  const { description, eyebrow, leading, lines, title, trailing } = props;
+
+  return (
+    <Item data-slot={'table-cell-item'} gap={'sm'} className={CELL_ITEM}>
+      {isPresent(leading) && <Item.Icon>{leading}</Item.Icon>}
+      <Item.Heading size={'sm'} gap={0}>
+        {isPresent(eyebrow) && <Heading.Eyebrow lines={lines}>{eyebrow}</Heading.Eyebrow>}
+        <Heading.Title lines={lines} className={'font-table-cell-title'}>{title}</Heading.Title>
+        {isPresent(description) && <Heading.Description lines={lines}>{description}</Heading.Description>}
+      </Item.Heading>
+      {isPresent(trailing) && <Item.Trailing>{trailing}</Item.Trailing>}
+    </Item>
+  );
+}
 
 /**
  * A value, in the column at its position: it takes the alignment, the overflow and the sizing of that
@@ -1300,7 +1373,20 @@ export function TableCell(props: TableCellProps): React.ReactNode {
   // ----
   // Props Deconstruct
   // ----
-  const { children, className, colSpan, column: columnName, style, tone = 'default', ...others } = props;
+  const {
+    children,
+    className,
+    colSpan,
+    column: columnName,
+    description,
+    eyebrow,
+    leading,
+    style,
+    title,
+    tone = 'default',
+    trailing,
+    ...others
+  } = props;
 
   const { baseClasses, rest } = splitBaseProps(others);
 
@@ -1361,7 +1447,18 @@ export function TableCell(props: TableCellProps): React.ReactNode {
             {children}
           </Stack>
         )
-        : children}
+        : isPresent(title)
+          ? (
+            <CellItem
+              leading={leading}
+              eyebrow={eyebrow}
+              title={title}
+              description={description}
+              trailing={trailing}
+              lines={column?.overflow === 'wrap' ? undefined : 1}
+            />
+          )
+          : children}
     </td>
   );
 

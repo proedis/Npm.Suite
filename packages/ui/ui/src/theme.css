@@ -516,6 +516,7 @@
   --text-table-head: var(--table-head-size, var(--text-xs));
   --text-table-head--line-height: var(--table-head-line-height, var(--text-xs--line-height));
   --font-weight-table-head: var(--table-head-weight, var(--font-weight-medium));
+  --font-weight-table-cell-title: var(--table-cell-title-weight, var(--font-weight-medium));
   --color-table-border: var(--table-border-color, var(--border));
   --radius-table: var(--table-radius, var(--radius-lg));
 }

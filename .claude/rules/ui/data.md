@@ -150,6 +150,16 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   on the root keeps a table nested in a cell in its grey, and declares the share the rows read: a knob read
   by a functional utility alone is invisible to the reader of the platform. The frame of the table and the
   line under the headers stay grey (Marco: not worth breaking anything for).
+- **A cell is its value or an `Item` drawn from its props** (Marco, 2026-12-05, from the cell of Orbit with
+  `avatar`, `icon`, `meta`, `header`, `content`): `leading`, `eyebrow`, `title`, `description`, `trailing`,
+  the names of `Item` and `Heading`, since `header` is the column's and `content` the children's. Given a
+  `title`, the cell renders an `Item` (slot `table-cell-item`) with a `Heading` of size `sm`, the title medium
+  (`font-table-cell-title`, `--table-cell-title-weight`, a key so `cn` replaces `font-heading-title`), so a
+  row of a table and a row of a list read the same. The children or the props, never both:
+  `TableCellContentProps` is a union, and the strict check counts `CellContent` among its fragments (`Content` alone would have skipped `LabeledContentProps`). Every line
+  takes `lines={1}` unless the column wraps; the item sits where the column aligns (`[td[data-align=end]>&]`),
+  the leading at its start. `title` shadows the native tooltip of a `<td>`, and a cell given both a title and
+  children does not compile. The rows of a first load stay one line tall, shorter than a row of such cells.
 - **No `primary` tone for a row** (Marco's review, problem 5): it is the colour of the selection, and a
   row of that tone read as chosen. **The states are tones** (Marco, 2026-12-05): the selection is the primary
   tone (`--primary-soft`, the default of `--color-primary-soft` written again in its key, since an inlined

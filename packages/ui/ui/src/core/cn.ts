@@ -21,7 +21,7 @@ const twMerge = extendTailwindMerge<'scrollbar'>({
       shadow       : [ 'surface' ],
       font         : [ 'heading' ],
       text         : [ 'heading-eyebrow', 'heading-title', 'heading-description', 'table-head' ],
-      'font-weight': [ 'heading-title', 'table-head' ],
+      'font-weight': [ 'heading-title', 'table-head', 'table-cell-title' ],
       radius       : [
         'control', 'control-inner', 'button', 'accordion', 'loading-bar', 'icon-box', 'surface', 'avatar', 'progress',
         'list-panel', 'list-item', 'segmented', 'segmented-inner', 'tabs', 'tabs-inner', 'overlay', 'table'
