@@ -11,7 +11,7 @@ import { FEW_ROUNDS } from './rows';
 /** The density, the lines inside and the lines around: three choices of the table, each one a `data-*` */
 export default function Example(): React.ReactNode {
   const [ density, setDensity ] = React.useState<TableDensity>('regular');
-  const [ dividers, setDividers ] = React.useState<TableDividers>('rows');
+  const [ dividers, setDividers ] = React.useState<TableDividers>('all');
   const [ frame, setFrame ] = React.useState<TableFrame>('all');
 
   return (

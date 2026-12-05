@@ -413,7 +413,7 @@ export interface StrictTableProps extends BaseProps {
   /** Defaults to `regular` */
   density?: TableDensity;
 
-  /** Defaults to `rows` */
+  /** The lines inside: `rows`, `columns`, `all` or `none`. Defaults to `all` */
   dividers?: TableDividers;
 
   /**
@@ -451,7 +451,7 @@ export interface StrictTableProps extends BaseProps {
 
 export type TableProps = StrictTableProps & Omit<React.ComponentProps<'div'>, keyof StrictTableProps>;
 
-const DEFAULT_VARIANTS = { density: 'regular', dividers: 'rows', frame: 'none' } as const satisfies Pick<
+const DEFAULT_VARIANTS = { density: 'regular', dividers: 'all', frame: 'none' } as const satisfies Pick<
   StrictTableProps,
   'density' | 'dividers' | 'frame'
 >;
@@ -687,8 +687,9 @@ export type TableFooterProps = StrictTableFooterProps & Omit<React.ComponentProp
 const FOOT_SECTION: TableSectionValue = { section: 'foot', visuallyHidden: false };
 
 /**
- * The totals under the body: its rows on the fill of the footer, in its weight, with a line above them
- * whatever the dividers, where the values end and the totals begin
+ * The totals under the body, written as the headers are (their size, ink, case and tracking, the weight
+ * of the footer, which follows theirs) on the tint of the headers, with a line above them whatever the
+ * dividers, where the values end and the totals begin
  */
 export function TableFooter(props: TableFooterProps): React.ReactNode {
   const { className, ...others } = props;
@@ -699,7 +700,7 @@ export function TableFooter(props: TableFooterProps): React.ReactNode {
       <tfoot
         role={'rowgroup'}
         data-slot={'table-footer'}
-        className={cn(SECTION, 'font-table-foot', baseClasses, className)}
+        className={cn(SECTION, 'text-table-head font-table-foot text-table-head-foreground table-head-text', baseClasses, className)}
         {...rest}
       />
     </TableSectionContext>

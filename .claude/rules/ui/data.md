@@ -79,9 +79,11 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   at 50%. The tint is a gradient over `bg-table`, as the fill of a row is, so a sticky header stays opaque
   over the rows under it. A sortable header writes the names through its button with the same utility: the
   preflight of Tailwind takes the case off a `<button>`, measured, the names came out as written. The
-  footer takes the same tint (`--table-foot-background` falls back on `--table-head-background`), so a
-  product that retunes the header retunes the footer with it; its totals keep the ink and the case of the
-  values.
+  footer is written as the header (Marco, 2026-12-05): its tint (`--table-foot-background` falls back on
+  `--table-head-background`), the size, the ink, the case and the tracking of the names, and a weight that
+  falls back on theirs, so a product that retunes the header retunes the footer with it.
+- **`dividers` defaults to `all`** (Marco, 2026-12-05), the lines between the columns as well as the rows,
+  as the reference of the review draws them.
 - **A variable of the product always wins over the default of a density.** The density utilities declare
   `--table-density-*`, names of their own; the keys of the theme read `--table-cell-x` (and the others)
   first. A utility that set `--table-cell-x` itself would shadow a `:root` declaration, the defect of

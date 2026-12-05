@@ -107,7 +107,7 @@ const SINGLE: Readonly<Record<string, string>> = {
   '--table-detail-background': 'The surface of a row of detail. Undeclared, --table-background.',
   '--table-row-indent': 'How far the first value of a row moves in per level of depth. Undeclared, 1.25rem.',
   '--table-foot-background': 'The fill of the rows of the footer of a table. Undeclared, the tint of the headers: --table-head-background, or --muted at 50%.',
-  '--table-foot-weight': 'The weight of the totals in the footer of a table. Undeclared, medium.',
+  '--table-foot-weight': 'The weight of the totals in the footer of a table. Undeclared, the weight of the headers.',
   '--table-head-active-foreground': 'The name of the column the rows of a table follow, and of a sortable one under the pointer. Undeclared, --foreground.',
   '--table-sort-color': 'The arrows of a sortable column the rows do not follow. Undeclared, --muted-foreground at 60%.',
   '--table-pin-shade-color': 'The line on the inner edge of a pinned column of a table and the shade it throws over the columns scrolling under it. Undeclared, --foreground at 15%.',
