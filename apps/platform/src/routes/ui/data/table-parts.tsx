@@ -260,10 +260,13 @@ function TablePartsPage(): React.ReactNode {
               tone.
             </p>
             <p>
-              A row with a state draws its lines in the ink of its fill, a quarter of it over the surface of the
-              table: the lines between its columns, the one under it, and one over it that covers the grey line of
-              the row above. A toned, chosen or highlighted row is framed in its own colour on its four sides; the
-              stripes and the footer keep the grey of the table, and so does a table nested in one of its cells.
+              Every row draws the line over itself, so the line between two rows belongs to the lower one. A row
+              with a state draws the line under itself too and the row after it draws none, both in the ink of its
+              fill, a quarter of it over the surface of the table: a toned, chosen or highlighted row is framed in
+              its own colour, the lines between its columns included, pinned columns too. It reports{' '}
+              <InlineCode>data-framed</InlineCode>. The stripes and the footer keep the grey of the table, and so
+              does a table nested in one of its cells. The frame of the table and the line under the headers stay
+              grey: a framed first or last row leaves those edges to them.
             </p>
             <p>
               <InlineCode>selected</InlineCode> is a look: a screen reader learns that a row is chosen from its
@@ -643,7 +646,7 @@ function TablePartsPage(): React.ReactNode {
               { slot: 'table-caption', part: 'The name of the table' },
               { slot: 'table-head', part: 'The <thead>', attributes: [ 'data-visually-hidden' ] },
               { slot: 'table-body', part: 'The <tbody>' },
-              { slot: 'table-row', part: 'A row', attributes: [ 'data-tone', 'data-selected', 'data-highlighted', 'data-disabled', 'data-interactive' ] },
+              { slot: 'table-row', part: 'A row', attributes: [ 'data-tone', 'data-selected', 'data-highlighted', 'data-framed', 'data-disabled', 'data-interactive' ] },
               { slot: 'table-column', part: 'The header of a column', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow', 'data-kind', 'data-visually-hidden', 'data-pinned', 'data-pin-edge', 'data-sort' ] },
               { slot: 'table-cell', part: 'A value', attributes: [ 'data-column', 'data-kind', 'data-sizing', 'data-align', 'data-overflow', 'data-pinned', 'data-pin-edge', 'data-tone' ] },
               { slot: 'table-row-trigger', part: 'The control that opens a row', attributes: [ 'data-disabled' ] },

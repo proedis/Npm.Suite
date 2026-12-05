@@ -137,15 +137,19 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
 - **A row with a state frames itself in the ink of its fill** (Marco, 2026-12-05): a grey line beside a
   green fill read badly. The row picks its lines with its fill, in JS (`ROW_RULE`, the selection and the
   highlight in primary): `table-row-rule-*` mixes the soft ink of the tone, `--table-row-rule-strength`
-  (25%) of it, with the surface of the table, opaque, so the four sides are one colour. The cells draw the
-  lines between the columns and under the row in it (`border-(color:--table-row-rule)`), and a line over
-  the row, as tall as the line between the rows, through `--table-cell-rule` in `table-cell-shadows`,
-  covering the line the row above draws (later in the paint order). With `dividers="none"` it has no
-  height. The other choice, translucent lines that darken any fill, was weighed and dropped: the line over
-  a toned row belongs to the row above and stays grey. `table-row-rule-none` on the plain rows and on the
-  root resets it, so a table nested in a cell keeps its grey, and declares the share the rows read: a knob
-  read by a functional utility alone is invisible to the reader of the platform. ⚠️ In a pinned column the
-  cell of the row above is positioned and paints over the line, which stays grey there.
+  (25%) of it, with the surface of the table, opaque, so the four sides are one colour, and the row reports
+  `data-framed`. **Every row draws the line over itself**, so the line between two rows belongs to the lower
+  one; a framed row draws the line under itself too and the row after it draws none
+  (`[tr[data-framed]+tr>&]:border-t-0`), the row of detail likewise. The first row of the body leaves its
+  top to the line under the headers, a framed last row its bottom to the frame, and the first row of the
+  footer always draws its line. ⚠️ The first version drew the line over a framed row as an outer shadow
+  covering the line of the row above: the `clip-path` of the shade of the inner pinned column cut it, and
+  the line stayed grey in that column (measured at 5x). Widening the clip would have let the shade spill a
+  pixel and doubled it at every row. The other choice, translucent lines that darken any fill, was weighed
+  and dropped: the line over a toned row stays the row above's. `table-row-rule-none` on the plain rows and
+  on the root keeps a table nested in a cell in its grey, and declares the share the rows read: a knob read
+  by a functional utility alone is invisible to the reader of the platform. The frame of the table and the
+  line under the headers stay grey (Marco: not worth breaking anything for).
 - **No `primary` tone for a row** (Marco's review, problem 5): it is the colour of the selection, and a
   row of that tone read as chosen. The selection is the stronger tint (12%), the highlight a faint one
   (5%) with a mark; the mark is an inset shadow on the first cell (`table-row-mark`, colour through

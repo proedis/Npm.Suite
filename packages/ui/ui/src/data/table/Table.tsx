@@ -170,9 +170,18 @@ const CELL_BASE = [
  * ellipsis. The header is not contained, so the column is never narrower than its name. The last row
  * draws no line under it: the frame, or the card around the table, closes it.
  */
+/*
+ * A row draws the line over itself, not under: the line between two rows belongs to the lower one. A row
+ * that frames itself (a tone, the selection, the highlight) draws the line under itself too, in its ink,
+ * and the row after it draws none, so the four sides of a framed row are its own, pinned cells included.
+ * The first row of the body leaves its top to the line under the headers, the last framed row its bottom
+ * to the frame or the card, and the first row of the footer always draws its line.
+ */
 const CELL = cn(
   CELL_BASE,
-  '[tr:last-child>&]:border-b-0 [tfoot>tr:first-child>&]:border-t',
+  'border-b-0 border-t-(length:--table-rule-row) [tbody>tr:first-child>&]:border-t-0 [tfoot>tr:first-child>&]:border-t',
+  '[tr[data-framed]+tr>&]:border-t-0',
+  '[tr[data-framed]>&]:border-b-(length:--table-rule-row) [tr[data-framed]:last-child>&]:border-b-0',
   'data-[sizing=grow]:min-w-0 data-[sizing=grow]:contain-inline-size',
 
   /* The fill of the row over the surface of the table: a soft tone is translucent, a cell stays opaque */
@@ -913,6 +922,8 @@ export function TableRow(props: TableRowProps): React.ReactNode {
     ? 'table-row-rule-primary-soft-foreground'
     : section !== 'foot' && tone !== 'default' ? ROW_RULE[tone] : 'table-row-rule-none';
 
+  const framed = section === 'body' && rule !== 'table-row-rule-none';
+
 
   // ----
   // Handlers
@@ -979,6 +990,7 @@ export function TableRow(props: TableRowProps): React.ReactNode {
       data-tone={tone}
       data-selected={selected || undefined}
       data-highlighted={highlighted || undefined}
+      data-framed={framed || undefined}
       data-disabled={disabled || undefined}
       data-depth={depth > 0 ? depth : undefined}
       data-expanded={expanded || undefined}
@@ -1423,7 +1435,7 @@ export type TableRowDetailProps = StrictTableRowDetailProps & Omit<React.Compone
 /** The cell of a row of detail spans every track and draws the line of the rows under it */
 const DETAIL_CELL = [
   'col-span-full p-0 bg-table-detail whitespace-normal',
-  'border-table-border border-b-(length:--table-rule-row) [tr:last-child>&]:border-b-0'
+  'border-table-border border-t-(length:--table-rule-row) [tr[data-framed]+tr>&]:border-t-0'
 ].join(' ');
 
 /**
