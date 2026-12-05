@@ -202,6 +202,12 @@ const CELL = cn(
   'first:[tr[data-highlighted]>&]:table-row-mark first:[tr[data-highlighted]>&]:shadow-table-row-mark'
 );
 
+/**
+ * The eyebrow of a cell is an accent, not a heading: the size of a heading's eyebrow, without its capitals,
+ * its tracking and its weight, so it weighs less than the description under the title
+ */
+const CELL_EYEBROW = 'normal-case tracking-normal font-normal';
+
 /** The item of a cell drawn from its props sits where the column aligns its values */
 const CELL_ITEM = 'min-w-0 [td[data-align=center]>&]:justify-center [td[data-align=end]>&]:justify-end';
 
@@ -1297,7 +1303,7 @@ export interface StrictTableCellProps extends BaseProps {
   /** Before the text of a cell drawn from its props: an `Avatar`, an icon, a badge */
   leading?: React.ReactNode;
 
-  /** The small line above the title, in capitals */
+  /** The small line above the title: an accent, smaller and lighter than the description */
   eyebrow?: React.ReactNode;
 
   /**
@@ -1338,7 +1344,8 @@ export type TableCellProps = StrictTableCellProps
 
 /**
  * The inside of a cell drawn from its props: an `Item`, so a row of a table and a row of a list read the
- * same, with the type of a `Heading` of size `sm` and a title of the weight of the table (medium). Each
+ * same, with the type of a `Heading` of size `sm`, a title of the weight of the table (medium) and a quiet
+ * eyebrow. Each
  * line ends in an ellipsis unless the column wraps; the alignment of the column moves the text.
  */
 function CellItem(props: {
@@ -1355,7 +1362,7 @@ function CellItem(props: {
     <Item data-slot={'table-cell-item'} gap={'sm'} className={CELL_ITEM}>
       {isPresent(leading) && <Item.Icon>{leading}</Item.Icon>}
       <Item.Heading size={'sm'} gap={0}>
-        {isPresent(eyebrow) && <Heading.Eyebrow lines={lines}>{eyebrow}</Heading.Eyebrow>}
+        {isPresent(eyebrow) && <Heading.Eyebrow lines={lines} className={CELL_EYEBROW}>{eyebrow}</Heading.Eyebrow>}
         <Heading.Title lines={lines} className={'font-table-cell-title'}>{title}</Heading.Title>
         {isPresent(description) && <Heading.Description lines={lines}>{description}</Heading.Description>}
       </Item.Heading>

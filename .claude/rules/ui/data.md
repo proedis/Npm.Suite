@@ -155,7 +155,9 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   the names of `Item` and `Heading`, since `header` is the column's and `content` the children's. Given a
   `title`, the cell renders an `Item` (slot `table-cell-item`) with a `Heading` of size `sm`, the title medium
   (`font-table-cell-title`, `--table-cell-title-weight`, a key so `cn` replaces `font-heading-title`), so a
-  row of a table and a row of a list read the same. The children or the props, never both:
+  row of a table and a row of a list read the same. The eyebrow drops the capitals, the tracking and
+  the medium of a heading's eyebrow (Marco, 2026-12-05: it outweighed the description): 11px against the
+  12px of the description, the same grey. The children or the props, never both:
   `TableCellContentProps` is a union, and the strict check counts `CellContent` among its fragments (`Content` alone would have skipped `LabeledContentProps`). Every line
   takes `lines={1}` unless the column wraps; the item sits where the column aligns (`[td[data-align=end]>&]`),
   the leading at its start. `title` shadows the native tooltip of a `<td>`, and a cell given both a title and

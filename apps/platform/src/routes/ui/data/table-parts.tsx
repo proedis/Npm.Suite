@@ -224,7 +224,7 @@ function TablePartsPage(): React.ReactNode {
             head={[ 'Prop', 'What it draws' ]}
             rows={[
               [ <InlineCode key={'p'}>leading</InlineCode>, 'before the text: an Avatar, an icon, a badge' ],
-              [ <InlineCode key={'p'}>eyebrow</InlineCode>, 'the small line above the title, in capitals' ],
+              [ <InlineCode key={'p'}>eyebrow</InlineCode>, 'the small line above the title: an accent, smaller and lighter than the description' ],
               [ <InlineCode key={'p'}>title</InlineCode>, 'the value, in the ink of the table and medium; required for the others' ],
               [ <InlineCode key={'p'}>description</InlineCode>, 'the line under the title, smaller and quieter' ],
               [ <InlineCode key={'p'}>trailing</InlineCode>, 'after the text: a unit, a count, a mark' ]
@@ -235,7 +235,8 @@ function TablePartsPage(): React.ReactNode {
               Given a <InlineCode>title</InlineCode>, the cell draws an <InlineCode>Item</InlineCode>, so a row of a
               table and a row of a list read the same: the eyebrow, the title and the description of a{' '}
               <InlineCode>Heading</InlineCode> of size <InlineCode>sm</InlineCode>, with a title of the weight of
-              the table, between the leading and the trailing element. A cell is its children or its props, never
+              the table and an eyebrow without capitals, an accent rather than a heading, between the leading and
+              the trailing element. A cell is its children or its props, never
               both, and the type refuses a cell given both. Each line ends in an ellipsis when the column is narrower
               than it, or wraps in a column that wraps; the alignment of the column moves the text, and the leading
               element stays at its start. A cell on two lines makes its row taller, and the other cells of the row
