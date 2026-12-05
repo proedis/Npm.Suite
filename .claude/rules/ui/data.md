@@ -78,7 +78,10 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   spaced a little (`table-head-text`, `--table-head-case` and `--table-head-tracking`), medium, on `--muted`
   at 50%. The tint is a gradient over `bg-table`, as the fill of a row is, so a sticky header stays opaque
   over the rows under it. A sortable header writes the names through its button with the same utility: the
-  preflight of Tailwind takes the case off a `<button>`, measured, the names came out as written.
+  preflight of Tailwind takes the case off a `<button>`, measured, the names came out as written. The
+  footer takes the same tint (`--table-foot-background` falls back on `--table-head-background`), so a
+  product that retunes the header retunes the footer with it; its totals keep the ink and the case of the
+  values.
 - **A variable of the product always wins over the default of a density.** The density utilities declare
   `--table-density-*`, names of their own; the keys of the theme read `--table-cell-x` (and the others)
   first. A utility that set `--table-cell-x` itself would shadow a `:root` declaration, the defect of

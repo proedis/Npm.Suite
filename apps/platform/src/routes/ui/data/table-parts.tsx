@@ -83,7 +83,7 @@ function TablePartsPage(): React.ReactNode {
               [ <InlineCode key={'p'}>Table</InlineCode>, 'a scroller around the <table>', 'the name of the table, and the registry of its columns' ],
               [ <InlineCode key={'p'}>Table.Head</InlineCode>, '<thead>', 'the row of the headers, where the columns are declared' ],
               [ <InlineCode key={'p'}>Table.Body</InlineCode>, '<tbody>', 'the rows' ],
-              [ <InlineCode key={'p'}>Table.Footer</InlineCode>, '<tfoot>', 'the totals, on a fill of their own' ],
+              [ <InlineCode key={'p'}>Table.Footer</InlineCode>, '<tfoot>', 'the totals, on the tint of the headers' ],
               [ <InlineCode key={'p'}>Table.Row</InlineCode>, '<tr>', 'a row, with its tone and its states: it works out the position of each of its cells' ],
               [ <InlineCode key={'p'}>Table.Column</InlineCode>, '<th>', 'the header of a column, and the column itself' ],
               [ <InlineCode key={'p'}>Table.Cell</InlineCode>, '<td>', 'a value, in the column at its position' ],
@@ -317,13 +317,14 @@ function TablePartsPage(): React.ReactNode {
 
         <Section
           title={'Footer'}
-          lead={'The totals under the body, on a fill of their own and a line above them, whatever the dividers.'}
+          lead={'The totals under the body, on the tint of the headers and a line above them, whatever the dividers.'}
         >
           <Prose>
             <p>
               <InlineCode>Table.Footer</InlineCode> holds rows like the body, with the same positions: the example of the
               positions above closes with one, its first cell covering every column but the last.{' '}
-              <InlineCode>--table-foot-background</InlineCode> and <InlineCode>--table-foot-weight</InlineCode> retune it.
+              <InlineCode>--table-foot-background</InlineCode> and <InlineCode>--table-foot-weight</InlineCode> retune it;
+              undeclared, the footer follows <InlineCode>--table-head-background</InlineCode>.
             </p>
           </Prose>
         </Section>

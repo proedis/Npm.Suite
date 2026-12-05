@@ -586,7 +586,7 @@
   --color-table-detail: var(--table-detail-background, var(--table-background, var(--card)));
   --color-table-row-mark: var(--table-row-mark-color, var(--primary));
   --color-table-pin-shade: var(--table-pin-shade-color, color-mix(in oklab, var(--foreground) 15%, transparent));
-  --color-table-foot: var(--table-foot-background, var(--muted));
+  --color-table-foot: var(--table-foot-background, var(--table-head-background, color-mix(in oklab, var(--muted) 50%, transparent)));
   --font-weight-table-foot: var(--table-foot-weight, var(--font-weight-medium));
 }
 
