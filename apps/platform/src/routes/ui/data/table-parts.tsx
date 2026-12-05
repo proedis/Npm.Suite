@@ -26,8 +26,6 @@ import { DocTable, PropsTable } from '@/docs/Tables';
 import actions from '@/examples/data/table-parts/actions.tsx?example';
 import basic from '@/examples/data/table-parts/basic.tsx?example';
 import detail from '@/examples/data/table-parts/detail.tsx?example';
-import flush from '@/examples/data/table-parts/flush.tsx?example';
-import headless from '@/examples/data/table-parts/headless.tsx?example';
 import hierarchy from '@/examples/data/table-parts/hierarchy.tsx?example';
 import loading from '@/examples/data/table-parts/loading.tsx?example';
 import look from '@/examples/data/table-parts/look.tsx?example';
@@ -217,22 +215,6 @@ function TablePartsPage(): React.ReactNode {
         </Section>
 
         <Section
-          title={'Without a visible header'}
-          lead={'A table that shows no header still has one, hidden from the eye and read by a screen reader.'}
-        >
-          <Example of={headless} align={'stretch'} />
-          <Prose>
-            <p>
-              <InlineCode>visuallyHidden</InlineCode> on <InlineCode>Table.Head</InlineCode> keeps the headers in the
-              page for assistive technology, which announces every value with the name of its column, and for the
-              table, which still takes its columns from them: they stay in the grid at no height, so a column is still
-              at least as wide as its name. A table of data without headers is a defect for a
-              screen reader, not a lighter design.
-            </p>
-          </Prose>
-        </Section>
-
-        <Section
           title={'Density and lines'}
           lead={'How tall the rows are, the lines inside the table, the lines around it.'}
         >
@@ -254,23 +236,6 @@ function TablePartsPage(): React.ReactNode {
         </Section>
 
         <Section
-          title={'In a card'}
-          lead={'A table edge to edge in a card: a flush section gives it the sides, the frame the line above and below.'}
-        >
-          <Example of={flush} align={'stretch'} />
-          <Prose>
-            <p>
-              <InlineCode>frame=&quot;horizontal&quot;</InlineCode> draws the top and the bottom line with square
-              corners, and leaves the sides and the corners to the card. <InlineCode>--table-edge-x</InlineCode> is the
-              room before the first cell and after the last: given the padding of the card, the values line up with
-              its title. A table inside a section with its padding keeps <InlineCode>frame=&quot;none&quot;</InlineCode>,
-              and a table that stands alone takes <InlineCode>all</InlineCode>, its four lines and the corner of the
-              theme.
-            </p>
-          </Prose>
-        </Section>
-
-        <Section
           title={'States of a row'}
           lead={'A row has a tone, can be chosen, highlighted or disabled; the table can stripe its rows. One fill per row.'}
         >
@@ -278,7 +243,7 @@ function TablePartsPage(): React.ReactNode {
           <DocTable
             head={[ 'Prop', 'On', 'The row', 'Reported as' ]}
             rows={[
-              [ <InlineCode key={'p'}>tone</InlineCode>, 'a row', 'takes the soft colour of the tone, the one every soft fill of the package reads', <InlineCode key={'a'}>data-tone</InlineCode> ],
+              [ <InlineCode key={'p'}>tone</InlineCode>, 'a row', 'takes the soft colour of the tone, the one every soft fill of the package reads: success, warning, destructive, info, muted, secondary, or default, none', <InlineCode key={'a'}>data-tone</InlineCode> ],
               [ <InlineCode key={'p'}>selected</InlineCode>, 'a row', 'is chosen: the stronger tint of the primary', <InlineCode key={'a'}>data-selected</InlineCode> ],
               [ <InlineCode key={'p'}>highlighted</InlineCode>, 'a row', 'asks for the eye: a faint tint and a mark at its start, which takes no width', <InlineCode key={'a'}>data-highlighted</InlineCode> ],
               [ <InlineCode key={'p'}>disabled</InlineCode>, 'a row', 'is there and cannot be acted on: faded', <InlineCode key={'a'}>data-disabled</InlineCode> ],
@@ -313,21 +278,6 @@ function TablePartsPage(): React.ReactNode {
               }
             `}
           />
-        </Section>
-
-        <Section
-          title={'Footer'}
-          lead={'The totals under the body, written as the headers and on their tint, with a line above them whatever the dividers.'}
-        >
-          <Prose>
-            <p>
-              <InlineCode>Table.Footer</InlineCode> holds rows like the body, with the same positions: the example of the
-              positions above closes with one, its first cell covering every column but the last. Its totals are
-              written as the headers are, their size, ink, capitals and spacing, on their tint.{' '}
-              <InlineCode>--table-foot-background</InlineCode> and <InlineCode>--table-foot-weight</InlineCode> retune it;
-              undeclared, the footer follows <InlineCode>--table-head-background</InlineCode>.
-            </p>
-          </Prose>
         </Section>
 
         <Section
