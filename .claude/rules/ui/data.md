@@ -71,6 +71,14 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   utility (`table-density-*`, `table-dividers-*`), which a nested root declares again; the last row is
   `[tr:last-child>&]`, not `group-last/row`. Measured on a comfortable table with every line around a
   compact one with the lines of its rows: 16px and 41px rows outside, 8px and 29px inside, no column line.
+- **The densities moved up one step** (Marco, 2026-12-05): the old `regular` is `compact` (rows of 32px,
+  12px at the sides), the old `comfortable` is `regular` (40px, 16px), and `comfortable` is new (48px, 20px),
+  so the default table reads as the reference of the review. The fallbacks of the keys follow `regular`.
+- **The header is the one of the tables of the documentation** (Marco, 2026-12-05): the names in capitals,
+  spaced a little (`table-head-text`, `--table-head-case` and `--table-head-tracking`), medium, on `--muted`
+  at 50%. The tint is a gradient over `bg-table`, as the fill of a row is, so a sticky header stays opaque
+  over the rows under it. A sortable header writes the names through its button with the same utility: the
+  preflight of Tailwind takes the case off a `<button>`, measured, the names came out as written.
 - **A variable of the product always wins over the default of a density.** The density utilities declare
   `--table-density-*`, names of their own; the keys of the theme read `--table-cell-x` (and the others)
   first. A utility that set `--table-cell-x` itself would shadow a `:root` declaration, the defect of

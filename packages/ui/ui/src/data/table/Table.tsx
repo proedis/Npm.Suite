@@ -219,7 +219,10 @@ const ROW_TRIGGER = [
  */
 const COLUMN = cn(
   CELL_BASE,
-  'border-b bg-table-head-background text-start text-table-head font-table-head text-table-head-foreground',
+  'border-b text-start text-table-head font-table-head text-table-head-foreground table-head-text',
+
+  /* The tint of the header over the surface of the table, so a header that sticks stays opaque */
+  'bg-table bg-linear-to-b from-table-head-background to-table-head-background',
 
   /* A sortable header gives its room to its button, which fills it: the whole cell is what is pressed */
   'data-sort:p-0 data-[sort=asc]:text-table-head-active data-[sort=desc]:text-table-head-active',
@@ -227,9 +230,12 @@ const COLUMN = cn(
   '[[data-layout=grid]>table>*>tr>&]:data-visually-hidden:h-0 [[data-layout=grid]>table>*>tr>&]:data-visually-hidden:min-h-0'
 );
 
-/** The button of a sortable header takes the room the cell gave up, the room of the edges included */
+/**
+ * The button of a sortable header takes the room the cell gave up, the room of the edges included. It
+ * writes the names as the header does: the preflight of Tailwind takes the case off a button
+ */
 const SORT_BUTTON = [
-  'w-full min-h-table-row cursor-pointer text-inherit hover:text-table-head-active',
+  'w-full min-h-table-row cursor-pointer text-inherit table-head-text hover:text-table-head-active',
   'px-table-cell-x py-table-cell-y [th:first-child>&]:ps-table-edge-x [th:last-child>&]:pe-table-edge-x',
   'focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring'
 ].join(' ');

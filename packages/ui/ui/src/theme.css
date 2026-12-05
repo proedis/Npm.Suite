@@ -505,37 +505,49 @@
  * a table edge to edge in a card gives it the padding of the card, so its values line up with the title.
  */
 @theme inline {
-  --spacing-table-cell-x: var(--table-cell-x, var(--table-density-cell-x, calc(var(--spacing) * 3)));
-  --spacing-table-cell-y: var(--table-cell-y, var(--table-density-cell-y, calc(var(--spacing) * 1.5)));
-  --spacing-table-edge-x: var(--table-edge-x, var(--table-cell-x, var(--table-density-cell-x, calc(var(--spacing) * 3))));
-  --spacing-table-row: var(--table-row-height, var(--table-density-row-height, calc(var(--spacing) * 8)));
+  --spacing-table-cell-x: var(--table-cell-x, var(--table-density-cell-x, calc(var(--spacing) * 4)));
+  --spacing-table-cell-y: var(--table-cell-y, var(--table-density-cell-y, calc(var(--spacing) * 2.5)));
+  --spacing-table-edge-x: var(--table-edge-x, var(--table-cell-x, var(--table-density-cell-x, calc(var(--spacing) * 4))));
+  --spacing-table-row: var(--table-row-height, var(--table-density-row-height, calc(var(--spacing) * 10)));
   --color-table: var(--table-background, var(--card));
   --color-table-foreground: var(--table-foreground, var(--card-foreground));
-  --color-table-head-background: var(--table-head-background, var(--muted));
+  --color-table-head-background: var(--table-head-background, color-mix(in oklab, var(--muted) 50%, transparent));
   --color-table-head-foreground: var(--table-head-foreground, var(--muted-foreground));
   --text-table-head: var(--table-head-size, var(--text-xs));
   --text-table-head--line-height: var(--table-head-line-height, var(--text-xs--line-height));
-  --font-weight-table-head: var(--table-head-weight, var(--font-weight-semibold));
+  --font-weight-table-head: var(--table-head-weight, var(--font-weight-medium));
   --color-table-border: var(--table-border-color, var(--border));
   --radius-table: var(--table-radius, var(--radius-lg));
 }
 
+/* The three densities, a row of 32, 40 and 48px at the default spacing */
 @utility table-density-compact {
-  --table-density-cell-x: calc(var(--spacing) * 2);
-  --table-density-cell-y: calc(var(--spacing) * 1);
-  --table-density-row-height: calc(var(--spacing) * 7);
-}
-
-@utility table-density-regular {
   --table-density-cell-x: calc(var(--spacing) * 3);
   --table-density-cell-y: calc(var(--spacing) * 1.5);
   --table-density-row-height: calc(var(--spacing) * 8);
 }
 
-@utility table-density-comfortable {
+@utility table-density-regular {
   --table-density-cell-x: calc(var(--spacing) * 4);
   --table-density-cell-y: calc(var(--spacing) * 2.5);
   --table-density-row-height: calc(var(--spacing) * 10);
+}
+
+@utility table-density-comfortable {
+  --table-density-cell-x: calc(var(--spacing) * 5);
+  --table-density-cell-y: calc(var(--spacing) * 3.5);
+  --table-density-row-height: calc(var(--spacing) * 12);
+}
+
+/*
+ * The names of the columns: capitals, spaced a little, on a tint of the muted surface half as strong as
+ * the surface, painted over the table so a sticky header stays opaque over the rows under it.
+ * `--table-head-case` takes `none` for names as they are written. The tracking is Tailwind's `wide`, written
+ * as its value: the reader of the platform does not follow a default holding another variable.
+ */
+@utility table-head-text {
+  text-transform: var(--table-head-case, uppercase);
+  letter-spacing: var(--table-head-tracking, 0.025em);
 }
 
 /* The lines between the rows and between the columns, as widths every cell reads: `--table-divider-width` retunes both */
@@ -609,7 +621,7 @@
 /* The first value of a row nested at a depth moves in, one step of indent per level: the row writes its depth */
 @utility table-row-indent {
   padding-inline-start: calc(
-    var(--table-cell-x, var(--table-density-cell-x, calc(var(--spacing) * 3)))
+    var(--table-cell-x, var(--table-density-cell-x, calc(var(--spacing) * 4)))
     + var(--table-row-depth) * var(--table-row-indent, 1.25rem)
   );
 }
