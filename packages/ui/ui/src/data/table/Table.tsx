@@ -1586,6 +1586,13 @@ export function TableRowDetail(props: TableRowDetailProps): React.ReactNode {
  * Action
  * -------- */
 
+/**
+ * An action of a row is as wide as its icon and a little room, not a square: a ghost draws no box, so the
+ * square was room nobody saw between the icons of a row. 24px wide at `sm` (the icon, its room, the border),
+ * the size a target needs, the centres 28px apart with the gap of the cell. The height stays the control's
+ */
+const ACTION_ICON_BUTTON = 'aspect-auto px-1';
+
 /** The action is an `IconButton`: the props are its own */
 export type StrictTableActionIconButtonProps = StrictIconButtonProps;
 
@@ -1598,9 +1605,9 @@ export type TableActionIconButtonProps = IconButtonProps & { ref?: React.Ref<HTM
  * a menu.
  */
 export function TableActionIconButton(props: TableActionIconButtonProps): React.ReactNode {
-  const { fill = 'ghost', ...rest } = props;
+  const { className, fill = 'ghost', ...rest } = props;
 
-  return <IconButton data-slot={'table-action'} fill={fill} {...rest} />;
+  return <IconButton data-slot={'table-action'} fill={fill} className={cn(ACTION_ICON_BUTTON, className)} {...rest} />;
 }
 
 

@@ -48,7 +48,7 @@ export interface StrictButtonProps extends BaseProps {
   /**
    * How the tone is painted: `solid` the action you want taken, `soft` the one beside it, `subtle` the
    * quiet one, `ghost` the quiet one repeated on every row, faded (`--button-ghost-opacity`, 0.8) until
-   * the pointer, the focus or a press reaches it. Defaults to `solid`
+   * the pointer, the focus or a press reaches it, and never a box around it. Defaults to `solid`
    */
   fill?: ButtonFill;
 
@@ -155,10 +155,13 @@ const CONTENT_GAP: Readonly<Record<ButtonSize, SpacingValue>> = {
   lg: 2
 };
 
-/** The layer of a `fill × tone`. A ghost answers the pointer with its opacity alone, and a press with the ink */
+/**
+ * The layer of a `fill × tone`. A ghost takes none: it answers the pointer and an open menu with its
+ * opacity, and a press with the give every button has (`button-press`), never with a box
+ */
 function layerOf(fill: ButtonFill, tone: Tone): string {
   if (fill === 'ghost') {
-    return PRESSED_INK;
+    return '';
   }
 
   return fill === 'solid' && COLOURED_TONES.includes(tone) ? VEIL_LAYER : INK_LAYER;

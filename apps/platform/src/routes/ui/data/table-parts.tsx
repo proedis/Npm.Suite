@@ -400,7 +400,7 @@ function TablePartsPage(): React.ReactNode {
             rows={[
               [ <InlineCode key={'p'}>kind=&quot;selection&quot;</InlineCode>, 'a column of boxes, centred, as wide as a box: the boxes are yours, with their names' ],
               [ <InlineCode key={'p'}>kind=&quot;actions&quot;</InlineCode>, 'a column of controls at the end of their cells, as wide as the widest row of them; its header shows nothing, label names it' ],
-              [ <InlineCode key={'p'}>Table.ActionIconButton</InlineCode>, 'an action of the row: an IconButton whose fill is ghost unless it says another, faded until the pointer or the focus reaches it' ],
+              [ <InlineCode key={'p'}>Table.ActionIconButton</InlineCode>, 'an action of the row: an IconButton whose fill is ghost unless it says another, faded until the pointer or the focus reaches it, as wide as its icon' ],
               [ <InlineCode key={'p'}>Table.RowTrigger</InlineCode>, 'the control that opens what a row stands for, a button or a link: a press anywhere on the row presses it' ]
             ]}
           />

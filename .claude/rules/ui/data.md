@@ -253,6 +253,9 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   a `Table.ActionIconButton` with `aria-expanded` and `aria-controls`, in a column of `actions` aligned at
   the start, so it is never cut and a nested row indents its first value, not the toggle. `expanded` on a
   row reports `data-expanded` for its chevron.
+  It is not square (Marco, 2026-12-10: the actions took a giant room): a ghost draws no box, so the square
+  was room nobody saw. `aspect-auto px-1`, 24px wide at `sm` with its border, the size a target needs, the
+  height the control's. Measured: three actions in 112px instead of 136, the icons 14px apart instead of 22.
 - **`Table.RowDetail` is one cell across every column, its content sticky at the start and `100cqi`
   wide**: the root is a container (`@container`), so the content is as wide as the nearest table shows and
   stays in view while the columns scroll (measured at 168px with the rows scrolled by 60). It is not a

@@ -86,8 +86,8 @@ function ButtonPage(): React.ReactNode {
             <p>
               A <InlineCode>ghost</InlineCode> button writes with the ink of a subtle one, faded until it is reached:
               at full strength under the pointer, with the focus of the keyboard, while it is pressed and while the
-              menu it opened is open. It takes no fill under the pointer, the opacity is the whole answer; a press
-              still darkens it. It is a fill of a button only: a badge or an icon box has no pointer to answer.
+              menu it opened is open. It never draws a box: the opacity answers the pointer, and a press gives as
+              every button does. It is a fill of a button only: a badge or an icon box has no pointer to answer.
             </p>
           </Prose>
           <CodeBlock

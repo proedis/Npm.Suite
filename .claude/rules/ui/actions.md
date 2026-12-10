@@ -95,7 +95,8 @@ document kept, the long form runs its `go`.
   surface; a rename on Button only would have left a `subtle` button beside a `plain` badge. `ghost`
   (`ButtonFill = ToneFill | 'ghost'`) writes with the ink of `subtle` at `--button-ghost-opacity` (0.8)
   and goes to full strength under the pointer, the focus of the keyboard, a press and an open menu
-  (`button-ghost` in `theme.css`); no fill under the pointer, the ink layer on a press. It is not in
+  (`button-ghost` in `theme.css`); never a box, under the pointer, pressed or open (Marco, 2026-12-10:
+  the layer of a press showed a grey box), only the give of `button-press`. It is not in
   `ToneFill` because a badge or an icon box has no pointer to answer. Its use is the actions of the rows
   of a table, through `Table.ActionIconButton`.
 - **Open is `trigger-open`, never `data-popup-open`** (2026-12-04). Base UI writes `data-popup-open` on
