@@ -27,9 +27,10 @@
   "scripts": {
     "release:graph": "nx graph",
     "release:lint": "eslint .",
-    "release:preflight": "yarn release:lint && yarn release:build && yarn release:verify",
+    "release:preflight": "yarn release:lint && yarn release:build && yarn release:test && yarn release:verify",
     "release:version": "lerna version",
     "release:build": "lerna run build",
+    "release:test": "lerna run test",
     "release:verify": "node ./scripts/verify-artifacts.mjs",
     "release:finalize": "yarn release:build && yarn release:verify && yarn release:publish",
     "release:publish": "lerna publish from-package --contents build",

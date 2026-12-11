@@ -1,0 +1,128 @@
+import type * as React from 'react';
+
+import type { MediaBreakpoint } from '@proedis/ui/core';
+import type {
+  TableColumnAlign,
+  TableColumnOverflow,
+  TableColumnPin,
+  TableColumnSizingProps
+} from '@proedis/ui/data/table';
+
+
+/* --------
+ * Values
+ * -------- */
+
+/** What a column reads from a row: what it sorts by, and what it shows when it has no `cell` */
+export type DataTableValue = string | number | boolean | Date | null | undefined;
+
+/**
+ * A cell drawn as an item, with the names of the props of `Table.Cell`: a title, and around it what
+ * the cell holds of the row. What `cell` returns when a value is more than a line of text
+ */
+export interface DataTableCellContent {
+  /** Before the text: an avatar, an icon */
+  readonly leading?: React.ReactNode;
+
+  /** A small accent over the title */
+  readonly eyebrow?: React.ReactNode;
+
+  /** The value of the cell */
+  readonly title: React.ReactNode;
+
+  /** A line under the title */
+  readonly description?: React.ReactNode;
+
+  /** After the text: a badge, a count */
+  readonly trailing?: React.ReactNode;
+}
+
+
+/* --------
+ * Columns
+ * -------- */
+
+/**
+ * How a column reads its rows: a `value`, which it shows and may sort by, with a `cell` to draw it
+ * otherwise; or a `cell` alone, which shows something no order can follow, and so does not sort.
+ */
+export type DataTableColumnSource<Row> =
+  | {
+    readonly value: (row: Row) => DataTableValue;
+    readonly cell?: (row: Row) => React.ReactNode | DataTableCellContent;
+    readonly sortable?: boolean;
+  }
+  | {
+    readonly value?: never;
+    readonly cell: (row: Row) => React.ReactNode | DataTableCellContent;
+    readonly sortable?: false;
+  };
+
+/** A column of the table, with the names of the props of `Table.Column`, and what the engine needs on top */
+export interface DataTableColumnBase {
+  /** What identifies the column: the `name` of its `Table.Column`, and its key in the state */
+  readonly name: string;
+
+  /** What the column is called, in its header and in the menu of the columns */
+  readonly header: string;
+
+  /** Where the values sit, the header with them. Defaults to `start` */
+  readonly align?: TableColumnAlign;
+
+  /** What a value wider than the column does. Defaults to `truncate` */
+  readonly overflow?: TableColumnOverflow;
+
+  /** Keep the column on this side while the table scrolls sideways */
+  readonly pinned?: TableColumnPin;
+
+  /** Leave the screen under this breakpoint, whatever the state says */
+  readonly hideBelow?: MediaBreakpoint;
+
+  /** Leave the screen from this breakpoint, whatever the state says */
+  readonly hideFrom?: MediaBreakpoint;
+
+  /** A first press sorts from the highest value down: dates and amounts, read from the latest or the largest */
+  readonly sortDescFirst?: boolean;
+
+  /** On screen when nobody chose. Defaults to `true` */
+  readonly defaultVisible?: boolean;
+
+  /** Whether a person can take the column off screen: the code of a record cannot. Defaults to `true` */
+  readonly hideable?: boolean;
+}
+
+export type DataTableColumn<Row> = DataTableColumnBase & DataTableColumnSource<Row> & TableColumnSizingProps;
+
+
+/* --------
+ * State
+ * -------- */
+
+export type DataTableSortDirection = 'asc' | 'desc';
+
+/** One column the rows follow, and which way */
+export interface DataTableSort {
+  readonly column: string;
+  readonly direction: DataTableSortDirection;
+}
+
+/**
+ * The view of a table, everything a person changes on it: the order, the page and its size, the
+ * columns on screen. Plain data, so it can be kept, saved, put in an address or sent to a server.
+ */
+export interface DataTableState {
+  /** The columns the rows follow, the first one first. Empty: the order of the rows as given */
+  readonly sort: readonly DataTableSort[];
+
+  /** The page on screen, from 1 */
+  readonly page: number;
+
+  /** How many rows a page holds */
+  readonly pageSize: number;
+
+  /** The columns a person put on screen or took off, by name: a column not named keeps its default */
+  readonly columns: Readonly<Record<string, boolean>>;
+}
+
+/** What changed in the state, handed with it: a page that keeps only the order, or only the columns, reads it */
+export type DataTableStateChange = 'sort' | 'page' | 'pageSize' | 'columns';

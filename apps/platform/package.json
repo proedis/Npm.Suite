@@ -21,6 +21,7 @@
     "@proedis/ui": "workspace:*",
     "@proedis/zod": "workspace:*",
     "@tanstack/react-router": "1.170.46",
+    "@tanstack/react-table": "9.3.1",
     "dayjs": "^1.11.12",
     "lucide-react": "1.77.0",
     "react": "19.2.5",

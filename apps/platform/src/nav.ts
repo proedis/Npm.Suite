@@ -66,6 +66,7 @@ import {
   SquareCheck,
   SquareDashed,
   SquareStack,
+  Table2,
   Tag,
   Tags,
   TextCursorInput,
@@ -85,8 +86,8 @@ import type { LucideIcon } from 'lucide-react';
  * Types Definition
  * -------- */
 
-/** An optional peer an import of the subpath needs installed */
-export type Peer = '@base-ui/react' | 'dayjs';
+/** A peer an import of the subpath needs installed: optional for ui, whose subpaths each bring their own */
+export type Peer = '@base-ui/react' | '@tanstack/react-table' | 'dayjs';
 
 export interface NavItem {
   /** The name of the page: the component, or the topic */
@@ -127,6 +128,8 @@ export interface NavGroup {
 const BASE_UI: readonly Peer[] = [ '@base-ui/react' ];
 
 const BASE_UI_DAYJS: readonly Peer[] = [ '@base-ui/react', 'dayjs' ];
+
+const BASE_UI_TANSTACK: readonly Peer[] = [ '@base-ui/react', '@tanstack/react-table' ];
 
 
 /**
@@ -346,6 +349,13 @@ export const DATA_VIEWS_NAV: readonly NavGroup[] = [
     description: 'The views of data, on Proedis UI: what they share, how to install them.',
     items      : [
       { title: 'Overview', to: '/data-views', description: 'What the package is, the peers it needs, the stylesheet it adds.', icon: BookOpen, ready: true }
+    ]
+  },
+  {
+    title      : 'Tables',
+    description: 'Rows sorted, paged and shown by column.',
+    items      : [
+      { title: 'DataTable', to: '/data-views/data-table', subpath: '@proedis/data-views/data-table', peers: BASE_UI_TANSTACK, description: 'A table run by its engine: order, pages, columns on screen.', icon: Table2, ready: true }
     ]
   },
   {

@@ -29,8 +29,9 @@ the first line of its message; from 4.1.5 the classes generated are the same set
 Compiler against `react/compiler-runtime`, and on 19 `ref` is a prop, which its polymorphic primitives
 rely on to forward one without `forwardRef`. The other React packages keep the 18 floor.
 
-⚠️ `react-dom` is **not** a peer of anything here and must not be added as one: no package in the
-suite imports it. The React range above covers `react` alone.
+⚠️ `react-dom` is **not** a peer of anything here and must not be added as one: no published code in
+the suite imports it. The tests of data-views mount the engine with `react-dom/client`, so it is a
+devDependency there, and only there. The React range above covers `react` alone.
 
 The **in-suite** peers are the exception to the width, because they are reflected from the installed
 version rather than stated: `@proedis/client`, `@proedis/react`, `@proedis/react-client` are

@@ -4,10 +4,12 @@
 
 The views of data of the Proedis interface. Moved out of `@proedis/ui` in its 3.0 (Marco, 2026-12-02).
 
-Today it holds `FiltersBar` alone. The tables, the choice of records from a list and the lists fed by a
-query are being designed again (Marco, 2026-12-03): a first version was written and removed before his
-review of the parts of a table, so that the next version starts from the review and not from that code.
-They come back on the parts of `@proedis/ui/data/table`.
+It holds `DataTable`, with its engine `useDataTable`, and `FiltersBar`. A first version of the tables was
+written and removed before Marco's review of the parts of a table (2026-12-03), so that the next version
+started from the review and not from that code: the engine comes back in pieces on the parts of
+`@proedis/ui/data/table` (E2 on 2026-12-11: order, pages, columns on screen; E3 the selection and the
+actions of a row; E4 the toolbar, the persistence, a server). The choice of records from a list and the
+lists fed by a query come after it.
 
 ⚠️ 0.x on purpose, until the tables are here.
 
@@ -27,7 +29,9 @@ follows every rule of ui:
 src/
   data-views.css     # @source "." alone: the classes of the components, for Tailwind to generate
   index.ts           # every component
+  data-table/        # DataTable, useDataTable on TanStack Table, the pure functions of the state
   filters-bar/       # FiltersBar, on the calendar of @proedis/dates for its date filters
+vitest.config.mjs    # the tests of the engine, in jsdom, the subpaths of ui and dates on their source
 ```
 
 ## Invariants
@@ -35,5 +39,14 @@ src/
 - **The stylesheet declares nothing.** `data-views.css` is `@source "."` alone, imported after ui's and
   dates': without it the classes are never generated, with no error anywhere.
 - **Every peer is required**, Base UI and dayjs included.
+- **TanStack Table stays inside the engine.** `useDataTable` returns a model of the package (rows of the
+  page, columns on screen, state, handlers, the props of `Pagination` and `ColumnsMenu`), never the
+  instance of TanStack, so a major of TanStack is not one of this package. It is a peer, as it was in 0.1.
+- **The rules of the state are pure functions with tests** (`dataTableState.ts`, `*.test.ts`, vitest in
+  jsdom), and the hook has tests of its own. The hook was also run once against its build, the React
+  Compiler's output, with the same tests, all green (2026-12-11): an instance of TanStack that kept its
+  identity could have been memoised into stale rows, and was not.
+- **The tests are not published.** `tsconfig.declaration.json` excludes them and rollup reaches only the
+  entries of `proedisMetadata.exports`.
 - **FiltersBar lives here because of its date filter.** It draws the calendar of `@proedis/dates`, and
   ui cannot depend on dates, which depends on ui.

@@ -33,8 +33,8 @@ function DataViewsOverviewPage(): React.ReactNode {
         lead={(
           <React.Fragment>
             <InlineCode>@proedis/data-views</InlineCode> holds the views of data of the Proedis interface, built on{' '}
-            <Link to={'/ui'} className={LINK}>Proedis UI</Link>. Today it holds the filters of a list; the tables and
-            the lists are being designed, and arrive here when they are ready.
+            <Link to={'/ui'} className={LINK}>Proedis UI</Link>. Today it holds a table run by its engine and the
+            filters of a list; the lists fed by a query are being designed, and arrive here when they are ready.
           </React.Fragment>
         )}
       />
@@ -43,9 +43,9 @@ function DataViewsOverviewPage(): React.ReactNode {
         <Section title={'Install'}>
           <SubSection
             title={'The package and its peers'}
-            lead={'None of them is optional: the filters open popovers of Base UI, and a period is picked on the calendar of @proedis/dates.'}
+            lead={'None of them is optional: the filters open popovers of Base UI, a period is picked on the calendar of @proedis/dates, and the table runs on TanStack Table.'}
           >
-            <CodeBlock snippet={bash`yarn add @proedis/data-views @proedis/dates @proedis/ui @base-ui/react dayjs`} />
+            <CodeBlock snippet={bash`yarn add @proedis/data-views @proedis/dates @proedis/ui @base-ui/react @tanstack/react-table dayjs`} />
           </SubSection>
           <SubSection
             title={'The stylesheets'}

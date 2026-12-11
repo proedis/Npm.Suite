@@ -60,6 +60,22 @@ Choices in this section that look improvable and are not:
   `labels.changed` beside it; `Reset`, with `onReset` and `labels.reset` (`ColumnsMenuResetProps`, named in
   `scripts/strict-props.mjs`), is out of reach when none differs. The order and the widths chosen by the user
   are phase 4c, not this menu.
+- **`DataTable` takes its columns as data** (piece E2 of the engine, 2026-12-11, `@proedis/data-views`):
+  an array of `DataTableColumn`, with the names of the props of `Table.Column`, since the engine has to
+  know the columns off screen (the menu lists them, the state remembers them) and a column not mounted is
+  invisible to the registry of the parts. `value` is what a column sorts by and shows as text; `cell`
+  draws it, a node or the content of an item (`{ leading, title, description }`, told apart from a node by
+  `isCellContent`); a column with a `cell` alone does not sort, by the union `DataTableColumnSource`. A
+  date or a boolean has no text of its own: its column formats it with `cell`. Text sorts with
+  `Intl.Collator` (`numeric`, base sensitivity), empty values last both ways through `sortUndefined`.
+- **One state, plain data**: `sort` (an array, the shape of a request, one column at a time from the
+  headers), `page` from 1, `pageSize`, and `columns`, only the choices off their default, so a column added
+  later keeps its default in a saved state. A press sorts asc, desc, none (`sortDescFirst` starts with
+  desc) and goes back to page 1; a new size keeps the first row on screen. A page past the last one is
+  brought back while rendering, and an own state is corrected in the render: no effect reports it (the
+  lint forbids a state set in an effect, and since the correction is recomputed at every render a page
+  left too far never shows), so a caller learns it with the next change. `DataTablePaginateProps` and
+  `DataTableRetryProps` tie the pages and the retry to their words, named in `scripts/strict-props.mjs`.
 - **`Detail.Grid` is a grid of its own, not `Form.Section`.** It is a `<dl>`, and the spans are scoped to
   nothing: a `Detail.Item` is always in one. Same six columns, same `@max-lg` rule, same three tracks
   per row (the third empty), so a detail and its form line up; `DETAIL_SPAN` extends `FIELD_SPAN`

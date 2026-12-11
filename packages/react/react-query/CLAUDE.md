@@ -137,7 +137,7 @@ this package.
 
 ## Verification
 
-No test runner in this repository yet. What was run for 2.0 (2026-12-02):
+No tests in this package. What was run for 2.0 (2026-12-02):
 
 - `tsc` and `eslint` on both packages, clean.
 - A **usage file** compiled against `src`: a generated hook triple (`getXQueryKey`, `getXQueryArgs`,

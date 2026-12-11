@@ -1,0 +1,167 @@
+import * as React from 'react';
+
+import { describe, expect, it } from 'vitest';
+
+import {
+  clampPage,
+  compareValues,
+  initialState,
+  isCellContent,
+  isColumnVisible,
+  menuColumns,
+  nextSort,
+  pageCount,
+  pageForSize,
+  sortDirection,
+  sortableValue,
+  valueText,
+  withColumnVisible
+} from './dataTableState';
+
+import type { DataTableColumn } from './dataTableTypes';
+
+
+/* --------
+ * Fixtures
+ * -------- */
+
+interface Round {
+  readonly code: string;
+  readonly vehicle: string;
+}
+
+const CODE: DataTableColumn<Round> = { name: 'code', header: 'Round', value: (row) => row.code, hideable: false };
+
+const DISTRICT: DataTableColumn<Round> = { name: 'district', header: 'District', value: () => 'Santa Rita' };
+
+const VEHICLE: DataTableColumn<Round> = { name: 'vehicle', header: 'Vehicle', value: (row) => row.vehicle, defaultVisible: false };
+
+
+/* --------
+ * Tests
+ * -------- */
+
+describe('initialState', () => {
+  it('starts with no order, on the first page, at the first size offered', () => {
+    expect(initialState([ 50, 100 ])).toEqual({ sort: [], page: 1, pageSize: 50, columns: {} });
+  });
+
+  it('takes what the caller gives', () => {
+    expect(initialState([ 50 ], { page: 3, pageSize: 10 })).toMatchObject({ page: 3, pageSize: 10 });
+  });
+
+  it('falls back on the default sizes when given none', () => {
+    expect(initialState([]).pageSize).toBe(25);
+  });
+});
+
+describe('nextSort', () => {
+  it('cycles a column through ascending, descending and the order as given', () => {
+    const first = nextSort([], 'code');
+    const second = nextSort(first, 'code');
+
+    expect(first).toEqual([ { column: 'code', direction: 'asc' } ]);
+    expect(second).toEqual([ { column: 'code', direction: 'desc' } ]);
+    expect(nextSort(second, 'code')).toEqual([]);
+  });
+
+  it('starts from the highest value on a column that asks for it', () => {
+    const first = nextSort([], 'date', true);
+
+    expect(first).toEqual([ { column: 'date', direction: 'desc' } ]);
+    expect(nextSort(first, 'date', true)).toEqual([ { column: 'date', direction: 'asc' } ]);
+  });
+
+  it('replaces the order with another column', () => {
+    expect(nextSort([ { column: 'code', direction: 'desc' } ], 'district')).toEqual([ { column: 'district', direction: 'asc' } ]);
+  });
+
+  it('reports none for a column the rows do not follow', () => {
+    expect(sortDirection([ { column: 'code', direction: 'desc' } ], 'district')).toBe('none');
+  });
+});
+
+describe('compareValues', () => {
+  it('reads numbers inside a text by size', () => {
+    expect([ 'RD-10', 'RD-9', 'rd-1' ].sort(compareValues)).toEqual([ 'rd-1', 'RD-9', 'RD-10' ]);
+  });
+
+  it('compares numbers, dates and booleans by value', () => {
+    expect(compareValues(2, 10)).toBeLessThan(0);
+    expect(compareValues(new Date('2026-12-11'), new Date('2026-01-01'))).toBeGreaterThan(0);
+    expect(compareValues(false, true)).toBeLessThan(0);
+  });
+
+  it('turns an empty value into undefined, an invalid date included', () => {
+    expect(sortableValue('')).toBeUndefined();
+    expect(sortableValue(null)).toBeUndefined();
+    expect(sortableValue(new Date('nope'))).toBeUndefined();
+    expect(sortableValue(0)).toBe(0);
+    expect(sortableValue(false)).toBe(false);
+  });
+});
+
+describe('pages', () => {
+  it('counts one page at least', () => {
+    expect(pageCount(0, 25)).toBe(1);
+    expect(pageCount(26, 25)).toBe(2);
+  });
+
+  it('brings a page back inside the pages there are', () => {
+    expect(clampPage(5, 30, 25)).toBe(2);
+    expect(clampPage(0, 30, 25)).toBe(1);
+    expect(clampPage(2, 30, 25)).toBe(2);
+  });
+
+  it('keeps the first row on screen when the size changes', () => {
+    // Rows 51 to 75 on page 3 of 25: row 51 is on page 2 of 50, and on page 6 of 10
+    expect(pageForSize(3, 25, 50)).toBe(2);
+    expect(pageForSize(3, 25, 10)).toBe(6);
+    expect(pageForSize(1, 25, 100)).toBe(1);
+  });
+});
+
+describe('columns', () => {
+  it('reads the choice of a person, then the default', () => {
+    expect(isColumnVisible(VEHICLE, {})).toBe(false);
+    expect(isColumnVisible(VEHICLE, { vehicle: true })).toBe(true);
+    expect(isColumnVisible(DISTRICT, { district: false })).toBe(false);
+  });
+
+  it('keeps on screen a column that cannot leave, whatever the state says', () => {
+    expect(isColumnVisible(CODE, { code: false })).toBe(true);
+  });
+
+  it('names only the columns off their default', () => {
+    const shown = withColumnVisible({}, VEHICLE, true);
+
+    expect(shown).toEqual({ vehicle: true });
+    expect(withColumnVisible(shown, VEHICLE, false)).toEqual({});
+    expect(withColumnVisible({}, DISTRICT, false)).toEqual({ district: false });
+  });
+
+  it('lists every column for the menu, in the order of the table', () => {
+    expect(menuColumns([ CODE, DISTRICT, VEHICLE ], { district: false })).toEqual([
+      { key: 'code', label: 'Round', visible: true, defaultVisible: true, hideable: false },
+      { key: 'district', label: 'District', visible: false, defaultVisible: true, hideable: true },
+      { key: 'vehicle', label: 'Vehicle', visible: false, defaultVisible: false, hideable: true }
+    ]);
+  });
+});
+
+describe('cells', () => {
+  it('tells the content of an item from a node', () => {
+    expect(isCellContent({ title: 'Santa Rita' })).toBe(true);
+    expect(isCellContent(React.createElement('b', null, 'x'))).toBe(false);
+    expect(isCellContent([ 'a', 'b' ])).toBe(false);
+    expect(isCellContent('text')).toBe(false);
+    expect(isCellContent(null)).toBe(false);
+  });
+
+  it('shows a text or a number as it is, and leaves the rest to the column', () => {
+    expect(valueText('RD-1')).toBe('RD-1');
+    expect(valueText(42)).toBe('42');
+    expect(valueText(new Date())).toBeUndefined();
+    expect(valueText(true)).toBeUndefined();
+  });
+});

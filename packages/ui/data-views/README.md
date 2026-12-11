@@ -2,7 +2,7 @@
 
 # `@proedis/data-views`
 
-**The views of data in the Proedis interface, built on `@proedis/ui`: today the filters of a list.** 🗂️
+**The views of data in the Proedis interface, built on `@proedis/ui`: a table run by its engine, and the filters of a list.** 🗂️
 
 [![npm](https://img.shields.io/npm/v/@proedis/data-views.svg?style=flat-square&color=cb3837&logo=npm)](https://www.npmjs.com/package/@proedis/data-views)
 [![license](https://img.shields.io/npm/l/@proedis/data-views.svg?style=flat-square&color=blue)](https://github.com/proedis/Npm.Suite/blob/master/LICENSE)
@@ -15,26 +15,28 @@
 
 | Subpath | Exports |
 | --- | --- |
+| `@proedis/data-views/data-table` | `DataTable`, a table that sorts its rows by the header pressed, cuts them into pages and lets a person choose its columns; `useDataTable`, the same engine alone; the rules of its state as pure functions, for a server that sorts and pages the same way (`nextSort`, `sortDirection`, `compareValues`, `pageCount`, `clampPage`, `pageForSize`, `isColumnVisible`, `DEFAULT_PAGE_SIZES`) |
 | `@proedis/data-views/filters-bar` | `FiltersBar`: search, a button per filter, "More filters", "Clear filters", and the `DateRange` of its date filters |
 
-`FiltersBar` is the component that lived under `@proedis/ui/data` until `@proedis/ui` 2.x. ⚠️ 0.x on
-purpose: the tables, the choice of records from a list and the lists fed by a query are being designed
-again, on the parts of a table of `@proedis/ui/data/table`, and arrive here when they are ready.
+`FiltersBar` is the component that lived under `@proedis/ui/data` until `@proedis/ui` 2.x. `DataTable`
+is drawn with the parts of a table of `@proedis/ui/data/table`. ⚠️ 0.x on purpose: the table grows piece
+by piece (selection, actions, a server behind it), and the lists fed by a query come after it.
 
 ## 📦 Installation
 
 ```bash
-yarn add @proedis/data-views @proedis/dates @proedis/ui @base-ui/react dayjs
+yarn add @proedis/data-views @proedis/dates @proedis/ui @base-ui/react @tanstack/react-table dayjs
 ```
 
-None of the peers is optional here: the filters open popovers of Base UI, and a period is picked on the
-calendar of `@proedis/dates`, which reads dates with dayjs.
+None of the peers is optional here: the filters open popovers of Base UI, a period is picked on the
+calendar of `@proedis/dates`, which reads dates with dayjs, and the table runs on TanStack Table.
 
 | Peer | Range | Why |
 | --- | --- | --- |
 | `@proedis/ui` | `^3.0.0` | the buttons, the lists, the search, and the kit |
 | `@proedis/dates` | `^0.1.0` | the calendar of the date filters |
 | `@base-ui/react` | `^1.7.0` | the popovers and the tooltips |
+| `@tanstack/react-table` | `^9.3.1` | the engine of the table: order, pages, columns on screen |
 | `dayjs` | `^1.11.0` | the dates of the calendar |
 | `react` | `>=19.0.0 <20.0.0` | compiled with the React Compiler, like ui |
 | `tailwindcss` | `^4.1.5` | the stylesheet registers the package's classes |
@@ -47,10 +49,48 @@ Then the stylesheets, in this order:
 @import '@proedis/data-views';
 ```
 
-⚠️ Without the last line the filters render with no style of their own: their classes are generated only
+⚠️ Without the last line the table and the filters render with no style of their own: their classes are generated only
 when Tailwind scans this package.
 
 ## 🚀 Quick start
+
+A table of rounds held in memory, sorted, paged, its columns chosen by the reader:
+
+```tsx
+import * as React from 'react';
+
+import { DataTable } from '@proedis/data-views/data-table';
+
+import type { DataTableColumn, DataTablePagedLabels } from '@proedis/data-views/data-table';
+
+interface Round {
+  id: string;
+  code: string;
+  district: string;
+  stops: number;
+}
+
+const COLUMNS: DataTableColumn<Round>[] = [
+  { name: 'code', header: 'Round', value: (round) => round.code, sortable: true, hideable: false },
+  { name: 'district', header: 'District', value: (round) => round.district, sortable: true, grow: true },
+  { name: 'stops', header: 'Stops', value: (round) => round.stops, sortable: true, sortDescFirst: true, align: 'end' }
+];
+
+export function Rounds(props: { rounds: Round[] | undefined; labels: DataTablePagedLabels }): React.ReactNode {
+  return (
+    <DataTable
+      caption={'Rounds'}
+      columns={COLUMNS}
+      rows={props.rounds}
+      rowKey={(round) => round.id}
+      empty={'No round today'}
+      labels={props.labels}
+    />
+  );
+}
+```
+
+And the filters of a list:
 
 ```tsx
 import * as React from 'react';
@@ -89,6 +129,14 @@ Proedis Data views. What is worth knowing before using it:
   (one value or several), a list searched on the server (the panel of the Combobox), a period from the
   calendar alone. The buttons never shrink: the ones that do not fit go into "More filters", counted
   again when the width changes or a list closes, never with a list open.
+- **The columns of a table are data.** `DataTable` and `useDataTable` take an array of definitions, with
+  the names of the props of `Table.Column`, because the engine has to know the columns off screen too.
+  A column reads its rows through `value` (what it sorts by, and shows as text) and draws them with `cell`
+  (a node, or `{ leading, title, description }` for an item); one with a `cell` alone does not sort.
+- **One state, plain data.** The order, the page (from 1), its size and the columns a person moved off
+  their default, kept by the table or by the caller (`state` and `onStateChange`, which gets what changed).
+- **TanStack stays inside.** The model of `useDataTable` is the package's own, so a major of TanStack is
+  not one of this package.
 - **No text inside.** Every visible string and every accessible name comes in through `labels`.
 
 ## 🔀 Migrating to 0.1
