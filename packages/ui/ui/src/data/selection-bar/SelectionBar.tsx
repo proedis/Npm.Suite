@@ -5,7 +5,10 @@ import * as React from 'react';
 import { splitBaseProps } from '../../core/base';
 import { cn } from '../../core/cn';
 
+import { Box } from '../../layout/Box';
 import { Stack } from '../../layout/Stack';
+
+import { Divider } from '../../primitives/Divider';
 
 import { ClearGlyph } from '../../internal/glyphs';
 
@@ -63,7 +66,7 @@ export interface SelectionBarLabels {
 export type SelectionBarAllLabels = SelectionBarLabels & Required<Pick<SelectionBarLabels, 'selectAll'>>;
 
 export interface StrictSelectionBarProps extends BaseProps {
-  /** How many rows are chosen. At `0` the bar renders nothing */
+  /** How many rows are chosen. At `0` the bar is gone, and its line of no height stays */
   count: number;
 
   /**
@@ -110,8 +113,24 @@ export type SelectionBarProps = StrictSelectionBarProps
 /** How many actions stand as buttons before the menu takes the others */
 const SHOWN_ACTIONS = 2;
 
-/** The choice is a state of the rows, drawn in their colour: the soft primary of the selection of a table */
-const BAR = 'w-full rounded-control bg-primary-soft text-primary-soft-foreground text-sm py-1 ps-1 pe-1.5';
+/*
+ * The anchor holds no room: a line of no height where the caller puts the bar, under the table, that sticks
+ * to the bottom of the view while the table runs past it. The bar floats over it, so the table never moves
+ * when the choice starts or ends.
+ */
+const ANCHOR = 'sticky bottom-0 z-selection-bar h-0 w-full';
+
+/*
+ * The bar is a layer over the page, drawn as the other floating layers are (the panel of a menu): the
+ * surface of a popover and its corner, with a line around it and a deeper shade, since it floats over rows of
+ * the same surface. It rises into view when it appears, a change the eye has to follow, and does not under
+ * reduced motion.
+ */
+const BAR = [
+  'absolute inset-x-0 bottom-md mx-auto w-fit max-w-full',
+  'rounded-list-panel border border-border bg-popover p-1 ps-3 text-sm text-popover-foreground shadow-lg',
+  'transition duration-150 starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none'
+].join(' ');
 
 
 /* --------
@@ -143,11 +162,14 @@ function MoreGlyph(): React.ReactNode {
  * -------- */
 
 /**
- * The bar of the rows chosen: how many, the x that empties the choice, the button that chooses every row
- * when some are not, and the actions on them, the first two as buttons and the others in a menu.
- * Controlled: the choice and what the actions do are the caller's.
+ * The bar of the rows chosen, floating at the bottom of the view: how many, the button that chooses every
+ * row when some are not, the actions on them (the first two as buttons, the others in a menu) and the x
+ * that empties the choice. Controlled: the choice and what the actions do are the caller's.
  *
  * ```tsx
+ * <Surface>
+ *   <Table caption={'Rounds'}>{…}</Table>
+ * </Surface>
  * <SelectionBar
  *   count={chosen.size}
  *   onClear={() => setChosen(new Set())}
@@ -156,15 +178,19 @@ function MoreGlyph(): React.ReactNode {
  * />
  * ```
  *
- * At `0` it renders nothing: where it appears is the caller's (over a table, in place of its toolbar).
- * It is drawn in the soft primary, the colour of the rows chosen, and the count is announced when it
- * changes (`aria-live`). With `total` and `onSelectAll`, a button chooses every row while some are not;
- * every row chosen, it is gone and the bar reports `data-all`.
+ * Put it after the table: it holds no room of its own, a line of no height that sticks to the bottom of
+ * the view, and the bar floats over the rows above it, so the table never moves when the choice starts or
+ * ends. ⚠️ An ancestor that clips its overflow (a `Surface` with `overflow-hidden`) clips the bar and stops
+ * it sticking: put it outside, after the card. At `0` the bar is gone and the line stays.
  *
- * Parts with a slot: `selection-bar` (with `data-size`, `data-all`), `selection-bar-summary` (the x, the
- * count and the button of every row), `selection-bar-clear`, `selection-bar-count`,
- * `selection-bar-select-all`, `selection-bar-actions`, `selection-bar-action`
- * (with `data-action`), `selection-bar-more`. No text ships: every word is in `labels`.
+ * It is drawn as the other floating layers, the panel of a menu, and rises into view when it appears. The
+ * count is announced when it changes (`aria-live`). With `total` and `onSelectAll`, a button chooses every
+ * row while some are not; every row chosen, it is gone and the bar reports `data-all`.
+ *
+ * Parts with a slot: `selection-bar-anchor` (the line, with the shared props), `selection-bar` (with
+ * `data-size`, `data-all`, `className` and the native props), `selection-bar-count`,
+ * `selection-bar-select-all`, `selection-bar-actions`, `selection-bar-action` (with `data-action`),
+ * `selection-bar-more`, `selection-bar-clear`. No text ships: every word is in `labels`.
  */
 export function SelectionBar(props: SelectionBarProps): React.ReactNode {
 
@@ -193,96 +219,98 @@ export function SelectionBar(props: SelectionBarProps): React.ReactNode {
   const shown = actions.slice(0, SHOWN_ACTIONS);
   const hidden = actions.slice(SHOWN_ACTIONS);
 
-  if (count <= 0) {
-    return null;
-  }
-
 
   // ----
   // Component Render
   // ----
   return (
-    <Stack
-      role={'group'}
-      aria-label={labels.selection}
-      data-slot={'selection-bar'}
-      data-size={size}
-      data-all={all || undefined}
-      direction={'horizontal'}
-      align={'center'}
-      justify={'between'}
-      gap={'md'}
-      className={cn(BAR, baseClasses, className)}
-      {...rest}
-    >
-      <Stack data-slot={'selection-bar-summary'} direction={'horizontal'} align={'center'} gap={'xs'} className={'min-w-0'}>
-        <IconButton
-          data-slot={'selection-bar-clear'}
-          size={size}
-          fill={'ghost'}
-          tone={'primary'}
-          label={labels.clear}
-          icon={<ClearGlyph />}
-          onClick={onClear}
-        />
-        <span data-slot={'selection-bar-count'} aria-live={'polite'} className={'font-medium tabular-nums whitespace-nowrap'}>
-          {labels.count(count)}
-        </span>
-        {total !== undefined && onSelectAll && !all && (
-          <Button data-slot={'selection-bar-select-all'} size={size} fill={'subtle'} tone={'primary'} onClick={onSelectAll}>
-            {labels.selectAll?.(total)}
-          </Button>
-        )}
-      </Stack>
+    <Box data-slot={'selection-bar-anchor'} className={cn(ANCHOR, baseClasses)}>
+      {count > 0 && (
+        <Stack
+          role={'group'}
+          aria-label={labels.selection}
+          data-slot={'selection-bar'}
+          data-size={size}
+          data-all={all || undefined}
+          direction={'horizontal'}
+          align={'center'}
+          gap={'xs'}
+          className={cn(BAR, className)}
+          {...rest}
+        >
+          <span data-slot={'selection-bar-count'} aria-live={'polite'} className={'me-1 font-medium tabular-nums whitespace-nowrap'}>
+            {labels.count(count)}
+          </span>
 
-      {actions.length > 0 && (
-        <Stack data-slot={'selection-bar-actions'} direction={'horizontal'} align={'center'} gap={'xs'} className={'shrink-0'}>
-          {shown.map((action) => (
-            <Button
-              key={action.key}
-              data-slot={'selection-bar-action'}
-              data-action={action.key}
-              size={size}
-              fill={'subtle'}
-              tone={action.tone === 'destructive' ? 'destructive' : 'primary'}
-              leading={action.icon}
-              disabled={action.disabled}
-              onClick={action.onSelect}
-            >
-              {action.label}
+          {total !== undefined && onSelectAll && !all && (
+            <Button data-slot={'selection-bar-select-all'} size={size} fill={'subtle'} tone={'primary'} onClick={onSelectAll}>
+              {labels.selectAll?.(total)}
             </Button>
-          ))}
-          {hidden.length > 0 && (
-            <Menu
-              aria-label={labels.more}
-              align={'end'}
-              trigger={(
-                <IconButton
-                  data-slot={'selection-bar-more'}
-                  size={size}
-                  fill={'ghost'}
-                  tone={'primary'}
-                  label={labels.more}
-                  icon={<MoreGlyph />}
-                />
-              )}
-            >
-              {hidden.map((action) => (
-                <Menu.Item
+          )}
+
+          {actions.length > 0 && (
+            <Stack data-slot={'selection-bar-actions'} direction={'horizontal'} align={'center'} gap={'xs'} className={'shrink-0'}>
+              <Divider orientation={'vertical'} className={'mx-1 h-5'} />
+              {shown.map((action) => (
+                <Button
                   key={action.key}
-                  icon={action.icon}
-                  tone={action.tone}
+                  data-slot={'selection-bar-action'}
+                  data-action={action.key}
+                  size={size}
+                  fill={'subtle'}
+                  tone={action.tone === 'destructive' ? 'destructive' : 'secondary'}
+                  leading={action.icon}
                   disabled={action.disabled}
-                  onSelect={action.onSelect}
+                  onClick={action.onSelect}
                 >
                   {action.label}
-                </Menu.Item>
+                </Button>
               ))}
-            </Menu>
+              {hidden.length > 0 && (
+                <Menu
+                  aria-label={labels.more}
+                  align={'end'}
+                  side={'top'}
+                  trigger={(
+                    <IconButton
+                      data-slot={'selection-bar-more'}
+                      size={size}
+                      fill={'subtle'}
+                      tone={'muted'}
+                      label={labels.more}
+                      icon={<MoreGlyph />}
+                    />
+                  )}
+                >
+                  {hidden.map((action) => (
+                    <Menu.Item
+                      key={action.key}
+                      icon={action.icon}
+                      tone={action.tone}
+                      disabled={action.disabled}
+                      onSelect={action.onSelect}
+                    >
+                      {action.label}
+                    </Menu.Item>
+                  ))}
+                </Menu>
+              )}
+            </Stack>
           )}
+
+          <Divider orientation={'vertical'} className={'mx-1 h-5'} />
+          <IconButton
+            data-slot={'selection-bar-clear'}
+            size={size}
+            fill={'subtle'}
+            tone={'muted'}
+            label={labels.clear}
+            icon={<ClearGlyph />}
+            onClick={onClear}
+          />
         </Stack>
       )}
-    </Stack>
+    </Box>
   );
 
 }

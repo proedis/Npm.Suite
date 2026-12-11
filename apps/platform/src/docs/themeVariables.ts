@@ -139,6 +139,7 @@ const SINGLE: Readonly<Record<string, string>> = {
   '--overlay'         : 'The veil under a dialog or a drawer. Optional: black at 40%.',
   '--overlay-nested'  : 'The lighter veil under a dialog opened from another. Optional: black at 20%.',
   '--scroll-shade'    : 'The inner shadow at the edge of a body that scrolls. Optional: black at 8%.',
+  '--z-selection-bar': 'The bar of the rows chosen, floating over the page. Under the dialogs.',
   '--z-dialog'        : 'A dialog, a drawer and their veil.',
   '--z-popover'       : 'What opens from a control: a menu, a list, a popover. Above a dialog.',
   '--z-toast'         : 'The notifications, usable over an open dialog.',

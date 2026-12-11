@@ -24,6 +24,9 @@ import { pageAt } from '@/nav';
 
 const PAGE = pageAt('/ui/data/selection-bar');
 
+/** The preview of an example lets the bar stick to the bottom of the page, as it does in an application */
+const FLOATING = 'overflow-x-visible';
+
 
 /* --------
  * Page
@@ -36,9 +39,9 @@ function SelectionBarPage(): React.ReactNode {
         page={PAGE}
         lead={(
           <React.Fragment>
-            The bar of the rows chosen: how many, the x that empties the choice, the button that chooses every row,
-            and the actions on them. Controlled: the choice, and what each action does with it, are the
-            caller&apos;s.
+            The bar of the rows chosen, floating at the bottom of the view: how many, the button that chooses every
+            row, the actions on them and the x that empties the choice. Controlled: the choice, and what each action
+            does with it, are the caller&apos;s.
           </React.Fragment>
         )}
         imports={tsx`
@@ -49,26 +52,33 @@ function SelectionBarPage(): React.ReactNode {
       />
 
       <PageBody>
-        <Example of={basic} align={'stretch'} />
+        <Example of={basic} align={'stretch'} previewClassName={FLOATING} />
 
         <Section
           title={'Anatomy'}
-          lead={'The choice at the start, the actions at the end, on the soft primary of the rows chosen.'}
+          lead={'A layer that floats over the page: the table never moves when the choice starts or ends.'}
         >
           <DocTable
             head={[ 'Part', 'What it is', 'Shown' ]}
             rows={[
-              [ 'The x', 'empties the choice: an icon button named by labels.clear', 'always' ],
               [ 'The count', 'how many rows are chosen, in the words of labels.count, announced when it changes', 'always' ],
               [ 'Every row', 'a button that chooses every row of the list, in the words of labels.selectAll', 'with total and onSelectAll, while some are not chosen' ],
-              [ 'The actions', 'the first two as buttons, the others in a menu named by labels.more', 'with actions' ]
+              [ 'The actions', 'the first two as buttons, the others in a menu named by labels.more', 'with actions' ],
+              [ 'The x', 'empties the choice: an icon button named by labels.clear', 'always' ]
             ]}
           />
           <Prose>
             <p>
-              With no row chosen the bar renders nothing: where it appears is the caller&apos;s, over the table or in
-              place of its toolbar. It is drawn in the soft primary, the colour a chosen row of a table takes, so
-              the rows and the bar that acts on them read as one state.
+              Put it after the table, outside the card: it holds no room of its own, a line of no height that sticks
+              to the bottom of the view, and the bar floats over the rows above it. While the table runs past the
+              bottom of the view the bar stays there; once the end of the table is in view, it sits over its last
+              rows. Choosing a row or clearing the choice moves nothing. It is drawn as the panel of a menu, the
+              other layer that floats over the page, and rises into view when it appears.
+            </p>
+            <p>
+              ⚠️ An ancestor that clips its overflow, a <InlineCode>Surface</InlineCode> with{' '}
+              <InlineCode>overflow-hidden</InlineCode> for one, clips the bar and stops it sticking: the bar goes after
+              the card, not inside it.
             </p>
           </Prose>
         </Section>
@@ -77,7 +87,7 @@ function SelectionBarPage(): React.ReactNode {
           title={'Actions'}
           lead={'Two stand as buttons; past two, a menu takes the others.'}
         >
-          <Example of={moreActions} align={'stretch'} />
+          <Example of={moreActions} align={'stretch'} previewClassName={FLOATING} />
           <Prose>
             <p>
               Each action has a <InlineCode>key</InlineCode>, reported as <InlineCode>data-action</InlineCode>, a{' '}
@@ -115,10 +125,10 @@ function SelectionBarPage(): React.ReactNode {
         >
           <SlotsInspector of={moreActions}
             rows={[
-              { slot: 'selection-bar', part: 'The root, a group', attributes: [ 'data-size', 'data-all' ] },
-              { slot: 'selection-bar-summary', part: 'The x, the count and the button of every row' },
-              { slot: 'selection-bar-clear', part: 'The x' },
+              { slot: 'selection-bar-anchor', part: 'The line of no height that sticks to the bottom of the view' },
+              { slot: 'selection-bar', part: 'The bar, a group', attributes: [ 'data-size', 'data-all' ] },
               { slot: 'selection-bar-count', part: 'The count' },
+              { slot: 'selection-bar-clear', part: 'The x' },
               { slot: 'selection-bar-select-all', part: 'The button of every row' },
               { slot: 'selection-bar-actions', part: 'The actions' },
               { slot: 'selection-bar-action', part: 'An action as a button', attributes: [ 'data-action', 'data-tone', 'data-disabled' ] },
@@ -129,7 +139,7 @@ function SelectionBarPage(): React.ReactNode {
 
         <Section title={'API'}>
           <SubSection title={'SelectionBar'} id={'api-selection-bar'}>
-            <PropsTable props={selectionBarProps} rest={'The native props of a <div> reach the root.'} />
+            <PropsTable props={selectionBarProps} rest={'The native props of a <div> and className reach the bar; the shared props reach its line.'} />
           </SubSection>
           <SubSection title={'SelectionBarAction'} id={'api-selection-bar-action'}>
             <PropsTable props={actionProps} />

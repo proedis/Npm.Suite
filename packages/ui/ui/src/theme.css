@@ -909,6 +909,11 @@
  * What opens from a dialog sits above it (popover over dialog), a toast stays usable over an open
  * dialog, and a tooltip is above everything because it is only ever about the thing under the pointer.
  */
+/* The bar of the rows chosen floats over the page, under every overlay */
+@utility z-selection-bar {
+  z-index: var(--z-selection-bar);
+}
+
 @utility z-dialog {
   z-index: var(--z-dialog);
 }
@@ -1057,6 +1062,7 @@
   --tooltip-foreground: var(--color-zinc-50);
   --tooltip-muted-foreground: var(--color-zinc-400);
 
+  --z-selection-bar: 40;
   --z-dialog: 50;
   --z-popover: 55;
   --z-toast: 60;

@@ -32,12 +32,21 @@ Choices in this section that look improvable and are not:
   format of the numbers is the application's; it is `aria-live` polite. `busy` stops the arrows and the menu,
   never the position. The four arrows are glyphs of the component alone, turned in a document written right
   to left. Both fragments are named in `scripts/strict-props.mjs`, one by one.
-- **`SelectionBar` renders nothing at `0`** (piece E1 of the engine, 2026-12-11): where it appears is the
-  caller's (over the table, in place of its toolbar), and so is the room it takes when it leaves. It is
-  drawn in the soft primary, the fill of a chosen row, so the rows and the bar read as one state. Two
-  actions stand as buttons (`SHOWN_ACTIONS`) and the others go in a menu, as decided for the row actions;
+- **`SelectionBar` floats at the bottom of the view** (piece E1 of the engine; Marco, 2026-12-11: the first
+  version, a band over the table, pushed the table down when the choice started). It renders a line of no
+  height (`selection-bar-anchor`, `sticky bottom-0`), placed by the caller after the table and outside the
+  card, and the bar floats over it (`absolute bottom-md`): it stays at the bottom of the view while the table
+  runs past it and sits over the last rows once the end is in view, and nothing moves when the choice starts
+  or ends (measured: the table and the example at the same place and height, chosen or not). An ancestor that
+  clips its overflow clips the bar and stops it sticking, which is why the examples of the platform take
+  `overflow-x-visible` on their preview. It is drawn as the panel of a menu (`bg-popover`, the corner of the
+  list panel) with a line and `shadow-lg`, since it floats over rows of the same surface, rises into view
+  with `starting:` and none under reduced motion, and has its own step of the ladder of layers,
+  `--z-selection-bar` (40, under the dialogs). The article Marco read puts the bulk actions in place of the
+  toolbar instead; weighed and set aside, since the toolbar (search, filters) stays usable this way. Two
+  actions stand as buttons (`SHOWN_ACTIONS`), in the full ink, and the others go in a menu opening upwards;
   `total` with `onSelectAll` and `labels.selectAll` are one union, `SelectionBarAllProps`, named in
-  `scripts/strict-props.mjs`. The count is `aria-live` polite, the root a group named by `labels.selection`.
+  `scripts/strict-props.mjs`. The count is `aria-live` polite, the bar a group named by `labels.selection`.
 - **`Detail.Grid` is a grid of its own, not `Form.Section`.** It is a `<dl>`, and the spans are scoped to
   nothing: a `Detail.Item` is always in one. Same six columns, same `@max-lg` rule, same three tracks
   per row (the third empty), so a detail and its form line up; `DETAIL_SPAN` extends `FIELD_SPAN`
