@@ -11,6 +11,7 @@ import rowDetailProps from 'virtual:ui-props/ui:StrictTableRowDetailProps';
 import rowProps from 'virtual:ui-props/ui:StrictTableRowProps';
 import rowTriggerProps from 'virtual:ui-props/ui:StrictTableRowTriggerProps';
 import skeletonRowsProps from 'virtual:ui-props/ui:StrictTableSkeletonRowsProps';
+import spacerProps from 'virtual:ui-props/ui:StrictTableSpacerProps';
 import tableProps from 'virtual:ui-props/ui:StrictTableProps';
 import themeDoc from 'virtual:ui-theme/data/table';
 
@@ -90,6 +91,7 @@ function TablePartsPage(): React.ReactNode {
               [ <InlineCode key={'p'}>Table.RowDetail</InlineCode>, 'a <tr>', 'the detail a row opens, one cell across every column' ],
               [ <InlineCode key={'p'}>Table.ActionIconButton</InlineCode>, '<button>', 'an action of a row: an IconButton, ghost unless it says another' ],
               [ <InlineCode key={'p'}>Table.SkeletonRows</InlineCode>, 'rows of <tr>', 'the rows of a first load, a bar in every column' ],
+              [ <InlineCode key={'p'}>Table.Spacer</InlineCode>, '<tr>', 'the room of the rows a virtualized body does not draw, hidden from assistive technology' ],
               [ <InlineCode key={'p'}>Table.Empty</InlineCode>, 'a <tr>', 'the one row of an empty list, across every column' ]
             ]}
           />
@@ -758,6 +760,16 @@ function TablePartsPage(): React.ReactNode {
           </SubSection>
           <SubSection title={'Table.Empty'} id={'api-table-empty'}>
             <PropsTable props={emptyProps} rest={'The native props of a <tr> reach the row.'} />
+          </SubSection>
+          <SubSection title={'Table.Spacer'} id={'api-table-spacer'}>
+            <PropsTable props={spacerProps} />
+            <Prose>
+              <p>
+                One cell across every column, as tall as <InlineCode>height</InlineCode>, nothing drawn and no line;
+                at <InlineCode>0</InlineCode> it renders nothing. The virtualized tables of{' '}
+                <InlineCode>@proedis/data-views</InlineCode> put one before and one after the rows they draw.
+              </p>
+            </Prose>
           </SubSection>
           <SubSection title={'Table.SkeletonRows'} id={'api-table-skeleton-rows'}>
             <PropsTable props={skeletonRowsProps} />

@@ -2004,6 +2004,7 @@ __metadata:
     "@proedis/tsconfig": "npm:^2.1.0"
     "@proedis/ui": "npm:^2.1.1"
     "@tanstack/react-table": "npm:9.3.1"
+    "@tanstack/virtual-core": "npm:^3.20.0"
     cpy-cli: "npm:5.0.0"
     dayjs: "npm:1.11.12"
     jsdom: "npm:29.0.2"
@@ -3222,6 +3223,13 @@ __metadata:
   dependencies:
     "@tanstack/store": "npm:^0.11.2"
   checksum: 10c0/c3210477e552a046e9e80b8108dd5bad00d7651481ff47a2ffe7d18b0f51d4dcbeaa2e4d05fd8c2af2175ba7d6f730c597d0e791faa0032cea10b1fdc4b747d8
+  languageName: node
+  linkType: hard
+
+"@tanstack/virtual-core@npm:^3.20.0":
+  version: 3.20.0
+  resolution: "@tanstack/virtual-core@npm:3.20.0"
+  checksum: 10c0/bd541f12df51edf9a664e566211a8a71bbb047a74d8959f39f27fd786398e3f422110f551a126694893a42f38fd59345a27ad5972bf5949bd213a7486d906226
   languageName: node
   linkType: hard
 

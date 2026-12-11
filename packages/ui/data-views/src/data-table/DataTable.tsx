@@ -31,14 +31,16 @@ import type {
   TableFrame,
   TableHeight
 } from '@proedis/ui/data/table';
-import { DataTableCell, DataTableSearch, RowActions, RowActionsMenu } from './DataTableParts';
+import { DataTableCell, DataTableSearch, RowActions, RowActionsMenu, VirtualRows } from './DataTableParts';
 import { fitCandidates } from './dataTableState';
 import { useColumnFit } from './useColumnFit';
 import { useDataTable } from './useDataTable';
 
-import type { RowActionsPayload } from './DataTableParts';
+import type { RowActionsPayload, VirtualRowProps } from './DataTableParts';
 import type {
   DataTableColumn,
+  DataTableColumnBase,
+  DataTableColumnSource,
   DataTablePersistence,
   DataTableRowAction,
   DataTableRowState,
@@ -46,7 +48,7 @@ import type {
   DataTableState,
   DataTableStateChange
 } from './dataTableTypes';
-import type { DataTableModel } from './useDataTable';
+import type { DataTableModel, DataTableRow } from './useDataTable';
 
 
 /* --------
@@ -204,6 +206,13 @@ export interface StrictDataTableProps<Row> extends BaseProps {
   /** The controls of the page over the table, between the search and the menu of the columns */
   toolbar?: React.ReactNode;
 
+  /**
+   * Draw only the rows near the view, for thousands of rows in memory. In a table of a bounded height
+   * (`height="fill"` or `maxHeight`), with no pages, in memory, and with columns of a `width` or that
+   * `grow`: a column sized by its content would change width as the rows it holds change. Defaults to `false`
+   */
+  virtualized?: boolean;
+
   /** Every word the table shows around its rows */
   labels: DataTableLabels;
 
@@ -219,10 +228,10 @@ export interface StrictDataTableProps<Row> extends BaseProps {
   /** Every other row tinted */
   striped?: boolean;
 
-  /** `fill` for the height of the container, the rows scrolling under the headers */
+  /** `fill` for the height of the container, the rows scrolling under the headers, which stay in view */
   height?: TableHeight;
 
-  /** The most the table grows before its rows scroll */
+  /** The most the table grows before its rows scroll under the headers, which stay in view */
   maxHeight?: TableColumnLength;
 
   className?: string;
@@ -264,7 +273,25 @@ export type DataTableModeProps =
   | { mode?: 'client'; total?: never }
   | { mode: 'server'; total: number };
 
+/** A column whose width does not depend on its rows: a `width`, or a share of the room with its floor */
+export type DataTableFixedColumn<Row> = DataTableColumnBase & DataTableColumnSource<Row> & (
+  | { width: TableColumnLength; minWidth?: never; maxWidth?: never; grow?: false }
+  | { width?: never; minWidth?: TableColumnLength; maxWidth?: never; grow: true | number }
+);
+
+/**
+ * A virtualized table scrolls its own rows: it needs a bounded height, every row in memory and no pages,
+ * and columns whose width the rows drawn do not change
+ */
+export type DataTableVirtualProps<Row> =
+  | { virtualized?: false }
+  | (
+    & { virtualized: true; paginate: false; mode?: 'client'; columns: readonly DataTableFixedColumn<Row>[] }
+    & ({ height: 'fill'; maxHeight?: never } | { height?: 'auto'; maxHeight: TableColumnLength })
+  );
+
 export type DataTableProps<Row> = StrictDataTableProps<Row>
+  & DataTableVirtualProps<Row>
   & DataTableModeProps
   & DataTablePaginateProps
   & DataTableRetryProps
@@ -305,6 +332,13 @@ function sortPropsOf<Row>(model: DataTableModel<Row>, column: DataTableColumn<Ro
 const SELECTION_COLUMN = 'row-selection';
 
 const ACTIONS_COLUMN = 'row-actions';
+
+/** Where a virtualized row starts before it is measured: the height of a row of one line at each density */
+const ROW_ESTIMATE: Readonly<Record<TableDensity, number>> = {
+  compact    : 33,
+  regular    : 41,
+  comfortable: 49
+};
 
 
 /* --------
@@ -381,6 +415,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
     striped,
     toolbar,
     total,
+    virtualized = false,
     ...others
   } = props;
 
@@ -444,6 +479,61 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
 
 
   // ----
+  // Rows
+  // ----
+  /** A row of the body; a virtualized one carries what measures it */
+  const renderRow = (row: DataTableRow<Row>, measure?: VirtualRowProps): React.ReactNode => (
+    <Table.Row
+      key={row.id}
+      {...measure}
+      tone={row.state.tone}
+      selected={row.selected}
+      highlighted={row.state.highlighted}
+      disabled={row.state.disabled}
+    >
+      {choosing && selectionLabels !== undefined && (
+        <Table.Cell>
+          <Checkbox
+            aria-label={selectionLabels.row(nameOf(row.original))}
+            checked={row.selected}
+            disabled={!row.selectable}
+            onPointerDown={(event) => {
+              extendRef.current = event.shiftKey;
+            }}
+            onKeyDown={(event) => {
+              extendRef.current = event.shiftKey;
+            }}
+            onCheckedChange={(checked) => {
+              model.selectRow(row.id, checked, extendRef.current);
+              extendRef.current = false;
+            }}
+          />
+        </Table.Cell>
+      )}
+      {model.columns.map((column, index) => (
+        <DataTableCell
+          key={column.name}
+          column={column}
+          row={row.original}
+          onOpen={index === 0 && onRowOpen !== undefined ? () => onRowOpen(row.original) : undefined}
+        />
+      ))}
+      {rowActions !== undefined && labels.actions !== undefined && (
+        <Table.Cell>
+          <RowActions
+            actions={rowActions(row.original)}
+            handle={menuHandle}
+            id={`${baseId}-more-${row.id}`}
+            moreLabel={labels.actions.more}
+            name={nameOf(row.original)}
+          />
+        </Table.Cell>
+      )}
+    </Table.Row>
+  );
+
+
+  // ----
   // Component Render
   // ----
   return (
@@ -493,6 +583,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
           striped={striped}
           height={height}
           maxHeight={maxHeight}
+          stickyHeader={height === 'fill' || maxHeight !== undefined}
         >
           <Table.Head>
             <Table.Row>
@@ -544,54 +635,9 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
 
             {!failed && !model.loading && model.rows.length === 0 && <Table.Empty>{empty}</Table.Empty>}
 
-            {!failed && model.rows.map((row) => (
-              <Table.Row
-                key={row.id}
-                tone={row.state.tone}
-                selected={row.selected}
-                highlighted={row.state.highlighted}
-                disabled={row.state.disabled}
-              >
-                {choosing && selectionLabels !== undefined && (
-                  <Table.Cell>
-                    <Checkbox
-                      aria-label={selectionLabels.row(nameOf(row.original))}
-                      checked={row.selected}
-                      disabled={!row.selectable}
-                      onPointerDown={(event) => {
-                        extendRef.current = event.shiftKey;
-                      }}
-                      onKeyDown={(event) => {
-                        extendRef.current = event.shiftKey;
-                      }}
-                      onCheckedChange={(checked) => {
-                        model.selectRow(row.id, checked, extendRef.current);
-                        extendRef.current = false;
-                      }}
-                    />
-                  </Table.Cell>
-                )}
-                {model.columns.map((column, index) => (
-                  <DataTableCell
-                    key={column.name}
-                    column={column}
-                    row={row.original}
-                    onOpen={index === 0 && onRowOpen !== undefined ? () => onRowOpen(row.original) : undefined}
-                  />
-                ))}
-                {rowActions !== undefined && labels.actions !== undefined && (
-                  <Table.Cell>
-                    <RowActions
-                      actions={rowActions(row.original)}
-                      handle={menuHandle}
-                      id={`${baseId}-more-${row.id}`}
-                      moreLabel={labels.actions.more}
-                      name={nameOf(row.original)}
-                    />
-                  </Table.Cell>
-                )}
-              </Table.Row>
-            ))}
+            {!failed && (virtualized
+              ? <VirtualRows rows={model.rows} frame={frameRef} estimate={ROW_ESTIMATE[density ?? 'regular']} render={renderRow} />
+              : model.rows.map((row) => renderRow(row)))}
           </Table.Body>
         </Table>
 

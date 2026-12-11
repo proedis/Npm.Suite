@@ -1583,6 +1583,48 @@ export function TableRowDetail(props: TableRowDetailProps): React.ReactNode {
 }
 
 /* --------
+ * Spacer
+ * -------- */
+
+export interface StrictTableSpacerProps extends BaseProps {
+  /** How tall the room it keeps is, in pixels: the rows of a virtualized body that are not drawn */
+  height: number;
+
+  className?: string;
+}
+
+export type TableSpacerProps = StrictTableSpacerProps;
+
+/** The cell of a spacer spans every track, draws nothing and takes no line */
+const SPACER_CELL = 'col-span-full p-0 border-0';
+
+/**
+ * The room of the rows a virtualized body does not draw, before and after the ones it does: one cell
+ * across every column, as tall as `height`, hidden from assistive technology. It takes no position, so the
+ * rows around it keep their columns, and the height is inline, a measure no class can hold. At `0` it
+ * renders nothing.
+ */
+export function TableSpacer(props: TableSpacerProps): React.ReactNode {
+  const { className, height, ...others } = props;
+
+  const { baseClasses } = splitBaseProps(others);
+  const columns = useTableColumns();
+
+  if (height <= 0) {
+    return null;
+  }
+
+  return (
+    <tr aria-hidden={'true'} data-slot={'table-spacer'} className={cn(ROW, baseClasses, className)}>
+      <td colSpan={columns.length || undefined} className={SPACER_CELL} style={{ height }} />
+    </tr>
+  );
+}
+
+TableSpacer.displayName = 'Table.Spacer';
+
+
+/* --------
  * Action
  * -------- */
 
@@ -1678,5 +1720,6 @@ export const Table = Object.assign(TableRoot, {
   Column          : TableColumn,
   Cell            : TableCell,
   Empty           : TableEmpty,
-  SkeletonRows    : TableSkeletonRows
+  SkeletonRows    : TableSkeletonRows,
+  Spacer          : TableSpacer
 });

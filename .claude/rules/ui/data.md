@@ -123,6 +123,21 @@ Choices in this section that look improvable and are not:
   the frame of the platform: 1536 to 768px every column, 640px the weight out, 375px the round and the
   driver alone, and back at 768. The hook has a test of its own in jsdom, with a ResizeObserver stubbed and the
   widths given: drop, drop, restore, and no restore at the width a column left at.
+- **`virtualized` runs on `@tanstack/virtual-core`, not on its React adapter** (phase 4b.2, 2026-12-11):
+  `useVirtualizer` returns one object across renders, which the React Compiler reports as an incompatible
+  library and skips even under `'use no memo'` (measured: 1 skipped). `useVirtualRows` keeps the
+  `Virtualizer` in a state, sets its options in a layout effect, and reads the rows to draw and the total
+  height through `useSyncExternalStore`, a new array when they change, so the compiled component follows:
+  0 skipped. The core brings no `react-dom` peer, which the adapter did. It is a dependency of data-views,
+  not a peer (Marco, 2026-12-11). ⚠️ The scroller is found through the ref of the frame, a parent, which
+  React attaches after the layout effects of its children: the first layout effect can find no scroller,
+  and the table stayed empty (measured, no row) until a passive effect attaches it once every ref is set.
+  The rows not drawn keep their room with `Table.Spacer` (ui), a row of one cell across every column at an
+  inline height, hidden from assistive technology. The union `DataTableVirtualProps` asks for a bounded
+  height, no pages, the client and `DataTableFixedColumn` (a width, or grow with its floor): a column sized
+  by its content would change width with the rows drawn. A table of a bounded height keeps its headers in
+  view (`stickyHeader`), virtualized or not. Measured on 10,000 rows: 16 to 29 rows drawn, the headers at
+  the top of the scroller at every offset, the last row reached, a search to 834 rows.
 - **`Detail.Grid` is a grid of its own, not `Form.Section`.** It is a `<dl>`, and the spans are scoped to
   nothing: a `Detail.Item` is always in one. Same six columns, same `@max-lg` rule, same three tracks
   per row (the third empty), so a detail and its form line up; `DETAIL_SPAN` extends `FIELD_SPAN`

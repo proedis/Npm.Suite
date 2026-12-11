@@ -151,6 +151,10 @@ Proedis Data views. What is worth knowing before using it:
 - **A narrow table drops columns by priority.** A column with a `priority` leaves when the columns run
   past the width the table has, the lowest first, and comes back when there is room again; measured on
   the table, not the window. It is not a choice: never in the state, shown out of reach in the menu.
+- **Thousands of rows.** `virtualized` draws only the rows near the view, in a table of a bounded height,
+  with every row in memory, no pages, and columns of a `width` or that `grow` (`DataTableFixedColumn`).
+  It runs on `@tanstack/virtual-core`, a dependency. Any table of a bounded height (`height="fill"`,
+  `maxHeight`) keeps its headers in view while its rows scroll.
 - **TanStack stays inside.** The model of `useDataTable` is the package's own, so a major of TanStack is
   not one of this package.
 - **No text inside.** Every visible string and every accessible name comes in through `labels`.

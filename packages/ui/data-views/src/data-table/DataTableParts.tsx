@@ -14,6 +14,7 @@ import type { createSharedMenuHandle } from '@proedis/ui/kit';
 import { SharedMenu, SharedMenuTrigger } from '@proedis/ui/kit';
 
 import { isCellContent, rowActionLayout, valueText } from './dataTableState';
+import { useVirtualRows } from './useVirtualRows';
 
 import type { DataTableColumn, DataTableRowAction } from './dataTableTypes';
 
@@ -216,3 +217,50 @@ export function DataTableSearch(props: {
 }
 
 DataTableSearch.displayName = 'DataTableSearch';
+
+
+/* --------
+ * Virtual rows
+ * -------- */
+
+/** What a row drawn by the virtualizer carries, so it is measured once it is on screen */
+export interface VirtualRowProps {
+  readonly ref: (element: HTMLElement | null) => void;
+  readonly 'data-index': number;
+}
+
+/**
+ * The rows of a virtualized body: those near the view, between two spacers that keep the room of the
+ * others. The scroller is the root of the table inside `frame`; a row starts at `estimate` and is
+ * measured once drawn, so a row of two lines takes its own height.
+ */
+export function VirtualRows<Row>(props: {
+  rows: readonly Row[];
+  frame: React.RefObject<HTMLElement | null>;
+  estimate: number;
+  render: (row: Row, measure: VirtualRowProps) => React.ReactNode;
+}): React.ReactNode {
+  const { estimate, frame, render, rows } = props;
+
+  const { items, measureElement, totalSize } = useVirtualRows({
+    count           : rows.length,
+    getScrollElement: () => frame.current?.querySelector<HTMLElement>('[data-slot="table"]') ?? null,
+    estimate
+  });
+
+  /* Rows that left since the engine last counted them are not drawn: the next measure draws the rest */
+  const drawn = items.filter((item) => item.index < rows.length);
+  const last = drawn.at(-1);
+  const before = drawn[0]?.start ?? 0;
+  const after = last === undefined ? 0 : Math.max(0, totalSize - last.end);
+
+  return (
+    <React.Fragment>
+      <Table.Spacer height={before} />
+      {drawn.map((item) => render(rows[item.index], { ref: measureElement, 'data-index': item.index }))}
+      <Table.Spacer height={after} />
+    </React.Fragment>
+  );
+}
+
+VirtualRows.displayName = 'VirtualRows';

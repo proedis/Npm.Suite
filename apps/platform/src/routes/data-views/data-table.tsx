@@ -29,6 +29,7 @@ import priorities from '@/examples/data-views/data-table/priorities.tsx?example'
 import rows from '@/examples/data-views/data-table/rows.tsx?example';
 import selection from '@/examples/data-views/data-table/selection.tsx?example';
 import server from '@/examples/data-views/data-table/server.tsx?example';
+import virtualized from '@/examples/data-views/data-table/virtualized.tsx?example';
 import states from '@/examples/data-views/data-table/states.tsx?example';
 import { pageAt } from '@/nav';
 
@@ -144,6 +145,29 @@ function DataTablePage(): React.ReactNode {
               out of reach, as chosen, with <InlineCode>labels.columns.unavailable</InlineCode> under it.{' '}
               <InlineCode>hideBelow</InlineCode> and <InlineCode>hideFrom</InlineCode> still apply, for a column
               that leaves at a breakpoint whatever the width of the table.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
+          title={'Thousands of rows'}
+          lead={'virtualized: only the rows near the view are drawn, the others keep their room.'}
+        >
+          <Example of={virtualized} align={'stretch'} previewClassName={FLOATING} />
+          <Prose>
+            <p>
+              A virtualized table draws the rows near the view and keeps the room of the others with two spacer
+              rows (<InlineCode>Table.Spacer</InlineCode>), so the scrollbar is the one of every row. A row starts at
+              the height of its density and is measured once drawn, so a row of two lines takes its own. Search,
+              order and choice work over every row, all in memory.
+            </p>
+            <p>
+              The types ask for what it needs: a bounded height (<InlineCode>height=&quot;fill&quot;</InlineCode> or{' '}
+              <InlineCode>maxHeight</InlineCode>), no pages, the rows in memory, and columns whose width no row
+              changes (<InlineCode>DataTableFixedColumn</InlineCode>: a <InlineCode>width</InlineCode>, or{' '}
+              <InlineCode>grow</InlineCode> with its floor). A column sized by its content would change width as the
+              rows drawn change under it. The boxes and the actions keep the width of their controls. A table fed by
+              a server scrolls by blocks instead, the infinite table of phase 6.
             </p>
           </Prose>
         </Section>
