@@ -52,6 +52,14 @@ Choices in this section that look improvable and are not:
   actions stand as buttons (`SHOWN_ACTIONS`), in the full ink, and the others go in a menu opening upwards;
   `total` with `onSelectAll` and `labels.selectAll` are one union, `SelectionBarAllProps`, named in
   `scripts/strict-props.mjs`. The count is `aria-live` polite, the bar a group named by `labels.selection`.
+- **`ColumnsMenu` is a `Menu` of boxes** (piece E1 of the engine, 2026-12-11): `Menu.CheckboxItem` stays open
+  on a press, so several columns change in one visit, and the keyboard and the roles are the menu's. Every
+  column is in the list, those that cannot leave (`hideable: false`) ticked and out of reach, and the last on
+  screen cannot leave either. The button counts the columns that differ from `defaultVisible`
+  (`changedColumns`, exported), as a `Badge` hidden from assistive technology with the words of
+  `labels.changed` beside it; `Reset`, with `onReset` and `labels.reset` (`ColumnsMenuResetProps`, named in
+  `scripts/strict-props.mjs`), is out of reach when none differs. The order and the widths chosen by the user
+  are phase 4c, not this menu.
 - **`Detail.Grid` is a grid of its own, not `Form.Section`.** It is a `<dl>`, and the spans are scoped to
   nothing: a `Detail.Item` is always in one. Same six columns, same `@max-lg` rule, same three tracks
   per row (the third empty), so a detail and its form line up; `DETAIL_SPAN` extends `FIELD_SPAN`

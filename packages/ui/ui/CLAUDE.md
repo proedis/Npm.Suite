@@ -87,7 +87,7 @@ src/
   feedback/          # one folder per subpath: alert, empty state, notifications
   forms/             # one folder per subpath: form, field and every control
   overlays/          # one folder per subpath: dialog, drawer, alert dialog, popover
-  data/              # one folder per subpath: detail, the parts of a table, pagination, selection bar
+  data/              # one folder per subpath: detail, the parts of a table, pagination, selection bar, columns menu
   hooks/             # client-only: useBreakpoint and useIsMobile, on @proedis/react's useMediaQuery
   kit/               # the building blocks other packages build on: named one by one, public API
 types.check.tsx      # the type level test, outside src so nothing publishes it

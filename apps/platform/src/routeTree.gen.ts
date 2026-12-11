@@ -34,6 +34,7 @@ import { Route as UiActionsSegmentedControlRouteImport } from './routes/ui/actio
 import { Route as UiActionsTabsRouteImport } from './routes/ui/actions/tabs'
 import { Route as UiActionsToggleRouteImport } from './routes/ui/actions/toggle'
 import { Route as UiActionsTooltipRouteImport } from './routes/ui/actions/tooltip'
+import { Route as UiDataColumnsMenuRouteImport } from './routes/ui/data/columns-menu'
 import { Route as UiDataDetailRouteImport } from './routes/ui/data/detail'
 import { Route as UiDataPaginationRouteImport } from './routes/ui/data/pagination'
 import { Route as UiDataSelectionBarRouteImport } from './routes/ui/data/selection-bar'
@@ -242,6 +243,11 @@ const UiActionsToggleRoute = UiActionsToggleRouteImport.update({
 const UiActionsTooltipRoute = UiActionsTooltipRouteImport.update({
   id: '/actions/tooltip',
   path: '/actions/tooltip',
+  getParentRoute: () => UiRouteRoute,
+} as any)
+const UiDataColumnsMenuRoute = UiDataColumnsMenuRouteImport.update({
+  id: '/data/columns-menu',
+  path: '/data/columns-menu',
   getParentRoute: () => UiRouteRoute,
 } as any)
 const UiDataDetailRoute = UiDataDetailRouteImport.update({
@@ -686,6 +692,7 @@ export interface FileRoutesByFullPath {
   '/ui/actions/tabs': typeof UiActionsTabsRoute
   '/ui/actions/toggle': typeof UiActionsToggleRoute
   '/ui/actions/tooltip': typeof UiActionsTooltipRoute
+  '/ui/data/columns-menu': typeof UiDataColumnsMenuRoute
   '/ui/data/detail': typeof UiDataDetailRoute
   '/ui/data/pagination': typeof UiDataPaginationRoute
   '/ui/data/selection-bar': typeof UiDataSelectionBarRoute
@@ -792,6 +799,7 @@ export interface FileRoutesByTo {
   '/ui/actions/tabs': typeof UiActionsTabsRoute
   '/ui/actions/toggle': typeof UiActionsToggleRoute
   '/ui/actions/tooltip': typeof UiActionsTooltipRoute
+  '/ui/data/columns-menu': typeof UiDataColumnsMenuRoute
   '/ui/data/detail': typeof UiDataDetailRoute
   '/ui/data/pagination': typeof UiDataPaginationRoute
   '/ui/data/selection-bar': typeof UiDataSelectionBarRoute
@@ -902,6 +910,7 @@ export interface FileRoutesById {
   '/ui/actions/tabs': typeof UiActionsTabsRoute
   '/ui/actions/toggle': typeof UiActionsToggleRoute
   '/ui/actions/tooltip': typeof UiActionsTooltipRoute
+  '/ui/data/columns-menu': typeof UiDataColumnsMenuRoute
   '/ui/data/detail': typeof UiDataDetailRoute
   '/ui/data/pagination': typeof UiDataPaginationRoute
   '/ui/data/selection-bar': typeof UiDataSelectionBarRoute
@@ -1013,6 +1022,7 @@ export interface FileRouteTypes {
     | '/ui/actions/tabs'
     | '/ui/actions/toggle'
     | '/ui/actions/tooltip'
+    | '/ui/data/columns-menu'
     | '/ui/data/detail'
     | '/ui/data/pagination'
     | '/ui/data/selection-bar'
@@ -1119,6 +1129,7 @@ export interface FileRouteTypes {
     | '/ui/actions/tabs'
     | '/ui/actions/toggle'
     | '/ui/actions/tooltip'
+    | '/ui/data/columns-menu'
     | '/ui/data/detail'
     | '/ui/data/pagination'
     | '/ui/data/selection-bar'
@@ -1228,6 +1239,7 @@ export interface FileRouteTypes {
     | '/ui/actions/tabs'
     | '/ui/actions/toggle'
     | '/ui/actions/tooltip'
+    | '/ui/data/columns-menu'
     | '/ui/data/detail'
     | '/ui/data/pagination'
     | '/ui/data/selection-bar'
@@ -1495,6 +1507,13 @@ declare module '@tanstack/react-router' {
       path: '/actions/tooltip'
       fullPath: '/ui/actions/tooltip'
       preLoaderRoute: typeof UiActionsTooltipRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
+    '/ui/data/columns-menu': {
+      id: '/ui/data/columns-menu'
+      path: '/data/columns-menu'
+      fullPath: '/ui/data/columns-menu'
+      preLoaderRoute: typeof UiDataColumnsMenuRouteImport
       parentRoute: typeof UiRouteRoute
     }
     '/ui/data/detail': {
@@ -2125,6 +2144,7 @@ interface UiRouteRouteChildren {
   UiActionsTabsRoute: typeof UiActionsTabsRoute
   UiActionsToggleRoute: typeof UiActionsToggleRoute
   UiActionsTooltipRoute: typeof UiActionsTooltipRoute
+  UiDataColumnsMenuRoute: typeof UiDataColumnsMenuRoute
   UiDataDetailRoute: typeof UiDataDetailRoute
   UiDataPaginationRoute: typeof UiDataPaginationRoute
   UiDataSelectionBarRoute: typeof UiDataSelectionBarRoute
@@ -2220,6 +2240,7 @@ const UiRouteRouteChildren: UiRouteRouteChildren = {
   UiActionsTabsRoute: UiActionsTabsRoute,
   UiActionsToggleRoute: UiActionsToggleRoute,
   UiActionsTooltipRoute: UiActionsTooltipRoute,
+  UiDataColumnsMenuRoute: UiDataColumnsMenuRoute,
   UiDataDetailRoute: UiDataDetailRoute,
   UiDataPaginationRoute: UiDataPaginationRoute,
   UiDataSelectionBarRoute: UiDataSelectionBarRoute,

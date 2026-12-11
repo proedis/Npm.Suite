@@ -32,6 +32,7 @@ import { CheckboxGrid } from './src/forms/checkbox-grid';
 import { ColorPicker } from './src/forms/color-picker';
 import { OtpInput } from './src/forms/otp-input';
 import { Combobox } from './src/forms/combobox';
+import { ColumnsMenu } from './src/data/columns-menu';
 import { Detail } from './src/data/detail';
 import { Field } from './src/forms/field';
 import { FieldShell } from './src/forms/field-shell';
@@ -931,6 +932,19 @@ const countlessAll = <SelectionBar {...barBase} onSelectAll={() => undefined} la
 /** @ts-expect-error a button that chooses every row has to say it */
 const silentAll = <SelectionBar {...barBase} total={287} onSelectAll={() => undefined} labels={barLabels} />;
 
+const menuColumns = [ { key: 'code', label: 'Round', visible: true, hideable: false }, { key: 'driver', label: 'Driver', visible: false } ];
+
+const menuLabels = { trigger: 'Columns', menu: 'Columns of the table', changed: (count: number) => `${count} changed` };
+
+const columnsBase = { columns: menuColumns, onVisibilityChange: () => undefined };
+
+const plainColumns = <ColumnsMenu {...columnsBase} labels={menuLabels} />;
+
+const resetColumns = <ColumnsMenu {...columnsBase} onReset={() => undefined} labels={{ ...menuLabels, reset: 'Reset' }} />;
+
+/** @ts-expect-error an item that resets has to say it */
+const silentReset = <ColumnsMenu {...columnsBase} onReset={() => undefined} labels={menuLabels} />;
+
 /* --------
  * Keep the compiler from pruning the assertions
  * -------- */
@@ -976,5 +990,5 @@ export const CHECKED = [
   detailRow, nestedRow, wordDepth, spannedDetail, flatParts,
   ghostButton, plainButton, ghostBadge, rowAction, subtleAction, namelessAction, itemCell, bothCell, untitledCell,
   countedPager, cursorPager, blindPager, deafSizes, sizedPager, namelessSizes,
-  plainBar, wholeBar, countlessAll, silentAll
+  plainBar, wholeBar, countlessAll, silentAll, plainColumns, resetColumns, silentReset
 ];
