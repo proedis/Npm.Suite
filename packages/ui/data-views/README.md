@@ -15,7 +15,7 @@
 
 | Subpath | Exports |
 | --- | --- |
-| `@proedis/data-views/data-table` | `DataTable`, a table that sorts its rows by the header pressed, cuts them into pages and lets a person choose its columns; `useDataTable`, the same engine alone; the rules of its state as pure functions, for a server that sorts and pages the same way (`nextSort`, `sortDirection`, `compareValues`, `pageCount`, `clampPage`, `pageForSize`, `isColumnVisible`, `DEFAULT_PAGE_SIZES`) |
+| `@proedis/data-views/data-table` | `DataTable`, a table that sorts its rows by the header pressed, cuts them into pages, lets a person choose its columns and its rows (the bar of the choice, every row but some), with up to three actions on a row and its look from a function; `useDataTable`, the same engine alone; the rules of its state as pure functions, for a server that sorts, pages and chooses the same way (`nextSort`, `sortDirection`, `compareValues`, `pageCount`, `clampPage`, `pageForSize`, `isColumnVisible`, `isRowSelected`, `selectionCount`, `EMPTY_SELECTION`, `DEFAULT_PAGE_SIZES`) |
 | `@proedis/data-views/filters-bar` | `FiltersBar`: search, a button per filter, "More filters", "Clear filters", and the `DateRange` of its date filters |
 
 `FiltersBar` is the component that lived under `@proedis/ui/data` until `@proedis/ui` 2.x. `DataTable`
@@ -135,6 +135,12 @@ Proedis Data views. What is worth knowing before using it:
   (a node, or `{ leading, title, description }` for an item); one with a `cell` alone does not sort.
 - **One state, plain data.** The order, the page (from 1), its size and the columns a person moved off
   their default, kept by the table or by the caller (`state` and `onStateChange`, which gets what changed).
+- **The rows chosen are `{ all, ids }`**: the rows named, or every row but the ones named, so "every
+  row but three" holds on a server that never sent them all. The actions of the bar receive the choice,
+  its count and the rows in memory it reaches.
+- **The look and the actions of a row are functions of the row**: `rowState` (a tone, a mark, disabled),
+  `rowActions` (three buttons, or two and a menu every row shares), `onRowOpen` (its first value becomes
+  the trigger). A disabled row is out of the choice and keeps its actions.
 - **TanStack stays inside.** The model of `useDataTable` is the package's own, so a major of TanStack is
   not one of this package.
 - **No text inside.** Every visible string and every accessible name comes in through `labels`.

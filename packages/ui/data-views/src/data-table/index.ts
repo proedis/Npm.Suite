@@ -10,12 +10,15 @@ export * from './DataTable';
 
 export {
   DEFAULT_PAGE_SIZES,
+  EMPTY_SELECTION,
   clampPage,
   compareValues,
   isColumnVisible,
+  isRowSelected,
   nextSort,
   pageCount,
   pageForSize,
+  selectionCount,
   sortDirection
 } from './dataTableState';
 

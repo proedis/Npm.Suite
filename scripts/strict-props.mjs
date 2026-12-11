@@ -23,7 +23,7 @@ const ROOT = process.cwd();
 const ts = createRequire(path.join(ROOT, 'package.json'))('typescript');
 
 /** Fragments of a type: a union that ties two props together, spliced into `<Name>Props` */
-const FRAGMENT = /(?:Loading|Name|Value|Checklist|Confirm|Dirty|Navigation|Own|ItemBoxes|Sizing|Sort|Kind|CellContent|PaginationCount|PaginationSize|SelectionBarAll|ColumnsMenuReset|DataTablePaginate|DataTableRetry)Props$/;
+const FRAGMENT = /(?:Loading|Name|Value|Checklist|Confirm|Dirty|Navigation|Own|ItemBoxes|Sizing|Sort|Kind|CellContent|PaginationCount|PaginationSize|SelectionBarAll|ColumnsMenuReset|DataTablePaginate|DataTableRetry|DataTableSelection|DataTableActions)Props$/;
 
 /** The building blocks every component composes, and the shared bases of a family */
 const BLOCKS = new Set([ 'BaseProps', 'PolymorphicProps', 'CommonSliderProps' ]);

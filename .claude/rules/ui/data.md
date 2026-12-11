@@ -76,6 +76,22 @@ Choices in this section that look improvable and are not:
   lint forbids a state set in an effect, and since the correction is recomputed at every render a page
   left too far never shows), so a caller learns it with the next change. `DataTablePaginateProps` and
   `DataTableRetryProps` tie the pages and the retry to their words, named in `scripts/strict-props.mjs`.
+- **The rows chosen are `{ all, ids }` in the state** (piece E3, 2026-12-11): the rows named, or every
+  row but those named, the shape of a request to a server that never sent every key. The order and the
+  pages leave it alone; every row taken back down to none is the empty choice. A disabled row, or one
+  `selectable` refuses, is never chosen, and the count in memory is exact (the rows that can be chosen,
+  less those left out). Shift reaches the rows on screen from the last one pressed: the box reports its
+  change without its event, so the table reads Shift on `pointerdown` and `keydown` into a ref. The bar
+  is the `SelectionBar` of ui, under the table in `data-table-frame` (a Stack of no gap, so its line of no
+  height adds no room), its "select all" the rows that can be chosen.
+- **The actions of a row are fixed on it, never under the pointer only** (Marco, 2026-12-11): a touch
+  screen has no pointer over a row. Up to three `Table.ActionIconButton`, or the first two and a menu
+  (`rowActionLayout`); one `SharedMenu` of the kit for every row, its trigger a button of the row with the
+  actions as payload. A disabled row keeps its actions, each with its own `disabled`: "Open" must still
+  work on a cancelled round. `rowState` gives the tone, the mark and the state of the parts; `onRowOpen`
+  wraps the first value in `Table.RowTrigger` (the title of an item cell). The two columns the table adds
+  are `row-selection` and `row-actions`, pinned at the start and at the end. `DataTableSelectionProps` and
+  `DataTableActionsProps` tie them to `rowName` and their words.
 - **`Detail.Grid` is a grid of its own, not `Form.Section`.** It is a `<dl>`, and the spans are scoped to
   nothing: a `Detail.Item` is always in one. Same six columns, same `@max-lg` rule, same three tracks
   per row (the third empty), so a detail and its form line up; `DETAIL_SPAN` extends `FIELD_SPAN`

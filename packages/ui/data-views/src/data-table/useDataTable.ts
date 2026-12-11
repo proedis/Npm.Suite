@@ -18,19 +18,32 @@ import type { ColumnsMenuColumn } from '@proedis/ui/data/columns-menu';
 import type { TableSortDirection } from '@proedis/ui/data/table';
 import {
   DEFAULT_PAGE_SIZES,
+  EMPTY_SELECTION,
   clampPage,
   compareValues,
   initialState,
   isColumnVisible,
+  isRowSelected,
   menuColumns,
   nextSort,
   pageForSize,
+  pageSelection,
+  rowsBetween,
+  setRowsSelected,
   sortDirection,
   sortableValue,
   withColumnVisible
 } from './dataTableState';
 
-import type { DataTableColumn, DataTableState, DataTableStateChange, DataTableValue } from './dataTableTypes';
+import type {
+  DataTableColumn,
+  DataTablePageSelection,
+  DataTableRowState,
+  DataTableSelection,
+  DataTableState,
+  DataTableStateChange,
+  DataTableValue
+} from './dataTableTypes';
 
 
 /* --------
@@ -61,6 +74,12 @@ export interface UseDataTableOptions<Row> {
 
   /** Cut the rows into pages. Defaults to `true`; `false` shows them all, in their order */
   readonly paginate?: boolean;
+
+  /** Rows can be chosen: every one, or those the function accepts. A disabled row never can */
+  readonly selectable?: boolean | ((row: Row) => boolean);
+
+  /** How a row stands apart: its tone, a mark, or disabled */
+  readonly rowState?: (row: Row) => DataTableRowState;
 }
 
 /** A row of the page on screen */
@@ -70,6 +89,15 @@ export interface DataTableRow<Row> {
 
   /** The row as it was given */
   readonly original: Row;
+
+  /** How it stands apart, from `rowState` */
+  readonly state: DataTableRowState;
+
+  /** It can be chosen */
+  readonly selectable: boolean;
+
+  /** It is chosen */
+  readonly selected: boolean;
 }
 
 /** The props of a `Pagination` run by the engine */
@@ -129,6 +157,33 @@ export interface DataTableModel<Row> {
 
   /** Ready for a `ColumnsMenu` */
   readonly columnsMenu: DataTableColumnsMenu;
+
+  /** How many rows can be chosen, on every page */
+  readonly selectableCount: number;
+
+  /** How many rows are chosen, on every page */
+  readonly selectedCount: number;
+
+  /** The rows chosen, on every page, in the order given */
+  readonly selectedRows: readonly Row[];
+
+  /** What the box of the header shows, for the rows of the page that can be chosen */
+  readonly pageSelection: DataTablePageSelection;
+
+  /**
+   * Choose a row or leave it. With `extend`, a press with Shift, every row on screen from the last one
+   * pressed to this one takes the same state
+   */
+  readonly selectRow: (id: string, selected: boolean, extend?: boolean) => void;
+
+  /** Choose every row of the page that can be, or leave them */
+  readonly selectPage: (selected: boolean) => void;
+
+  /** Choose every row, on every page */
+  readonly selectAll: () => void;
+
+  /** Leave every row */
+  readonly clearSelection: () => void;
 }
 
 
@@ -185,7 +240,9 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
     defaultState,
     onStateChange,
     pageSizes = DEFAULT_PAGE_SIZES,
-    paginate = true
+    paginate = true,
+    rowState,
+    selectable = false
   } = options;
 
 
@@ -193,6 +250,9 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
   // State
   // ----
   const [ ownState, setOwnState ] = React.useState(() => initialState(pageSizes, defaultState));
+
+  /** The row a press last chose or left, where a press with Shift starts from */
+  const anchorRef = React.useRef<string | undefined>(undefined);
   const given = stateOption ?? ownState;
   const total = rows?.length ?? 0;
 
@@ -258,7 +318,31 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
 
   const columnByName = new Map(columns.map((column) => [ column.name, column ]));
 
-  const pageRows = table.getRowModel().rows.map((row) => ({ id: row.id, original: row.original.row }));
+  const canChoose = (row: Row): boolean => {
+    if (selectable === false || rowState?.(row).disabled === true) {
+      return false;
+    }
+
+    return selectable === true || selectable(row);
+  };
+
+  const choosable = (rows ?? NO_ROWS).filter(canChoose);
+  const chosen = choosable.filter((row) => isRowSelected(state.selection, rowKey(row)));
+
+  const pageRows: DataTableRow<Row>[] = table.getRowModel().rows.map((row) => {
+    const original = row.original.row;
+    const rowSelectable = canChoose(original);
+
+    return {
+      id        : row.id,
+      original,
+      state     : rowState?.(original) ?? {},
+      selectable: rowSelectable,
+      selected  : rowSelectable && isRowSelected(state.selection, row.id)
+    };
+  });
+
+  const pageChoosable = pageRows.filter((row) => row.selectable).map((row) => row.id);
 
   const shownColumns = table.getVisibleLeafColumns()
     .map((column) => columnByName.get(column.id))
@@ -300,6 +384,37 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
     commit({ ...state, columns: {} }, 'columns');
   };
 
+  /** A choice of every row but none is no choice: "every row" taken back down to nothing starts over */
+  const commitSelection = (selection: DataTableSelection): void => {
+    const empty = selection.all && choosable.every((row) => !isRowSelected(selection, rowKey(row)));
+
+    commit({ ...state, selection: empty ? EMPTY_SELECTION : selection }, 'selection');
+  };
+
+  const selectRow = (id: string, selected: boolean, extend = false): void => {
+    if (!pageChoosable.includes(id)) {
+      return;
+    }
+
+    const ids = extend ? rowsBetween(pageChoosable, anchorRef.current, id) : [ id ];
+
+    anchorRef.current = id;
+    commitSelection(setRowsSelected(state.selection, ids, selected));
+  };
+
+  const selectPage = (selected: boolean): void => {
+    commitSelection(setRowsSelected(state.selection, pageChoosable, selected));
+  };
+
+  const selectAll = (): void => {
+    commitSelection({ all: true, ids: [] });
+  };
+
+  const clearSelection = (): void => {
+    anchorRef.current = undefined;
+    commit({ ...state, selection: EMPTY_SELECTION }, 'selection');
+  };
+
 
   // ----
   // Model
@@ -332,7 +447,15 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
       columns           : menuColumns(columns, state.columns),
       onVisibilityChange: setColumnVisible,
       onReset           : resetColumns
-    }
+    },
+    selectableCount: choosable.length,
+    selectedCount  : chosen.length,
+    selectedRows   : chosen,
+    pageSelection  : pageSelection(state.selection, pageChoosable),
+    selectRow,
+    selectPage,
+    selectAll,
+    clearSelection
   };
 
 }

@@ -3,6 +3,7 @@ import * as React from 'react';
 import { describe, expect, it } from 'vitest';
 
 import {
+  EMPTY_SELECTION,
   clampPage,
   compareValues,
   initialState,
@@ -12,13 +13,19 @@ import {
   nextSort,
   pageCount,
   pageForSize,
+  pageSelection,
+  rowActionLayout,
+  rowsBetween,
+  selectionCount,
+  setRowsSelected,
+  isRowSelected,
   sortDirection,
   sortableValue,
   valueText,
   withColumnVisible
 } from './dataTableState';
 
-import type { DataTableColumn } from './dataTableTypes';
+import type { DataTableColumn, DataTableRowAction } from './dataTableTypes';
 
 
 /* --------
@@ -43,7 +50,7 @@ const VEHICLE: DataTableColumn<Round> = { name: 'vehicle', header: 'Vehicle', va
 
 describe('initialState', () => {
   it('starts with no order, on the first page, at the first size offered', () => {
-    expect(initialState([ 50, 100 ])).toEqual({ sort: [], page: 1, pageSize: 50, columns: {} });
+    expect(initialState([ 50, 100 ])).toEqual({ sort: [], page: 1, pageSize: 50, columns: {}, selection: EMPTY_SELECTION });
   });
 
   it('takes what the caller gives', () => {
@@ -163,5 +170,63 @@ describe('cells', () => {
     expect(valueText(42)).toBe('42');
     expect(valueText(new Date())).toBeUndefined();
     expect(valueText(true)).toBeUndefined();
+  });
+});
+
+describe('selection', () => {
+  it('chooses and leaves rows by key', () => {
+    const chosen = setRowsSelected(EMPTY_SELECTION, [ 'a', 'b' ], true);
+
+    expect(chosen).toEqual({ all: false, ids: [ 'a', 'b' ] });
+    expect(setRowsSelected(chosen, [ 'a', 'c' ], true).ids).toEqual([ 'a', 'b', 'c' ]);
+    expect(setRowsSelected(chosen, [ 'a' ], false).ids).toEqual([ 'b' ]);
+  });
+
+  it('keeps every row but the ones left out', () => {
+    const every = setRowsSelected({ all: true, ids: [] }, [ 'a' ], false);
+
+    expect(every).toEqual({ all: true, ids: [ 'a' ] });
+    expect(isRowSelected(every, 'a')).toBe(false);
+    expect(isRowSelected(every, 'z')).toBe(true);
+    expect(setRowsSelected(every, [ 'a' ], true)).toEqual({ all: true, ids: [] });
+  });
+
+  it('counts the rows named, or the total less the ones left out', () => {
+    expect(selectionCount({ all: false, ids: [ 'a', 'b' ] }, 312)).toBe(2);
+    expect(selectionCount({ all: true, ids: [ 'a', 'b' ] }, 312)).toBe(310);
+    expect(selectionCount({ all: true, ids: [ 'a', 'b' ] }, 1)).toBe(0);
+  });
+
+  it('tells what the box of the header shows', () => {
+    expect(pageSelection(EMPTY_SELECTION, [ 'a', 'b' ])).toBe('none');
+    expect(pageSelection({ all: false, ids: [ 'a' ] }, [ 'a', 'b' ])).toBe('some');
+    expect(pageSelection({ all: true, ids: [ 'x' ] }, [ 'a', 'b' ])).toBe('all');
+    expect(pageSelection(EMPTY_SELECTION, [])).toBe('none');
+  });
+
+  it('reaches the rows between two, in the order on screen', () => {
+    const ids = [ 'a', 'b', 'c', 'd' ];
+
+    expect(rowsBetween(ids, 'b', 'd')).toEqual([ 'b', 'c', 'd' ]);
+    expect(rowsBetween(ids, 'd', 'b')).toEqual([ 'b', 'c', 'd' ]);
+    expect(rowsBetween(ids, undefined, 'c')).toEqual([ 'c' ]);
+    expect(rowsBetween(ids, 'gone', 'c')).toEqual([ 'c' ]);
+  });
+});
+
+describe('rowActionLayout', () => {
+  const action = (key: string): DataTableRowAction => ({ key, label: key, icon: null, onSelect: () => undefined });
+
+  it('shows up to three actions as buttons', () => {
+    const three = [ action('a'), action('b'), action('c') ];
+
+    expect(rowActionLayout(three)).toEqual({ shown: three, more: [] });
+  });
+
+  it('shows two and a menu of the others past three', () => {
+    const layout = rowActionLayout([ action('a'), action('b'), action('c'), action('d') ]);
+
+    expect(layout.shown.map((entry) => entry.key)).toEqual([ 'a', 'b' ]);
+    expect(layout.more.map((entry) => entry.key)).toEqual([ 'c', 'd' ]);
   });
 });

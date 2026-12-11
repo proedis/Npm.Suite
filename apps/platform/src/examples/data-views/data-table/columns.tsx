@@ -43,7 +43,8 @@ export const ROUND_COLUMNS: readonly DataTableColumn<Round>[] = [
       description: round.district
     }),
     sortable: true,
-    grow    : true
+    grow    : true,
+    minWidth: 180
   },
   {
     name         : 'day',

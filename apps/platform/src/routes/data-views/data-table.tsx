@@ -1,8 +1,14 @@
 import * as React from 'react';
 
 import { createFileRoute } from '@tanstack/react-router';
+import actionLabelsProps from 'virtual:ui-props/DataTableActionLabels';
+import chosenProps from 'virtual:ui-props/DataTableChosen';
 import columnProps from 'virtual:ui-props/DataTableColumnBase';
 import labelsProps from 'virtual:ui-props/DataTableLabels';
+import rowActionProps from 'virtual:ui-props/DataTableRowAction';
+import rowStateProps from 'virtual:ui-props/DataTableRowState';
+import selectionActionProps from 'virtual:ui-props/DataTableSelectionAction';
+import selectionLabelsProps from 'virtual:ui-props/DataTableSelectionLabels';
 import stateProps from 'virtual:ui-props/DataTableState';
 import dataTableProps from 'virtual:ui-props/StrictDataTableProps';
 import optionsProps from 'virtual:ui-props/UseDataTableOptions';
@@ -17,6 +23,8 @@ import { SlotsInspector } from '@/docs/SlotsInspector';
 import { DocTable, PropsTable } from '@/docs/Tables';
 import basic from '@/examples/data-views/data-table/basic.tsx?example';
 import engine from '@/examples/data-views/data-table/engine.tsx?example';
+import rows from '@/examples/data-views/data-table/rows.tsx?example';
+import selection from '@/examples/data-views/data-table/selection.tsx?example';
 import states from '@/examples/data-views/data-table/states.tsx?example';
 import { pageAt } from '@/nav';
 
@@ -26,6 +34,9 @@ import { pageAt } from '@/nav';
  * -------- */
 
 const PAGE = pageAt('/data-views/data-table');
+
+/** The bar of the choice floats over the bottom of the view: a preview that clips its overflow would cut it */
+const FLOATING = 'overflow-x-visible';
 
 
 /* --------
@@ -107,6 +118,55 @@ function DataTablePage(): React.ReactNode {
         </Section>
 
         <Section
+          title={'Choosing rows'}
+          lead={'A box per row, one in the header for the page, and the bar of the choice under the table.'}
+        >
+          <Example of={selection} align={'stretch'} previewClassName={FLOATING} />
+          <Prose>
+            <p>
+              <InlineCode>selectable</InlineCode> is <InlineCode>true</InlineCode>, or a function that says which rows
+              can be chosen; a disabled row never can. The box of the header chooses the rows of the page, and shows a
+              dash when only some are. A press with Shift reaches every row on screen from the last one pressed. The
+              choice holds across the order and the pages, and the bar counts it: its button chooses every row, on
+              every page, as &ldquo;every row but the ones left out&rdquo;.
+            </p>
+            <p>
+              The choice is in the state, <InlineCode>{'{ all, ids }'}</InlineCode>: with <InlineCode>all</InlineCode>{' '}
+              false, <InlineCode>ids</InlineCode> are the rows chosen; with <InlineCode>all</InlineCode> true, the
+              rows left out. That holds on a server too, which knows the rows the page never loaded. An action of the
+              bar receives the choice, its count and, in memory, the rows it reaches. Every row taken back down to
+              none is no choice at all.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
+          title={'The rows'}
+          lead={'How a row looks, its actions, and the press that opens it, each from a function of the row.'}
+        >
+          <Example of={rows} align={'stretch'} />
+          <DocTable
+            head={[ 'Prop', 'What it does' ]}
+            rows={[
+              [ 'rowState', 'a tone of the row, a mark, or disabled: muted and out of the choice, its actions still there' ],
+              [ 'rowActions', 'up to three ghost buttons at the end of the row, named by their tooltips; past three, two and a menu' ],
+              [ 'onRowOpen', 'the first value of the row becomes its trigger, and a press anywhere on the row reaches it, a control excepted' ],
+              [ 'rowName', 'what a row is called, in the names of its box and of its menu' ]
+            ]}
+          />
+          <Prose>
+            <p>
+              The actions stay on the row, never shown under the pointer only: a touch screen has no pointer over a
+              row, and the keyboard reaches them as it reaches any button. Their column is pinned at the end and as
+              wide as the row with the most of them. Every row shares one menu, opened from its own button. An action
+              of the menu that is disabled leaves the menu, as any item of a <InlineCode>Menu</InlineCode> with no
+              reason does. The two columns the table adds are named <InlineCode>row-selection</InlineCode> and{' '}
+              <InlineCode>row-actions</InlineCode>, so a column of the caller must not take those names.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
           title={'The state'}
           lead={'One plain object: the order, the page and its size, the columns chosen.'}
         >
@@ -115,7 +175,8 @@ function DataTablePage(): React.ReactNode {
               The table keeps its own state, starting from <InlineCode>defaultState</InlineCode>, or follows the
               caller&apos;s through <InlineCode>state</InlineCode> and <InlineCode>onStateChange</InlineCode>, which
               receives every change with what changed (<InlineCode>sort</InlineCode>, <InlineCode>page</InlineCode>,{' '}
-              <InlineCode>pageSize</InlineCode>, <InlineCode>columns</InlineCode>). The pages count from 1, as a
+              <InlineCode>pageSize</InlineCode>, <InlineCode>columns</InlineCode>,{' '}
+              <InlineCode>selection</InlineCode>). The pages count from 1, as a
               person reads them. A new size keeps the first row on screen where it is. When the rows shrink under
               the page on screen, the page is brought back to the last one while rendering, and the caller gets it
               with the next change: the correction is worked out at every render, so a page left too far in an
@@ -152,6 +213,8 @@ function DataTablePage(): React.ReactNode {
               [ 'The table', 'named by caption, with the roles of a table written out' ],
               [ 'A sortable header', 'a button, and aria-sort on the header' ],
               [ 'A first load and a refresh', 'aria-busy on the body' ],
+              [ 'The boxes', 'a name for each, from labels.selection and rowName; the box of the header checked, mixed or not' ],
+              [ 'The actions of a row', 'buttons named by their tooltips; the menu of the others named by labels.actions.menu' ],
               [ 'The pages and the columns', 'what Pagination and ColumnsMenu give, with the words of labels' ]
             ]}
           />
@@ -167,13 +230,15 @@ function DataTablePage(): React.ReactNode {
             rows={[
               { slot: 'data-table', part: 'The root', attributes: [ 'data-loading', 'data-error' ] },
               { slot: 'data-table-tools', part: 'The row over the table, with the menu of the columns' },
+              { slot: 'data-table-frame', part: 'The table and the line the bar of the choice floats over' },
               { slot: 'data-table-error', part: 'The error and the button that asks again' }
             ]}
           />
           <Prose>
             <p>
               Inside, the parts keep their slots: <InlineCode>table</InlineCode> and its rows and cells,{' '}
-              <InlineCode>pagination</InlineCode>, <InlineCode>columns-menu</InlineCode>. The look the table is given
+              <InlineCode>pagination</InlineCode>, <InlineCode>columns-menu</InlineCode>,{' '}
+              <InlineCode>selection-bar</InlineCode>. The look the table is given
               (<InlineCode>density</InlineCode>, <InlineCode>dividers</InlineCode>, <InlineCode>frame</InlineCode>…) is
               reported where it applies, on <InlineCode>table</InlineCode>, as <InlineCode>data-density</InlineCode>,{' '}
               <InlineCode>data-dividers</InlineCode> and the others of the parts.
@@ -199,6 +264,24 @@ function DataTablePage(): React.ReactNode {
           </SubSection>
           <SubSection title={'DataTableLabels'} id={'api-data-table-labels'}>
             <PropsTable props={labelsProps} />
+          </SubSection>
+          <SubSection title={'DataTableSelectionLabels'} id={'api-data-table-selection-labels'}>
+            <PropsTable props={selectionLabelsProps} />
+          </SubSection>
+          <SubSection title={'DataTableSelectionAction'} id={'api-data-table-selection-action'}>
+            <PropsTable props={selectionActionProps} />
+          </SubSection>
+          <SubSection title={'DataTableChosen'} id={'api-data-table-chosen'}>
+            <PropsTable props={chosenProps} />
+          </SubSection>
+          <SubSection title={'DataTableActionLabels'} id={'api-data-table-action-labels'}>
+            <PropsTable props={actionLabelsProps} />
+          </SubSection>
+          <SubSection title={'DataTableRowAction'} id={'api-data-table-row-action'}>
+            <PropsTable props={rowActionProps} />
+          </SubSection>
+          <SubSection title={'DataTableRowState'} id={'api-data-table-row-state'}>
+            <PropsTable props={rowStateProps} />
           </SubSection>
           <SubSection title={'useDataTable'} id={'api-use-data-table'}>
             <PropsTable props={optionsProps} />

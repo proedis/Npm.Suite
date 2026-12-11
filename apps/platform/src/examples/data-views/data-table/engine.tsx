@@ -13,13 +13,15 @@ import { ROUND_COLUMNS } from './columns';
 import { DATA_TABLE_LABELS } from './labels';
 
 
+const INITIAL: DataTableState = { sort: [], page: 1, pageSize: 5, columns: {}, selection: { all: false, ids: [] } };
+
 /**
  * The engine alone, drawn by hand with the parts of ui: the model gives the rows of the page, the
  * columns on screen and the props of `Pagination` and `ColumnsMenu`. The state is the page's here, and
  * printed under the table as it changes: what an address or a server would receive.
  */
 export default function Example(): React.ReactNode {
-  const [ state, setState ] = React.useState<DataTableState>({ sort: [], page: 1, pageSize: 5, columns: {} });
+  const [ state, setState ] = React.useState(INITIAL);
 
   const table = useDataTable({
     columns      : ROUND_COLUMNS,

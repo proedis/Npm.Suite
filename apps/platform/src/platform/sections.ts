@@ -66,7 +66,7 @@ export const SECTIONS: readonly PlatformSection[] = [
   {
     id         : 'data-views',
     title      : 'Proedis Data views',
-    description: 'The views of data, on Proedis UI: today the filters of a list.',
+    description: 'The views of data, on Proedis UI: a table run by its engine, the filters of a list.',
     to         : '/data-views',
     icon       : Table2,
     version    : '0.1',

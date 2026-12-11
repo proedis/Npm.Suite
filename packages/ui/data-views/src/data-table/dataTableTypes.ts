@@ -5,7 +5,8 @@ import type {
   TableColumnAlign,
   TableColumnOverflow,
   TableColumnPin,
-  TableColumnSizingProps
+  TableColumnSizingProps,
+  TableRowTone
 } from '@proedis/ui/data/table';
 
 
@@ -122,7 +123,66 @@ export interface DataTableState {
 
   /** The columns a person put on screen or took off, by name: a column not named keeps its default */
   readonly columns: Readonly<Record<string, boolean>>;
+
+  /** The rows chosen. Neither the order nor the page changes it */
+  readonly selection: DataTableSelection;
 }
 
 /** What changed in the state, handed with it: a page that keeps only the order, or only the columns, reads it */
-export type DataTableStateChange = 'sort' | 'page' | 'pageSize' | 'columns';
+export type DataTableStateChange = 'sort' | 'page' | 'pageSize' | 'columns' | 'selection';
+
+
+/* --------
+ * Selection
+ * -------- */
+
+/**
+ * The rows chosen, by key. With `all` false, `ids` are the rows chosen; with `all` true, every row is
+ * chosen but `ids`, so "every row but three" holds on a server too, where the keys of the rows are not
+ * all known. The shape of a request.
+ */
+export interface DataTableSelection {
+  readonly all: boolean;
+  readonly ids: readonly string[];
+}
+
+/** How much of the rows of a page are chosen: what the box of the header shows */
+export type DataTablePageSelection = 'all' | 'some' | 'none';
+
+
+/* --------
+ * Rows
+ * -------- */
+
+/** How a row stands apart: the tones and the states of a row of the parts */
+export interface DataTableRowState {
+  /** A tone of its own: a late round, a failed payment. Defaults to `default` */
+  readonly tone?: TableRowTone;
+
+  /** Marked: the row open beside the table, the one just added */
+  readonly highlighted?: boolean;
+
+  /** Muted, and out of the choice. Its actions stay, each with its own `disabled` */
+  readonly disabled?: boolean;
+}
+
+/** An action on one row: a button with its icon and its name in a tooltip */
+export interface DataTableRowAction {
+  /** What identifies the action among the others of the row */
+  readonly key: string;
+
+  /** Its name: the tooltip and the accessible name of its button, or its line in the menu */
+  readonly label: string;
+
+  /** Its glyph, as a node: the package imports no icon library */
+  readonly icon: React.ReactNode;
+
+  /** A destructive action is red. Defaults to `default` */
+  readonly tone?: 'default' | 'destructive';
+
+  /** Out of reach on this row */
+  readonly disabled?: boolean;
+
+  /** The press */
+  readonly onSelect: () => void;
+}

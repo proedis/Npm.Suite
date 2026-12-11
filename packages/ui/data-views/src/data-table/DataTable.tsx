@@ -9,13 +9,19 @@ import { Stack } from '@proedis/ui/layout';
 
 import { Button } from '@proedis/ui/actions/button';
 
+import { Checkbox } from '@proedis/ui/forms/checkbox';
+
 import { ColumnsMenu } from '@proedis/ui/data/columns-menu';
 import { Pagination } from '@proedis/ui/data/pagination';
+import { SelectionBar } from '@proedis/ui/data/selection-bar';
 import { Table } from '@proedis/ui/data/table';
+
+import { createSharedMenuHandle } from '@proedis/ui/kit';
 
 import type { BaseProps } from '@proedis/ui/core';
 import type { ColumnsMenuResetLabels } from '@proedis/ui/data/columns-menu';
 import type { PaginationLabels } from '@proedis/ui/data/pagination';
+import type { SelectionBarAction, SelectionBarLabels } from '@proedis/ui/data/selection-bar';
 import type {
   TableColumnLength,
   TableColumnSizingProps,
@@ -25,10 +31,18 @@ import type {
   TableFrame,
   TableHeight
 } from '@proedis/ui/data/table';
-import { isCellContent, valueText } from './dataTableState';
+import { DataTableCell, RowActions, RowActionsMenu } from './DataTableParts';
 import { useDataTable } from './useDataTable';
 
-import type { DataTableColumn, DataTableState, DataTableStateChange } from './dataTableTypes';
+import type { RowActionsPayload } from './DataTableParts';
+import type {
+  DataTableColumn,
+  DataTableRowAction,
+  DataTableRowState,
+  DataTableSelection,
+  DataTableState,
+  DataTableStateChange
+} from './dataTableTypes';
 import type { DataTableModel } from './useDataTable';
 
 
@@ -45,6 +59,52 @@ export interface DataTableLabels {
 
   /** The button that asks for the rows again after an error, with `onRetry` */
   readonly retry?: string;
+
+  /** The words of the choice of rows, with `selectable` */
+  readonly selection?: DataTableSelectionLabels;
+
+  /** The words of the actions of a row, with `rowActions` */
+  readonly actions?: DataTableActionLabels;
+}
+
+export interface DataTableSelectionLabels {
+  /** The words of the bar under the table; with `selectAll`, its button that chooses every row */
+  readonly bar: SelectionBarLabels;
+
+  /** The name of the box of the header, which chooses the rows of the page */
+  readonly page: string;
+
+  /** The name of the box of a row, given the name of the row: `Choose RD-24017` */
+  readonly row: (name: string) => string;
+}
+
+export interface DataTableActionLabels {
+  /** The name of the column of the actions, which shows no header */
+  readonly column: string;
+
+  /** Name and tooltip of the button that opens the actions past the first two */
+  readonly more: string;
+
+  /** The name of the menu of a row, given the name of the row: `Actions on RD-24017` */
+  readonly menu: (name: string) => string;
+}
+
+/** What an action on the rows chosen receives: the choice, its count, and the rows in memory it reaches */
+export interface DataTableChosen<Row> {
+  /** The choice as the state holds it: the rows named, or every row but those named */
+  readonly selection: DataTableSelection;
+
+  /** How many rows it reaches */
+  readonly count: number;
+
+  /** The rows it reaches among those in memory, in the order given */
+  readonly rows: readonly Row[];
+}
+
+/** An action on the rows chosen, on the bar under the table */
+export interface DataTableSelectionAction<Row> extends Omit<SelectionBarAction, 'onSelect'> {
+  /** The press, with the rows it acts on */
+  readonly onSelect: (chosen: DataTableChosen<Row>) => void;
 }
 
 export interface StrictDataTableProps<Row> extends BaseProps {
@@ -87,6 +147,27 @@ export interface StrictDataTableProps<Row> extends BaseProps {
   /** What the table shows when it has no rows */
   empty: React.ReactNode;
 
+  /**
+   * Rows can be chosen, every one or those the function accepts: a box at the start of every row, one in
+   * the header for the page, and the bar of the choice under the table. A disabled row never can
+   */
+  selectable?: boolean | ((row: Row) => boolean);
+
+  /** The actions on the rows chosen, on the bar: the first two as buttons, the others in a menu */
+  selectionActions?: readonly DataTableSelectionAction<Row>[];
+
+  /** How a row stands apart: its tone, a mark, or disabled (muted, out of the choice) */
+  rowState?: (row: Row) => DataTableRowState;
+
+  /** The actions of a row: up to three buttons at its end, or two and a menu of the others */
+  rowActions?: (row: Row) => readonly DataTableRowAction[];
+
+  /** Open a row: its first value becomes the trigger, and a press anywhere on the row reaches it */
+  onRowOpen?: (row: Row) => void;
+
+  /** What a row is called, in the names of its box and of its menu: its code, its title */
+  rowName?: (row: Row) => string;
+
   /** Every word the table shows around its rows */
   labels: DataTableLabels;
 
@@ -124,9 +205,29 @@ export type DataTableRetryProps =
   | { onRetry?: never }
   | { onRetry: () => void; labels: DataTableLabels & Required<Pick<DataTableLabels, 'retry'>> };
 
+/** A choice of rows has its words and the name of each row: a box needs a name, and so does the bar */
+export type DataTableSelectionProps<Row> =
+  | { selectable?: false; selectionActions?: never }
+  | {
+    selectable: true | ((row: Row) => boolean);
+    rowName: (row: Row) => string;
+    labels: DataTableLabels & Required<Pick<DataTableLabels, 'selection'>>;
+  };
+
+/** The actions of a row have their words and the name of each row, for the menu of the others */
+export type DataTableActionsProps<Row> =
+  | { rowActions?: never }
+  | {
+    rowActions: (row: Row) => readonly DataTableRowAction[];
+    rowName: (row: Row) => string;
+    labels: DataTableLabels & Required<Pick<DataTableLabels, 'actions'>>;
+  };
+
 export type DataTableProps<Row> = StrictDataTableProps<Row>
   & DataTablePaginateProps
   & DataTableRetryProps
+  & DataTableSelectionProps<Row>
+  & DataTableActionsProps<Row>
   & Omit<React.ComponentProps<'div'>, keyof StrictDataTableProps<Row> | 'children'>;
 
 
@@ -154,18 +255,14 @@ function sortPropsOf<Row>(model: DataTableModel<Row>, column: DataTableColumn<Ro
   return sort === undefined ? {} : { sort, onSort: () => model.toggleSort(column.name) };
 }
 
-/** A cell of a row: its value as text, the node its column draws, or an item from the content it gives */
-function DataTableCell<Row>(props: { column: DataTableColumn<Row>; row: Row }): React.ReactNode {
-  const { column, row } = props;
+/* --------
+ * Constants Definition
+ * -------- */
 
-  const drawn = column.cell === undefined ? valueText(column.value?.(row)) : column.cell(row);
+/** The names of the two columns the table adds: a column of the caller must not take them */
+const SELECTION_COLUMN = 'row-selection';
 
-  if (isCellContent(drawn)) {
-    return <Table.Cell {...drawn} />;
-  }
-
-  return <Table.Cell>{drawn}</Table.Cell>;
-}
+const ACTIONS_COLUMN = 'row-actions';
 
 
 /* --------
@@ -174,7 +271,8 @@ function DataTableCell<Row>(props: { column: DataTableColumn<Row>; row: Row }): 
 
 /**
  * A table run by its engine: give it the columns and the rows, it sorts them, cuts the pages and lets a
- * person choose the columns on screen, drawn with the parts of `@proedis/ui/data/table`.
+ * person choose the columns on screen and the rows to act on, drawn with the parts of
+ * `@proedis/ui/data/table`.
  *
  * ```tsx
  * <DataTable
@@ -189,12 +287,16 @@ function DataTableCell<Row>(props: { column: DataTableColumn<Row>; row: Row }): 
  *
  * `rows` left `undefined` is a first load, drawn as rows of bars; `busy` is a refresh, the rows staying
  * on screen. `error` takes the place of the rows, with a button that asks again when `onRetry` is given.
- * The state (order, page, size, columns) is the table's, or the caller's through `state` and
- * `onStateChange`; `useDataTable` is the same engine, for a table drawn by hand.
+ * `selectable` adds a box to every row and the bar of the choice under the table, with
+ * `selectionActions`; `rowActions` up to three buttons at the end of a row, or two and a menu; `rowState`
+ * its tone, its mark or its disabled state; `onRowOpen` the press that opens it. The state (order, page,
+ * size, columns, choice) is the table's, or the caller's through `state` and `onStateChange`;
+ * `useDataTable` is the same engine, for a table drawn by hand.
  *
  * Parts with a slot: `data-table` (the root, with `data-loading` and `data-error`), `data-table-tools`
- * (the row over the table), `data-table-error`, and the parts of the table, of `Pagination` and of
- * `ColumnsMenu` inside. No text ships: every word is in `labels`, `empty` and `error`.
+ * (the row over the table), `data-table-frame` (the table and the line the bar floats over),
+ * `data-table-error`, and the parts of the table, of `Pagination`, of `SelectionBar` and of `ColumnsMenu`
+ * inside. No text ships: every word is in `labels`, `empty` and `error`.
  */
 export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
 
@@ -219,8 +321,14 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
     onStateChange,
     pageSizes,
     paginate = true,
+    onRowOpen,
+    rowActions,
     rowKey,
+    rowName,
+    rowState,
     rows,
+    selectable = false,
+    selectionActions,
     state,
     striped,
     ...others
@@ -232,7 +340,30 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
   // ----
   // Engine
   // ----
-  const model = useDataTable({ columns, rows, rowKey, state, defaultState, onStateChange, pageSizes, paginate });
+  const model = useDataTable({
+    columns,
+    rows,
+    rowKey,
+    state,
+    defaultState,
+    onStateChange,
+    pageSizes,
+    paginate,
+    selectable,
+    rowState
+  });
+
+  const choosing = selectable !== false;
+  const baseId = React.useId();
+  const [ menuHandle ] = React.useState(() => createSharedMenuHandle<RowActionsPayload>());
+
+  /** Whether the press that changes a box held Shift: read when the box reports its change */
+  const extendRef = React.useRef(false);
+
+  const nameOf = (row: Row): string => rowName?.(row) ?? '';
+  const chosen = { selection: model.state.selection, count: model.selectedCount, rows: model.selectedRows };
+  const barActions = (selectionActions ?? []).map((action) => ({ ...action, onSelect: () => action.onSelect(chosen) }));
+  const selectionLabels = labels.selection;
 
   const failed = error !== undefined && error !== null && error !== false;
   const { pagination } = labels;
@@ -260,60 +391,143 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
         </Stack>
       )}
 
-      <Table
-        caption={caption}
-        density={density}
-        dividers={dividers}
-        frame={frame}
-        striped={striped}
-        height={height}
-        maxHeight={maxHeight}
-      >
-        <Table.Head>
-          <Table.Row>
-            {model.columns.map((column) => (
-              <Table.Column
-                key={column.name}
-                name={column.name}
-                align={column.align}
-                overflow={column.overflow}
-                pinned={column.pinned}
-                hideBelow={column.hideBelow}
-                hideFrom={column.hideFrom}
-                {...sizingOf(column)}
-                {...sortPropsOf(model, column)}
-              >
-                {column.header}
-              </Table.Column>
-            ))}
-          </Table.Row>
-        </Table.Head>
-
-        <Table.Body busy={busy || model.loading}>
-          {failed && (
-            <Table.Empty>
-              <Stack gap={'sm'} align={'center'} data-slot={'data-table-error'}>
-                {error}
-                {onRetry !== undefined && (
-                  <Button size={'sm'} fill={'soft'} tone={'secondary'} onClick={onRetry}>{labels.retry}</Button>
-                )}
-              </Stack>
-            </Table.Empty>
-          )}
-
-          {!failed && model.loading && <Table.SkeletonRows rows={Math.min(model.state.pageSize, 8)} />}
-
-          {!failed && !model.loading && model.rows.length === 0 && <Table.Empty>{empty}</Table.Empty>}
-
-          {!failed && model.rows.map((row) => (
-            <Table.Row key={row.id}>
+      <Stack gap={0} data-slot={'data-table-frame'}>
+        <Table
+          caption={caption}
+          density={density}
+          dividers={dividers}
+          frame={frame}
+          striped={striped}
+          height={height}
+          maxHeight={maxHeight}
+        >
+          <Table.Head>
+            <Table.Row>
+              {choosing && selectionLabels !== undefined && (
+                <Table.Column name={SELECTION_COLUMN} kind={'selection'} pinned={'start'}>
+                  <Checkbox
+                    aria-label={selectionLabels.page}
+                    checked={model.pageSelection === 'all'}
+                    indeterminate={model.pageSelection === 'some'}
+                    disabled={!model.rows.some((row) => row.selectable)}
+                    onCheckedChange={model.selectPage}
+                  />
+                </Table.Column>
+              )}
               {model.columns.map((column) => (
-                <DataTableCell key={column.name} column={column} row={row.original} />
+                <Table.Column
+                  key={column.name}
+                  name={column.name}
+                  align={column.align}
+                  overflow={column.overflow}
+                  pinned={column.pinned}
+                  hideBelow={column.hideBelow}
+                  hideFrom={column.hideFrom}
+                  {...sizingOf(column)}
+                  {...sortPropsOf(model, column)}
+                >
+                  {column.header}
+                </Table.Column>
               ))}
+              {rowActions !== undefined && labels.actions !== undefined && (
+                <Table.Column name={ACTIONS_COLUMN} kind={'actions'} label={labels.actions.column} pinned={'end'} />
+              )}
             </Table.Row>
-          ))}
-        </Table.Body>
-      </Table>
+          </Table.Head>
+
+          <Table.Body busy={busy || model.loading}>
+            {failed && (
+              <Table.Empty>
+                <Stack gap={'sm'} align={'center'} data-slot={'data-table-error'}>
+                  {error}
+                  {onRetry !== undefined && (
+                    <Button size={'sm'} fill={'soft'} tone={'secondary'} onClick={onRetry}>{labels.retry}</Button>
+                  )}
+                </Stack>
+              </Table.Empty>
+            )}
+
+            {!failed && model.loading && <Table.SkeletonRows rows={Math.min(model.state.pageSize, 8)} />}
+
+            {!failed && !model.loading && model.rows.length === 0 && <Table.Empty>{empty}</Table.Empty>}
+
+            {!failed && model.rows.map((row) => (
+              <Table.Row
+                key={row.id}
+                tone={row.state.tone}
+                selected={row.selected}
+                highlighted={row.state.highlighted}
+                disabled={row.state.disabled}
+              >
+                {choosing && selectionLabels !== undefined && (
+                  <Table.Cell>
+                    <Checkbox
+                      aria-label={selectionLabels.row(nameOf(row.original))}
+                      checked={row.selected}
+                      disabled={!row.selectable}
+                      onPointerDown={(event) => {
+                        extendRef.current = event.shiftKey;
+                      }}
+                      onKeyDown={(event) => {
+                        extendRef.current = event.shiftKey;
+                      }}
+                      onCheckedChange={(checked) => {
+                        model.selectRow(row.id, checked, extendRef.current);
+                        extendRef.current = false;
+                      }}
+                    />
+                  </Table.Cell>
+                )}
+                {model.columns.map((column, index) => (
+                  <DataTableCell
+                    key={column.name}
+                    column={column}
+                    row={row.original}
+                    onOpen={index === 0 && onRowOpen !== undefined ? () => onRowOpen(row.original) : undefined}
+                  />
+                ))}
+                {rowActions !== undefined && labels.actions !== undefined && (
+                  <Table.Cell>
+                    <RowActions
+                      actions={rowActions(row.original)}
+                      handle={menuHandle}
+                      id={`${baseId}-more-${row.id}`}
+                      moreLabel={labels.actions.more}
+                      name={nameOf(row.original)}
+                    />
+                  </Table.Cell>
+                )}
+              </Table.Row>
+            ))}
+          </Table.Body>
+        </Table>
+
+        {choosing && selectionLabels !== undefined && (
+          selectionLabels.bar.selectAll === undefined
+            ? (
+              <SelectionBar
+                count={model.selectedCount}
+                actions={barActions}
+                onClear={model.clearSelection}
+                labels={selectionLabels.bar}
+              />
+            )
+            : (
+              <SelectionBar
+                count={model.selectedCount}
+                actions={barActions}
+                onClear={model.clearSelection}
+                total={model.selectableCount}
+                onSelectAll={model.selectAll}
+                labels={{ ...selectionLabels.bar, selectAll: selectionLabels.bar.selectAll }}
+              />
+            )
+        )}
+      </Stack>
+
+      {rowActions !== undefined && labels.actions !== undefined && (
+        <RowActionsMenu handle={menuHandle} label={labels.actions.menu} />
+      )}
 
       {paginate && pagination !== undefined && !failed && model.total > 0 && (
         sizeLabels === undefined

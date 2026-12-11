@@ -6,6 +6,9 @@ import type { TableSortDirection } from '@proedis/ui/data/table';
 import type {
   DataTableCellContent,
   DataTableColumn,
+  DataTablePageSelection,
+  DataTableRowAction,
+  DataTableSelection,
   DataTableSort,
   DataTableState,
   DataTableValue
@@ -18,6 +21,12 @@ import type {
 
 /** The sizes of a page a table offers when it is given none */
 export const DEFAULT_PAGE_SIZES: readonly number[] = [ 25, 50, 100 ];
+
+/** No row chosen */
+export const EMPTY_SELECTION: DataTableSelection = { all: false, ids: [] };
+
+/** How many actions a row shows as buttons: past it, the first two and a menu of the others */
+export const MAX_ROW_ACTIONS = 3;
 
 /** Numbers inside a text in their order (`RD-9` before `RD-10`), and case and accents ignored */
 const COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
@@ -33,10 +42,11 @@ const COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: 'bas
  */
 export function initialState(pageSizes: readonly number[], defaults?: Partial<DataTableState>): DataTableState {
   return {
-    sort    : defaults?.sort ?? [],
-    page    : defaults?.page ?? 1,
-    pageSize: defaults?.pageSize ?? pageSizes[0] ?? DEFAULT_PAGE_SIZES[0],
-    columns : defaults?.columns ?? {}
+    sort     : defaults?.sort ?? [],
+    page     : defaults?.page ?? 1,
+    pageSize : defaults?.pageSize ?? pageSizes[0] ?? DEFAULT_PAGE_SIZES[0],
+    columns  : defaults?.columns ?? {},
+    selection: defaults?.selection ?? EMPTY_SELECTION
   };
 }
 
@@ -186,4 +196,78 @@ export function isCellContent(value: React.ReactNode | DataTableCellContent): va
  */
 export function valueText(value: DataTableValue): string | undefined {
   return typeof value === 'string' || typeof value === 'number' ? String(value) : undefined;
+}
+
+
+/* --------
+ * Selection
+ * -------- */
+
+/** Whether a row is chosen */
+export function isRowSelected(selection: DataTableSelection, id: string): boolean {
+  return selection.ids.includes(id) !== selection.all;
+}
+
+/**
+ * The choice after rows are chosen or left: added to the rows chosen, or, with every row chosen, taken
+ * off the rows left out
+ */
+export function setRowsSelected(selection: DataTableSelection, ids: readonly string[], selected: boolean): DataTableSelection {
+  const adding = selected !== selection.all;
+  const next = adding
+    ? [ ...selection.ids, ...ids.filter((id) => !selection.ids.includes(id)) ]
+    : selection.ids.filter((id) => !ids.includes(id));
+
+  return { all: selection.all, ids: next };
+}
+
+/**
+ * How many rows are chosen of a total: the rows named, or the total less the rows left out. On a server
+ * the total is the server's; in memory it is the rows that can be chosen, so the count is exact.
+ */
+export function selectionCount(selection: DataTableSelection, total: number): number {
+  return selection.all ? Math.max(0, total - selection.ids.length) : selection.ids.length;
+}
+
+/** What the box of the header shows, for the rows of a page that can be chosen */
+export function pageSelection(selection: DataTableSelection, ids: readonly string[]): DataTablePageSelection {
+  const chosen = ids.filter((id) => isRowSelected(selection, id)).length;
+
+  if (chosen === 0) {
+    return 'none';
+  }
+
+  return chosen === ids.length ? 'all' : 'some';
+}
+
+/**
+ * The rows from one to the other, both included, in the order on screen: what a press with Shift reaches.
+ * A row no longer on screen reaches the one pressed alone.
+ */
+export function rowsBetween(ids: readonly string[], from: string | undefined, to: string): readonly string[] {
+  const start = from === undefined ? -1 : ids.indexOf(from);
+  const end = ids.indexOf(to);
+
+  if (start === -1 || end === -1) {
+    return end === -1 ? [] : [ to ];
+  }
+
+  return ids.slice(Math.min(start, end), Math.max(start, end) + 1);
+}
+
+
+/* --------
+ * Actions
+ * -------- */
+
+/** The actions of a row as they are drawn: up to three as buttons, or the first two and a menu of the rest */
+export function rowActionLayout(actions: readonly DataTableRowAction[]): {
+  readonly shown: readonly DataTableRowAction[];
+  readonly more: readonly DataTableRowAction[];
+} {
+  if (actions.length <= MAX_ROW_ACTIONS) {
+    return { shown: actions, more: [] };
+  }
+
+  return { shown: actions.slice(0, MAX_ROW_ACTIONS - 1), more: actions.slice(MAX_ROW_ACTIONS - 1) };
 }

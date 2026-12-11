@@ -163,7 +163,7 @@ describe('useDataTable', () => {
 
   it('follows a state kept by the caller, and only reports a change', () => {
     const onStateChange = vi.fn();
-    const state = { sort: [], page: 2, pageSize: 10, columns: {} };
+    const state = { sort: [], page: 2, pageSize: 10, columns: {}, selection: { all: false, ids: [] } };
     const { result, run } = mount({ ...BASE, state, onStateChange });
 
     expect(ids(result.current)[0]).toBe('RD-11');
@@ -178,5 +178,66 @@ describe('useDataTable', () => {
 
     expect(result.current.loading).toBe(true);
     expect(result.current.rows).toEqual([]);
+  });
+
+  it('chooses rows across pages, and every row but some', () => {
+    const { result, run } = mount({ ...BASE, selectable: true, pageSizes: [ 10 ] });
+
+    run((model) => model.selectRow('RD-1', true));
+    run((model) => model.setPage(2));
+    run((model) => model.selectPage(true));
+    expect(result.current.selectedCount).toBe(11);
+    expect(result.current.pageSelection).toBe('all');
+
+    run((model) => model.selectAll());
+    run((model) => model.selectRow('RD-11', false));
+    expect(result.current.state.selection).toEqual({ all: true, ids: [ 'RD-11' ] });
+    expect(result.current.selectedCount).toBe(59);
+    expect(result.current.pageSelection).toBe('some');
+
+    run((model) => model.clearSelection());
+    expect(result.current.selectedCount).toBe(0);
+  });
+
+  it('extends a choice with Shift through the rows on screen', () => {
+    const { result, run } = mount({ ...BASE, selectable: true, pageSizes: [ 10 ] });
+
+    run((model) => model.selectRow('RD-2', true));
+    run((model) => model.selectRow('RD-5', true, true));
+    expect(result.current.state.selection.ids).toEqual([ 'RD-2', 'RD-3', 'RD-4', 'RD-5' ]);
+
+    // From the last row pressed, RD-5, back to RD-3: the three are left
+    run((model) => model.selectRow('RD-3', false, true));
+    expect(result.current.state.selection.ids).toEqual([ 'RD-2' ]);
+  });
+
+  it('never chooses a disabled row, nor one the function refuses', () => {
+    const { result, run } = mount({
+      ...BASE,
+      selectable: (round) => round.district !== 'Aurora',
+      rowState  : (round) => ({ disabled: round.id === 'RD-1', tone: round.stops === null ? 'warning' : 'default' }),
+      pageSizes : [ 10 ]
+    });
+
+    run((model) => model.selectPage(true));
+
+    // RD-1 is disabled, RD-3, RD-6 and RD-9 are in Aurora
+    expect(result.current.selectedCount).toBe(6);
+    expect(result.current.rows[0]).toMatchObject({ selectable: false, selected: false, state: { disabled: true } });
+    expect(result.current.rows[4].state.tone).toBe('warning');
+    expect(result.current.selectableCount).toBe(39);
+
+    run((model) => model.selectRow('RD-1', true));
+    expect(result.current.selectedCount).toBe(6);
+  });
+
+  it('starts over when every row is left one by one', () => {
+    const rows = ROUNDS.slice(0, 2);
+    const { result, run } = mount({ ...BASE, rows, selectable: true });
+
+    run((model) => model.selectAll());
+    run((model) => model.selectRow('RD-1', false));
+    run((model) => model.selectRow('RD-2', false));
+    expect(result.current.state.selection).toEqual({ all: false, ids: [] });
   });
 });
