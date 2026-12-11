@@ -54,7 +54,7 @@ function PaginationPage(): React.ReactNode {
 
         <Section
           title={'Anatomy'}
-          lead={'Three groups on one line, at the end of the room it is given.'}
+          lead={'Three groups on one line, at the end of the whole width it is given.'}
         >
           <DocTable
             head={[ 'Part', 'What it is', 'Shown' ]}

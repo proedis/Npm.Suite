@@ -16,7 +16,6 @@ export default function Example(): React.ReactNode {
       hasNextPage={page < 4}
       onPageChange={setPage}
       labels={PAGINATION_LABELS}
-      className={'w-full'}
     />
   );
 }

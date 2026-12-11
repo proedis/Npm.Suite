@@ -24,7 +24,6 @@ export default function Example(): React.ReactNode {
       onPageChange={setPage}
       onPageSizeChange={handlePageSizeChange}
       labels={SIZED_LABELS}
-      className={'w-full'}
     />
   );
 }

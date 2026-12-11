@@ -179,8 +179,8 @@ export function paginationRange(page: number, pageSize: number, total?: number):
 
 /**
  * The navigation between the pages of a list: the size of a page when it can change, the position, and
- * four arrows. Controlled: it shows the page it is given and reports the press, the rows of the page are
- * the caller's.
+ * four arrows, at the end of the whole width it is given. Controlled: it shows the page it is given and
+ * reports the press, the rows of the page are the caller's.
  *
  * ```tsx
  * <Pagination
@@ -252,7 +252,7 @@ export function Pagination(props: PaginationProps): React.ReactNode {
       align={'center'}
       justify={'end'}
       gap={'md'}
-      className={cn('text-sm text-muted-foreground', baseClasses, className)}
+      className={cn('w-full text-sm text-muted-foreground', baseClasses, className)}
       {...rest}
     >
       {sizes && (

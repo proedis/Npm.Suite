@@ -32,7 +32,6 @@ export default function Example(): React.ReactNode {
       busy={busy}
       onPageChange={handlePageChange}
       labels={PAGINATION_LABELS}
-      className={'w-full'}
     />
   );
 }
