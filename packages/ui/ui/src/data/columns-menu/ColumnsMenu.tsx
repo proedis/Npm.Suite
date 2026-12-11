@@ -36,6 +36,12 @@ export interface ColumnsMenuColumn {
 
   /** Whether the column can leave: the code of a record, the boxes and the actions cannot. Defaults to `true` */
   readonly hideable?: boolean;
+
+  /**
+   * Whether the column can be on screen now: a table too narrow for it leaves it out, whatever was
+   * chosen. Out of reach in the menu, with `labels.unavailable` under it. Defaults to `true`
+   */
+  readonly available?: boolean;
 }
 
 export interface ColumnsMenuLabels {
@@ -47,6 +53,9 @@ export interface ColumnsMenuLabels {
 
   /** The item that brings every column back to its default, with `onReset` */
   readonly reset?: string;
+
+  /** The reason under a column the table is too narrow for, `Not enough room` */
+  readonly unavailable?: string;
 
   /** What the count on the button says to assistive technology, after the text of the button: `2 changed` */
   readonly changed: (count: number) => string;
@@ -138,8 +147,10 @@ export function changedColumns(columns: readonly ColumnsMenuColumn[]): number {
  *
  * The menu stays open while boxes are ticked, so several columns change in one visit. A column that cannot
  * leave (`hideable: false`) is in the list, ticked and out of reach, so the list is the whole table; the
- * last column on screen cannot leave either, or the table would show nothing. The button counts the columns
- * that differ from their default, and `Reset` brings them back, out of reach when none does.
+ * last column on screen cannot leave either, or the table would show nothing. A column the table is
+ * too narrow for (`available: false`) is out of reach, its box as chosen, with `labels.unavailable`
+ * under it. The button counts the columns that differ from their default, and `Reset` brings them back,
+ * out of reach when none does.
  *
  * Parts with a slot: `columns-menu` (the button, with `data-size` and `data-changed`),
  * `columns-menu-count`, and the parts of `Menu` inside. No text ships: every word is in `labels`.
@@ -166,7 +177,7 @@ export function ColumnsMenu(props: ColumnsMenuProps): React.ReactNode {
   // Layout Computation
   // ----
   const changed = changedColumns(columns);
-  const visibleCount = columns.filter((column) => column.visible).length;
+  const visibleCount = columns.filter((column) => column.visible && column.available !== false).length;
 
 
   // ----
@@ -202,13 +213,15 @@ export function ColumnsMenu(props: ColumnsMenuProps): React.ReactNode {
     >
       {columns.map((column) => {
         const fixed = column.hideable === false;
-        const last = column.visible && visibleCount === 1;
+        const unavailable = column.available === false;
+        const last = column.visible && !unavailable && visibleCount === 1;
 
         return (
           <Menu.CheckboxItem
             key={column.key}
             checked={column.visible}
-            disabled={fixed || last}
+            disabled={fixed || unavailable || last}
+            description={unavailable ? labels.unavailable : undefined}
             onCheckedChange={(visible) => onVisibilityChange(column.key, visible)}
           >
             {column.label}

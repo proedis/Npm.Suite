@@ -110,6 +110,19 @@ Choices in this section that look improvable and are not:
 - **`persistence` keeps the preferences, never the rest**: `load` once, in the initializer of the state,
   synchronous; `save` after a change of the order, the size or the columns, with the three
   (`preferencesOf`). A store that answers later passes `defaultState` and mounts the table then.
+- **Columns leave a narrow table by priority, measured** (phase 4b.1, 2026-12-11; Marco chose the measure
+  over breakpoints alone): `priority` on a column, the lowest leaves first, the rightmost of equals, one per
+  measure (`nextDropped`, pure, tested). `useColumnFit` watches the scroller and the `<table>` with a
+  ResizeObserver: it drops while `scrollWidth` passes `clientWidth`, and brings the last one back when the
+  room grows past the room it left at and its least width fits. The least width of a column is the one
+  measured while the table overflowed (every column, a growing one too, is then at its least): measuring a
+  grown column at rest would count its share of the room and keep columns out. The room it left at keeps a
+  column from leaving and coming back at one width. What left is not in the state and never saved; the
+  engine takes it as `unavailable`, and `ColumnsMenu` shows it out of reach with `labels.unavailable`
+  (`available` on its column, `description` on `Menu.CheckboxItem`, both added to ui for it). Measured in
+  the frame of the platform: 1536 to 768px every column, 640px the weight out, 375px the round and the
+  driver alone, and back at 768. The hook has a test of its own in jsdom, with a ResizeObserver stubbed and the
+  widths given: drop, drop, restore, and no restore at the width a column left at.
 - **`Detail.Grid` is a grid of its own, not `Form.Section`.** It is a `<dl>`, and the spans are scoped to
   nothing: a `Detail.Item` is always in one. Same six columns, same `@max-lg` rule, same three tracks
   per row (the third empty), so a detail and its form line up; `DETAIL_SPAN` extends `FIELD_SPAN`

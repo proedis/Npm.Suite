@@ -7,11 +7,11 @@ The views of data of the Proedis interface. Moved out of `@proedis/ui` in its 3.
 It holds `DataTable`, with its engine `useDataTable`, and `FiltersBar`. A first version of the tables was
 written and removed before Marco's review of the parts of a table (2026-12-03), so that the next version
 started from the review and not from that code: the engine comes back in pieces on the parts of
-`@proedis/ui/data/table` (E2 on 2026-12-11: order, pages, columns on screen; E3 the same day: the
-selection, the actions and the look of a row, the press that opens it; E4 the same day: the search, the
-count and the controls over the table, the persistence of the preferences, a server). Next is phase 4b,
-the columns dropped by priority and the virtualization. The choice of records from a list and the
-lists fed by a query come after it.
+`@proedis/ui/data/table`, all on 2026-12-11. E2: order, pages, columns on screen. E3: the selection, the
+actions and the look of a row, the press that opens it. E4: the search, the count and the controls over
+the table, the persistence of the preferences, a server. Phase 4b follows in two pieces: 4b.1 the columns
+that leave a narrow table by priority (done), 4b.2 the virtualization. The choice of records from a list
+and the lists fed by a query come after it.
 
 ⚠️ 0.x on purpose, until the tables are here.
 

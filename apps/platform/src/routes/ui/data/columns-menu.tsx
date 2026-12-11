@@ -69,7 +69,10 @@ function ColumnsMenuPage(): React.ReactNode {
               it is on screen, what its default is (<InlineCode>defaultVisible</InlineCode>, on screen when not
               said) and whether it may leave at all. The list is the whole table: a column that cannot leave, the
               code of a record or the boxes of the selection, stays in it, ticked and out of reach. The last column
-              on screen cannot leave either, or the table would show nothing.
+              on screen cannot leave either, or the table would show nothing. A column the table is too narrow
+              for (<InlineCode>available: false</InlineCode>) is out of reach as chosen, with{' '}
+              <InlineCode>labels.unavailable</InlineCode> under it: the tables of data-views leave columns out by
+              their priority.
             </p>
             <p>
               <InlineCode>key</InlineCode> is the <InlineCode>name</InlineCode> of the{' '}

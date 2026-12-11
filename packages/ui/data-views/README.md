@@ -148,6 +148,9 @@ Proedis Data views. What is worth knowing before using it:
 - **The preferences are kept by the application.** `persistence` reads them once (`load`) and writes the
   order, the size of a page and the columns after each change (`save`); never the page, the search or
   the choice.
+- **A narrow table drops columns by priority.** A column with a `priority` leaves when the columns run
+  past the width the table has, the lowest first, and comes back when there is room again; measured on
+  the table, not the window. It is not a choice: never in the state, shown out of reach in the menu.
 - **TanStack stays inside.** The model of `useDataTable` is the package's own, so a major of TanStack is
   not one of this package.
 - **No text inside.** Every visible string and every accessible name comes in through `labels`.

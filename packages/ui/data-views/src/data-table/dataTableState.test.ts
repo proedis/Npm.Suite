@@ -153,9 +153,9 @@ describe('columns', () => {
 
   it('lists every column for the menu, in the order of the table', () => {
     expect(menuColumns([ CODE, DISTRICT, VEHICLE ], { district: false })).toEqual([
-      { key: 'code', label: 'Round', visible: true, defaultVisible: true, hideable: false },
-      { key: 'district', label: 'District', visible: false, defaultVisible: true, hideable: true },
-      { key: 'vehicle', label: 'Vehicle', visible: false, defaultVisible: false, hideable: true }
+      { key: 'code', label: 'Round', visible: true, defaultVisible: true, hideable: false, available: true },
+      { key: 'district', label: 'District', visible: false, defaultVisible: true, hideable: true, available: true },
+      { key: 'vehicle', label: 'Vehicle', visible: false, defaultVisible: false, hideable: true, available: true }
     ]);
   });
 });

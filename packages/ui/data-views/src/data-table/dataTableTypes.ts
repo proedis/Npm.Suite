@@ -90,6 +90,13 @@ export interface DataTableColumnBase {
 
   /** Whether a person can take the column off screen: the code of a record cannot. Defaults to `true` */
   readonly hideable?: boolean;
+
+  /**
+   * How long the column stays when the table is too narrow for every column: the lowest leaves first,
+   * measured against the width the table has. Without a priority, or with `hideable: false`, a column
+   * never leaves. The menu of the columns shows one that left as out of reach
+   */
+  readonly priority?: number;
 }
 
 export type DataTableColumn<Row> = DataTableColumnBase & DataTableColumnSource<Row> & TableColumnSizingProps;

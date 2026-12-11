@@ -32,6 +32,8 @@ import type {
   TableHeight
 } from '@proedis/ui/data/table';
 import { DataTableCell, DataTableSearch, RowActions, RowActionsMenu } from './DataTableParts';
+import { fitCandidates } from './dataTableState';
+import { useColumnFit } from './useColumnFit';
 import { useDataTable } from './useDataTable';
 
 import type { RowActionsPayload } from './DataTableParts';
@@ -388,6 +390,14 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
   // ----
   // Engine
   // ----
+  /*
+   * The columns the table is too narrow for: measured after a render, so they leave in the next one. The
+   * candidates are the columns on screen by choice with a priority, read from the state of the last render.
+   */
+  const frameRef = React.useRef<HTMLDivElement>(null);
+  const [ fitChoices, setFitChoices ] = React.useState(state?.columns ?? defaultState?.columns ?? {});
+  const unavailable = useColumnFit(frameRef, fitCandidates(columns, fitChoices));
+
   const model = useDataTable({
     columns,
     rows,
@@ -401,8 +411,13 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
     rowState,
     mode,
     total,
-    persistence
+    persistence,
+    unavailable
   });
+
+  if (model.state.columns !== fitChoices) {
+    setFitChoices(model.state.columns);
+  }
 
   const choosing = selectable !== false;
   const baseId = React.useId();
@@ -469,7 +484,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
         </Stack>
       )}
 
-      <Stack gap={0} data-slot={'data-table-frame'}>
+      <Stack gap={0} data-slot={'data-table-frame'} ref={frameRef}>
         <Table
           caption={caption}
           density={density}

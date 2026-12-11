@@ -8,7 +8,7 @@ import { COLUMNS_LABELS } from '../../data/columns-menu/labels';
 /** Every word of a table, the application's: the package ships none */
 export const DATA_TABLE_LABELS = {
   pagination: SIZED_LABELS,
-  columns   : COLUMNS_LABELS,
+  columns   : { ...COLUMNS_LABELS, unavailable: 'Not enough room at this width' },
   retry     : 'Try again',
   selection : {
     bar : ALL_LABELS,

@@ -3,6 +3,7 @@ import * as React from 'react';
 import type { ColumnsMenuColumn } from '@proedis/ui/data/columns-menu';
 import type { TableSortDirection } from '@proedis/ui/data/table';
 
+import type { FitCandidate } from './dataTableFit';
 import type {
   DataTableCellContent,
   DataTableColumn,
@@ -170,15 +171,27 @@ export function withColumnVisible<Row>(
 /** The columns as the menu of the columns lists them, in the order of the table */
 export function menuColumns<Row>(
   columns: readonly DataTableColumn<Row>[],
-  choices: DataTableState['columns']
+  choices: DataTableState['columns'],
+  unavailable: readonly string[] = []
 ): ColumnsMenuColumn[] {
   return columns.map((column) => ({
     key           : column.name,
     label         : column.header,
     visible       : isColumnVisible(column, choices),
     defaultVisible: column.defaultVisible ?? true,
-    hideable      : column.hideable ?? true
+    hideable      : column.hideable ?? true,
+    available     : !unavailable.includes(column.name)
   }));
+}
+
+/** The columns that may leave a table too narrow for them: on screen by choice, with a priority, allowed to leave */
+export function fitCandidates<Row>(
+  columns: readonly DataTableColumn<Row>[],
+  choices: DataTableState['columns']
+): FitCandidate[] {
+  return columns
+    .filter((column) => column.priority !== undefined && column.hideable !== false && isColumnVisible(column, choices))
+    .map((column) => ({ name: column.name, priority: column.priority ?? 0 }));
 }
 
 

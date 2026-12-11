@@ -116,6 +116,9 @@ export interface StrictMenuCheckboxItemProps {
   onCheckedChange: (checked: boolean) => void;
   children: React.ReactNode;
   disabled?: boolean;
+
+  /** A line under the label: the reason a box cannot change, when it is off */
+  description?: React.ReactNode;
 }
 export type MenuCheckboxItemProps = StrictMenuCheckboxItemProps;
 
@@ -476,7 +479,10 @@ MenuRadioItem.displayName = 'Menu.RadioItem';
 
 
 function MenuCheckboxItem(props: MenuCheckboxItemProps): React.ReactNode {
-  const { checked, children, disabled = false, onCheckedChange } = props;
+  const { checked, children, description, disabled = false, onCheckedChange } = props;
+
+  const descriptionId = React.useId();
+  const hasDescription = description !== null && description !== undefined && description !== '';
 
   return (
     <MenuPrimitive.CheckboxItem
@@ -484,10 +490,18 @@ function MenuCheckboxItem(props: MenuCheckboxItemProps): React.ReactNode {
       onCheckedChange={(next: boolean) => onCheckedChange(next)}
       disabled={disabled}
       data-slot={'menu-checkbox-item'}
+      aria-describedby={hasDescription ? descriptionId : undefined}
       render={ITEM_LAYOUT}
       className={cn(ITEM, 'data-checked:font-medium')}
     >
-      <span className={'min-w-0 flex-1 group-data-disabled/menu-item:opacity-50'}>{children}</span>
+      <Stack gap={0} as={'span'} data-slot={'menu-item-text'} className={'min-w-0 flex-1'}>
+        <span data-slot={'menu-item-label'} className={'group-data-disabled/menu-item:opacity-50'}>{children}</span>
+        {hasDescription && (
+          <span id={descriptionId} data-slot={'menu-item-description'} className={'text-xs font-normal text-muted-foreground'}>
+            {description}
+          </span>
+        )}
+      </Stack>
       <MenuPrimitive.CheckboxItemIndicator
         data-slot={'menu-checkbox-item-indicator'}
         render={ITEM_INDICATOR}

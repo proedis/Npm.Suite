@@ -25,6 +25,7 @@ import { SlotsInspector } from '@/docs/SlotsInspector';
 import { DocTable, PropsTable } from '@/docs/Tables';
 import basic from '@/examples/data-views/data-table/basic.tsx?example';
 import engine from '@/examples/data-views/data-table/engine.tsx?example';
+import priorities from '@/examples/data-views/data-table/priorities.tsx?example';
 import rows from '@/examples/data-views/data-table/rows.tsx?example';
 import selection from '@/examples/data-views/data-table/selection.tsx?example';
 import server from '@/examples/data-views/data-table/server.tsx?example';
@@ -120,6 +121,29 @@ function DataTablePage(): React.ReactNode {
               their order, and every press goes back to the first page. <InlineCode>sortDescFirst</InlineCode> starts
               a column from its highest value, for days and amounts. The measures, the alignment, the pins and the
               breakpoints are the ones of <InlineCode>Table.Column</InlineCode>, written on the definition.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
+          title={'A narrow table'}
+          lead={'Columns with a priority leave, the lowest first, when the table is too narrow for every column.'}
+        >
+          <Example of={priorities} resizable />
+          <Prose>
+            <p>
+              A column with a <InlineCode>priority</InlineCode> may leave: when the columns run past the width the
+              table has, the one of lowest priority leaves, the rightmost of equals, one at a time until they fit;
+              when the table widens past the width the last one left at, and the column fits again, it comes back.
+              The width that counts is the table&apos;s, measured, so a table in a drawer or in a column of a page
+              narrows as well as one at the size of the window. A column with no priority, or that cannot leave,
+              never does: the code, the boxes, the actions.
+            </p>
+            <p>
+              What left is not a choice: it is not in the state and is never saved. The menu of the columns shows it
+              out of reach, as chosen, with <InlineCode>labels.columns.unavailable</InlineCode> under it.{' '}
+              <InlineCode>hideBelow</InlineCode> and <InlineCode>hideFrom</InlineCode> still apply, for a column
+              that leaves at a breakpoint whatever the width of the table.
             </p>
           </Prose>
         </Section>

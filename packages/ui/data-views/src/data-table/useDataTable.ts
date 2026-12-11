@@ -77,6 +77,12 @@ export interface UseDataTableOptions<Row> {
   /** Where the preferences are kept (the order, the size of a page, the columns): read once, written on each change */
   readonly persistence?: DataTablePersistence;
 
+  /**
+   * The columns the table is too narrow for, by name: off screen whatever was chosen, and out of reach in
+   * the menu. `DataTable` measures them from the `priority` of the columns
+   */
+  readonly unavailable?: readonly string[];
+
   /** What identifies a row, unique in the table: the key of its element, and of its selection later */
   readonly rowKey: (row: Row) => string;
 
@@ -229,6 +235,8 @@ interface EngineRow<Row> {
 
 const NO_ROWS: readonly never[] = [];
 
+const NO_NAMES: readonly string[] = [];
+
 
 /* --------
  * Hook Definition
@@ -268,7 +276,8 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
     persistence,
     rowState,
     selectable = false,
-    total: totalOption
+    total: totalOption,
+    unavailable = NO_NAMES
   } = options;
 
   const server = mode === 'server';
@@ -333,7 +342,10 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
     }
   )));
 
-  const visibility = Object.fromEntries(columns.map((column) => [ column.name, isColumnVisible(column, state.columns) ]));
+  const visibility = Object.fromEntries(columns.map((column) => [
+    column.name,
+    isColumnVisible(column, state.columns) && !unavailable.includes(column.name)
+  ]));
 
   const table = useTable({
     features                : FEATURES,
@@ -491,7 +503,7 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
       onPageSizeChange: setPageSize
     },
     columnsMenu: {
-      columns           : menuColumns(columns, state.columns),
+      columns           : menuColumns(columns, state.columns, unavailable),
       onVisibilityChange: setColumnVisible,
       onReset           : resetColumns
     },
