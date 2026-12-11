@@ -36,6 +36,7 @@ import { Route as UiActionsToggleRouteImport } from './routes/ui/actions/toggle'
 import { Route as UiActionsTooltipRouteImport } from './routes/ui/actions/tooltip'
 import { Route as UiDataDetailRouteImport } from './routes/ui/data/detail'
 import { Route as UiDataPaginationRouteImport } from './routes/ui/data/pagination'
+import { Route as UiDataSelectionBarRouteImport } from './routes/ui/data/selection-bar'
 import { Route as UiDataTablePartsRouteImport } from './routes/ui/data/table-parts'
 import { Route as UiDisplayAvatarRouteImport } from './routes/ui/display/avatar'
 import { Route as UiDisplayBadgeRouteImport } from './routes/ui/display/badge'
@@ -251,6 +252,11 @@ const UiDataDetailRoute = UiDataDetailRouteImport.update({
 const UiDataPaginationRoute = UiDataPaginationRouteImport.update({
   id: '/data/pagination',
   path: '/data/pagination',
+  getParentRoute: () => UiRouteRoute,
+} as any)
+const UiDataSelectionBarRoute = UiDataSelectionBarRouteImport.update({
+  id: '/data/selection-bar',
+  path: '/data/selection-bar',
   getParentRoute: () => UiRouteRoute,
 } as any)
 const UiDataTablePartsRoute = UiDataTablePartsRouteImport.update({
@@ -682,6 +688,7 @@ export interface FileRoutesByFullPath {
   '/ui/actions/tooltip': typeof UiActionsTooltipRoute
   '/ui/data/detail': typeof UiDataDetailRoute
   '/ui/data/pagination': typeof UiDataPaginationRoute
+  '/ui/data/selection-bar': typeof UiDataSelectionBarRoute
   '/ui/data/table-parts': typeof UiDataTablePartsRoute
   '/ui/display/avatar': typeof UiDisplayAvatarRoute
   '/ui/display/badge': typeof UiDisplayBadgeRoute
@@ -787,6 +794,7 @@ export interface FileRoutesByTo {
   '/ui/actions/tooltip': typeof UiActionsTooltipRoute
   '/ui/data/detail': typeof UiDataDetailRoute
   '/ui/data/pagination': typeof UiDataPaginationRoute
+  '/ui/data/selection-bar': typeof UiDataSelectionBarRoute
   '/ui/data/table-parts': typeof UiDataTablePartsRoute
   '/ui/display/avatar': typeof UiDisplayAvatarRoute
   '/ui/display/badge': typeof UiDisplayBadgeRoute
@@ -896,6 +904,7 @@ export interface FileRoutesById {
   '/ui/actions/tooltip': typeof UiActionsTooltipRoute
   '/ui/data/detail': typeof UiDataDetailRoute
   '/ui/data/pagination': typeof UiDataPaginationRoute
+  '/ui/data/selection-bar': typeof UiDataSelectionBarRoute
   '/ui/data/table-parts': typeof UiDataTablePartsRoute
   '/ui/display/avatar': typeof UiDisplayAvatarRoute
   '/ui/display/badge': typeof UiDisplayBadgeRoute
@@ -1006,6 +1015,7 @@ export interface FileRouteTypes {
     | '/ui/actions/tooltip'
     | '/ui/data/detail'
     | '/ui/data/pagination'
+    | '/ui/data/selection-bar'
     | '/ui/data/table-parts'
     | '/ui/display/avatar'
     | '/ui/display/badge'
@@ -1111,6 +1121,7 @@ export interface FileRouteTypes {
     | '/ui/actions/tooltip'
     | '/ui/data/detail'
     | '/ui/data/pagination'
+    | '/ui/data/selection-bar'
     | '/ui/data/table-parts'
     | '/ui/display/avatar'
     | '/ui/display/badge'
@@ -1219,6 +1230,7 @@ export interface FileRouteTypes {
     | '/ui/actions/tooltip'
     | '/ui/data/detail'
     | '/ui/data/pagination'
+    | '/ui/data/selection-bar'
     | '/ui/data/table-parts'
     | '/ui/display/avatar'
     | '/ui/display/badge'
@@ -1497,6 +1509,13 @@ declare module '@tanstack/react-router' {
       path: '/data/pagination'
       fullPath: '/ui/data/pagination'
       preLoaderRoute: typeof UiDataPaginationRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
+    '/ui/data/selection-bar': {
+      id: '/ui/data/selection-bar'
+      path: '/data/selection-bar'
+      fullPath: '/ui/data/selection-bar'
+      preLoaderRoute: typeof UiDataSelectionBarRouteImport
       parentRoute: typeof UiRouteRoute
     }
     '/ui/data/table-parts': {
@@ -2108,6 +2127,7 @@ interface UiRouteRouteChildren {
   UiActionsTooltipRoute: typeof UiActionsTooltipRoute
   UiDataDetailRoute: typeof UiDataDetailRoute
   UiDataPaginationRoute: typeof UiDataPaginationRoute
+  UiDataSelectionBarRoute: typeof UiDataSelectionBarRoute
   UiDataTablePartsRoute: typeof UiDataTablePartsRoute
   UiDisplayAvatarRoute: typeof UiDisplayAvatarRoute
   UiDisplayBadgeRoute: typeof UiDisplayBadgeRoute
@@ -2202,6 +2222,7 @@ const UiRouteRouteChildren: UiRouteRouteChildren = {
   UiActionsTooltipRoute: UiActionsTooltipRoute,
   UiDataDetailRoute: UiDataDetailRoute,
   UiDataPaginationRoute: UiDataPaginationRoute,
+  UiDataSelectionBarRoute: UiDataSelectionBarRoute,
   UiDataTablePartsRoute: UiDataTablePartsRoute,
   UiDisplayAvatarRoute: UiDisplayAvatarRoute,
   UiDisplayBadgeRoute: UiDisplayBadgeRoute,

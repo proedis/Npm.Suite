@@ -96,6 +96,7 @@
       "overlays/popover",
       "data/detail",
       "data/pagination",
+      "data/selection-bar",
       "data/table",
       "kit"
     ],

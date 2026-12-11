@@ -277,11 +277,12 @@ export const NAV: readonly NavGroup[] = [
   },
   {
     title      : 'Data',
-    description: 'The detail of a record, the parts a table is drawn with, and the pages of a list.',
+    description: 'The detail of a record, the parts a table is drawn with, the pages and the choice of a list.',
     items      : [
       { title: 'Table parts', to: '/ui/data/table-parts', subpath: '@proedis/ui/data/table', peers: BASE_UI, description: 'The parts a table is drawn with: the columns, declared once by their headers, and the cells.', icon: Rows3, ready: true },
       { title: 'Detail', to: '/ui/data/detail', subpath: '@proedis/ui/data/detail', peers: BASE_UI, description: 'The fields of one record, on the grid of its form.', icon: Grid3x3, ready: true },
-      { title: 'Pagination', to: '/ui/data/pagination', subpath: '@proedis/ui/data/pagination', peers: BASE_UI, description: 'The size of a page, the position and four arrows, controlled.', icon: ChevronsLeftRight, ready: true }
+      { title: 'Pagination', to: '/ui/data/pagination', subpath: '@proedis/ui/data/pagination', peers: BASE_UI, description: 'The size of a page, the position and four arrows, controlled.', icon: ChevronsLeftRight, ready: true },
+      { title: 'SelectionBar', to: '/ui/data/selection-bar', subpath: '@proedis/ui/data/selection-bar', peers: BASE_UI, description: 'The rows chosen: how many, every row, and the actions on them.', icon: ListChecks, ready: true }
     ]
   },
   {

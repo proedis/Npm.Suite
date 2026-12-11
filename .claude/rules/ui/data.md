@@ -32,6 +32,12 @@ Choices in this section that look improvable and are not:
   format of the numbers is the application's; it is `aria-live` polite. `busy` stops the arrows and the menu,
   never the position. The four arrows are glyphs of the component alone, turned in a document written right
   to left. Both fragments are named in `scripts/strict-props.mjs`, one by one.
+- **`SelectionBar` renders nothing at `0`** (piece E1 of the engine, 2026-12-11): where it appears is the
+  caller's (over the table, in place of its toolbar), and so is the room it takes when it leaves. It is
+  drawn in the soft primary, the fill of a chosen row, so the rows and the bar read as one state. Two
+  actions stand as buttons (`SHOWN_ACTIONS`) and the others go in a menu, as decided for the row actions;
+  `total` with `onSelectAll` and `labels.selectAll` are one union, `SelectionBarAllProps`, named in
+  `scripts/strict-props.mjs`. The count is `aria-live` polite, the root a group named by `labels.selection`.
 - **`Detail.Grid` is a grid of its own, not `Form.Section`.** It is a `<dl>`, and the spans are scoped to
   nothing: a `Detail.Item` is always in one. Same six columns, same `@max-lg` rule, same three tracks
   per row (the third empty), so a detail and its form line up; `DETAIL_SPAN` extends `FIELD_SPAN`

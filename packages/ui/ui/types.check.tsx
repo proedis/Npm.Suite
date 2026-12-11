@@ -41,6 +41,7 @@ import { RangeSlider } from './src/forms/range-slider';
 import { SegmentedControl } from './src/actions/segmented-control';
 import { Switch } from './src/forms/switch';
 import { Pagination } from './src/data/pagination';
+import { SelectionBar } from './src/data/selection-bar';
 import { Table, TableCell, TableColumn, TableRow } from './src/data/table';
 import { Tabs } from './src/actions/tabs';
 import { Toggle, ToggleGroup } from './src/actions/toggle';
@@ -914,6 +915,22 @@ const sizedPager = <Pagination {...pagerBase} {...sizes} total={287} labels={siz
 /** @ts-expect-error a menu of sizes needs the words of a size and the name of the menu */
 const namelessSizes = <Pagination {...pagerBase} {...sizes} total={287} labels={pagerLabels} />;
 
+const barLabels = { selection: 'Chosen rows', count: (count: number) => `${count} selected`, clear: 'Clear', more: 'More actions' };
+
+const plainBar = <SelectionBar count={3} onClear={() => undefined} labels={barLabels} />;
+
+const allLabels = { ...barLabels, selectAll: (total: number) => `Select all ${total}` };
+
+const barBase = { count: 3, onClear: () => undefined };
+
+const wholeBar = <SelectionBar {...barBase} total={287} onSelectAll={() => undefined} labels={allLabels} />;
+
+/** @ts-expect-error a button that chooses every row has to know how many there are */
+const countlessAll = <SelectionBar {...barBase} onSelectAll={() => undefined} labels={allLabels} />;
+
+/** @ts-expect-error a button that chooses every row has to say it */
+const silentAll = <SelectionBar {...barBase} total={287} onSelectAll={() => undefined} labels={barLabels} />;
+
 /* --------
  * Keep the compiler from pruning the assertions
  * -------- */
@@ -958,5 +975,6 @@ export const CHECKED = [
   actionsColumn, namelessActions, shownActions, selectionColumn, buttonTrigger, linkTrigger, hrefButton,
   detailRow, nestedRow, wordDepth, spannedDetail, flatParts,
   ghostButton, plainButton, ghostBadge, rowAction, subtleAction, namelessAction, itemCell, bothCell, untitledCell,
-  countedPager, cursorPager, blindPager, deafSizes, sizedPager, namelessSizes
+  countedPager, cursorPager, blindPager, deafSizes, sizedPager, namelessSizes,
+  plainBar, wholeBar, countlessAll, silentAll
 ];
