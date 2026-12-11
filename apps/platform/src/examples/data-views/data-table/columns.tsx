@@ -22,8 +22,9 @@ const KG = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
 
 /**
  * The columns of the rounds, written once and shared by the examples. The round cannot leave; the
- * vehicle starts off screen; the day and the amounts sort from the highest first. A date sorts by its
- * value and shows through its own format, a driver is drawn as an item from what `cell` returns.
+ * district and the vehicle start off screen, and a search still finds them; the day and the amounts sort
+ * from the highest first. A date sorts by its value and shows through its own format; a driver is drawn
+ * as an item from what `cell` returns, never narrower than its name.
  */
 export const ROUND_COLUMNS: readonly DataTableColumn<Round>[] = [
   {
@@ -45,6 +46,13 @@ export const ROUND_COLUMNS: readonly DataTableColumn<Round>[] = [
     sortable: true,
     grow    : true,
     minWidth: 180
+  },
+  {
+    name          : 'district',
+    header        : 'District',
+    value         : (round) => round.district,
+    sortable      : true,
+    defaultVisible: false
   },
   {
     name         : 'day',

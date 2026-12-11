@@ -5,9 +5,11 @@ import actionLabelsProps from 'virtual:ui-props/DataTableActionLabels';
 import chosenProps from 'virtual:ui-props/DataTableChosen';
 import columnProps from 'virtual:ui-props/DataTableColumnBase';
 import labelsProps from 'virtual:ui-props/DataTableLabels';
+import persistenceProps from 'virtual:ui-props/DataTablePersistence';
 import rowActionProps from 'virtual:ui-props/DataTableRowAction';
 import rowStateProps from 'virtual:ui-props/DataTableRowState';
 import selectionActionProps from 'virtual:ui-props/DataTableSelectionAction';
+import searchLabelsProps from 'virtual:ui-props/DataTableSearchLabels';
 import selectionLabelsProps from 'virtual:ui-props/DataTableSelectionLabels';
 import stateProps from 'virtual:ui-props/DataTableState';
 import dataTableProps from 'virtual:ui-props/StrictDataTableProps';
@@ -25,6 +27,7 @@ import basic from '@/examples/data-views/data-table/basic.tsx?example';
 import engine from '@/examples/data-views/data-table/engine.tsx?example';
 import rows from '@/examples/data-views/data-table/rows.tsx?example';
 import selection from '@/examples/data-views/data-table/selection.tsx?example';
+import server from '@/examples/data-views/data-table/server.tsx?example';
 import states from '@/examples/data-views/data-table/states.tsx?example';
 import { pageAt } from '@/nav';
 
@@ -66,6 +69,26 @@ function DataTablePage(): React.ReactNode {
 
       <PageBody>
         <Example of={basic} align={'stretch'} />
+
+        <Section
+          title={'Over the table'}
+          lead={'The search, the count of the rows, the controls of the page and the menu of the columns, each from its words.'}
+        >
+          <Prose>
+            <p>
+              <InlineCode>labels.search</InlineCode> puts a search over the table. In memory it looks in every column
+              with a <InlineCode>value</InlineCode>, on screen or not, case and accents ignored, so a code is found with
+              its column off. The field shows every key at once and hands the text to the state once typing stops
+              (300ms), so a server is asked once per search; a new search goes back to the first page and drops a
+              choice of &ldquo;every row but&rdquo;, which meant the rows of the search before. A choice by key stays.
+            </p>
+            <p>
+              <InlineCode>labels.count</InlineCode> says how many rows the search holds, on every page, and is read
+              out when it changes. <InlineCode>toolbar</InlineCode> takes the controls of the page, a button to add a
+              record in the example, and puts them before the menu of the columns.
+            </p>
+          </Prose>
+        </Section>
 
         <Section
           title={'Columns'}
@@ -192,6 +215,42 @@ function DataTablePage(): React.ReactNode {
         </Section>
 
         <Section
+          title={'Keeping the preferences'}
+          lead={'The order, the size of a page and the columns, where the application keeps them.'}
+        >
+          <Prose>
+            <p>
+              <InlineCode>persistence</InlineCode> takes a <InlineCode>load</InlineCode>, read once when the table
+              mounts, and a <InlineCode>save</InlineCode>, called after each change of a preference with the three of
+              them. The page, the search and the choice are not preferences and are never saved. The first example
+              keeps them in the browser: reorder it, reload the page, and the order is there. A store that answers
+              later than the first render (a server) gives them through <InlineCode>defaultState</InlineCode> once
+              it has them, mounting the table then.
+            </p>
+          </Prose>
+          <PropsTable props={persistenceProps} />
+        </Section>
+
+        <Section
+          title={'A server'}
+          lead={'mode="server": the server searches, sorts and pages, the table shows its page.'}
+        >
+          <Example of={server} align={'stretch'} />
+          <Prose>
+            <p>
+              The state is the request: the page keeps it with <InlineCode>state</InlineCode> and{' '}
+              <InlineCode>onStateChange</InlineCode>, asks the server on every change, and gives the table the rows
+              of the page with their <InlineCode>total</InlineCode>. The table neither sorts nor cuts them, and keeps
+              the page inside the pages the total makes. <InlineCode>busy</InlineCode> keeps the rows on screen while
+              the next page comes. A choice of every row but some is counted from the total, and the rows the action
+              receives are those of the page in memory: what reaches every row is the selection itself, sent as it
+              is. Phase 5 brings the same table on react-query, where the state of the query is the status of the
+              table.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
           title={'The engine alone'}
           lead={'useDataTable, for a table the page draws itself.'}
         >
@@ -213,6 +272,8 @@ function DataTablePage(): React.ReactNode {
               [ 'The table', 'named by caption, with the roles of a table written out' ],
               [ 'A sortable header', 'a button, and aria-sort on the header' ],
               [ 'A first load and a refresh', 'aria-busy on the body' ],
+              [ 'The search', 'a field named by labels.search.field, its clear action named too' ],
+              [ 'The count', 'read out when the search changes it (aria-live polite)' ],
               [ 'The boxes', 'a name for each, from labels.selection and rowName; the box of the header checked, mixed or not' ],
               [ 'The actions of a row', 'buttons named by their tooltips; the menu of the others named by labels.actions.menu' ],
               [ 'The pages and the columns', 'what Pagination and ColumnsMenu give, with the words of labels' ]
@@ -229,7 +290,10 @@ function DataTablePage(): React.ReactNode {
           <SlotsInspector of={states}
             rows={[
               { slot: 'data-table', part: 'The root', attributes: [ 'data-loading', 'data-error' ] },
-              { slot: 'data-table-tools', part: 'The row over the table, with the menu of the columns' },
+              { slot: 'data-table-tools', part: 'The row over the table' },
+              { slot: 'data-table-search', part: 'The search' },
+              { slot: 'data-table-count', part: 'The count of the rows the search holds' },
+              { slot: 'data-table-actions', part: 'The controls of the page and the menu of the columns, at the end' },
               { slot: 'data-table-frame', part: 'The table and the line the bar of the choice floats over' },
               { slot: 'data-table-error', part: 'The error and the button that asks again' }
             ]}
@@ -264,6 +328,9 @@ function DataTablePage(): React.ReactNode {
           </SubSection>
           <SubSection title={'DataTableLabels'} id={'api-data-table-labels'}>
             <PropsTable props={labelsProps} />
+          </SubSection>
+          <SubSection title={'DataTableSearchLabels'} id={'api-data-table-search-labels'}>
+            <PropsTable props={searchLabelsProps} />
           </SubSection>
           <SubSection title={'DataTableSelectionLabels'} id={'api-data-table-selection-labels'}>
             <PropsTable props={selectionLabelsProps} />

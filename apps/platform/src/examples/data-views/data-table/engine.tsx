@@ -13,7 +13,7 @@ import { ROUND_COLUMNS } from './columns';
 import { DATA_TABLE_LABELS } from './labels';
 
 
-const INITIAL: DataTableState = { sort: [], page: 1, pageSize: 5, columns: {}, selection: { all: false, ids: [] } };
+const INITIAL: DataTableState = { sort: [], page: 1, pageSize: 5, columns: {}, selection: { all: false, ids: [] }, search: '' };
 
 /**
  * The engine alone, drawn by hand with the parts of ui: the model gives the rows of the page, the

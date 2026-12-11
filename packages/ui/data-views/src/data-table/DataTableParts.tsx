@@ -2,7 +2,11 @@
 
 import * as React from 'react';
 
+import { Stack } from '@proedis/ui/layout';
+
 import { Menu } from '@proedis/ui/actions/menu';
+
+import { SearchInput } from '@proedis/ui/forms/search-input';
 
 import { Table } from '@proedis/ui/data/table';
 
@@ -25,6 +29,17 @@ export interface RowActionsPayload {
 }
 
 export type RowActionsHandle = ReturnType<typeof createSharedMenuHandle<RowActionsPayload>>;
+
+
+/* --------
+ * Constants Definition
+ * -------- */
+
+/** How long the field waits after the last key before the search reaches the state, and a server */
+const SEARCH_DELAY = 300;
+
+/** The field takes the room left up to a ceiling, so the count and the controls stay on its line */
+const SEARCH_WIDTH = 'w-full max-w-xs';
 
 
 /* --------
@@ -146,3 +161,58 @@ export function RowActionsMenu(props: { handle: RowActionsHandle; label: (name: 
 }
 
 RowActionsMenu.displayName = 'RowActionsMenu';
+
+
+/* --------
+ * Search
+ * -------- */
+
+/**
+ * The search of the table: the field shows every key at once, and the state gets the text once typing
+ * stops, so a server is asked once per search. A search the state changes from outside (a reset, an
+ * address) reaches the field; the one the field just committed does not overwrite what is typed since.
+ */
+export function DataTableSearch(props: {
+  value: string;
+  onSearch: (search: string) => void;
+  label: string;
+  placeholder?: string;
+  clear: string;
+}): React.ReactNode {
+  const { clear, label, onSearch, placeholder, value } = props;
+
+  const [ text, setText ] = React.useState(value);
+  const [ committed, setCommitted ] = React.useState(value);
+  const timerRef = React.useRef<number | undefined>(undefined);
+
+  if (value !== committed) {
+    setCommitted(value);
+    setText(value);
+  }
+
+  React.useEffect(() => () => window.clearTimeout(timerRef.current), []);
+
+  const handleValueChange = (next: string): void => {
+    setText(next);
+    window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => {
+      setCommitted(next);
+      onSearch(next);
+    }, SEARCH_DELAY);
+  };
+
+  return (
+    <Stack gap={0} data-slot={'data-table-search'} className={SEARCH_WIDTH}>
+      <SearchInput
+        size={'sm'}
+        aria-label={label}
+        placeholder={placeholder}
+        labels={{ clear }}
+        value={text}
+        onValueChange={handleValueChange}
+      />
+    </Stack>
+  );
+}
+
+DataTableSearch.displayName = 'DataTableSearch';

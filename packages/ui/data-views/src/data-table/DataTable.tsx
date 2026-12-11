@@ -31,12 +31,13 @@ import type {
   TableFrame,
   TableHeight
 } from '@proedis/ui/data/table';
-import { DataTableCell, RowActions, RowActionsMenu } from './DataTableParts';
+import { DataTableCell, DataTableSearch, RowActions, RowActionsMenu } from './DataTableParts';
 import { useDataTable } from './useDataTable';
 
 import type { RowActionsPayload } from './DataTableParts';
 import type {
   DataTableColumn,
+  DataTablePersistence,
   DataTableRowAction,
   DataTableRowState,
   DataTableSelection,
@@ -65,6 +66,23 @@ export interface DataTableLabels {
 
   /** The words of the actions of a row, with `rowActions` */
   readonly actions?: DataTableActionLabels;
+
+  /** The words of the search: given, the field stands over the table */
+  readonly search?: DataTableSearchLabels;
+
+  /** How many rows the table holds, `312 rounds`: given, the count stands over the table */
+  readonly count?: (total: number) => string;
+}
+
+export interface DataTableSearchLabels {
+  /** The name of the field, for assistive technology: what it searches */
+  readonly field: string;
+
+  /** The text in the empty field */
+  readonly placeholder?: string;
+
+  /** Name and tooltip of the action that empties the field */
+  readonly clear: string;
 }
 
 export interface DataTableSelectionLabels {
@@ -168,6 +186,22 @@ export interface StrictDataTableProps<Row> extends BaseProps {
   /** What a row is called, in the names of its box and of its menu: its code, its title */
   rowName?: (row: Row) => string;
 
+  /**
+   * Who searches, sorts and pages the rows: `client`, the table, over every row; `server`, the server,
+   * which receives the state through `onStateChange` and sends the rows of a page with their `total`.
+   * Defaults to `client`
+   */
+  mode?: 'client' | 'server';
+
+  /** How many rows the server holds for the search, on every page */
+  total?: number;
+
+  /** Where the preferences are kept (the order, the size of a page, the columns) */
+  persistence?: DataTablePersistence;
+
+  /** The controls of the page over the table, between the search and the menu of the columns */
+  toolbar?: React.ReactNode;
+
   /** Every word the table shows around its rows */
   labels: DataTableLabels;
 
@@ -223,7 +257,13 @@ export type DataTableActionsProps<Row> =
     labels: DataTableLabels & Required<Pick<DataTableLabels, 'actions'>>;
   };
 
+/** A server tells how many rows it holds: without it, no page past the first could be reached */
+export type DataTableModeProps =
+  | { mode?: 'client'; total?: never }
+  | { mode: 'server'; total: number };
+
 export type DataTableProps<Row> = StrictDataTableProps<Row>
+  & DataTableModeProps
   & DataTablePaginateProps
   & DataTableRetryProps
   & DataTableSelectionProps<Row>
@@ -287,6 +327,9 @@ const ACTIONS_COLUMN = 'row-actions';
  *
  * `rows` left `undefined` is a first load, drawn as rows of bars; `busy` is a refresh, the rows staying
  * on screen. `error` takes the place of the rows, with a button that asks again when `onRetry` is given.
+ * `labels.search` puts a search over the table, `labels.count` the count of its rows, `toolbar` the
+ * controls of the page; `mode="server"` hands the search, the order and the pages to a server, which
+ * receives the state and sends a page with its `total`; `persistence` keeps the preferences.
  * `selectable` adds a box to every row and the bar of the choice under the table, with
  * `selectionActions`; `rowActions` up to three buttons at the end of a row, or two and a menu; `rowState`
  * its tone, its mark or its disabled state; `onRowOpen` the press that opens it. The state (order, page,
@@ -295,7 +338,8 @@ const ACTIONS_COLUMN = 'row-actions';
  *
  * Parts with a slot: `data-table` (the root, with `data-loading` and `data-error`), `data-table-tools`
  * (the row over the table), `data-table-frame` (the table and the line the bar floats over),
- * `data-table-error`, and the parts of the table, of `Pagination`, of `SelectionBar` and of `ColumnsMenu`
+ * `data-table-error`, `data-table-search`, `data-table-count`, `data-table-actions` (the controls at the end
+ * of the row over the table), and the parts of the table, of `Pagination`, of `SelectionBar` and of `ColumnsMenu`
  * inside. No text ships: every word is in `labels`, `empty` and `error`.
  */
 export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
@@ -321,7 +365,9 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
     onStateChange,
     pageSizes,
     paginate = true,
+    mode,
     onRowOpen,
+    persistence,
     rowActions,
     rowKey,
     rowName,
@@ -331,6 +377,8 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
     selectionActions,
     state,
     striped,
+    toolbar,
+    total,
     ...others
   } = props;
 
@@ -350,7 +398,10 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
     pageSizes,
     paginate,
     selectable,
-    rowState
+    rowState,
+    mode,
+    total,
+    persistence
   });
 
   const choosing = selectable !== false;
@@ -364,6 +415,10 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
   const chosen = { selection: model.state.selection, count: model.selectedCount, rows: model.selectedRows };
   const barActions = (selectionActions ?? []).map((action) => ({ ...action, onSelect: () => action.onSelect(chosen) }));
   const selectionLabels = labels.selection;
+  const tools = toolbar !== undefined
+    || labels.search !== undefined
+    || labels.count !== undefined
+    || labels.columns !== undefined;
 
   const failed = error !== undefined && error !== null && error !== false;
   const { pagination } = labels;
@@ -385,9 +440,32 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
       className={cn('min-w-0', baseClasses, className)}
       {...rest}
     >
-      {labels.columns !== undefined && (
-        <Stack direction={'horizontal'} justify={'end'} gap={'sm'} data-slot={'data-table-tools'}>
-          <ColumnsMenu {...model.columnsMenu} labels={labels.columns} />
+      {tools && (
+        <Stack direction={'horizontal'} align={'center'} gap={'sm'} wrap data-slot={'data-table-tools'}>
+          {labels.search !== undefined && (
+            <DataTableSearch
+              value={model.state.search}
+              onSearch={model.setSearch}
+              label={labels.search.field}
+              placeholder={labels.search.placeholder}
+              clear={labels.search.clear}
+            />
+          )}
+          {labels.count !== undefined && !model.loading && (
+            <span data-slot={'data-table-count'} aria-live={'polite'} className={'text-sm text-muted-foreground'}>
+              {labels.count(model.total)}
+            </span>
+          )}
+          <Stack
+            direction={'horizontal'}
+            align={'center'}
+            gap={'sm'}
+            className={'ms-auto'}
+            data-slot={'data-table-actions'}
+          >
+            {toolbar}
+            {labels.columns !== undefined && <ColumnsMenu {...model.columnsMenu} labels={labels.columns} />}
+          </Stack>
         </Stack>
       )}
 

@@ -7,6 +7,7 @@ import type {
   DataTableCellContent,
   DataTableColumn,
   DataTablePageSelection,
+  DataTablePreferences,
   DataTableRowAction,
   DataTableSelection,
   DataTableSort,
@@ -28,6 +29,9 @@ export const EMPTY_SELECTION: DataTableSelection = { all: false, ids: [] };
 /** How many actions a row shows as buttons: past it, the first two and a menu of the others */
 export const MAX_ROW_ACTIONS = 3;
 
+/** The marks an accent leaves once a text is decomposed: what a search ignores */
+const ACCENTS = /\p{Diacritic}/gu;
+
 /** Numbers inside a text in their order (`RD-9` before `RD-10`), and case and accents ignored */
 const COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
@@ -46,7 +50,8 @@ export function initialState(pageSizes: readonly number[], defaults?: Partial<Da
     page     : defaults?.page ?? 1,
     pageSize : defaults?.pageSize ?? pageSizes[0] ?? DEFAULT_PAGE_SIZES[0],
     columns  : defaults?.columns ?? {},
-    selection: defaults?.selection ?? EMPTY_SELECTION
+    selection: defaults?.selection ?? EMPTY_SELECTION,
+    search   : defaults?.search ?? ''
   };
 }
 
@@ -270,4 +275,56 @@ export function rowActionLayout(actions: readonly DataTableRowAction[]): {
   }
 
   return { shown: actions.slice(0, MAX_ROW_ACTIONS - 1), more: actions.slice(MAX_ROW_ACTIONS - 1) };
+}
+
+
+/* --------
+ * Search
+ * -------- */
+
+/** A text as a search compares it: no accents, no case, no space around it */
+export function searchText(text: string): string {
+  return text.normalize('NFD').replace(ACCENTS, '').toLowerCase().trim();
+}
+
+/**
+ * Whether a row holds the text searched, in the value of any column that has one, on screen or not: a
+ * code is found even with its column off. A text or a number counts; a date or a boolean has no text of
+ * its own. An empty search holds every row.
+ */
+export function matchesSearch<Row>(row: Row, columns: readonly DataTableColumn<Row>[], search: string): boolean {
+  const term = searchText(search);
+
+  if (term === '') {
+    return true;
+  }
+
+  return columns.some((column) => {
+    const value = column.value?.(row);
+
+    return (typeof value === 'string' || typeof value === 'number') && searchText(String(value)).includes(term);
+  });
+}
+
+/**
+ * The state after a new search: the first page, and no longer "every row but", which meant the rows of
+ * the search before. A choice by key stays, since its rows are the same rows whatever is searched.
+ */
+export function withSearch(state: DataTableState, search: string): DataTableState {
+  return {
+    ...state,
+    search,
+    page     : 1,
+    selection: state.selection.all ? EMPTY_SELECTION : state.selection
+  };
+}
+
+
+/* --------
+ * Preferences
+ * -------- */
+
+/** The part of the state that is kept: the order, the size of a page, the columns. Never the page, the choice or the search */
+export function preferencesOf(state: DataTableState): DataTablePreferences {
+  return { sort: state.sort, pageSize: state.pageSize, columns: state.columns };
 }

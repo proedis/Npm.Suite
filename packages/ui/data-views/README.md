@@ -15,7 +15,7 @@
 
 | Subpath | Exports |
 | --- | --- |
-| `@proedis/data-views/data-table` | `DataTable`, a table that sorts its rows by the header pressed, cuts them into pages, lets a person choose its columns and its rows (the bar of the choice, every row but some), with up to three actions on a row and its look from a function; `useDataTable`, the same engine alone; the rules of its state as pure functions, for a server that sorts, pages and chooses the same way (`nextSort`, `sortDirection`, `compareValues`, `pageCount`, `clampPage`, `pageForSize`, `isColumnVisible`, `isRowSelected`, `selectionCount`, `EMPTY_SELECTION`, `DEFAULT_PAGE_SIZES`) |
+| `@proedis/data-views/data-table` | `DataTable`, a table that searches its rows, sorts them by the header pressed, cuts them into pages, lets a person choose its columns and its rows (the bar of the choice, every row but some), with up to three actions on a row and its look from a function, in memory or on a server (`mode="server"`), its preferences kept through `persistence`; `useDataTable`, the same engine alone; the rules of its state as pure functions, for a server that sorts, pages and chooses the same way (`nextSort`, `sortDirection`, `compareValues`, `pageCount`, `clampPage`, `pageForSize`, `isColumnVisible`, `isRowSelected`, `selectionCount`, `EMPTY_SELECTION`, `matchesSearch`, `searchText`, `preferencesOf`, `DEFAULT_PAGE_SIZES`) |
 | `@proedis/data-views/filters-bar` | `FiltersBar`: search, a button per filter, "More filters", "Clear filters", and the `DateRange` of its date filters |
 
 `FiltersBar` is the component that lived under `@proedis/ui/data` until `@proedis/ui` 2.x. `DataTable`
@@ -141,6 +141,13 @@ Proedis Data views. What is worth knowing before using it:
 - **The look and the actions of a row are functions of the row**: `rowState` (a tone, a mark, disabled),
   `rowActions` (three buttons, or two and a menu every row shares), `onRowOpen` (its first value becomes
   the trigger). A disabled row is out of the choice and keeps its actions.
+- **In memory or on a server.** By default the table searches, sorts and pages every row it holds; with
+  `mode="server"` it takes the page a server sent and its `total`, and the state (order, page, size,
+  search) is the request. The search reaches the state once typing stops, so a server is asked once per
+  search.
+- **The preferences are kept by the application.** `persistence` reads them once (`load`) and writes the
+  order, the size of a page and the columns after each change (`save`); never the page, the search or
+  the choice.
 - **TanStack stays inside.** The model of `useDataTable` is the package's own, so a major of TanStack is
   not one of this package.
 - **No text inside.** Every visible string and every accessible name comes in through `labels`.

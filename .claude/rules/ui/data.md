@@ -92,6 +92,24 @@ Choices in this section that look improvable and are not:
   wraps the first value in `Table.RowTrigger` (the title of an item cell). The two columns the table adds
   are `row-selection` and `row-actions`, pinned at the start and at the end. `DataTableSelectionProps` and
   `DataTableActionsProps` tie them to `rowName` and their words.
+- **The search is in the state, and the field commits it once typing stops** (piece E4, 2026-12-11): 300ms
+  after the last key, so a server is asked once per search and `onStateChange` fires once. The field keeps
+  what is typed and follows a search changed from outside, never the one it just committed (a committed
+  copy in its state, compared during render). In memory it looks in the `value` of every column, on screen
+  or not, accents and case ignored (`searchText`), a text or a number only. A new search goes to page 1 and
+  drops "every row but" (`withSearch`), which meant the rows of the search before; a choice by key stays.
+  The field is wrapped in a Stack with the slot `data-table-search`: a `SearchInput` writes its own
+  `data-slot`, which overwrote the one passed to it (measured). `max-w-xs`, so the count and the controls
+  stay on its line on a wide screen and wrap under it on a narrow one.
+- **`mode="server"` takes the page as it comes** (piece E4): `manualSorting` and `manualPagination` of
+  TanStack, `total` required by the union `DataTableModeProps`, the page kept inside the pages of the
+  total, the count of "every row but" from the total, and `selectedRows` the rows of the page alone. The
+  example on the platform asks the simulated server of the fixtures with `useEffect` until phase 5 brings
+  react-query; its busy state is derived (the answer on screen is for another request), never set in an
+  effect.
+- **`persistence` keeps the preferences, never the rest**: `load` once, in the initializer of the state,
+  synchronous; `save` after a change of the order, the size or the columns, with the three
+  (`preferencesOf`). A store that answers later passes `defaultState` and mounts the table then.
 - **`Detail.Grid` is a grid of its own, not `Form.Section`.** It is a `<dl>`, and the spans are scoped to
   nothing: a `Detail.Item` is always in one. Same six columns, same `@max-lg` rule, same three tracks
   per row (the third empty), so a detail and its form line up; `DETAIL_SPAN` extends `FIELD_SPAN`

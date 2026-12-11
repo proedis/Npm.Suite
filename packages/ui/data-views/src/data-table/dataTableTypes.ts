@@ -124,12 +124,27 @@ export interface DataTableState {
   /** The columns a person put on screen or took off, by name: a column not named keeps its default */
   readonly columns: Readonly<Record<string, boolean>>;
 
-  /** The rows chosen. Neither the order nor the page changes it */
+  /** The rows chosen. Neither the order nor the page changes it; a new search empties "every row but" */
   readonly selection: DataTableSelection;
+
+  /** The text searched, as the field committed it; empty when none */
+  readonly search: string;
+}
+
+/** The part of the state a person expects to find again: the order, the size of a page, the columns */
+export type DataTablePreferences = Pick<DataTableState, 'sort' | 'pageSize' | 'columns'>;
+
+/** Where the preferences of a table are kept: read once when it mounts, written on every change of one */
+export interface DataTablePersistence {
+  /** The preferences kept, or nothing the first time. Synchronous: a store that answers later passes `defaultState` when ready */
+  readonly load: () => Partial<DataTablePreferences> | undefined;
+
+  /** Keep the preferences, after a change of one of them */
+  readonly save: (preferences: DataTablePreferences) => void;
 }
 
 /** What changed in the state, handed with it: a page that keeps only the order, or only the columns, reads it */
-export type DataTableStateChange = 'sort' | 'page' | 'pageSize' | 'columns' | 'selection';
+export type DataTableStateChange = 'sort' | 'page' | 'pageSize' | 'columns' | 'selection' | 'search';
 
 
 /* --------

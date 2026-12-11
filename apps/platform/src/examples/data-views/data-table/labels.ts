@@ -15,6 +15,12 @@ export const DATA_TABLE_LABELS = {
     page: 'Choose the rounds of the page',
     row : (name) => `Choose ${name}`
   },
+  search: {
+    field      : 'Search the rounds',
+    placeholder: 'Code, district, vehicle…',
+    clear      : 'Clear the search'
+  },
+  count  : (total) => (total === 1 ? '1 round' : `${total} rounds`),
   actions: {
     column: 'Actions',
     more  : 'More actions',

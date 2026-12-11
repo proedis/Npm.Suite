@@ -24,20 +24,25 @@ import {
   initialState,
   isColumnVisible,
   isRowSelected,
+  matchesSearch,
   menuColumns,
   nextSort,
   pageForSize,
   pageSelection,
+  preferencesOf,
   rowsBetween,
+  selectionCount,
   setRowsSelected,
-  sortDirection,
   sortableValue,
-  withColumnVisible
+  sortDirection,
+  withColumnVisible,
+  withSearch
 } from './dataTableState';
 
 import type {
   DataTableColumn,
   DataTablePageSelection,
+  DataTablePersistence,
   DataTableRowState,
   DataTableSelection,
   DataTableState,
@@ -54,8 +59,23 @@ export interface UseDataTableOptions<Row> {
   /** Every column of the table, those off screen included, in their order */
   readonly columns: readonly DataTableColumn<Row>[];
 
-  /** The rows, all of them: the engine sorts them and cuts the page. `undefined` while they load */
+  /**
+   * The rows: all of them, which the engine searches, sorts and cuts into pages; or, in `server` mode, the
+   * rows of the page, as the server sent them. `undefined` while they load for the first time
+   */
   readonly rows: readonly Row[] | undefined;
+
+  /**
+   * Who searches, sorts and pages the rows. `client`, the engine, over every row in memory; `server`, the
+   * server, which receives the state as its request and sends a page with its `total`. Defaults to `client`
+   */
+  readonly mode?: 'client' | 'server';
+
+  /** How many rows the server holds for the search, on every page: the count of a `server` table */
+  readonly total?: number;
+
+  /** Where the preferences are kept (the order, the size of a page, the columns): read once, written on each change */
+  readonly persistence?: DataTablePersistence;
 
   /** What identifies a row, unique in the table: the key of its element, and of its selection later */
   readonly rowKey: (row: Row) => string;
@@ -164,7 +184,7 @@ export interface DataTableModel<Row> {
   /** How many rows are chosen, on every page */
   readonly selectedCount: number;
 
-  /** The rows chosen, on every page, in the order given */
+  /** The rows chosen among those in memory, in the order given: on every page, or the page of a server */
   readonly selectedRows: readonly Row[];
 
   /** What the box of the header shows, for the rows of the page that can be chosen */
@@ -184,6 +204,9 @@ export interface DataTableModel<Row> {
 
   /** Leave every row */
   readonly clearSelection: () => void;
+
+  /** Search a text: the first page, and "every row but" dropped. Commit the text once typed, not on every key */
+  readonly setSearch: (search: string) => void;
 }
 
 
@@ -239,22 +262,30 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
     state: stateOption,
     defaultState,
     onStateChange,
+    mode = 'client',
     pageSizes = DEFAULT_PAGE_SIZES,
     paginate = true,
+    persistence,
     rowState,
-    selectable = false
+    selectable = false,
+    total: totalOption
   } = options;
+
+  const server = mode === 'server';
 
 
   // ----
   // State
   // ----
-  const [ ownState, setOwnState ] = React.useState(() => initialState(pageSizes, defaultState));
+  const [ ownState, setOwnState ] = React.useState(() => initialState(pageSizes, { ...defaultState, ...persistence?.load() }));
 
   /** The row a press last chose or left, where a press with Shift starts from */
   const anchorRef = React.useRef<string | undefined>(undefined);
   const given = stateOption ?? ownState;
-  const total = rows?.length ?? 0;
+
+  /** The rows the search holds: in memory, the engine's search; from a server, the page as it came */
+  const found = server ? rows ?? NO_ROWS : (rows ?? NO_ROWS).filter((row) => matchesSearch(row, columns, given.search));
+  const total = server ? totalOption ?? rows?.length ?? 0 : found.length;
 
   /*
    * The page is brought back inside the pages there are while rendering, so a table never draws an empty
@@ -276,6 +307,10 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
     }
 
     onStateChange?.(next, change);
+
+    if (persistence !== undefined && (change === 'sort' || change === 'pageSize' || change === 'columns')) {
+      persistence.save(preferencesOf(next));
+    }
   };
 
 
@@ -303,7 +338,7 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
   const table = useTable({
     features                : FEATURES,
     columns                 : engineColumns,
-    data                    : (rows ?? NO_ROWS).map((row) => ({ row })),
+    data                    : found.map((row) => ({ row })),
     getRowId                : (entry: EngineRow<Row>) => rowKey(entry.row),
     state                   : {
       sorting         : state.sort.map((entry) => ({ id: entry.column, desc: entry.direction === 'desc' })),
@@ -313,6 +348,9 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
     onSortingChange         : () => undefined,
     onPaginationChange      : () => undefined,
     onColumnVisibilityChange: () => undefined,
+    manualSorting           : server,
+    manualPagination        : server,
+    rowCount                : total,
     autoResetPageIndex      : false
   });
 
@@ -326,7 +364,8 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
     return selectable === true || selectable(row);
   };
 
-  const choosable = (rows ?? NO_ROWS).filter(canChoose);
+  /** The rows that can be chosen among those in memory: every row found, or the page of a server */
+  const choosable = found.filter(canChoose);
   const chosen = choosable.filter((row) => isRowSelected(state.selection, rowKey(row)));
 
   const pageRows: DataTableRow<Row>[] = table.getRowModel().rows.map((row) => {
@@ -386,7 +425,9 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
 
   /** A choice of every row but none is no choice: "every row" taken back down to nothing starts over */
   const commitSelection = (selection: DataTableSelection): void => {
-    const empty = selection.all && choosable.every((row) => !isRowSelected(selection, rowKey(row)));
+    const empty = selection.all && (server
+      ? selection.ids.length >= total
+      : choosable.every((row) => !isRowSelected(selection, rowKey(row))));
 
     commit({ ...state, selection: empty ? EMPTY_SELECTION : selection }, 'selection');
   };
@@ -413,6 +454,12 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
   const clearSelection = (): void => {
     anchorRef.current = undefined;
     commit({ ...state, selection: EMPTY_SELECTION }, 'selection');
+  };
+
+  const setSearch = (search: string): void => {
+    if (search !== state.search) {
+      commit(withSearch(state, search), 'search');
+    }
   };
 
 
@@ -448,14 +495,15 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
       onVisibilityChange: setColumnVisible,
       onReset           : resetColumns
     },
-    selectableCount: choosable.length,
-    selectedCount  : chosen.length,
+    selectableCount: server ? total : choosable.length,
+    selectedCount  : server ? selectionCount(state.selection, total) : chosen.length,
     selectedRows   : chosen,
     pageSelection  : pageSelection(state.selection, pageChoosable),
     selectRow,
     selectPage,
     selectAll,
-    clearSelection
+    clearSelection,
+    setSearch
   };
 
 }

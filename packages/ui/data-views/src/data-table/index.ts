@@ -15,9 +15,12 @@ export {
   compareValues,
   isColumnVisible,
   isRowSelected,
+  matchesSearch,
   nextSort,
   pageCount,
   pageForSize,
+  preferencesOf,
+  searchText,
   selectionCount,
   sortDirection
 } from './dataTableState';

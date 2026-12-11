@@ -163,7 +163,7 @@ describe('useDataTable', () => {
 
   it('follows a state kept by the caller, and only reports a change', () => {
     const onStateChange = vi.fn();
-    const state = { sort: [], page: 2, pageSize: 10, columns: {}, selection: { all: false, ids: [] } };
+    const state = { sort: [], page: 2, pageSize: 10, columns: {}, selection: { all: false, ids: [] }, search: '' };
     const { result, run } = mount({ ...BASE, state, onStateChange });
 
     expect(ids(result.current)[0]).toBe('RD-11');
@@ -239,5 +239,54 @@ describe('useDataTable', () => {
     run((model) => model.selectRow('RD-1', false));
     run((model) => model.selectRow('RD-2', false));
     expect(result.current.state.selection).toEqual({ all: false, ids: [] });
+  });
+
+  it('searches every column with a value, from the first page, and counts what it finds', () => {
+    const { result, run } = mount({ ...BASE, defaultState: { page: 2 } });
+
+    run((model) => model.setSearch('borgo'));
+    expect(result.current.state).toMatchObject({ search: 'borgo', page: 1 });
+    expect(result.current.total).toBe(20);
+    expect(result.current.rows.every((row) => row.original.district === 'Borgo Po')).toBe(true);
+  });
+
+  it('takes the page of a server as it comes, and counts the choice from its total', () => {
+    const page = ROUNDS.slice(10, 20).reverse();
+    const onStateChange = vi.fn();
+    const { result, run } = mount({ ...BASE, rows: page, mode: 'server', total: 312, selectable: true, onStateChange });
+
+    expect(ids(result.current)).toEqual(page.map((round) => round.id));
+    expect(result.current.total).toBe(312);
+
+    run((model) => model.toggleSort('code'));
+    expect(onStateChange).toHaveBeenLastCalledWith(expect.objectContaining({ sort: [ { column: 'code', direction: 'asc' } ] }), 'sort');
+    expect(ids(result.current)).toEqual(page.map((round) => round.id));
+
+    run((model) => model.selectAll());
+    run((model) => model.selectRow(page[0].id, false));
+    expect(result.current.selectedCount).toBe(311);
+    expect(result.current.selectableCount).toBe(312);
+  });
+
+  it('brings the page of a server back inside its total', () => {
+    const { result } = mount({ ...BASE, rows: [], mode: 'server', total: 30, defaultState: { page: 9 } });
+
+    expect(result.current.state.page).toBe(2);
+  });
+
+  it('reads the preferences once and writes them on a change of one, never of the page or the search', () => {
+    const save = vi.fn();
+    const load = vi.fn(() => ({ pageSize: 50, columns: { district: false } }));
+    const { result, run } = mount({ ...BASE, persistence: { load, save } });
+
+    expect(result.current.state).toMatchObject({ pageSize: 50, columns: { district: false } });
+
+    run((model) => model.setPage(2));
+    run((model) => model.setSearch('aurora'));
+    expect(save).not.toHaveBeenCalled();
+
+    run((model) => model.toggleSort('stops'));
+    expect(save).toHaveBeenCalledWith({ sort: [ { column: 'stops', direction: 'desc' } ], pageSize: 50, columns: { district: false } });
+    expect(load).toHaveBeenCalledTimes(1);
   });
 });

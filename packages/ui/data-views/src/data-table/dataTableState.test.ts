@@ -5,6 +5,10 @@ import { describe, expect, it } from 'vitest';
 import {
   EMPTY_SELECTION,
   clampPage,
+  matchesSearch,
+  preferencesOf,
+  searchText,
+  withSearch,
   compareValues,
   initialState,
   isCellContent,
@@ -50,7 +54,7 @@ const VEHICLE: DataTableColumn<Round> = { name: 'vehicle', header: 'Vehicle', va
 
 describe('initialState', () => {
   it('starts with no order, on the first page, at the first size offered', () => {
-    expect(initialState([ 50, 100 ])).toEqual({ sort: [], page: 1, pageSize: 50, columns: {}, selection: EMPTY_SELECTION });
+    expect(initialState([ 50, 100 ])).toEqual({ sort: [], page: 1, pageSize: 50, columns: {}, selection: EMPTY_SELECTION, search: '' });
   });
 
   it('takes what the caller gives', () => {
@@ -228,5 +232,36 @@ describe('rowActionLayout', () => {
 
     expect(layout.shown.map((entry) => entry.key)).toEqual([ 'a', 'b' ]);
     expect(layout.more.map((entry) => entry.key)).toEqual([ 'c', 'd' ]);
+  });
+});
+
+describe('search', () => {
+  it('ignores accents, case and the space around', () => {
+    expect(searchText('  Mirafiorì NORD ')).toBe('mirafiori nord');
+  });
+
+  it('finds a row by any column with a value, a number included, and none by a cell alone', () => {
+    const round: Round = { code: 'RD-24017', vehicle: 'FX-764-NZ' };
+    const columns: DataTableColumn<Round>[] = [ CODE, VEHICLE, { name: 'n', header: 'N', value: () => 42 }, { name: 'x', header: 'X', cell: () => 'hidden' } ];
+
+    expect(matchesSearch(round, columns, 'fx-764')).toBe(true);
+    expect(matchesSearch(round, columns, '42')).toBe(true);
+    expect(matchesSearch(round, columns, 'hidden')).toBe(false);
+    expect(matchesSearch(round, columns, '  ')).toBe(true);
+  });
+
+  it('goes back to the first page, and drops every row but, never a choice by key', () => {
+    const state = { sort: [], page: 4, pageSize: 25, columns: {}, search: '', selection: { all: true, ids: [ 'a' ] } };
+
+    expect(withSearch(state, 'aurora')).toMatchObject({ search: 'aurora', page: 1, selection: EMPTY_SELECTION });
+    expect(withSearch({ ...state, selection: { all: false, ids: [ 'a' ] } }, 'x').selection).toEqual({ all: false, ids: [ 'a' ] });
+  });
+});
+
+describe('preferencesOf', () => {
+  it('keeps the order, the size and the columns, never the page, the choice or the search', () => {
+    const state = { sort: [ { column: 'code', direction: 'asc' as const } ], page: 4, pageSize: 50, columns: { a: false }, search: 'x', selection: EMPTY_SELECTION };
+
+    expect(preferencesOf(state)).toEqual({ sort: state.sort, pageSize: 50, columns: { a: false } });
   });
 });
