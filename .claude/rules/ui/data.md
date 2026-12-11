@@ -22,6 +22,16 @@ Choices in this section that look improvable and are not:
   shows while a list is open: a button never moves under the pointer. When the list that closed takes
   its button into "More filters", the focus follows it there.
 
+- **`Pagination` is controlled and counts its pages from 1** (piece E0 of the engine, 2026-12-11): a person
+  reads page 1, and the engine of data-views maps it to its own index. Two unions keep it honest:
+  `PaginationCountProps`, a `total` or a `hasNextPage` (a list read by a cursor, with no last arrow), and
+  `PaginationSizeProps`, the sizes with their handler and their words (`PaginationSizeLabels`). The size is
+  a `Menu` of radio items behind a quiet button, not a `Select`: a field would ask for the labels of a search,
+  of no results and of a clear button that mean nothing here, and it holds a choice, not a value of a form.
+  The position is in the words of `labels.range`, given the first and the last row and the count, so the
+  format of the numbers is the application's; it is `aria-live` polite. `busy` stops the arrows and the menu,
+  never the position. The four arrows are glyphs of the component alone, turned in a document written right
+  to left. Both fragments are named in `scripts/strict-props.mjs`, one by one.
 - **`Detail.Grid` is a grid of its own, not `Form.Section`.** It is a `<dl>`, and the spans are scoped to
   nothing: a `Detail.Item` is always in one. Same six columns, same `@max-lg` rule, same three tracks
   per row (the third empty), so a detail and its form line up; `DETAIL_SPAN` extends `FIELD_SPAN`

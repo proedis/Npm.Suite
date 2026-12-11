@@ -40,6 +40,7 @@ import { Radio, RadioGroup } from './src/forms/radio';
 import { RangeSlider } from './src/forms/range-slider';
 import { SegmentedControl } from './src/actions/segmented-control';
 import { Switch } from './src/forms/switch';
+import { Pagination } from './src/data/pagination';
 import { Table, TableCell, TableColumn, TableRow } from './src/data/table';
 import { Tabs } from './src/actions/tabs';
 import { Toggle, ToggleGroup } from './src/actions/toggle';
@@ -883,6 +884,36 @@ const bothCell = <Table.Cell title={'RD-24001'}>RD-24001</Table.Cell>;
 /** @ts-expect-error the props of a cell start from its title */
 const untitledCell = <Table.Cell description={'2026-11-05'} />;
 
+const pagerLabels = {
+  navigation: 'Pages',
+  first     : 'First',
+  previous  : 'Previous',
+  next      : 'Next',
+  last      : 'Last',
+  range     : ({ from, to }: { from: number; to: number }) => `${from}-${to}`
+};
+
+const pagerBase = { page: 1, pageSize: 25, onPageChange: () => undefined };
+
+const countedPager = <Pagination {...pagerBase} total={287} labels={pagerLabels} />;
+
+const cursorPager = <Pagination {...pagerBase} hasNextPage labels={pagerLabels} />;
+
+/** @ts-expect-error without a count or a next page said, the next arrow could lead nowhere */
+const blindPager = <Pagination {...pagerBase} labels={pagerLabels} />;
+
+/** @ts-expect-error sizes offered with no handler change nothing */
+const deafSizes = <Pagination {...pagerBase} total={287} pageSizes={[ 25, 50 ]} labels={pagerLabels} />;
+
+const sizeLabels = { ...pagerLabels, pageSize: (size: number) => `${size} per page`, pageSizeMenu: 'Rows per page' };
+
+const sizes = { pageSizes: [ 25, 50 ], onPageSizeChange: () => undefined };
+
+const sizedPager = <Pagination {...pagerBase} {...sizes} total={287} labels={sizeLabels} />;
+
+/** @ts-expect-error a menu of sizes needs the words of a size and the name of the menu */
+const namelessSizes = <Pagination {...pagerBase} {...sizes} total={287} labels={pagerLabels} />;
+
 /* --------
  * Keep the compiler from pruning the assertions
  * -------- */
@@ -926,5 +957,6 @@ export const CHECKED = [
   pinnedColumn, pinnedContent, pinnedGrowth, scrollingTable, measuredHeight, narrowColumn, hiddenPin,
   actionsColumn, namelessActions, shownActions, selectionColumn, buttonTrigger, linkTrigger, hrefButton,
   detailRow, nestedRow, wordDepth, spannedDetail, flatParts,
-  ghostButton, plainButton, ghostBadge, rowAction, subtleAction, namelessAction, itemCell, bothCell, untitledCell
+  ghostButton, plainButton, ghostBadge, rowAction, subtleAction, namelessAction, itemCell, bothCell, untitledCell,
+  countedPager, cursorPager, blindPager, deafSizes, sizedPager, namelessSizes
 ];
