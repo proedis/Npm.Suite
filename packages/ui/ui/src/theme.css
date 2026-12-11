@@ -195,6 +195,10 @@
   --color-tooltip-foreground: var(--tooltip-foreground);
   --color-tooltip-muted-foreground: var(--tooltip-muted-foreground);
 
+  /* The bar of the rows chosen, on the inverted surface of a tooltip unless a theme gives it another */
+  --color-selection-bar: var(--selection-bar-background, var(--tooltip));
+  --color-selection-bar-foreground: var(--selection-bar-foreground, var(--tooltip-foreground));
+
   /* What covers a dialog or a drawer while it loads or saves: the card, see-through */
   --color-busy-veil: var(--busy-veil, color-mix(in oklab, var(--card) 75%, transparent));
 

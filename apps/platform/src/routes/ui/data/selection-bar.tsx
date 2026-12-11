@@ -6,14 +6,16 @@ import labelsProps from 'virtual:ui-props/ui:SelectionBarLabels';
 import selectionBarProps from 'virtual:ui-props/ui:StrictSelectionBarProps';
 import themeDoc from 'virtual:ui-theme/data/selection-bar';
 
+import { CodeBlock } from '@/docs/CodeBlock';
 import { Customization } from '@/docs/Customization';
 import { Example } from '@/docs/Example';
 import { InlineCode } from '@/docs/InlineCode';
 import { PageBody, PageHeader, Prose, Section, SubSection } from '@/docs/Page';
-import { tsx } from '@/docs/snippet';
+import { css, tsx } from '@/docs/snippet';
 import { SlotsInspector } from '@/docs/SlotsInspector';
 import { DocTable, PropsTable } from '@/docs/Tables';
 import basic from '@/examples/data/selection-bar/basic.tsx?example';
+import brand from '@/examples/data/selection-bar/brand.tsx?example';
 import moreActions from '@/examples/data/selection-bar/more-actions.tsx?example';
 import { pageAt } from '@/nav';
 
@@ -72,8 +74,9 @@ function SelectionBarPage(): React.ReactNode {
               Put it after the table, outside the card: it holds no room of its own, a line of no height that sticks
               to the bottom of the view, and the bar floats over the rows above it. While the table runs past the
               bottom of the view the bar stays there; once the end of the table is in view, it sits over its last
-              rows. Choosing a row or clearing the choice moves nothing. It is drawn as the panel of a menu, the
-              other layer that floats over the page, and rises into view when it appears.
+              rows. Choosing a row or clearing the choice moves nothing. It has the corner of the panel of a menu, the
+              other layer that floats over the page, sits on the inverted surface of the theme, and rises into view
+              when it appears.
             </p>
             <p>
               ⚠️ An ancestor that clips its overflow, a <InlineCode>Surface</InlineCode> with{' '}
@@ -93,7 +96,7 @@ function SelectionBarPage(): React.ReactNode {
               Each action has a <InlineCode>key</InlineCode>, reported as <InlineCode>data-action</InlineCode>, a{' '}
               <InlineCode>label</InlineCode>, an optional <InlineCode>icon</InlineCode>, and{' '}
               <InlineCode>onSelect</InlineCode>: the rows it acts on are the caller&apos;s, who holds the choice. A{' '}
-              <InlineCode>destructive</InlineCode> action is red on its button and in the menu; a{' '}
+              <InlineCode>destructive</InlineCode> action is red in the menu and takes the ink of the bar on it; a{' '}
               <InlineCode>disabled</InlineCode> one stays in its place, out of reach for this choice.
             </p>
             <p>
@@ -103,6 +106,31 @@ function SelectionBarPage(): React.ReactNode {
               reports <InlineCode>data-all</InlineCode>.
             </p>
           </Prose>
+        </Section>
+
+        <Section
+          title={'Colours'}
+          lead={'The inverted surface of the theme by default, the one of a tooltip; any other with two variables.'}
+        >
+          <Example of={brand} align={'stretch'} previewClassName={FLOATING} />
+          <Prose>
+            <p>
+              The bar stands apart from the rows it floats over: dark on a light page, light on a dark one, as a
+              tooltip. Its controls write in its own ink, so a theme that gives it the primary of the brand gets a
+              bar in that colour with nothing else to change. A destructive action too: red does not read on a
+              bar of a colour, so its red is the menu&apos;s, on a light panel. The example gives itself a blue primary,
+              since the neutral theme has one close to black, and the rows chosen take it as well.
+            </p>
+          </Prose>
+          <CodeBlock
+            title={'app.css'}
+            snippet={css`
+              :root {
+                --selection-bar-background: var(--primary);
+                --selection-bar-foreground: var(--primary-foreground);
+              }
+            `}
+          />
         </Section>
 
         <Section title={'Accessibility'}>

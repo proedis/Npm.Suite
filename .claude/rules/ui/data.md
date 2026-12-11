@@ -39,9 +39,14 @@ Choices in this section that look improvable and are not:
   runs past it and sits over the last rows once the end is in view, and nothing moves when the choice starts
   or ends (measured: the table and the example at the same place and height, chosen or not). An ancestor that
   clips its overflow clips the bar and stops it sticking, which is why the examples of the platform take
-  `overflow-x-visible` on their preview. It is drawn as the panel of a menu (`bg-popover`, the corner of the
-  list panel) with a line and `shadow-lg`, since it floats over rows of the same surface, rises into view
-  with `starting:` and none under reduced motion, and has its own step of the ladder of layers,
+  `overflow-x-visible` on their preview. It sits on the inverted surface of the theme, the one of a tooltip
+  (Marco, 2026-12-11, after a first look on `bg-popover` that blended with the rows), through
+  `--color-selection-bar` and its foreground, so `--selection-bar-background` and `--selection-bar-foreground`
+  give it the primary of a brand in one rule. Its controls write in its ink (`text-inherit` on quiet buttons,
+  whose layer under the pointer is their ink), a destructive one too: red on a blue primary did not read,
+  measured, so the red is the menu's. The lines between the groups run edge to edge (`-my-1`, in the ink at
+  20%). The corner of the list panel and `shadow-lg`; it rises into view with `starting:` and none under
+  reduced motion, and has its own step of the ladder of layers,
   `--z-selection-bar` (40, under the dialogs). The article Marco read puts the bulk actions in place of the
   toolbar instead; weighed and set aside, since the toolbar (search, filters) stays usable this way. Two
   actions stand as buttons (`SHOWN_ACTIONS`), in the full ink, and the others go in a menu opening upwards;

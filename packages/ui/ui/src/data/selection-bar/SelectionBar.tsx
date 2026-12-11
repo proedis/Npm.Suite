@@ -35,7 +35,10 @@ export interface SelectionBarAction {
   /** An icon before the label, as a node: the package imports no icon library */
   readonly icon?: React.ReactNode;
 
-  /** A destructive action is red, on its button and in the menu. Defaults to `default` */
+  /**
+   * A destructive action is red in the menu; on the bar it takes the ink of the bar, which red would not
+   * read on. Defaults to `default`
+   */
   readonly tone?: 'default' | 'destructive';
 
   /** Out of reach for this choice of rows */
@@ -110,6 +113,16 @@ export type SelectionBarProps = StrictSelectionBarProps
  * Constants Definition
  * -------- */
 
+/**
+ * The controls write in the ink of the bar, whatever surface a theme gives it: a quiet button whose layer
+ * under the pointer is its own ink, light on a dark bar. A destructive action too: red on a bar of a
+ * colour does not read (measured on a blue primary), so its red is the menu's, on a light panel
+ */
+const INK = 'text-inherit';
+
+/** The lines between the groups run from edge to edge of the bar, in its own ink, faint */
+const DIVIDER = 'mx-1 -my-1 border-current/20';
+
 /** How many actions stand as buttons before the menu takes the others */
 const SHOWN_ACTIONS = 2;
 
@@ -121,14 +134,14 @@ const SHOWN_ACTIONS = 2;
 const ANCHOR = 'sticky bottom-0 z-selection-bar h-0 w-full';
 
 /*
- * The bar is a layer over the page, drawn as the other floating layers are (the panel of a menu): the
- * surface of a popover and its corner, with a line around it and a deeper shade, since it floats over rows of
- * the same surface. It rises into view when it appears, a change the eye has to follow, and does not under
- * reduced motion.
+ * The bar is a layer over the page, on the inverted surface of the theme (the one of a tooltip) so it stands
+ * apart from the rows it floats over: `--selection-bar-background` and `--selection-bar-foreground` take
+ * another, the primary of a brand for one. The corner of the panel of a menu, a deep shade. It rises into
+ * view when it appears, a change the eye has to follow, and does not under reduced motion.
  */
 const BAR = [
   'absolute inset-x-0 bottom-md mx-auto w-fit max-w-full',
-  'rounded-list-panel border border-border bg-popover p-1 ps-3 text-sm text-popover-foreground shadow-lg',
+  'rounded-list-panel bg-selection-bar p-1 ps-3 text-sm text-selection-bar-foreground shadow-lg',
   'transition duration-150 starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none'
 ].join(' ');
 
@@ -243,14 +256,15 @@ export function SelectionBar(props: SelectionBarProps): React.ReactNode {
           </span>
 
           {total !== undefined && onSelectAll && !all && (
-            <Button data-slot={'selection-bar-select-all'} size={size} fill={'subtle'} tone={'primary'} onClick={onSelectAll}>
+            <Button data-slot={'selection-bar-select-all'} size={size} fill={'subtle'} tone={'secondary'} className={INK} onClick={onSelectAll}>
               {labels.selectAll?.(total)}
             </Button>
           )}
 
+          {actions.length > 0 && <Divider orientation={'vertical'} className={DIVIDER} />}
+
           {actions.length > 0 && (
             <Stack data-slot={'selection-bar-actions'} direction={'horizontal'} align={'center'} gap={'xs'} className={'shrink-0'}>
-              <Divider orientation={'vertical'} className={'mx-1 h-5'} />
               {shown.map((action) => (
                 <Button
                   key={action.key}
@@ -259,6 +273,7 @@ export function SelectionBar(props: SelectionBarProps): React.ReactNode {
                   size={size}
                   fill={'subtle'}
                   tone={action.tone === 'destructive' ? 'destructive' : 'secondary'}
+                  className={INK}
                   leading={action.icon}
                   disabled={action.disabled}
                   onClick={action.onSelect}
@@ -276,7 +291,8 @@ export function SelectionBar(props: SelectionBarProps): React.ReactNode {
                       data-slot={'selection-bar-more'}
                       size={size}
                       fill={'subtle'}
-                      tone={'muted'}
+                      tone={'secondary'}
+                      className={INK}
                       label={labels.more}
                       icon={<MoreGlyph />}
                     />
@@ -298,12 +314,13 @@ export function SelectionBar(props: SelectionBarProps): React.ReactNode {
             </Stack>
           )}
 
-          <Divider orientation={'vertical'} className={'mx-1 h-5'} />
+          <Divider orientation={'vertical'} className={DIVIDER} />
           <IconButton
             data-slot={'selection-bar-clear'}
             size={size}
             fill={'subtle'}
-            tone={'muted'}
+            tone={'secondary'}
+            className={INK}
             label={labels.clear}
             icon={<ClearGlyph />}
             onClick={onClear}
