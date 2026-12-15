@@ -99,6 +99,23 @@ Choices in this section that look improvable and are not:
   when they are text. Decision D4 says the layout is chosen on drawn options: both are drawn on the page
   behind a switch, `card` the default proposed while Marco chooses. No header to press, so `labels.sort`
   puts a menu of the orders over the cards (`setSort` of the engine). A virtualized table takes no cards.
+- **Filters are data in the state** (phase 5, 2026-12-15): `filters` on `DataTable` takes `DataTableFilter`
+  definitions, a `list` (one value or `multiple`; a boolean is a list of `true` and `false`) or a `date` period
+  of days, drawn by `FiltersBar` in a row under the search, `labels.filters` required with them
+  (`DataTableFiltersProps`). The values are `state.filters` by `id`, applied at once (Orbit applied them on a
+  button in a drawer and lost them with the page): a change goes to page 1 and drops "every row but", as the
+  search does (`withFilter`). In memory a filter reads `read`, or the `value` of the column of its name: a list
+  by the text of the value, a period by the local day, ends included (`matchesFilters`, `dayOf`). Not a
+  preference: never saved. The lists searched on a server are not in this version.
+- **A query is read by its shape, and the request is written for Orbit** (phase 5): `QueryTable` takes
+  `data` (`{ data, metadata.totalElementsCount }`), `isPending`, `isFetching`, `error`, `refetch`, so it imports
+  no library; a first load with no page draws bars, a refresh keeps the page busy, an error with no page shows
+  `errorMessage` and the retry (Orbit showed none, and its PaginaTable waited forever). `orbitParams` writes the
+  request the way the tables of Orbit did, read from their source: `_page` from 1, `_pageSize`, `_orderBy`
+  comma joined with `-` for descending (PaginaTable lost the direction of a single sort), the search, a list as
+  its value or values, a period `>YYYY-MM-DD 00:00:00&<YYYY-MM-DD 23:59:59` with one bound when one is open
+  (Orbit dropped such a period). `PaginatedTable`, in `client-table`, joins them on `usePaginatedClientQuery`
+  with `keepPreviousData`: the only module importing the optional peers.
 - **`DataTable` takes its columns as data** (piece E2 of the engine, 2026-12-11, `@proedis/data-views`):
   an array of `DataTableColumn`, with the names of the props of `Table.Column`, since the engine has to
   know the columns off screen (the menu lists them, the state remembers them) and a column not mounted is

@@ -13,7 +13,8 @@
       "@proedis/ui": [ "../ui/build/types/index.d.ts" ],
       "@proedis/ui/*": [ "../ui/build/types/*" ],
       "@proedis/dates": [ "../dates/build/types/index.d.ts" ],
-      "@proedis/dates/*": [ "../dates/build/types/*" ]
+      "@proedis/dates/*": [ "../dates/build/types/*" ],
+      "@proedis/react-query/*": [ "../../react/react-query/build/types/*" ]
     }
   },
   "exclude": [

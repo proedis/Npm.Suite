@@ -37,11 +37,15 @@ import type {
   TableFrame,
   TableHeight
 } from '@proedis/ui/data/table';
+import { FiltersBar } from '../filters-bar';
+
 import { DataTableCards } from './DataTableCards';
 import { DataTableCell, DataTableSearch, RowActions, RowActionsMenu, VirtualRows } from './DataTableParts';
 import { fitCandidates, valueText } from './dataTableState';
 import { useColumnFit } from './useColumnFit';
 import { useDataTable } from './useDataTable';
+
+import type { FiltersBarFilter, FiltersBarLabels } from '../filters-bar';
 
 import type { DataTableCardLayout } from './DataTableCards';
 import type { RowActionsPayload, VirtualRowProps } from './DataTableParts';
@@ -49,6 +53,7 @@ import type {
   DataTableColumn,
   DataTableColumnBase,
   DataTableColumnSource,
+  DataTableFilter,
   DataTablePersistence,
   DataTableRowAction,
   DataTableRowState,
@@ -99,6 +104,9 @@ export interface DataTableLabels {
 
   /** The words of the order of a table drawn as cards, which has no header to press */
   readonly sort?: DataTableSortLabels;
+
+  /** The words of the filters, with `filters`: those of the `FiltersBar` */
+  readonly filters?: FiltersBarLabels;
 }
 
 export interface DataTableSortLabels {
@@ -295,6 +303,12 @@ export interface StrictDataTableProps<Row> extends BaseProps {
    */
   cards?: DataTableCardsOption;
 
+  /**
+   * The filters of the table, in a row under the search: lists (a boolean is a list of two) and periods of
+   * days. They are in the state, applied at once: in memory by the table, on a server by the request
+   */
+  filters?: readonly DataTableFilter<Row>[];
+
   /** The detail of a row, opened by a button at its start, under it across every column */
   rowDetail?: (row: Row) => React.ReactNode;
 
@@ -405,7 +419,13 @@ export type DataTableDetailProps<Row> =
     labels: DataTableLabels & Required<Pick<DataTableLabels, 'detail'>>;
   };
 
+/** Filters have the words of their bar */
+export type DataTableFiltersProps<Row> =
+  | { filters?: never }
+  | { filters: readonly DataTableFilter<Row>[]; labels: DataTableLabels & Required<Pick<DataTableLabels, 'filters'>> };
+
 export type DataTableProps<Row> = StrictDataTableProps<Row>
+  & DataTableFiltersProps<Row>
   & DataTableDetailProps<Row>
   & DataTableResizeProps
   & DataTableVirtualProps<Row>
@@ -592,6 +612,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
     rowDetail,
     aggregates,
     cards,
+    filters,
     ...others
   } = props;
 
@@ -624,7 +645,8 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
     total,
     persistence,
     unavailable,
-    aggregates
+    aggregates,
+    filters
   });
 
   if (model.state.columns !== fitChoices) {
@@ -675,6 +697,38 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
   // ----
   // Rows
   // ----
+  /** A filter of the table as the bar draws it, its value from the state and its change to the engine */
+  const barFilter = (filter: DataTableFilter<Row>): FiltersBarFilter => {
+    const value = model.state.filters?.[filter.id];
+
+    if (filter.kind === 'date') {
+      const range = value !== undefined && typeof value === 'object' && !Array.isArray(value)
+        ? value as { from: string | null; to: string | null }
+        : { from: null, to: null };
+
+      return { id: filter.id, label: filter.label, kind: 'date', value: range, onValueChange: (next) => model.setFilter(filter.id, next) };
+    }
+
+    if (filter.multiple === true) {
+      return {
+        id           : filter.id,
+        label        : filter.label,
+        multiple     : true,
+        options      : filter.options,
+        value        : Array.isArray(value) ? value : [],
+        onValueChange: (next) => model.setFilter(filter.id, next)
+      };
+    }
+
+    return {
+      id           : filter.id,
+      label        : filter.label,
+      options      : filter.options,
+      value        : typeof value === 'string' ? value : null,
+      onValueChange: (next: string | null) => model.setFilter(filter.id, next ?? undefined)
+    };
+  };
+
   /** The button that opens the detail of a row, in its first cell or at the top of its card */
   const detailToggle = (row: DataTableRow<Row>, detailId?: string): React.ReactNode => (
     <Table.ActionIconButton
@@ -869,6 +923,10 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
             {labels.columns !== undefined && <ColumnsMenu {...columnsMenuProps(model.columnsMenu, labels.columns)} />}
           </Stack>
         </Stack>
+      )}
+
+      {filters !== undefined && filters.length > 0 && labels.filters !== undefined && (
+        <FiltersBar filters={filters.map(barFilter)} onClear={model.clearFilters} labels={labels.filters} />
       )}
 
       <Stack gap={0} data-slot={'data-table-frame'} ref={frameRef}>

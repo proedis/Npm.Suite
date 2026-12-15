@@ -23,7 +23,8 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: /^@proedis\/ui\/(.*)$/, replacement: path.join(HERE, '../ui/src/$1') },
-      { find: /^@proedis\/dates\/(.*)$/, replacement: path.join(HERE, '../dates/src/$1') }
+      { find: /^@proedis\/dates\/(.*)$/, replacement: path.join(HERE, '../dates/src/$1') },
+      { find: /^@proedis\/react-query\/(.*)$/, replacement: path.join(HERE, '../../react/react-query/src/$1') }
     ]
   },
   test: {

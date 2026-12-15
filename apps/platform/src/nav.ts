@@ -24,6 +24,7 @@ import {
   Contrast,
   Copy,
   Crop,
+  DatabaseZap,
   Dot,
   Ellipsis,
   FileCheck2,
@@ -355,7 +356,8 @@ export const DATA_VIEWS_NAV: readonly NavGroup[] = [
     title      : 'Tables',
     description: 'Rows sorted, paged and shown by column.',
     items      : [
-      { title: 'DataTable', to: '/data-views/data-table', subpath: '@proedis/data-views/data-table', peers: BASE_UI_TANSTACK, description: 'A table run by its engine: order, pages, columns on screen.', icon: Table2, ready: true }
+      { title: 'DataTable', to: '/data-views/data-table', subpath: '@proedis/data-views/data-table', peers: BASE_UI_TANSTACK, description: 'A table run by its engine: order, pages, columns on screen.', icon: Table2, ready: true },
+      { title: 'QueryTable', to: '/data-views/query-table', subpath: '@proedis/data-views/query-table', peers: BASE_UI_TANSTACK, description: 'A table whose rows a server sends a page at a time, from a query.', icon: DatabaseZap, ready: true }
     ]
   },
   {

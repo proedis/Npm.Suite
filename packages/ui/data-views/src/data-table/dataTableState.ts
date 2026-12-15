@@ -8,6 +8,8 @@ import type {
   DataTableAggregate,
   DataTableCellContent,
   DataTableColumn,
+  DataTableFilter,
+  DataTableFilterValue,
   DataTablePageSelection,
   DataTablePin,
   DataTablePreferences,
@@ -541,4 +543,91 @@ export function toggled(keys: readonly string[] | undefined, key: string): strin
   const list = keys ?? [];
 
   return list.includes(key) ? list.filter((candidate) => candidate !== key) : [ ...list, key ];
+}
+
+
+/* --------
+ * Filters
+ * -------- */
+
+/** Whether a filter holds a value: a list with something chosen, a period with at least one end */
+export function isFilterSet(value: DataTableFilterValue | undefined): boolean {
+  if (value === undefined || value === '') {
+    return false;
+  }
+
+  if (typeof value === 'string') {
+    return true;
+  }
+
+  if (Array.isArray(value)) {
+    return value.length > 0;
+  }
+
+  const range = value as { readonly from: string | null; readonly to: string | null };
+
+  return range.from !== null || range.to !== null;
+}
+
+/** The day of a value, `YYYY-MM-DD`, for a filter of days: a date in its local day, a text as it starts */
+export function dayOf(value: DataTableValue): string | undefined {
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) {
+      return undefined;
+    }
+
+    const pad = (part: number): string => String(part).padStart(2, '0');
+
+    return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+  }
+
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : undefined;
+}
+
+/**
+ * Whether a row holds every filter set: a list by the text of its value (a boolean reads `true` or
+ * `false`), a period by the day of its value, its ends included
+ */
+export function matchesFilters<Row>(
+  row: Row,
+  filters: readonly DataTableFilter<Row>[],
+  values: DataTableState['filters'],
+  columns: readonly DataTableColumn<Row>[]
+): boolean {
+  return filters.every((filter) => {
+    const value = values?.[filter.id];
+
+    if (!isFilterSet(value)) {
+      return true;
+    }
+
+    const read = filter.read ?? columns.find((column) => column.name === filter.id)?.value;
+    const given = read?.(row);
+
+    if (filter.kind === 'date') {
+      const day = dayOf(given);
+      const range = value as { readonly from: string | null; readonly to: string | null };
+
+      return day !== undefined && (range.from === null || day >= range.from) && (range.to === null || day <= range.to);
+    }
+
+    const text = given === null || given === undefined ? '' : String(given);
+
+    return Array.isArray(value) ? value.includes(text) : text === value;
+  });
+}
+
+/**
+ * The state after a filter changes: the first page, and no longer "every row but", which meant the rows
+ * of the filters before. A value that holds nothing leaves the state
+ */
+export function withFilter(state: DataTableState, id: string, value: DataTableFilterValue | undefined): DataTableState {
+  const { [id]: _previous, ...others } = state.filters ?? {};
+
+  return {
+    ...state,
+    filters  : isFilterSet(value) && value !== undefined ? { ...others, [id]: value } : others,
+    page     : 1,
+    selection: state.selection.all ? EMPTY_SELECTION : state.selection
+  };
 }

@@ -2001,8 +2001,10 @@ __metadata:
     "@base-ui/react": "npm:1.7.0"
     "@proedis/dates": "npm:^0.1.0"
     "@proedis/react": "npm:^2.2.0"
+    "@proedis/react-query": "npm:^1.1.0"
     "@proedis/tsconfig": "npm:^2.1.0"
     "@proedis/ui": "npm:^2.1.1"
+    "@tanstack/react-query": "npm:5.101.4"
     "@tanstack/react-table": "npm:9.3.1"
     "@tanstack/virtual-core": "npm:^3.20.0"
     cpy-cli: "npm:5.0.0"
@@ -2094,6 +2096,7 @@ __metadata:
     "@proedis/ui": "workspace:*"
     "@proedis/zod": "workspace:*"
     "@tailwindcss/vite": "npm:4.3.5"
+    "@tanstack/react-query": "npm:5.101.4"
     "@tanstack/react-router": "npm:1.170.46"
     "@tanstack/react-table": "npm:9.3.1"
     "@tanstack/router-plugin": "npm:1.169.0"
@@ -2140,7 +2143,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@proedis/react-query@workspace:packages/react/react-query":
+"@proedis/react-query@npm:^1.1.0, @proedis/react-query@workspace:packages/react/react-query":
   version: 0.0.0-use.local
   resolution: "@proedis/react-query@workspace:packages/react/react-query"
   dependencies:
@@ -3074,7 +3077,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/react-query@npm:^5.101.4":
+"@tanstack/react-query@npm:5.101.4, @tanstack/react-query@npm:^5.101.4":
   version: 5.101.4
   resolution: "@tanstack/react-query@npm:5.101.4"
   dependencies:

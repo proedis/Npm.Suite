@@ -26,6 +26,7 @@ import { DocTable, PropsTable } from '@/docs/Tables';
 import basic from '@/examples/data-views/data-table/basic.tsx?example';
 import cards from '@/examples/data-views/data-table/cards.tsx?example';
 import engine from '@/examples/data-views/data-table/engine.tsx?example';
+import filtersExample from '@/examples/data-views/data-table/filters.tsx?example';
 import priorities from '@/examples/data-views/data-table/priorities.tsx?example';
 import rows from '@/examples/data-views/data-table/rows.tsx?example';
 import selection from '@/examples/data-views/data-table/selection.tsx?example';
@@ -124,6 +125,33 @@ function DataTablePage(): React.ReactNode {
               their order, and every press goes back to the first page. <InlineCode>sortDescFirst</InlineCode> starts
               a column from its highest value, for days and amounts. The measures, the alignment, the pins and the
               breakpoints are the ones of <InlineCode>Table.Column</InlineCode>, written on the definition.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
+          title={'Filters'}
+          lead={'Lists and periods of days, in a row under the search, kept in the state.'}
+        >
+          <Example of={filtersExample} align={'stretch'} />
+          <Prose>
+            <p>
+              <InlineCode>filters</InlineCode> takes definitions: a <InlineCode>list</InlineCode> of options, one value or
+              several with <InlineCode>multiple</InlineCode> (a boolean is a list of two, <InlineCode>true</InlineCode>{' '}
+              and <InlineCode>false</InlineCode>), and a <InlineCode>date</InlineCode> period of days. The{' '}
+              <InlineCode>FiltersBar</InlineCode> draws them under the search with <InlineCode>labels.filters</InlineCode>.
+              Their values are in the state (<InlineCode>filters</InlineCode>, by <InlineCode>id</InlineCode>), applied at
+              once: a change goes back to the first page and drops a choice of &ldquo;every row but&rdquo;, as the search
+              does. In memory a filter reads a row through <InlineCode>read</InlineCode>, or the{' '}
+              <InlineCode>value</InlineCode> of the column of the same name: a list by the text of the value, a period by its
+              day, the ends included. On a server the state is the request (see{' '}
+              <InlineCode>orbitParams</InlineCode>, on the page of <InlineCode>QueryTable</InlineCode>).
+            </p>
+            <p>
+              They come from the filters of the QueryTable of Orbit, kept as a result and changed where it fell short:
+              they applied only on Apply, in a drawer, and were lost with the page; here they apply at once, in a row
+              that counts them, and live in a state the page can keep. The text filters of Orbit are the search; the
+              lists searched on a server are not in this first version.
             </p>
           </Prose>
         </Section>

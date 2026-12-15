@@ -17,6 +17,8 @@
 | --- | --- |
 | `@proedis/data-views/data-table` | `DataTable`, a table that searches its rows, sorts them by the header pressed, cuts them into pages, lets a person choose its columns and its rows (the bar of the choice, every row but some), with up to three actions on a row and its look from a function, in memory or on a server (`mode="server"`), its preferences kept through `persistence`; `useDataTable`, the same engine alone; the rules of its state as pure functions, for a server that sorts, pages and chooses the same way (`nextSort`, `sortDirection`, `compareValues`, `pageCount`, `clampPage`, `pageForSize`, `isColumnVisible`, `isRowSelected`, `selectionCount`, `EMPTY_SELECTION`, `matchesSearch`, `searchText`, `preferencesOf`, `DEFAULT_PAGE_SIZES`) |
 | `@proedis/data-views/filters-bar` | `FiltersBar`: search, a button per filter, "More filters", "Clear filters", and the `DateRange` of its date filters |
+| `@proedis/data-views/query-table` | `QueryTable`, a table on a query of any library, read by its shape; `useTableState`, the state kept by the page; `orbitParams`, `orbitOrder`, `orbitPeriod`, that state as the request of an Orbit endpoint of a list |
+| `@proedis/data-views/client-table` | `PaginatedTable`, the same on `usePaginatedClientQuery` of `@proedis/react-query`: the only subpath that needs the two optional peers |
 
 `FiltersBar` is the component that lived under `@proedis/ui/data` until `@proedis/ui` 2.x. `DataTable`
 is drawn with the parts of a table of `@proedis/ui/data/table`. ⚠️ 0.x on purpose: the table grows piece
@@ -40,6 +42,8 @@ calendar of `@proedis/dates`, which reads dates with dayjs, and the table runs o
 | `dayjs` | `^1.11.0` | the dates of the calendar |
 | `react` | `>=19.0.0 <20.0.0` | compiled with the React Compiler, like ui |
 | `tailwindcss` | `^4.1.5` | the stylesheet registers the package's classes |
+| `@proedis/react-query` | `^2.0.0`, optional | `PaginatedTable` asks its pages through it; `client-table` only |
+| `@tanstack/react-query` | `^5.0.0`, optional | `keepPreviousData`, for the same; `client-table` only |
 
 Then the stylesheets, in this order:
 
@@ -158,6 +162,20 @@ Proedis Data views. What is worth knowing before using it:
   with every row in memory, no pages, and columns of a `width` or that `grow` (`DataTableFixedColumn`).
   It runs on `@tanstack/virtual-core`, a dependency. Any table of a bounded height (`height="fill"`,
   `maxHeight`) keeps its headers in view while its rows scroll.
+- **Totals, groups and the detail of a row.** `aggregate` on a column totals the rows in a footer
+  (`labels.total`); a `groupable` column is offered by "Group by", every group on one page with its
+  count and its totals; `rowDetail` opens a row under a row, from a button at its start.
+- **Cards on a narrow screen.** `cards={{ below: 'md' }}` draws every row as a card under the
+  breakpoint, or a line of a list with `layout: 'list'`, with a menu of the orders (`labels.sort`).
+- **Filters in the state.** `filters` takes lists (a boolean is a list of two) and periods of days,
+  drawn by `FiltersBar` under the search (`labels.filters`) and applied at once: in memory by the table,
+  on a server by the request.
+- **A query is a table.** `QueryTable` reads a query by its shape (`data`, `isPending`, `isFetching`,
+  `error`, `refetch`): a first load, a refresh with the rows on screen, an error with a retry.
+  `useTableState` keeps the state where the request is built, and `orbitParams` writes it the way an
+  Orbit endpoint reads it (`_page`, `_pageSize`, `_orderBy` with a `-` for descending, the search, the
+  filters, a period as `>YYYY-MM-DD 00:00:00&<YYYY-MM-DD 23:59:59`). `PaginatedTable` does all of it on
+  `@proedis/react-query`.
 - **TanStack stays inside.** The model of `useDataTable` is the package's own, so a major of TanStack is
   not one of this package.
 - **No text inside.** Every visible string and every accessible name comes in through `labels`.
@@ -185,6 +203,7 @@ Proedis Data views. What is worth knowing before using it:
 | `@base-ui/react` | `^1.7.0` |
 | `dayjs` | `^1.11.0` |
 | `tailwindcss` | `^4.1.5` |
+| `@proedis/react-query`, `@tanstack/react-query` | `^2.0.0`, `^5.0.0`, optional, for `client-table` |
 | `typescript` | `>=5.2.0` |
 | Runtime | ES2022, roughly Safari 16.4 / Chrome 94 / Node 16.11 |
 

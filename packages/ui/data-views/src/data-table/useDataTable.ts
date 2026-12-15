@@ -27,6 +27,7 @@ import {
   initialState,
   isColumnVisible,
   isRowSelected,
+  matchesFilters,
   matchesSearch,
   menuColumns,
   moveColumn,
@@ -43,6 +44,7 @@ import {
   sortDirection,
   toggled,
   withColumnVisible,
+  withFilter,
   withPin,
   withSearch,
   withWidth
@@ -50,6 +52,8 @@ import {
 
 import type {
   DataTableColumn,
+  DataTableFilter,
+  DataTableFilterValue,
   DataTablePageSelection,
   DataTablePersistence,
   DataTableRowState,
@@ -94,6 +98,9 @@ export interface UseDataTableOptions<Row> {
 
   /** The totals of the columns, from a server: in `server` mode the engine has the rows of a page alone */
   readonly aggregates?: Readonly<Record<string, number | undefined>>;
+
+  /** The filters of the table: applied in memory, or sent to a server through the state */
+  readonly filters?: readonly DataTableFilter<Row>[];
 
   /** What identifies a row, unique in the table: the key of its element, and of its selection later */
   readonly rowKey: (row: Row) => string;
@@ -283,6 +290,12 @@ export interface DataTableModel<Row> {
   /** Open a row on its detail, or close it */
   readonly toggleExpanded: (id: string) => void;
 
+  /** Set a filter, or clear it with `undefined`: the first page, and "every row but" dropped */
+  readonly setFilter: (id: string, value: DataTableFilterValue | undefined) => void;
+
+  /** Clear every filter */
+  readonly clearFilters: () => void;
+
   /** Sort by a column in a direction, or give the rows back in their order with `undefined` */
   readonly setSort: (column: string | undefined, direction?: 'asc' | 'desc') => void;
 }
@@ -308,6 +321,8 @@ interface EngineRow<Row> {
 const NO_ROWS: readonly never[] = [];
 
 const NO_NAMES: readonly string[] = [];
+
+const NO_FILTERS: readonly never[] = [];
 
 /** The changes of a preference, after which the persistence saves */
 const PREFERENCES: readonly DataTableStateChange[] = [ 'sort', 'pageSize', 'columns', 'order', 'pin', 'width', 'group' ];
@@ -353,7 +368,8 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
     selectable = false,
     total: totalOption,
     unavailable = NO_NAMES,
-    aggregates: serverAggregates
+    aggregates: serverAggregates,
+    filters = NO_FILTERS
   } = options;
 
   const server = mode === 'server';
@@ -369,7 +385,11 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
   const given = stateOption ?? ownState;
 
   /** The rows the search holds: in memory, the engine's search; from a server, the page as it came */
-  const found = server ? rows ?? NO_ROWS : (rows ?? NO_ROWS).filter((row) => matchesSearch(row, columns, given.search));
+  const found = server
+    ? rows ?? NO_ROWS
+    : (rows ?? NO_ROWS).filter((row) => (
+      matchesSearch(row, columns, given.search) && matchesFilters(row, filters, given.filters, columns)
+    ));
   const total = server ? totalOption ?? rows?.length ?? 0 : found.length;
 
   /*
@@ -667,7 +687,9 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
     setGroup  : (name) => commit({ ...state, group: name, collapsed: [], page: 1 }, 'group'),
     toggleGroup,
     toggleExpanded,
-    setSort: (name, direction = 'asc') => {
+    setFilter  : (id, value) => commit(withFilter(state, id, value), 'filter'),
+    clearFilters: () => commit({ ...withFilter(state, '', undefined), filters: {} }, 'filter'),
+    setSort    : (name, direction = 'asc') => {
       const column = name === undefined ? undefined : columnByName.get(name);
       const sort = column?.sortable === true ? [ { column: column.name, direction } ] : [];
 

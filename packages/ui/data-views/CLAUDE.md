@@ -34,6 +34,8 @@ src/
   index.ts           # every component
   data-table/        # DataTable, useDataTable on TanStack Table, the pure functions of the state
   filters-bar/       # FiltersBar, on the calendar of @proedis/dates for its date filters
+  query-table/       # QueryTable (a query read by its shape), useTableState, orbitParams
+  client-table/      # PaginatedTable on @proedis/react-query, the only module of the optional peers
 vitest.config.mjs    # the tests of the engine, in jsdom, the subpaths of ui and dates on their source
 ```
 
@@ -41,7 +43,11 @@ vitest.config.mjs    # the tests of the engine, in jsdom, the subpaths of ui and
 
 - **The stylesheet declares nothing.** `data-views.css` is `@source "."` alone, imported after ui's and
   dates': without it the classes are never generated, with no error anywhere.
-- **Every peer is required**, Base UI and dayjs included.
+- **Every peer is required but two**, Base UI and dayjs included: `@proedis/react-query` and
+  `@tanstack/react-query` are optional, imported by `client-table` alone (phase 5, 2026-12-15).
+  `query-table` imports no library of queries: it reads the shape of the result, so `useQuery`, a
+  `usePaginatedClientQuery` and a hand-made object all fit. ⚠️ An import of either peer anywhere else
+  makes every consumer install it.
 - **TanStack Table stays inside the engine.** `useDataTable` returns a model of the package (rows of the
   page, columns on screen, state, handlers, the props of `Pagination` and `ColumnsMenu`), never the
   instance of TanStack, so a major of TanStack is not one of this package. It is a peer, as it was in 0.1.

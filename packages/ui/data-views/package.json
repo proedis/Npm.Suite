@@ -22,8 +22,10 @@
   "devDependencies": {
     "@base-ui/react": "1.7.0",
     "@proedis/dates": "^0.1.0",
+    "@proedis/react-query": "^1.1.0",
     "@proedis/tsconfig": "^2.1.0",
     "@proedis/ui": "^2.1.1",
+    "@tanstack/react-query": "5.101.4",
     "@tanstack/react-table": "9.3.1",
     "cpy-cli": "5.0.0",
     "dayjs": "1.11.12",
@@ -43,6 +45,14 @@
       "@base-ui/react": {
         "range": "^1.7.0"
       },
+      "@proedis/react-query": {
+        "from": "self",
+        "optional": true
+      },
+      "@tanstack/react-query": {
+        "range": "^5.0.0",
+        "optional": true
+      },
       "@tanstack/react-table": {
         "range": "^9.3.1"
       },
@@ -58,8 +68,10 @@
       }
     },
     "exports": [
+      "client-table",
       "data-table",
-      "filters-bar"
+      "filters-bar",
+      "query-table"
     ],
     "styles": [
       "data-views.css"

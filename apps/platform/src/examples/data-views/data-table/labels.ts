@@ -1,6 +1,7 @@
 import type { DataTablePagedLabels } from '@proedis/data-views/data-table';
 
 import { SIZED_LABELS } from '../../data/pagination/labels';
+import { filtersBarLabels } from '../../data/labels';
 import { ALL_LABELS } from '../../data/selection-bar/labels';
 import { COLUMNS_LABELS } from '../../data/columns-menu/labels';
 
@@ -11,6 +12,7 @@ export const DATA_TABLE_LABELS = {
   columns   : { ...COLUMNS_LABELS, unavailable: 'Not enough room at this width' },
   retry     : 'Try again',
   resize    : (header) => `Width of ${header}`,
+  filters   : filtersBarLabels,
   total     : 'Total',
   group     : {
     trigger: 'Group by',

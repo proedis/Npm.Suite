@@ -5,6 +5,10 @@ import { describe, expect, it } from 'vitest';
 import {
   EMPTY_SELECTION,
   aggregateValues,
+  dayOf,
+  isFilterSet,
+  matchesFilters,
+  withFilter,
   arrangedColumn,
   groupKey,
   groupRows,
@@ -354,5 +358,46 @@ describe('totals and groups', () => {
   it('toggles a key in a list', () => {
     expect(toggled(undefined, 'a')).toEqual([ 'a' ]);
     expect(toggled([ 'a', 'b' ], 'a')).toEqual([ 'b' ]);
+  });
+});
+
+describe('filters', () => {
+  interface Trip { readonly status: string; readonly electric: boolean; readonly day: Date }
+
+  const columns: DataTableColumn<Trip>[] = [ { name: 'status', header: 'State', value: (trip) => trip.status } ];
+  const filters = [
+    { id: 'status', label: 'State', kind: 'list' as const, multiple: true, options: [] },
+    { id: 'electric', label: 'Electric', kind: 'list' as const, options: [], read: (trip: Trip) => trip.electric },
+    { id: 'day', label: 'Day', kind: 'date' as const, read: (trip: Trip) => trip.day }
+  ];
+  const trip: Trip = { status: 'late', electric: true, day: new Date(2026, 11, 10, 15) };
+
+  it('tells a filter that holds a value', () => {
+    expect(isFilterSet(undefined)).toBe(false);
+    expect(isFilterSet([])).toBe(false);
+    expect(isFilterSet({ from: null, to: null })).toBe(false);
+    expect(isFilterSet({ from: '2026-12-01', to: null })).toBe(true);
+    expect(isFilterSet('true')).toBe(true);
+  });
+
+  it('reads the day of a date in its local day, and of a text as it starts', () => {
+    expect(dayOf(new Date(2026, 11, 10, 23, 30))).toBe('2026-12-10');
+    expect(dayOf('2026-12-10T08:00:00Z')).toBe('2026-12-10');
+    expect(dayOf('soon')).toBeUndefined();
+  });
+
+  it('keeps a row that holds every filter set, its ends included', () => {
+    expect(matchesFilters(trip, filters, { status: [ 'late', 'running' ], electric: 'true' }, columns)).toBe(true);
+    expect(matchesFilters(trip, filters, { status: [ 'planned' ] }, columns)).toBe(false);
+    expect(matchesFilters(trip, filters, { electric: 'false' }, columns)).toBe(false);
+    expect(matchesFilters(trip, filters, { day: { from: '2026-12-10', to: '2026-12-10' } }, columns)).toBe(true);
+    expect(matchesFilters(trip, filters, { day: { from: '2026-12-11', to: null } }, columns)).toBe(false);
+  });
+
+  it('goes back to the first page when a filter changes, and drops a value that holds nothing', () => {
+    const state = { ...initialState([ 25 ]), page: 4, filters: { status: [ 'late' ] } };
+
+    expect(withFilter(state, 'electric', 'true')).toMatchObject({ page: 1, filters: { status: [ 'late' ], electric: 'true' } });
+    expect(withFilter(state, 'status', []).filters).toEqual({});
   });
 });

@@ -175,7 +175,42 @@ export interface DataTableState {
 
   /** The rows opened on their detail, by key */
   readonly expanded?: readonly string[];
+
+  /** The value of every filter set, by its `id`: the values of a list, or a period of days */
+  readonly filters?: Readonly<Record<string, DataTableFilterValue>>;
 }
+
+/** What a filter holds: one value, the values chosen, or a period of days (`YYYY-MM-DD`) */
+export type DataTableFilterValue = string | readonly string[] | { readonly from: string | null; readonly to: string | null };
+
+/** The base of every filter: what identifies it, what it is called, and where it reads a row */
+interface DataTableFilterBase<Row> {
+  /** What identifies the filter in the state, and the name of the param a server receives unless `param` says another */
+  readonly id: string;
+
+  /** The name on its button */
+  readonly label: string;
+
+  /** The name of the param a server receives. Defaults to `id` */
+  readonly param?: string;
+
+  /** What the filter reads of a row in memory. Defaults to the `value` of the column of the same name */
+  readonly read?: (row: Row) => DataTableValue;
+}
+
+/** A filter of a list: one value, or several with `multiple`. A boolean is a list of two */
+export interface DataTableListFilter<Row> extends DataTableFilterBase<Row> {
+  readonly kind: 'list';
+  readonly options: readonly { readonly value: string; readonly label: string }[];
+  readonly multiple?: boolean;
+}
+
+/** A filter of a period of days, on a column of dates */
+export interface DataTableDateFilter<Row> extends DataTableFilterBase<Row> {
+  readonly kind: 'date';
+}
+
+export type DataTableFilter<Row> = DataTableListFilter<Row> | DataTableDateFilter<Row>;
 
 /** Where a person pins a column: a side, or `none` for no side at all */
 export type DataTablePin = 'start' | 'end' | 'none';
@@ -194,7 +229,8 @@ export interface DataTablePersistence {
 
 /** What changed in the state, handed with it: a page that keeps only the order, or only the columns, reads it */
 export type DataTableStateChange =
-  | 'sort' | 'page' | 'pageSize' | 'columns' | 'order' | 'pin' | 'width' | 'selection' | 'search' | 'group' | 'collapse' | 'expand';
+  | 'sort' | 'page' | 'pageSize' | 'columns' | 'order' | 'pin' | 'width' | 'selection' | 'search' | 'group' | 'collapse' | 'expand'
+  | 'filter';
 
 
 /* --------

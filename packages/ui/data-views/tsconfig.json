@@ -6,7 +6,8 @@
   "compilerOptions": {
     "paths": {
       "@proedis/ui/*": [ "../ui/src/*" ],
-      "@proedis/dates/*": [ "../dates/src/*" ]
+      "@proedis/dates/*": [ "../dates/src/*" ],
+      "@proedis/react-query/*": [ "../../react/react-query/src/*" ]
     }
   }
 }
