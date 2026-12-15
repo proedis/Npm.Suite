@@ -33,8 +33,8 @@ function DataViewsOverviewPage(): React.ReactNode {
         lead={(
           <React.Fragment>
             <InlineCode>@proedis/data-views</InlineCode> holds the views of data of the Proedis interface, built on{' '}
-            <Link to={'/ui'} className={LINK}>Proedis UI</Link>. Today it holds a table run by its engine and the
-            filters of a list; the lists fed by a query are being designed, and arrive here when they are ready.
+            <Link to={'/ui'} className={LINK}>Proedis UI</Link>: a table run by its engine, the same engine drawn as a list,
+            the filters of a list, and the tables and lists fed by a query, a page at a time or more as they scroll.
           </React.Fragment>
         )}
       />
@@ -43,9 +43,15 @@ function DataViewsOverviewPage(): React.ReactNode {
         <Section title={'Install'}>
           <SubSection
             title={'The package and its peers'}
-            lead={'None of them is optional: the filters open popovers of Base UI, a period is picked on the calendar of @proedis/dates, and the table runs on TanStack Table.'}
+            lead={'The filters open popovers of Base UI, a period is picked on the calendar of @proedis/dates, and the table runs on TanStack Table.'}
           >
             <CodeBlock snippet={bash`yarn add @proedis/data-views @proedis/dates @proedis/ui @base-ui/react @tanstack/react-table dayjs`} />
+          </SubSection>
+          <SubSection
+            title={'The optional peers'}
+            lead={'Only @proedis/data-views/client imports them: the tables and lists on an Orbit endpoint through @proedis/react-query.'}
+          >
+            <CodeBlock snippet={bash`yarn add @proedis/react-query @tanstack/react-query`} />
           </SubSection>
           <SubSection
             title={'The stylesheets'}

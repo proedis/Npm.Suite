@@ -17,8 +17,9 @@
 | --- | --- |
 | `@proedis/data-views/data-table` | `DataTable`, a table that searches its rows, sorts them by the header pressed, cuts them into pages, lets a person choose its columns and its rows (the bar of the choice, every row but some), with up to three actions on a row and its look from a function, in memory or on a server (`mode="server"`), its preferences kept through `persistence`; `useDataTable`, the same engine alone; the rules of its state as pure functions, for a server that sorts, pages and chooses the same way (`nextSort`, `sortDirection`, `compareValues`, `pageCount`, `clampPage`, `pageForSize`, `isColumnVisible`, `isRowSelected`, `selectionCount`, `EMPTY_SELECTION`, `matchesSearch`, `searchText`, `preferencesOf`, `DEFAULT_PAGE_SIZES`) |
 | `@proedis/data-views/filters-bar` | `FiltersBar`: search, a button per filter, "More filters", "Clear filters", and the `DateRange` of its date filters |
-| `@proedis/data-views/query-table` | `QueryTable`, a table on a query of any library, read by its shape; `InfiniteQueryTable`, the same on an infinite query, more rows as it scrolls; `useTableState`, the state kept by the page; `orbitParams`, `orbitOrder`, `orbitPeriod`, that state as the request of an Orbit endpoint of a list |
-| `@proedis/data-views/client-table` | `PaginatedTable` and `InfiniteTable`, the same on `usePaginatedClientQuery` and `useInfiniteClientQuery` of `@proedis/react-query`: the only subpath that needs the two optional peers |
+| `@proedis/data-views/data-list` | `DataList`, a list of records on the engine of `DataTable`: the same state and words, drawn as the items of one list |
+| `@proedis/data-views/query` | `QueryTable`, a table on a query of any library, read by its shape; `InfiniteQueryTable`, the same on an infinite query, more rows as it scrolls; `QueryList` and `InfiniteQueryList`, the two drawn as a `DataList`; `useTableState`, the state kept by the page; `orbitParams`, `orbitOrder`, `orbitPeriod`, that state as the request of an Orbit endpoint of a list |
+| `@proedis/data-views/client` | `PaginatedTable`, `InfiniteTable`, `PaginatedList` and `InfiniteList`, the same on `usePaginatedClientQuery` and `useInfiniteClientQuery` of `@proedis/react-query`: the only subpath that needs the two optional peers |
 
 `FiltersBar` is the component that lived under `@proedis/ui/data` until `@proedis/ui` 2.x. `DataTable`
 is drawn with the parts of a table of `@proedis/ui/data/table`. ⚠️ 0.x on purpose: the table grows piece
@@ -42,8 +43,8 @@ calendar of `@proedis/dates`, which reads dates with dayjs, and the table runs o
 | `dayjs` | `^1.11.0` | the dates of the calendar |
 | `react` | `>=19.0.0 <20.0.0` | compiled with the React Compiler, like ui |
 | `tailwindcss` | `^4.1.5` | the stylesheet registers the package's classes |
-| `@proedis/react-query` | `^2.0.0`, optional | `PaginatedTable` asks its pages through it; `client-table` only |
-| `@tanstack/react-query` | `^5.0.0`, optional | `keepPreviousData`, for the same; `client-table` only |
+| `@proedis/react-query` | `^2.0.0`, optional | `PaginatedTable` asks its pages through it; `client` only |
+| `@tanstack/react-query` | `^5.0.0`, optional | `keepPreviousData`, for the same; `client` only |
 
 Then the stylesheets, in this order:
 
@@ -179,6 +180,11 @@ Proedis Data views. What is worth knowing before using it:
 - **More rows as it scrolls.** `InfiniteQueryTable` joins the pages of an infinite query into a virtualized
   table in `mode="server"`, and asks the next page when the last rows come near the view; `InfiniteTable`
   does it on `useInfiniteClientQuery`. A table fed some other way takes `onEndReached` and `loadingMore`.
+- **A list is the table drawn as items.** `DataList` takes `fields` (columns never drawn: what the search,
+  the order, the filters read) and `item` (a row as `leading`, `eyebrow`, `title`, `description`,
+  `trailing`, or a node), and keeps the rest of `DataTable`. `QueryList`, `InfiniteQueryList`,
+  `PaginatedList` and `InfiniteList` are the four tables of a query, drawn so; a list loads more from a
+  line after its last item, and is not virtualized.
 - **TanStack stays inside.** The model of `useDataTable` is the package's own, so a major of TanStack is
   not one of this package.
 - **No text inside.** Every visible string and every accessible name comes in through `labels`.
@@ -206,7 +212,7 @@ Proedis Data views. What is worth knowing before using it:
 | `@base-ui/react` | `^1.7.0` |
 | `dayjs` | `^1.11.0` |
 | `tailwindcss` | `^4.1.5` |
-| `@proedis/react-query`, `@tanstack/react-query` | `^2.0.0`, `^5.0.0`, optional, for `client-table` |
+| `@proedis/react-query`, `@tanstack/react-query` | `^2.0.0`, `^5.0.0`, optional, for `client` |
 | `typescript` | `>=5.2.0` |
 | Runtime | ES2022, roughly Safari 16.4 / Chrome 94 / Node 16.11 |
 

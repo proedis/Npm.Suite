@@ -6,11 +6,13 @@ import { cn } from '@proedis/ui/core';
 
 import { Stack } from '@proedis/ui/layout';
 
+import { Heading } from '@proedis/ui/display/heading';
+import { Item } from '@proedis/ui/display/item';
 import { Surface } from '@proedis/ui/display/surface';
 
 import { isCellContent, valueText } from './dataTableState';
 
-import type { DataTableColumn } from './dataTableTypes';
+import type { DataTableCellContent, DataTableColumn } from './dataTableTypes';
 import type { DataTableEntry, DataTableGroup, DataTableRow } from './useDataTable';
 
 
@@ -18,14 +20,16 @@ import type { DataTableEntry, DataTableGroup, DataTableRow } from './useDataTabl
  * Types Definition
  * -------- */
 
-/** How a table drawn as cards draws a row: a card of fields, or a line of a list */
-export type DataTableCardLayout = 'card' | 'list';
+/** How a table drawn as cards draws a row: a card of fields, a line of a list, or an item of a list */
+export type DataTableCardLayout = 'card' | 'list' | 'item';
 
 /** What the cards are given by the table: the columns, how to draw what each row adds */
 export interface DataTableCardsProps<Row> {
   readonly entries: readonly DataTableEntry<Row>[];
   readonly columns: readonly DataTableColumn<Row>[];
   readonly layout: DataTableCardLayout;
+  readonly label: string;
+  readonly item?: (row: Row) => React.ReactNode | DataTableCellContent;
   readonly renderSelect?: (row: DataTableRow<Row>) => React.ReactNode;
   readonly renderActions?: (row: DataTableRow<Row>) => React.ReactNode;
   readonly renderDetail?: (row: DataTableRow<Row>) => React.ReactNode;
@@ -71,6 +75,28 @@ function CardValue<Row>(props: { column: DataTableColumn<Row>; row: Row }): Reac
 }
 
 
+/** A row drawn as an item of a list: an avatar or an icon, the eyebrow, the title and its line, the tail */
+function ItemValue(props: { drawn: React.ReactNode | DataTableCellContent }): React.ReactNode {
+  const { drawn } = props;
+
+  if (!isCellContent(drawn)) {
+    return drawn;
+  }
+
+  return (
+    <Item gap={'sm'} data-slot={'data-table-item'} className={'min-w-0 flex-1'}>
+      {drawn.leading !== undefined && <Item.Icon>{drawn.leading}</Item.Icon>}
+      <Item.Heading>
+        {drawn.eyebrow !== undefined && <Heading.Eyebrow>{drawn.eyebrow}</Heading.Eyebrow>}
+        <Heading.Title lines={1}>{drawn.title}</Heading.Title>
+        {drawn.description !== undefined && <Heading.Description lines={1}>{drawn.description}</Heading.Description>}
+      </Item.Heading>
+      {drawn.trailing !== undefined && <Item.Trailing>{drawn.trailing}</Item.Trailing>}
+    </Item>
+  );
+}
+
+
 /** What a column says of a row as text, for a line of a list: its cell when it is text, else its value */
 function textOf<Row>(column: DataTableColumn<Row>, row: Row): string | undefined {
   const drawn = column.cell?.(row);
@@ -92,19 +118,108 @@ function textOf<Row>(column: DataTableColumn<Row>, row: Row): string | undefined
  * -------- */
 
 /**
+ * The rows as the items of one list on a surface, a line between them: the box, the item (pressed to open
+ * the row when it opens), the actions. What a list fed by a query draws
+ */
+function ItemList<Row>(props: Omit<DataTableCardsProps<Row>, 'layout'>): React.ReactNode {
+  const { columns, entries, item, label, onOpen, renderActions, renderDetail, renderGroup, renderSelect } = props;
+
+  const title = columns.find((column) => column.card === 'title') ?? columns[0];
+
+  /** The item of a row: what `item` draws, or the first column as a title */
+  const drawnOf = (row: Row): React.ReactNode | DataTableCellContent => {
+    if (item !== undefined) {
+      return item(row);
+    }
+
+    if (title === undefined) {
+      return null;
+    }
+
+    return title.cell === undefined ? { title: valueText(title.value?.(row)) } : title.cell(row);
+  };
+
+  return (
+    <Surface data-slot={'data-table-items'} className={'overflow-hidden'}>
+      <Stack as={'ul'} gap={0} divided aria-label={label} data-slot={'data-table-item-list'}>
+        {entries.map((entry) => {
+          if (entry.kind === 'group') {
+            return <li key={`group:${entry.group.key}`} data-slot={'data-table-cards-group'}>{renderGroup(entry.group)}</li>;
+          }
+
+          const { row } = entry;
+
+          return (
+            <Stack
+              as={'li'}
+              key={row.id}
+              gap={0}
+              data-slot={'data-table-item-row'}
+              data-selected={row.selected || undefined}
+              data-disabled={row.state.disabled || undefined}
+              className={'data-selected:bg-primary-soft data-disabled:text-muted-foreground'}
+            >
+              <Stack direction={'horizontal'} align={'center'} gap={'sm'} className={'px-sm py-xs'}>
+                {renderSelect?.(row)}
+                {onOpen === undefined
+                  ? <ItemValue drawn={drawnOf(row.original)} />
+                  : (
+                    <button
+                      type={'button'}
+                      data-slot={'data-table-item-open'}
+                      className={cn(OPEN, 'flex-1 font-normal')}
+                      onClick={() => onOpen(row.original)}
+                    >
+                      <ItemValue drawn={drawnOf(row.original)} />
+                    </button>
+                  )}
+                {renderActions !== undefined && (
+                  <Stack direction={'horizontal'} align={'center'} gap={0} data-slot={'data-table-card-actions'}>
+                    {renderActions(row)}
+                  </Stack>
+                )}
+              </Stack>
+              {row.expanded && <div className={'px-sm pb-sm'}>{renderDetail?.(row)}</div>}
+            </Stack>
+          );
+        })}
+      </Stack>
+    </Surface>
+  );
+}
+
+ItemList.displayName = 'DataTableItemList';
+
+/**
  * The rows of a table drawn as cards, for a screen too narrow for its columns: each row a card, its box,
  * its name and its actions at the top, the other columns under it as a header over a value; or, with
  * `layout="list"`, a line of a list, the name and the values after it on one line. Groups stand between
  * them as rows of their own.
  */
 export function DataTableCards<Row>(props: DataTableCardsProps<Row>): React.ReactNode {
-  const { columns, entries, layout, onOpen, renderActions, renderDetail, renderGroup, renderSelect } = props;
+  const { columns, entries, item, label, layout, onOpen, renderActions, renderDetail, renderGroup, renderSelect } = props;
+
+  if (layout === 'item') {
+    return (
+      <ItemList
+        label={label}
+        columns={columns}
+        entries={entries}
+        item={item}
+        onOpen={onOpen}
+        renderActions={renderActions}
+        renderDetail={renderDetail}
+        renderGroup={renderGroup}
+        renderSelect={renderSelect}
+      />
+    );
+  }
 
   const title = columns.find((column) => column.card === 'title') ?? columns[0];
   const fields = columns.filter((column) => column !== title && column.card !== 'hidden');
 
   return (
-    <Stack as={'ul'} gap={layout === 'card' ? 'sm' : 0} data-slot={'data-table-cards'} data-layout={layout}>
+    <Stack as={'ul'} gap={layout === 'card' ? 'sm' : 0} aria-label={label} data-slot={'data-table-cards'} data-layout={layout}>
       {entries.map((entry) => {
         if (entry.kind === 'group') {
           return <li key={`group:${entry.group.key}`} data-slot={'data-table-cards-group'} className={'pt-sm'}>{renderGroup(entry.group)}</li>;

@@ -2,7 +2,7 @@ import * as React from 'react';
 
 import { QueryClient, QueryClientProvider, keepPreviousData, useQuery } from '@tanstack/react-query';
 
-import { QueryTable, orbitParams, useTableState } from '@proedis/data-views/query-table';
+import { QueryTable, orbitParams, useTableState } from '@proedis/data-views/query';
 import { Stack } from '@proedis/ui/layout';
 
 import type { DataTableState } from '@proedis/data-views/data-table';

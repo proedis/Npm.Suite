@@ -68,10 +68,11 @@
       }
     },
     "exports": [
-      "client-table",
+      "client",
+      "data-list",
       "data-table",
       "filters-bar",
-      "query-table"
+      "query"
     ],
     "styles": [
       "data-views.css"

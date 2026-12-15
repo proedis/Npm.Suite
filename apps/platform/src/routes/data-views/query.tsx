@@ -23,7 +23,7 @@ import { pageAt } from '@/nav';
  * Constants Definition
  * -------- */
 
-const PAGE = pageAt('/data-views/query-table');
+const PAGE = pageAt('/data-views/query');
 
 
 /* --------
@@ -44,8 +44,8 @@ function QueryTablePage(): React.ReactNode {
           </React.Fragment>
         )}
         imports={tsx`
-          import { InfiniteQueryTable, QueryTable, orbitParams, useTableState } from '@proedis/data-views/query-table';
-          import { InfiniteTable, PaginatedTable } from '@proedis/data-views/client-table';
+          import { InfiniteQueryTable, QueryTable, orbitParams, useTableState } from '@proedis/data-views/query';
+          import { InfiniteTable, PaginatedTable } from '@proedis/data-views/client';
         `}
       />
 
@@ -141,7 +141,7 @@ function QueryTablePage(): React.ReactNode {
               <InlineCode>keepPreviousData</InlineCode>, and merges the search and the filters into the{' '}
               <InlineCode>params</InlineCode> of <InlineCode>request</InlineCode>. It is the only part of the package that
               imports <InlineCode>@proedis/react-query</InlineCode> and <InlineCode>@tanstack/react-query</InlineCode>,
-              optional peers brought by <InlineCode>@proedis/data-views/client-table</InlineCode> alone.
+              optional peers brought by <InlineCode>@proedis/data-views/client</InlineCode> alone.
             </p>
           </Prose>
         </Section>
@@ -171,6 +171,6 @@ function QueryTablePage(): React.ReactNode {
   );
 }
 
-export const Route = createFileRoute('/data-views/query-table')({
+export const Route = createFileRoute('/data-views/query')({
   component: QueryTablePage
 });

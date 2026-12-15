@@ -4,6 +4,8 @@ import * as React from 'react';
 
 import { DataTable } from '../data-table/DataTable';
 
+import { infiniteSource } from './querySource';
+
 import type { DataTableFixedColumn, DataTableLabels, DataTableProps } from '../data-table/DataTable';
 import type { DataTableState, DataTableStateChange } from '../data-table/dataTableTypes';
 import type { QueryTablePage } from './QueryTable';
@@ -80,27 +82,8 @@ export type InfiniteQueryTableProps<Row> = StrictInfiniteQueryTableProps<Row> & 
 export function InfiniteQueryTable<Row>(props: InfiniteQueryTableProps<Row>): React.ReactNode {
   const { errorMessage, labels, query, ...others } = props;
 
-  const pages = query.data?.pages;
-  const rows = pages?.flatMap((page) => page.data);
-  const failed = pages === undefined && !query.isPending && query.error !== null && query.error !== undefined;
-  const more = query.hasNextPage && !query.isFetchingNextPage && !query.isFetching;
-
-  const table = {
-    ...others,
-    mode        : 'server',
-    virtualized : true,
-    paginate    : false,
-    rows,
-    total       : pages?.at(-1)?.metadata.totalElementsCount ?? 0,
-    busy        : query.isFetching && !query.isFetchingNextPage && pages !== undefined,
-    loadingMore : query.isFetchingNextPage,
-    onEndReached: more ? () => query.fetchNextPage() : undefined,
-    error       : failed ? errorMessage(query.error) : undefined,
-    onRetry     : () => {
-      query.refetch();
-    },
-    labels
-  } as unknown as DataTableProps<Row>;
+  const source = infiniteSource(query, errorMessage);
+  const table = { ...others, ...source, virtualized: true, labels } as unknown as DataTableProps<Row>;
 
   return <DataTable {...table} />;
 }

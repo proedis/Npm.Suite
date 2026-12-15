@@ -114,7 +114,7 @@ Choices in this section that look improvable and are not:
   request the way the tables of Orbit did, read from their source: `_page` from 1, `_pageSize`, `_orderBy`
   comma joined with `-` for descending (PaginaTable lost the direction of a single sort), the search, a list as
   its value or values, a period `>YYYY-MM-DD 00:00:00&<YYYY-MM-DD 23:59:59` with one bound when one is open
-  (Orbit dropped such a period). `PaginatedTable`, in `client-table`, joins them on `usePaginatedClientQuery`
+  (Orbit dropped such a period). `PaginatedTable`, in `client`, joins them on `usePaginatedClientQuery`
   with `keepPreviousData`: the only module importing the optional peers.
 - **More as it scrolls is a virtualized table on a server** (phase 6, 2026-12-15): `virtualized` takes
   `mode="server"` too, the rows being those sent so far and `total` the server's, with `onEndReached`, called
@@ -124,6 +124,19 @@ Choices in this section that look improvable and are not:
   filters are the key of the query, so a change starts again from page 1. `InfiniteTable` is it on
   `useInfiniteClientQuery`. Measured in a browser on the simulated server: 312 rows in pages of 25, two
   skeleton rows while one comes, a new order back to the first page. jsdom has no layout to scroll.
+- **A list is `DataTable` drawn as items** (phase 7, 2026-12-15): `DataList` passes `cards={{ below: 'always',
+  layout: 'item', item }}`, its `fields` as the columns, so a list and a table of the same records share the
+  engine, the state, the words and the request, with nothing written twice. `below: 'always'` skips the media
+  query (no columns on the first paint); `layout: 'item'` draws one `ul` on a `Surface`, divided, each row an
+  `Item` (`leading`, `eyebrow`, `title`, `description`, `trailing`, the names of a cell) or a node, a button when
+  the row opens. The cards and the list are named by `caption` (`aria-label` on the `ul`). In the cards branch
+  `onEndReached` is an `EndSentinel` after the last row (an `IntersectionObserver`, a screen of margin, watched
+  again when the count changes), `loadingMore` two blocks of bars: a list is never virtualized. The four views of
+  a query (`QueryList`, `InfiniteQueryList`, `PaginatedList`, `InfiniteList`) share their translation of a query
+  (`querySource.ts`) and of an endpoint (`clientSources.ts`) with the tables. Measured on the platform: 200
+  customers in pages of 8, a search to 15, rounds loaded 20 at a time to 220 by scrolling the box, two bars while a
+  page comes. The subpaths of phase 5 were renamed before any release: `query` and `client`, since they hold lists
+  too.
 - **`DataTable` takes its columns as data** (piece E2 of the engine, 2026-12-11, `@proedis/data-views`):
   an array of `DataTableColumn`, with the names of the props of `Table.Column`, since the engine has to
   know the columns off screen (the menu lists them, the state remembers them) and a column not mounted is
@@ -168,8 +181,8 @@ Choices in this section that look improvable and are not:
 - **`mode="server"` takes the page as it comes** (piece E4): `manualSorting` and `manualPagination` of
   TanStack, `total` required by the union `DataTableModeProps`, the page kept inside the pages of the
   total, the count of "every row but" from the total, and `selectedRows` the rows of the page alone. The
-  example on the platform asks the simulated server of the fixtures with `useEffect` until phase 5 brings
-  react-query; its busy state is derived (the answer on screen is for another request), never set in an
+  example on the platform asks the simulated server of the fixtures with `useEffect` (the page of `QueryTable`
+  does it with TanStack Query); its busy state is derived (the answer on screen is for another request), never set in an
   effect.
 - **`persistence` keeps the preferences, never the rest**: `load` once, in the initializer of the state,
   synchronous; `save` after a change of the order, the size or the columns, with the three

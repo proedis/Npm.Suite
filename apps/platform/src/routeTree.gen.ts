@@ -14,9 +14,10 @@ import { Route as DataViewsRouteRouteImport } from './routes/data-views/route'
 import { Route as DatesRouteRouteImport } from './routes/dates/route'
 import { Route as UiRouteRouteImport } from './routes/ui/route'
 import { Route as DataViewsIndexRouteImport } from './routes/data-views/index'
+import { Route as DataViewsDataListRouteImport } from './routes/data-views/data-list'
 import { Route as DataViewsDataTableRouteImport } from './routes/data-views/data-table'
 import { Route as DataViewsFiltersBarRouteImport } from './routes/data-views/filters-bar'
-import { Route as DataViewsQueryTableRouteImport } from './routes/data-views/query-table'
+import { Route as DataViewsQueryRouteImport } from './routes/data-views/query'
 import { Route as DatesIndexRouteImport } from './routes/dates/index'
 import { Route as DatesDatePickerRouteImport } from './routes/dates/date-picker'
 import { Route as DatesDateTimePickerRouteImport } from './routes/dates/date-time-picker'
@@ -145,6 +146,11 @@ const DataViewsIndexRoute = DataViewsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DataViewsRouteRoute,
 } as any)
+const DataViewsDataListRoute = DataViewsDataListRouteImport.update({
+  id: '/data-list',
+  path: '/data-list',
+  getParentRoute: () => DataViewsRouteRoute,
+} as any)
 const DataViewsDataTableRoute = DataViewsDataTableRouteImport.update({
   id: '/data-table',
   path: '/data-table',
@@ -155,9 +161,9 @@ const DataViewsFiltersBarRoute = DataViewsFiltersBarRouteImport.update({
   path: '/filters-bar',
   getParentRoute: () => DataViewsRouteRoute,
 } as any)
-const DataViewsQueryTableRoute = DataViewsQueryTableRouteImport.update({
-  id: '/query-table',
-  path: '/query-table',
+const DataViewsQueryRoute = DataViewsQueryRouteImport.update({
+  id: '/query',
+  path: '/query',
   getParentRoute: () => DataViewsRouteRoute,
 } as any)
 const DatesIndexRoute = DatesIndexRouteImport.update({
@@ -683,9 +689,10 @@ export interface FileRoutesByFullPath {
   '/data-views': typeof DataViewsRouteRouteWithChildren
   '/dates': typeof DatesRouteRouteWithChildren
   '/ui': typeof UiRouteRouteWithChildren
+  '/data-views/data-list': typeof DataViewsDataListRoute
   '/data-views/data-table': typeof DataViewsDataTableRoute
   '/data-views/filters-bar': typeof DataViewsFiltersBarRoute
-  '/data-views/query-table': typeof DataViewsQueryTableRoute
+  '/data-views/query': typeof DataViewsQueryRoute
   '/dates/date-picker': typeof DatesDatePickerRoute
   '/dates/date-time-picker': typeof DatesDateTimePickerRoute
   '/dates/date-time-range-picker': typeof DatesDateTimeRangePickerRoute
@@ -792,9 +799,10 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/data-views/data-list': typeof DataViewsDataListRoute
   '/data-views/data-table': typeof DataViewsDataTableRoute
   '/data-views/filters-bar': typeof DataViewsFiltersBarRoute
-  '/data-views/query-table': typeof DataViewsQueryTableRoute
+  '/data-views/query': typeof DataViewsQueryRoute
   '/dates/date-picker': typeof DatesDatePickerRoute
   '/dates/date-time-picker': typeof DatesDateTimePickerRoute
   '/dates/date-time-range-picker': typeof DatesDateTimeRangePickerRoute
@@ -905,9 +913,10 @@ export interface FileRoutesById {
   '/data-views': typeof DataViewsRouteRouteWithChildren
   '/dates': typeof DatesRouteRouteWithChildren
   '/ui': typeof UiRouteRouteWithChildren
+  '/data-views/data-list': typeof DataViewsDataListRoute
   '/data-views/data-table': typeof DataViewsDataTableRoute
   '/data-views/filters-bar': typeof DataViewsFiltersBarRoute
-  '/data-views/query-table': typeof DataViewsQueryTableRoute
+  '/data-views/query': typeof DataViewsQueryRoute
   '/dates/date-picker': typeof DatesDatePickerRoute
   '/dates/date-time-picker': typeof DatesDateTimePickerRoute
   '/dates/date-time-range-picker': typeof DatesDateTimeRangePickerRoute
@@ -1019,9 +1028,10 @@ export interface FileRouteTypes {
     | '/data-views'
     | '/dates'
     | '/ui'
+    | '/data-views/data-list'
     | '/data-views/data-table'
     | '/data-views/filters-bar'
-    | '/data-views/query-table'
+    | '/data-views/query'
     | '/dates/date-picker'
     | '/dates/date-time-picker'
     | '/dates/date-time-range-picker'
@@ -1128,9 +1138,10 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/data-views/data-list'
     | '/data-views/data-table'
     | '/data-views/filters-bar'
-    | '/data-views/query-table'
+    | '/data-views/query'
     | '/dates/date-picker'
     | '/dates/date-time-picker'
     | '/dates/date-time-range-picker'
@@ -1240,9 +1251,10 @@ export interface FileRouteTypes {
     | '/data-views'
     | '/dates'
     | '/ui'
+    | '/data-views/data-list'
     | '/data-views/data-table'
     | '/data-views/filters-bar'
-    | '/data-views/query-table'
+    | '/data-views/query'
     | '/dates/date-picker'
     | '/dates/date-time-picker'
     | '/dates/date-time-range-picker'
@@ -1393,6 +1405,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DataViewsIndexRouteImport
       parentRoute: typeof DataViewsRouteRoute
     }
+    '/data-views/data-list': {
+      id: '/data-views/data-list'
+      path: '/data-list'
+      fullPath: '/data-views/data-list'
+      preLoaderRoute: typeof DataViewsDataListRouteImport
+      parentRoute: typeof DataViewsRouteRoute
+    }
     '/data-views/data-table': {
       id: '/data-views/data-table'
       path: '/data-table'
@@ -1407,11 +1426,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DataViewsFiltersBarRouteImport
       parentRoute: typeof DataViewsRouteRoute
     }
-    '/data-views/query-table': {
-      id: '/data-views/query-table'
-      path: '/query-table'
-      fullPath: '/data-views/query-table'
-      preLoaderRoute: typeof DataViewsQueryTableRouteImport
+    '/data-views/query': {
+      id: '/data-views/query'
+      path: '/query'
+      fullPath: '/data-views/query'
+      preLoaderRoute: typeof DataViewsQueryRouteImport
       parentRoute: typeof DataViewsRouteRoute
     }
     '/dates/': {
@@ -2132,16 +2151,18 @@ declare module '@tanstack/react-router' {
 }
 
 interface DataViewsRouteRouteChildren {
+  DataViewsDataListRoute: typeof DataViewsDataListRoute
   DataViewsDataTableRoute: typeof DataViewsDataTableRoute
   DataViewsFiltersBarRoute: typeof DataViewsFiltersBarRoute
-  DataViewsQueryTableRoute: typeof DataViewsQueryTableRoute
+  DataViewsQueryRoute: typeof DataViewsQueryRoute
   DataViewsIndexRoute: typeof DataViewsIndexRoute
 }
 
 const DataViewsRouteRouteChildren: DataViewsRouteRouteChildren = {
+  DataViewsDataListRoute: DataViewsDataListRoute,
   DataViewsDataTableRoute: DataViewsDataTableRoute,
   DataViewsFiltersBarRoute: DataViewsFiltersBarRoute,
-  DataViewsQueryTableRoute: DataViewsQueryTableRoute,
+  DataViewsQueryRoute: DataViewsQueryRoute,
   DataViewsIndexRoute: DataViewsIndexRoute,
 }
 

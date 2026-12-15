@@ -4,6 +4,8 @@ import * as React from 'react';
 
 import { DataTable } from '../data-table/DataTable';
 
+import { pagedSource } from './querySource';
+
 import type { DataTableLabels, DataTableProps } from '../data-table/DataTable';
 import type { DataTableState, DataTableStateChange } from '../data-table/dataTableTypes';
 
@@ -81,20 +83,7 @@ export type QueryTableProps<Row> = StrictQueryTableProps<Row> & DistributiveOmit
 export function QueryTable<Row>(props: QueryTableProps<Row>): React.ReactNode {
   const { errorMessage, labels, query, ...others } = props;
 
-  const page = query.data;
-  const failed = page === undefined && !query.isPending && query.error !== null && query.error !== undefined;
-  const table = {
-    ...others,
-    mode   : 'server',
-    rows   : page?.data,
-    total  : page?.metadata.totalElementsCount ?? 0,
-    busy   : query.isFetching && page !== undefined,
-    error  : failed ? errorMessage(query.error) : undefined,
-    onRetry: () => {
-      query.refetch();
-    },
-    labels
-  } as unknown as DataTableProps<Row>;
+  const table = { ...others, ...pagedSource(query, errorMessage), labels } as unknown as DataTableProps<Row>;
 
   return <DataTable {...table} />;
 }

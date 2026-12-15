@@ -2,7 +2,7 @@ import * as React from 'react';
 
 import { QueryClient, QueryClientProvider, useInfiniteQuery } from '@tanstack/react-query';
 
-import { InfiniteQueryTable, useTableState } from '@proedis/data-views/query-table';
+import { InfiniteQueryTable, useTableState } from '@proedis/data-views/query';
 
 import { ROUND_FILTERS } from './filters';
 import { DATA_TABLE_LABELS } from './labels';

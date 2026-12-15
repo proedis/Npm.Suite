@@ -11,10 +11,12 @@ started from the review and not from that code: the engine comes back in pieces 
 actions and the look of a row, the press that opens it. E4: the search, the count and the controls over
 the table, the persistence of the preferences, a server. Phase 4b follows in two pieces: 4b.1 the columns
 that leave a narrow table by priority, 4b.2 the virtualization on `@tanstack/virtual-core`. Phase 4c the
-same week: the order, the pins and the widths chosen by the reader, in the state and kept. The choice of records from a list
-and the lists fed by a query come after it.
+same week: the order, the pins and the widths chosen by the reader, in the state and kept; 4d the totals,
+the groups and the detail of a row; 4e the cards of a narrow screen. Phases 5 to 7 (2026-12-15): the filters
+in the state, the tables and lists fed by a query, a page at a time or more as they scroll, and `DataList`.
+The choice of records from a list (the selector) comes after.
 
-⚠️ 0.x on purpose, until the tables are here.
+⚠️ 0.x on purpose, while the selector is missing and the card layout waits for Marco's choice.
 
 ## How it is built
 
@@ -34,8 +36,9 @@ src/
   index.ts           # every component
   data-table/        # DataTable, useDataTable on TanStack Table, the pure functions of the state
   filters-bar/       # FiltersBar, on the calendar of @proedis/dates for its date filters
-  query-table/       # QueryTable and InfiniteQueryTable (a query read by its shape), useTableState, orbitParams
-  client-table/      # PaginatedTable and InfiniteTable on @proedis/react-query, the only modules of the optional peers
+  data-list/         # DataList: DataTable drawn as items on every width, its columns the fields it reads
+  query/             # the tables and lists of a query read by its shape, useTableState, orbitParams
+  client/            # the same on @proedis/react-query, the only modules of the optional peers
 vitest.config.mjs    # the tests of the engine, in jsdom, the subpaths of ui and dates on their source
 ```
 
@@ -44,8 +47,8 @@ vitest.config.mjs    # the tests of the engine, in jsdom, the subpaths of ui and
 - **The stylesheet declares nothing.** `data-views.css` is `@source "."` alone, imported after ui's and
   dates': without it the classes are never generated, with no error anywhere.
 - **Every peer is required but two**, Base UI and dayjs included: `@proedis/react-query` and
-  `@tanstack/react-query` are optional, imported by `client-table` alone (phase 5, 2026-12-15).
-  `query-table` imports no library of queries: it reads the shape of the result, so `useQuery`, a
+  `@tanstack/react-query` are optional, imported by `client` alone (phase 5, 2026-12-15).
+  `query` imports no library of queries: it reads the shape of the result, so `useQuery`, a
   `usePaginatedClientQuery` and a hand-made object all fit. ⚠️ An import of either peer anywhere else
   makes every consumer install it.
 - **TanStack Table stays inside the engine.** `useDataTable` returns a model of the package (rows of the

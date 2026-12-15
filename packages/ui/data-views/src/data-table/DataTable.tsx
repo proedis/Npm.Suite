@@ -40,7 +40,7 @@ import type {
 import { FiltersBar } from '../filters-bar';
 
 import { DataTableCards } from './DataTableCards';
-import { DataTableCell, DataTableSearch, RowActions, RowActionsMenu, VirtualRows } from './DataTableParts';
+import { DataTableCell, DataTableSearch, EndSentinel, RowActions, RowActionsMenu, VirtualRows } from './DataTableParts';
 import { fitCandidates, valueText } from './dataTableState';
 import { useColumnFit } from './useColumnFit';
 import { useDataTable } from './useDataTable';
@@ -52,6 +52,7 @@ import type { RowActionsPayload, VirtualRowProps } from './DataTableParts';
 import type {
   DataTableColumn,
   DataTableColumnBase,
+  DataTableCellContent,
   DataTableColumnSource,
   DataTableFilter,
   DataTablePersistence,
@@ -125,12 +126,15 @@ export interface DataTableSortLabels {
 }
 
 /** A table drawn as cards under a breakpoint, a card or a line of a list for each row */
-export interface DataTableCardsOption {
-  /** Under this breakpoint the rows are cards */
-  readonly below: MediaBreakpoint;
+export interface DataTableCardsOption<Row = unknown> {
+  /** Under this breakpoint the rows are cards; `always`, on every width, for a list */
+  readonly below: MediaBreakpoint | 'always';
 
-  /** A card of fields, or a line of a list. Defaults to `card` */
+  /** A card of fields, a line of a list, or an item of a list drawn by `item`. Defaults to `card` */
   readonly layout?: DataTableCardLayout;
+
+  /** How a row is drawn as an item, with `layout="item"`: its content, or a node. Defaults to its first column */
+  readonly item?: (row: Row) => React.ReactNode | DataTableCellContent;
 }
 
 export interface DataTableGroupLabels {
@@ -312,7 +316,7 @@ export interface StrictDataTableProps<Row> extends BaseProps {
    * its name, its box and its actions at the top and the other columns as fields. The order is chosen from
    * a menu over them, with `labels.sort`
    */
-  cards?: DataTableCardsOption;
+  cards?: DataTableCardsOption<Row>;
 
   /**
    * The filters of the table, in a row under the search: lists (a boolean is a list of two) and periods of
@@ -680,7 +684,10 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
   const selectionLabels = labels.selection;
 
   /** Under the breakpoint of the cards, the rows are cards; on the server, the columns until the first paint */
-  const compact = useMediaQuery(cards === undefined ? 'not all' : `(max-width: ${BREAKPOINT_WIDTHS[cards.below] - 0.02}px)`);
+  const narrow = useMediaQuery(cards === undefined || cards.below === 'always'
+    ? 'not all'
+    : `(max-width: ${BREAKPOINT_WIDTHS[cards.below] - 0.02}px)`);
+  const compact = cards?.below === 'always' || narrow;
   const detailed = rowDetail !== undefined && labels.detail !== undefined;
   const groupable = labels.group !== undefined
     && columns.some((column) => column.groupable === true && column.value !== undefined);
@@ -961,6 +968,8 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
                 entries={model.entries}
                 columns={model.columns}
                 layout={cards.layout ?? 'card'}
+                label={caption}
+                item={cards.item}
                 onOpen={onRowOpen}
                 renderGroup={(group) => renderGroup(group, undefined, true)}
                 renderSelect={choosing && selectionLabels !== undefined
@@ -989,6 +998,12 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
                   : detailed ? detailToggle : undefined}
                 renderDetail={detailed ? (row) => <div id={`${baseId}-detail-${row.id}`}>{rowDetail?.(row.original)}</div> : undefined}
               />
+            )}
+            {!failed && !model.loading && loadingMore === true && (
+              Array.from({ length: 2 }, (_, index) => <Skeleton key={index} shape={'block'} className={'h-12'} />)
+            )}
+            {!failed && !model.loading && onEndReached !== undefined && (
+              <EndSentinel count={model.rows.length} onEnd={onEndReached} />
             )}
           </Stack>
         )}

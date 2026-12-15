@@ -40,6 +40,7 @@ import {
   LayoutGrid,
   LayoutList,
   Link2,
+  List,
   ListChecks,
   ListFilter,
   Loader,
@@ -353,11 +354,12 @@ export const DATA_VIEWS_NAV: readonly NavGroup[] = [
     ]
   },
   {
-    title      : 'Tables',
-    description: 'Rows sorted, paged and shown by column.',
+    title      : 'Tables and lists',
+    description: 'Rows sorted, paged and shown by column, or as items.',
     items      : [
       { title: 'DataTable', to: '/data-views/data-table', subpath: '@proedis/data-views/data-table', peers: BASE_UI_TANSTACK, description: 'A table run by its engine: order, pages, columns on screen.', icon: Table2, ready: true },
-      { title: 'QueryTable', to: '/data-views/query-table', subpath: '@proedis/data-views/query-table', peers: BASE_UI_TANSTACK, description: 'A table whose rows a server sends a page at a time, from a query.', icon: DatabaseZap, ready: true }
+      { title: 'QueryTable', to: '/data-views/query', subpath: '@proedis/data-views/query', peers: BASE_UI_TANSTACK, description: 'A table whose rows a server sends a page at a time, from a query.', icon: DatabaseZap, ready: true },
+      { title: 'DataList', to: '/data-views/data-list', subpath: '@proedis/data-views/data-list', peers: BASE_UI_TANSTACK, description: 'A list of records on the engine of the table, drawn as items.', icon: List, ready: true }
     ]
   },
   {

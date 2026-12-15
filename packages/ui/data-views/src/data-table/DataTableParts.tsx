@@ -234,6 +234,38 @@ export interface VirtualRowProps {
  * others. The scroller is the root of the table inside `frame`; a row starts at `estimate` and is
  * measured once drawn, so a row of two lines takes its own height.
  */
+/**
+ * A line of no height after the last row of a list, which asks for more once it comes within a screen of
+ * the view. Watched again when the count of rows changes, so a page too short to scroll asks for the next
+ */
+export function EndSentinel(props: { count: number; onEnd: () => void }): React.ReactNode {
+  const { count, onEnd } = props;
+
+  const ref = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const element = ref.current;
+
+    if (element === null || typeof IntersectionObserver === 'undefined') {
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        onEnd();
+      }
+    }, { rootMargin: '0px 0px 100% 0px' });
+
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, [ count, onEnd ]);
+
+  return <div ref={ref} aria-hidden data-slot={'data-table-end'} className={'h-px'} />;
+}
+
+EndSentinel.displayName = 'EndSentinel';
+
 /** How many rows before the last one a virtualized table asks for more */
 const END_DISTANCE = 10;
 
