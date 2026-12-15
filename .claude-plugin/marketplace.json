@@ -11,7 +11,7 @@
     {
       "name": "proedis-ui",
       "source": "./plugins/proedis-ui",
-      "description": "Proedis UI for your coding agent: the documentation over MCP (@proedis/mcp) and three skills, layout, forms and theming",
+      "description": "Proedis UI for your coding agent: the documentation over MCP (@proedis/mcp) and four skills, layout, forms, theming and data",
       "category": "development"
     }
   ]

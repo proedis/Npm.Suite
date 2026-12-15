@@ -47,7 +47,7 @@ function AiPage(): React.ReactNode {
           <DocTable
             head={[ 'You use', 'Reach for' ]}
             rows={[
-              [ 'Claude Code', 'The plugin: the server and the three skills in one install' ],
+              [ 'Claude Code', 'The plugin: the server and the four skills in one install' ],
               [ 'Cursor, Codex, VS Code, any MCP client', 'The MCP server, then the skills where the client reads them' ],
               [ 'A chat assistant with no tools', 'llms.txt, or the Markdown of the one page you need' ]
             ]}
@@ -176,6 +176,10 @@ function AiPage(): React.ReactNode {
               [
                 <InlineCode key={'s'}>proedis-ui-theming</InlineCode>,
                 'A product: where a value goes, the tokens to turn, dark mode, restyling one variant through its slots'
+              ],
+              [
+                <InlineCode key={'s'}>proedis-ui-data</InlineCode>,
+                'Records: DataTable, DataList, the views fed by a query or an Orbit endpoint, the request orbitParams writes'
               ]
             ]}
           />
@@ -190,6 +194,7 @@ function AiPage(): React.ReactNode {
               npx skills add https://github.com/proedis/Npm.Suite --skill proedis-ui-layout
               npx skills add https://github.com/proedis/Npm.Suite --skill proedis-ui-forms
               npx skills add https://github.com/proedis/Npm.Suite --skill proedis-ui-theming
+              npx skills add https://github.com/proedis/Npm.Suite --skill proedis-ui-data
             `}
           />
         </Section>

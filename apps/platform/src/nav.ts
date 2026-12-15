@@ -1,11 +1,13 @@
 import {
   AlignVerticalSpaceAround,
   AppWindow,
+  ArrowUpCircle,
   BadgeCheck,
   Bell,
   BookOpen,
   Bot,
   Box,
+  Boxes,
   Brackets,
   CalendarClock,
   CalendarDays,
@@ -372,7 +374,19 @@ export const DATA_VIEWS_NAV: readonly NavGroup[] = [
 ];
 
 /** Every navigation of the platform, a section each */
-export const NAVS: readonly (readonly NavGroup[])[] = [ NAV, DATES_NAV, DATA_VIEWS_NAV ];
+/** The guides of the platform: what the suite holds, and how to move from one release to the next */
+export const GUIDES_NAV: readonly NavGroup[] = [
+  {
+    title      : 'Guides',
+    description: 'What the suite publishes, and how an application moves from one release to the next.',
+    items      : [
+      { title: 'Packages', to: '/guides', description: 'Every package of the suite, what it is for, where it is documented.', icon: Boxes, ready: true },
+      { title: 'Upgrading to ui 3.0', to: '/guides/upgrade-ui-3', description: 'The release of December 2026, across the packages it moves.', icon: ArrowUpCircle, ready: true }
+    ]
+  }
+];
+
+export const NAVS: readonly (readonly NavGroup[])[] = [ NAV, DATES_NAV, DATA_VIEWS_NAV, GUIDES_NAV ];
 
 /** Every page of every section, in reading order */
 export const PAGES: readonly NavItem[] = NAVS.flatMap((nav) => nav.flatMap((group) => group.items));

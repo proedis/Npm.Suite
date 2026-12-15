@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DataViewsRouteRouteImport } from './routes/data-views/route'
 import { Route as DatesRouteRouteImport } from './routes/dates/route'
+import { Route as GuidesRouteRouteImport } from './routes/guides/route'
 import { Route as UiRouteRouteImport } from './routes/ui/route'
 import { Route as DataViewsIndexRouteImport } from './routes/data-views/index'
 import { Route as DataViewsDataListRouteImport } from './routes/data-views/data-list'
@@ -26,6 +27,8 @@ import { Route as DatesDurationInputRouteImport } from './routes/dates/duration-
 import { Route as DatesRangeDatePickerRouteImport } from './routes/dates/range-date-picker'
 import { Route as DatesTimeInputRouteImport } from './routes/dates/time-input'
 import { Route as DatesTimeRangePickerRouteImport } from './routes/dates/time-range-picker'
+import { Route as GuidesIndexRouteImport } from './routes/guides/index'
+import { Route as GuidesUpgradeUi3RouteImport } from './routes/guides/upgrade-ui-3'
 import { Route as PreviewSplatRouteImport } from './routes/preview/$'
 import { Route as UiIndexRouteImport } from './routes/ui/index'
 import { Route as UiAiRouteImport } from './routes/ui/ai'
@@ -136,6 +139,11 @@ const DatesRouteRoute = DatesRouteRouteImport.update({
   path: '/dates',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuidesRouteRoute = GuidesRouteRouteImport.update({
+  id: '/guides',
+  path: '/guides',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UiRouteRoute = UiRouteRouteImport.update({
   id: '/ui',
   path: '/ui',
@@ -206,6 +214,16 @@ const DatesTimeRangePickerRoute = DatesTimeRangePickerRouteImport.update({
   id: '/time-range-picker',
   path: '/time-range-picker',
   getParentRoute: () => DatesRouteRoute,
+} as any)
+const GuidesIndexRoute = GuidesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GuidesRouteRoute,
+} as any)
+const GuidesUpgradeUi3Route = GuidesUpgradeUi3RouteImport.update({
+  id: '/upgrade-ui-3',
+  path: '/upgrade-ui-3',
+  getParentRoute: () => GuidesRouteRoute,
 } as any)
 const PreviewSplatRoute = PreviewSplatRouteImport.update({
   id: '/preview/$',
@@ -688,6 +706,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/data-views': typeof DataViewsRouteRouteWithChildren
   '/dates': typeof DatesRouteRouteWithChildren
+  '/guides': typeof GuidesRouteRouteWithChildren
   '/ui': typeof UiRouteRouteWithChildren
   '/data-views/data-list': typeof DataViewsDataListRoute
   '/data-views/data-table': typeof DataViewsDataTableRoute
@@ -700,10 +719,12 @@ export interface FileRoutesByFullPath {
   '/dates/range-date-picker': typeof DatesRangeDatePickerRoute
   '/dates/time-input': typeof DatesTimeInputRoute
   '/dates/time-range-picker': typeof DatesTimeRangePickerRoute
+  '/guides/upgrade-ui-3': typeof GuidesUpgradeUi3Route
   '/preview/$': typeof PreviewSplatRoute
   '/ui/ai': typeof UiAiRoute
   '/data-views/': typeof DataViewsIndexRoute
   '/dates/': typeof DatesIndexRoute
+  '/guides/': typeof GuidesIndexRoute
   '/ui/': typeof UiIndexRoute
   '/ui/actions/accordion': typeof UiActionsAccordionRoute
   '/ui/actions/button': typeof UiActionsButtonRoute
@@ -810,10 +831,12 @@ export interface FileRoutesByTo {
   '/dates/range-date-picker': typeof DatesRangeDatePickerRoute
   '/dates/time-input': typeof DatesTimeInputRoute
   '/dates/time-range-picker': typeof DatesTimeRangePickerRoute
+  '/guides/upgrade-ui-3': typeof GuidesUpgradeUi3Route
   '/preview/$': typeof PreviewSplatRoute
   '/ui/ai': typeof UiAiRoute
   '/data-views': typeof DataViewsIndexRoute
   '/dates': typeof DatesIndexRoute
+  '/guides': typeof GuidesIndexRoute
   '/ui': typeof UiIndexRoute
   '/ui/actions/accordion': typeof UiActionsAccordionRoute
   '/ui/actions/button': typeof UiActionsButtonRoute
@@ -912,6 +935,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/data-views': typeof DataViewsRouteRouteWithChildren
   '/dates': typeof DatesRouteRouteWithChildren
+  '/guides': typeof GuidesRouteRouteWithChildren
   '/ui': typeof UiRouteRouteWithChildren
   '/data-views/data-list': typeof DataViewsDataListRoute
   '/data-views/data-table': typeof DataViewsDataTableRoute
@@ -924,10 +948,12 @@ export interface FileRoutesById {
   '/dates/range-date-picker': typeof DatesRangeDatePickerRoute
   '/dates/time-input': typeof DatesTimeInputRoute
   '/dates/time-range-picker': typeof DatesTimeRangePickerRoute
+  '/guides/upgrade-ui-3': typeof GuidesUpgradeUi3Route
   '/preview/$': typeof PreviewSplatRoute
   '/ui/ai': typeof UiAiRoute
   '/data-views/': typeof DataViewsIndexRoute
   '/dates/': typeof DatesIndexRoute
+  '/guides/': typeof GuidesIndexRoute
   '/ui/': typeof UiIndexRoute
   '/ui/actions/accordion': typeof UiActionsAccordionRoute
   '/ui/actions/button': typeof UiActionsButtonRoute
@@ -1027,6 +1053,7 @@ export interface FileRouteTypes {
     | '/'
     | '/data-views'
     | '/dates'
+    | '/guides'
     | '/ui'
     | '/data-views/data-list'
     | '/data-views/data-table'
@@ -1039,10 +1066,12 @@ export interface FileRouteTypes {
     | '/dates/range-date-picker'
     | '/dates/time-input'
     | '/dates/time-range-picker'
+    | '/guides/upgrade-ui-3'
     | '/preview/$'
     | '/ui/ai'
     | '/data-views/'
     | '/dates/'
+    | '/guides/'
     | '/ui/'
     | '/ui/actions/accordion'
     | '/ui/actions/button'
@@ -1149,10 +1178,12 @@ export interface FileRouteTypes {
     | '/dates/range-date-picker'
     | '/dates/time-input'
     | '/dates/time-range-picker'
+    | '/guides/upgrade-ui-3'
     | '/preview/$'
     | '/ui/ai'
     | '/data-views'
     | '/dates'
+    | '/guides'
     | '/ui'
     | '/ui/actions/accordion'
     | '/ui/actions/button'
@@ -1250,6 +1281,7 @@ export interface FileRouteTypes {
     | '/'
     | '/data-views'
     | '/dates'
+    | '/guides'
     | '/ui'
     | '/data-views/data-list'
     | '/data-views/data-table'
@@ -1262,10 +1294,12 @@ export interface FileRouteTypes {
     | '/dates/range-date-picker'
     | '/dates/time-input'
     | '/dates/time-range-picker'
+    | '/guides/upgrade-ui-3'
     | '/preview/$'
     | '/ui/ai'
     | '/data-views/'
     | '/dates/'
+    | '/guides/'
     | '/ui/'
     | '/ui/actions/accordion'
     | '/ui/actions/button'
@@ -1364,6 +1398,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DataViewsRouteRoute: typeof DataViewsRouteRouteWithChildren
   DatesRouteRoute: typeof DatesRouteRouteWithChildren
+  GuidesRouteRoute: typeof GuidesRouteRouteWithChildren
   UiRouteRoute: typeof UiRouteRouteWithChildren
   PreviewSplatRoute: typeof PreviewSplatRoute
 }
@@ -1389,6 +1424,13 @@ declare module '@tanstack/react-router' {
       path: '/dates'
       fullPath: '/dates'
       preLoaderRoute: typeof DatesRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides': {
+      id: '/guides'
+      path: '/guides'
+      fullPath: '/guides'
+      preLoaderRoute: typeof GuidesRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ui': {
@@ -1488,6 +1530,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/dates/time-range-picker'
       preLoaderRoute: typeof DatesTimeRangePickerRouteImport
       parentRoute: typeof DatesRouteRoute
+    }
+    '/guides/': {
+      id: '/guides/'
+      path: '/'
+      fullPath: '/guides/'
+      preLoaderRoute: typeof GuidesIndexRouteImport
+      parentRoute: typeof GuidesRouteRoute
+    }
+    '/guides/upgrade-ui-3': {
+      id: '/guides/upgrade-ui-3'
+      path: '/upgrade-ui-3'
+      fullPath: '/guides/upgrade-ui-3'
+      preLoaderRoute: typeof GuidesUpgradeUi3RouteImport
+      parentRoute: typeof GuidesRouteRoute
     }
     '/preview/$': {
       id: '/preview/$'
@@ -2196,6 +2252,20 @@ const DatesRouteRouteWithChildren = DatesRouteRoute._addFileChildren(
   DatesRouteRouteChildren,
 )
 
+interface GuidesRouteRouteChildren {
+  GuidesUpgradeUi3Route: typeof GuidesUpgradeUi3Route
+  GuidesIndexRoute: typeof GuidesIndexRoute
+}
+
+const GuidesRouteRouteChildren: GuidesRouteRouteChildren = {
+  GuidesUpgradeUi3Route: GuidesUpgradeUi3Route,
+  GuidesIndexRoute: GuidesIndexRoute,
+}
+
+const GuidesRouteRouteWithChildren = GuidesRouteRoute._addFileChildren(
+  GuidesRouteRouteChildren,
+)
+
 interface UiRouteRouteChildren {
   UiAiRoute: typeof UiAiRoute
   UiIndexRoute: typeof UiIndexRoute
@@ -2395,6 +2465,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DataViewsRouteRoute: DataViewsRouteRouteWithChildren,
   DatesRouteRoute: DatesRouteRouteWithChildren,
+  GuidesRouteRoute: GuidesRouteRouteWithChildren,
   UiRouteRoute: UiRouteRouteWithChildren,
   PreviewSplatRoute: PreviewSplatRoute,
 }

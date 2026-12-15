@@ -1,7 +1,7 @@
-import { CalendarDays, Component, Table2 } from 'lucide-react';
+import { CalendarDays, Compass, Component, Table2 } from 'lucide-react';
 
 import type { LucideIcon } from 'lucide-react';
-import { DATA_VIEWS_NAV, DATES_NAV, NAV } from '@/nav';
+import { DATA_VIEWS_NAV, DATES_NAV, GUIDES_NAV, NAV } from '@/nav';
 
 
 import type { NavGroup } from '@/nav';
@@ -66,11 +66,19 @@ export const SECTIONS: readonly PlatformSection[] = [
   {
     id         : 'data-views',
     title      : 'Proedis Data views',
-    description: 'The views of data, on Proedis UI: a table run by its engine, the filters of a list.',
+    description: 'The views of data, on Proedis UI: a table run by its engine, its lists, its queries, the filters of a list.',
     to         : '/data-views',
     icon       : Table2,
     version    : '0.1',
     nav        : DATA_VIEWS_NAV
+  },
+  {
+    id         : 'guides',
+    title      : 'Guides',
+    description: 'Every package of the suite, and how an application moves from one release to the next.',
+    to         : '/guides',
+    icon       : Compass,
+    nav        : GUIDES_NAV
   }
 ];
 

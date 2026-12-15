@@ -30,6 +30,9 @@ const DATES_SOURCE = path.resolve(import.meta.dirname, '../../packages/ui/dates/
 
 const DATA_VIEWS_SOURCE = path.resolve(import.meta.dirname, '../../packages/ui/data-views/src');
 
+/** @proedis/react-query, which the `client` subpath of data-views imports: read the same way, never a build */
+const REACT_QUERY_SOURCE = path.resolve(import.meta.dirname, '../../packages/react/react-query/src');
+
 
 /**
  * The modules of the optional peers the package imports, found in its source. Vite only meets them
@@ -84,7 +87,8 @@ export default defineConfig({
       { find: /^@proedis\/dates$/, replacement: path.join(DATES_SOURCE, 'index.ts') },
       { find: /^@proedis\/dates\/(.+)$/, replacement: `${DATES_SOURCE}/$1` },
       { find: /^@proedis\/data-views$/, replacement: path.join(DATA_VIEWS_SOURCE, 'index.ts') },
-      { find: /^@proedis\/data-views\/(.+)$/, replacement: `${DATA_VIEWS_SOURCE}/$1` }
+      { find: /^@proedis\/data-views\/(.+)$/, replacement: `${DATA_VIEWS_SOURCE}/$1` },
+      { find: /^@proedis\/react-query\/(.+)$/, replacement: `${REACT_QUERY_SOURCE}/$1` }
     ],
 
     /** The package's source and the site must share one React, or every hook of the package throws */
