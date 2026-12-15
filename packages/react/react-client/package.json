@@ -1,6 +1,6 @@
 {
   "name": "@proedis/react-client",
-  "version": "4.2.0",
+  "version": "5.0.0",
   "description": "The client of @proedis/client in React: the provider, the client in context, its state, storage and tokens",
   "keywords": [
     "proedis",
@@ -16,9 +16,9 @@
     "build": "rollup --config ../../../rollup.config.mjs"
   },
   "devDependencies": {
-    "@proedis/client": "^3.1.0",
-    "@proedis/react": "^2.2.0",
-    "@proedis/tsconfig": "^2.1.0",
+    "@proedis/client": "^3.2.0",
+    "@proedis/react": "^2.3.0",
+    "@proedis/tsconfig": "^2.1.1",
     "rollup": "^4.62.4"
   },
   "proedisMetadata": {

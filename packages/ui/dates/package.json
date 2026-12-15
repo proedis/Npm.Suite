@@ -17,12 +17,12 @@
     "build": "rollup --config ../../../rollup.config.mjs && cpy 'src/**/*.css' build/esm && cpy 'src/**/*.css' build/cjs && node ../../../scripts/strict-props.mjs"
   },
   "dependencies": {
-    "@proedis/react": "^2.2.0"
+    "@proedis/react": "^2.3.0"
   },
   "devDependencies": {
     "@base-ui/react": "1.7.0",
-    "@proedis/tsconfig": "^2.1.0",
-    "@proedis/ui": "^2.1.1",
+    "@proedis/tsconfig": "^2.1.1",
+    "@proedis/ui": "^3.0.0",
     "cpy-cli": "5.0.0",
     "dayjs": "1.11.12",
     "rollup": "^4.62.4"
