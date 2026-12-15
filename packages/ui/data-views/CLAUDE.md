@@ -34,8 +34,8 @@ src/
   index.ts           # every component
   data-table/        # DataTable, useDataTable on TanStack Table, the pure functions of the state
   filters-bar/       # FiltersBar, on the calendar of @proedis/dates for its date filters
-  query-table/       # QueryTable (a query read by its shape), useTableState, orbitParams
-  client-table/      # PaginatedTable on @proedis/react-query, the only module of the optional peers
+  query-table/       # QueryTable and InfiniteQueryTable (a query read by its shape), useTableState, orbitParams
+  client-table/      # PaginatedTable and InfiniteTable on @proedis/react-query, the only modules of the optional peers
 vitest.config.mjs    # the tests of the engine, in jsdom, the subpaths of ui and dates on their source
 ```
 

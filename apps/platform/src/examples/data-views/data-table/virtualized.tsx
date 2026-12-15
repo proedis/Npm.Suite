@@ -21,7 +21,7 @@ const MANY: readonly Round[] = Array.from({ length: 10_000 }, (_, index) => {
 const KG = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
 
 /** Columns whose width does not depend on their rows: a width, or a share of the room with its floor */
-const COLUMNS: readonly DataTableFixedColumn<Round>[] = [
+export const FIXED_ROUND_COLUMNS: readonly DataTableFixedColumn<Round>[] = [
   { name: 'code', header: 'Round', value: (round) => round.code, sortable: true, hideable: false, width: 110 },
   {
     name    : 'driver',
@@ -59,7 +59,7 @@ export default function Example(): React.ReactNode {
   return (
     <DataTable
       caption={'Ten thousand rounds'}
-      columns={COLUMNS}
+      columns={FIXED_ROUND_COLUMNS}
       rows={MANY}
       rowKey={(round) => round.id}
       rowName={(round) => round.code}

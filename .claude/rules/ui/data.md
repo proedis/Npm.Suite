@@ -116,6 +116,14 @@ Choices in this section that look improvable and are not:
   its value or values, a period `>YYYY-MM-DD 00:00:00&<YYYY-MM-DD 23:59:59` with one bound when one is open
   (Orbit dropped such a period). `PaginatedTable`, in `client-table`, joins them on `usePaginatedClientQuery`
   with `keepPreviousData`: the only module importing the optional peers.
+- **More as it scrolls is a virtualized table on a server** (phase 6, 2026-12-15): `virtualized` takes
+  `mode="server"` too, the rows being those sent so far and `total` the server's, with `onEndReached`, called
+  from an effect of `VirtualRows` once one of the last ten rows is drawn (once per count of rows), and
+  `loadingMore`, two skeleton rows at the end. `InfiniteQueryTable` reads an infinite query by its shape and
+  passes `onEndReached` only while there is a next page and nothing on its way; the order, the search and the
+  filters are the key of the query, so a change starts again from page 1. `InfiniteTable` is it on
+  `useInfiniteClientQuery`. Measured in a browser on the simulated server: 312 rows in pages of 25, two
+  skeleton rows while one comes, a new order back to the first page. jsdom has no layout to scroll.
 - **`DataTable` takes its columns as data** (piece E2 of the engine, 2026-12-11, `@proedis/data-views`):
   an array of `DataTableColumn`, with the names of the props of `Table.Column`, since the engine has to
   know the columns off screen (the menu lists them, the state remembers them) and a column not mounted is

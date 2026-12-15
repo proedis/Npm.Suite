@@ -290,11 +290,22 @@ export interface StrictDataTableProps<Row> extends BaseProps {
   toolbar?: React.ReactNode;
 
   /**
-   * Draw only the rows near the view, for thousands of rows in memory. In a table of a bounded height
-   * (`height="fill"` or `maxHeight`), with no pages, in memory, and with columns of a `width` or that
-   * `grow`: a column sized by its content would change width as the rows it holds change. Defaults to `false`
+   * Draw only the rows near the view, for thousands of rows. In a table of a bounded height
+   * (`height="fill"` or `maxHeight`), with no pages, and with columns of a `width` or that `grow`: a column
+   * sized by its content would change width as the rows it holds change. Every row in memory, or, in
+   * `server` mode, the rows a server sent so far, with `onEndReached` asking for more. Defaults to `false`
    */
   virtualized?: boolean;
+
+  /**
+   * Called when the rows near the end of a virtualized table are drawn, for a list that loads more as it
+   * scrolls: the next page of a server, appended to `rows`. Pass it only while there is more, and not
+   * while it loads
+   */
+  onEndReached?: () => void;
+
+  /** The next rows of a virtualized table are on their way: two rows of bars at the end of the body */
+  loadingMore?: boolean;
 
   /**
    * Under a breakpoint, the rows are drawn as cards: a screen too narrow for the columns reads a card a row,
@@ -392,12 +403,13 @@ export type DataTableFixedColumn<Row> = DataTableColumnBase & DataTableColumnSou
  * and columns whose width the rows drawn do not change
  */
 export type DataTableVirtualProps<Row> =
-  | { virtualized?: false }
+  | { virtualized?: false; onEndReached?: never; loadingMore?: never }
   | (
     & {
       virtualized: true;
       paginate: false;
-      mode?: 'client';
+      onEndReached?: () => void;
+      loadingMore?: boolean;
       columns: readonly DataTableFixedColumn<Row>[];
       rowDetail?: never;
       cards?: never;
@@ -608,6 +620,8 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
     toolbar,
     total,
     virtualized = false,
+    onEndReached,
+    loadingMore,
     resizable = false,
     rowDetail,
     aggregates,
@@ -1044,8 +1058,18 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
               {!failed && !model.loading && model.rows.length === 0 && <Table.Empty>{empty}</Table.Empty>}
 
               {!failed && (virtualized
-                ? <VirtualRows rows={model.entries} frame={frameRef} estimate={ROW_ESTIMATE[density ?? 'regular']} render={renderEntry} />
+                ? (
+                  <VirtualRows
+                    rows={model.entries}
+                    frame={frameRef}
+                    estimate={ROW_ESTIMATE[density ?? 'regular']}
+                    render={renderEntry}
+                    onEnd={onEndReached}
+                  />
+                )
                 : model.entries.map((entry) => renderEntry(entry)))}
+
+              {!failed && !model.loading && loadingMore === true && <Table.SkeletonRows rows={2} />}
             </Table.Body>
 
             {footed && !failed && !model.loading && model.total > 0 && (

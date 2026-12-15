@@ -6,6 +6,8 @@
  * an Orbit endpoint of a list.
  */
 
+export * from './InfiniteQueryTable';
+
 export * from './orbitParams';
 
 export * from './QueryTable';

@@ -1,6 +1,8 @@
 import * as React from 'react';
 
 import { createFileRoute } from '@tanstack/react-router';
+import infiniteProps from 'virtual:ui-props/StrictInfiniteQueryTableProps';
+import infiniteTableProps from 'virtual:ui-props/StrictInfiniteTableProps';
 import optionsProps from 'virtual:ui-props/OrbitParamsOptions';
 import paginatedProps from 'virtual:ui-props/StrictPaginatedTableProps';
 import queryTableProps from 'virtual:ui-props/StrictQueryTableProps';
@@ -12,6 +14,7 @@ import { InlineCode } from '@/docs/InlineCode';
 import { PageBody, PageHeader, Prose, Section, SubSection } from '@/docs/Page';
 import { tsx } from '@/docs/snippet';
 import { DocTable, PropsTable } from '@/docs/Tables';
+import infinite from '@/examples/data-views/data-table/infinite.tsx?example';
 import query from '@/examples/data-views/data-table/query.tsx?example';
 import { pageAt } from '@/nav';
 
@@ -41,8 +44,8 @@ function QueryTablePage(): React.ReactNode {
           </React.Fragment>
         )}
         imports={tsx`
-          import { QueryTable, orbitParams, useTableState } from '@proedis/data-views/query-table';
-          import { PaginatedTable } from '@proedis/data-views/client-table';
+          import { InfiniteQueryTable, QueryTable, orbitParams, useTableState } from '@proedis/data-views/query-table';
+          import { InfiniteTable, PaginatedTable } from '@proedis/data-views/client-table';
         `}
       />
 
@@ -73,6 +76,24 @@ function QueryTablePage(): React.ReactNode {
           </Prose>
         </Section>
 
+        <Section title={'More as they scroll'} lead={'InfiniteQueryTable: the pages of an infinite query, joined and virtualized.'}>
+          <Example of={infinite} align={'stretch'} />
+          <Prose>
+            <p>
+              The query is read by the shape of <InlineCode>useInfiniteQuery</InlineCode> and{' '}
+              <InlineCode>useInfiniteClientQuery</InlineCode>: its <InlineCode>pages</InlineCode>, joined, are the rows,
+              the count is the <InlineCode>totalElementsCount</InlineCode> of the last one. The table is a virtualized{' '}
+              <InlineCode>DataTable</InlineCode> in <InlineCode>mode=&quot;server&quot;</InlineCode>, so it needs a bounded
+              height and columns of a <InlineCode>width</InlineCode> or that <InlineCode>grow</InlineCode>; when one of the
+              last ten rows is drawn it calls <InlineCode>fetchNextPage</InlineCode>, while there is a next page and
+              nothing is on its way, and two rows of bars stand at the end while it comes. The order, the search and the
+              filters are the key of the query, so a change starts the list again from its first page. The two props
+              under it are <InlineCode>DataTable</InlineCode>&apos;s, for a list fed some other way:{' '}
+              <InlineCode>onEndReached</InlineCode> and <InlineCode>loadingMore</InlineCode>, on a virtualized table.
+            </p>
+          </Prose>
+        </Section>
+
         <Section title={'The request of Orbit'} lead={'orbitParams: the state as the query string of an endpoint of a list.'}>
           <DocTable
             head={[ 'The state', 'The param' ]}
@@ -94,7 +115,7 @@ function QueryTablePage(): React.ReactNode {
           </Prose>
         </Section>
 
-        <Section title={'On @proedis/react-query'} lead={'PaginatedTable: the table, its state and its query in one.'}>
+        <Section title={'On @proedis/react-query'} lead={'PaginatedTable and InfiniteTable: the table, its state and its query in one.'}>
           <CodeBlock
             snippet={tsx`
               <PaginatedTable
@@ -113,7 +134,9 @@ function QueryTablePage(): React.ReactNode {
           />
           <Prose>
             <p>
-              Inside a <InlineCode>ClientWithQueryProvider</InlineCode>, it asks{' '}
+              <InlineCode>InfiniteTable</InlineCode> is the same on <InlineCode>useInfiniteClientQuery</InlineCode>, a page
+              of <InlineCode>pageSize</InlineCode> rows (50 when not given) at a time. Inside a{' '}
+              <InlineCode>ClientWithQueryProvider</InlineCode>, <InlineCode>PaginatedTable</InlineCode> asks{' '}
               <InlineCode>usePaginatedClientQuery</InlineCode> for the page the state says, with{' '}
               <InlineCode>keepPreviousData</InlineCode>, and merges the search and the filters into the{' '}
               <InlineCode>params</InlineCode> of <InlineCode>request</InlineCode>. It is the only part of the package that
@@ -127,6 +150,9 @@ function QueryTablePage(): React.ReactNode {
           <SubSection title={'QueryTable'} id={'api-query-table'}>
             <PropsTable props={queryTableProps} rest={'And every prop of DataTable but the rows, their count, the mode and the state.'} />
           </SubSection>
+          <SubSection title={'InfiniteQueryTable'} id={'api-infinite-query-table'}>
+            <PropsTable props={infiniteProps} rest={'And every prop of DataTable but the rows, their count, the mode, the state, the pages and the virtualization.'} />
+          </SubSection>
           <SubSection title={'useTableState'} id={'api-use-table-state'}>
             <PropsTable props={stateProps} />
           </SubSection>
@@ -135,6 +161,9 @@ function QueryTablePage(): React.ReactNode {
           </SubSection>
           <SubSection title={'PaginatedTable'} id={'api-paginated-table'}>
             <PropsTable props={paginatedProps} rest={'And every prop of QueryTable but the query and the state.'} />
+          </SubSection>
+          <SubSection title={'InfiniteTable'} id={'api-infinite-table'}>
+            <PropsTable props={infiniteTableProps} rest={'And every prop of InfiniteQueryTable but the query and the state.'} />
           </SubSection>
         </Section>
       </PageBody>

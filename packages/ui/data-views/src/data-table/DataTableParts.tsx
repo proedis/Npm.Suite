@@ -234,13 +234,17 @@ export interface VirtualRowProps {
  * others. The scroller is the root of the table inside `frame`; a row starts at `estimate` and is
  * measured once drawn, so a row of two lines takes its own height.
  */
+/** How many rows before the last one a virtualized table asks for more */
+const END_DISTANCE = 10;
+
 export function VirtualRows<Row>(props: {
   rows: readonly Row[];
   frame: React.RefObject<HTMLElement | null>;
   estimate: number;
   render: (row: Row, measure: VirtualRowProps) => React.ReactNode;
+  onEnd?: () => void;
 }): React.ReactNode {
-  const { estimate, frame, render, rows } = props;
+  const { estimate, frame, onEnd, render, rows } = props;
 
   const { items, measureElement, totalSize } = useVirtualRows({
     count           : rows.length,
@@ -253,6 +257,15 @@ export function VirtualRows<Row>(props: {
   const last = drawn.at(-1);
   const before = drawn[0]?.start ?? 0;
   const after = last === undefined ? 0 : Math.max(0, totalSize - last.end);
+
+  /* The end is near when a row of the last few is drawn: told after the paint, once per count of rows */
+  const near = last !== undefined && last.index >= rows.length - END_DISTANCE;
+
+  React.useEffect(() => {
+    if (near) {
+      onEnd?.();
+    }
+  }, [ near, onEnd, rows.length ]);
 
   return (
     <React.Fragment>

@@ -20,7 +20,7 @@ const QUERIES = new QueryClient();
 const ORDER_BY = { day: 'scheduledAt', weight: 'weightKg' };
 
 /** The simulated server reads its own query: the state of the table told in its words */
-async function fetchPage(state: DataTableState): Promise<{ data: Awaited<ReturnType<typeof fetchRounds>>['rows']; metadata: { totalElementsCount: number } }> {
+export async function fetchPage(state: DataTableState): Promise<{ data: Awaited<ReturnType<typeof fetchRounds>>['rows']; metadata: { totalElementsCount: number } }> {
   const day = state.filters?.scheduled as { from: string | null; to: string | null } | undefined;
   const page = await fetchRounds({
     sorting  : state.sort.map((entry) => ({ field: ORDER_BY[entry.column as keyof typeof ORDER_BY] ?? entry.column, desc: entry.direction === 'desc' })),

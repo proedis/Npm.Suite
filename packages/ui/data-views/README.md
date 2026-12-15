@@ -17,8 +17,8 @@
 | --- | --- |
 | `@proedis/data-views/data-table` | `DataTable`, a table that searches its rows, sorts them by the header pressed, cuts them into pages, lets a person choose its columns and its rows (the bar of the choice, every row but some), with up to three actions on a row and its look from a function, in memory or on a server (`mode="server"`), its preferences kept through `persistence`; `useDataTable`, the same engine alone; the rules of its state as pure functions, for a server that sorts, pages and chooses the same way (`nextSort`, `sortDirection`, `compareValues`, `pageCount`, `clampPage`, `pageForSize`, `isColumnVisible`, `isRowSelected`, `selectionCount`, `EMPTY_SELECTION`, `matchesSearch`, `searchText`, `preferencesOf`, `DEFAULT_PAGE_SIZES`) |
 | `@proedis/data-views/filters-bar` | `FiltersBar`: search, a button per filter, "More filters", "Clear filters", and the `DateRange` of its date filters |
-| `@proedis/data-views/query-table` | `QueryTable`, a table on a query of any library, read by its shape; `useTableState`, the state kept by the page; `orbitParams`, `orbitOrder`, `orbitPeriod`, that state as the request of an Orbit endpoint of a list |
-| `@proedis/data-views/client-table` | `PaginatedTable`, the same on `usePaginatedClientQuery` of `@proedis/react-query`: the only subpath that needs the two optional peers |
+| `@proedis/data-views/query-table` | `QueryTable`, a table on a query of any library, read by its shape; `InfiniteQueryTable`, the same on an infinite query, more rows as it scrolls; `useTableState`, the state kept by the page; `orbitParams`, `orbitOrder`, `orbitPeriod`, that state as the request of an Orbit endpoint of a list |
+| `@proedis/data-views/client-table` | `PaginatedTable` and `InfiniteTable`, the same on `usePaginatedClientQuery` and `useInfiniteClientQuery` of `@proedis/react-query`: the only subpath that needs the two optional peers |
 
 `FiltersBar` is the component that lived under `@proedis/ui/data` until `@proedis/ui` 2.x. `DataTable`
 is drawn with the parts of a table of `@proedis/ui/data/table`. ⚠️ 0.x on purpose: the table grows piece
@@ -176,6 +176,9 @@ Proedis Data views. What is worth knowing before using it:
   Orbit endpoint reads it (`_page`, `_pageSize`, `_orderBy` with a `-` for descending, the search, the
   filters, a period as `>YYYY-MM-DD 00:00:00&<YYYY-MM-DD 23:59:59`). `PaginatedTable` does all of it on
   `@proedis/react-query`.
+- **More rows as it scrolls.** `InfiniteQueryTable` joins the pages of an infinite query into a virtualized
+  table in `mode="server"`, and asks the next page when the last rows come near the view; `InfiniteTable`
+  does it on `useInfiniteClientQuery`. A table fed some other way takes `onEndReached` and `loadingMore`.
 - **TanStack stays inside.** The model of `useDataTable` is the package's own, so a major of TanStack is
   not one of this package.
 - **No text inside.** Every visible string and every accessible name comes in through `labels`.
