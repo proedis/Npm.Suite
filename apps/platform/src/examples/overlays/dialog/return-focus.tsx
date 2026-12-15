@@ -37,7 +37,7 @@ export default function Example(): React.ReactNode {
       ))}
 
       {rows.length < INITIAL.length && (
-        <Button size={'sm'} fill={'plain'} className={'self-start'} onClick={() => setRows(INITIAL)}>Put them back</Button>
+        <Button size={'sm'} fill={'subtle'} className={'self-start'} onClick={() => setRows(INITIAL)}>Put them back</Button>
       )}
 
       {/* The button that opened it is gone with its row: the focus goes to the heading of the list instead */}

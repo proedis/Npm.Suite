@@ -1,0 +1,36 @@
+{
+  "name": "@proedis/react",
+  "version": "2.2.0",
+  "description": "A set of React Hooks, that add UI or Core functionality to your Apps",
+  "keywords": [
+    "proedis",
+    "react",
+    "hooks"
+  ],
+  "license": "MIT",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "rollup --config ../../../rollup.config.mjs"
+  },
+  "dependencies": {
+    "@proedis/types": "^2.2.0",
+    "@proedis/utils": "^2.2.0",
+    "clsx": "^2.1.1",
+    "kind-of": "^6.0.3"
+  },
+  "devDependencies": {
+    "@proedis/tsconfig": "^2.1.0",
+    "@types/kind-of": "^6.0.3",
+    "rollup": "^4.62.4"
+  },
+  "proedisMetadata": {
+    "reflectPeerDependencies": {
+      "react": {
+        "from": "root",
+        "range": ">=18.0.0 <20.0.0"
+      }
+    },
+    "sideEffects": false
+  },
+  "gitHead": "e5cd5bc288cc6ba93f716278a9401c9a45abc0e8"
+}

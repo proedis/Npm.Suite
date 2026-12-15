@@ -120,8 +120,13 @@ function cvaDefault(checker: ts.TypeChecker, declaration: ts.Declaration, name: 
  * -------- */
 
 /**
- * The compiler over the source of the package, with the package's own configuration: the types
- * are read where they are written, so a table shows `ToneFill` and the JSDoc above the prop.
+ * The compiler over the source of the packages, with their own configuration: the types are read
+ * where they are written, so a table shows `ToneFill` and the JSDoc above the prop.
+ *
+ * One program over every root, because the packages built on @proedis/ui through its kit
+ * (`@proedis/dates`, `@proedis/data-views`) inherit its shared props: a date picker's table lists the
+ * props of `BaseProps` it accepts, as it did when it lived in ui. The options are those of the last
+ * root, the one whose `paths` reach the others.
  */
 class PropsReader {
 
@@ -130,7 +135,7 @@ class PropsReader {
   // ----
   private _program: ts.Program | undefined;
 
-  private readonly _root: string;
+  private readonly _roots: readonly string[];
 
   private readonly _config: ts.ParsedCommandLine;
 
@@ -138,21 +143,26 @@ class PropsReader {
   // ----
   // Constructor
   // ----
-  constructor(root: string) {
-    this._root = root;
+  constructor(roots: readonly string[]) {
+    this._roots = roots;
 
-    const parsed = ts.getParsedCommandLineOfConfigFile(path.join(root, '..', 'tsconfig.json'), {}, {
-      ...ts.sys,
-      onUnRecoverableConfigFileDiagnostic: (diagnostic) => {
-        throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
+    const configs = roots.map((root) => {
+      const parsed = ts.getParsedCommandLineOfConfigFile(path.join(root, '..', 'tsconfig.json'), {}, {
+        ...ts.sys,
+        onUnRecoverableConfigFileDiagnostic: (diagnostic) => {
+          throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
+        }
+      });
+
+      if (!parsed) {
+        throw new Error(`Cannot read the configuration of ${root}`);
       }
+
+      return parsed;
     });
 
-    if (!parsed) {
-      throw new Error(`Cannot read the configuration of ${root}`);
-    }
-
-    this._config = parsed;
+    const last = configs[configs.length - 1];
+    this._config = { ...last, fileNames: [ ...new Set(configs.flatMap((config) => config.fileNames)) ] };
   }
 
 
@@ -167,7 +177,7 @@ class PropsReader {
 
   /** The source file of the package a path belongs to, if it belongs to it */
   public owns(file: string): boolean {
-    return file.startsWith(this._root + path.sep);
+    return this._roots.some((root) => file.startsWith(root + path.sep));
   }
 
   /** The props of the exported interface or type alias with that name */
@@ -201,7 +211,7 @@ class PropsReader {
 
         return fileA === fileB ? a.declarations[0].pos - b.declarations[0].pos : fileA.localeCompare(fileB);
       })
-      .map(({ property, declarations }) => this._describe(checker, property, declarations, typeName))
+      .map(({ property, declarations }) => this._describe(checker, property, declarations, typeName.split(':').pop() as string))
       .map((doc) => {
         const attribute = `data-${doc.name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
         /*
@@ -233,11 +243,22 @@ class PropsReader {
   // ----
   // Private methods
   // ----
-  private _find(typeName: string): ts.InterfaceDeclaration | ts.TypeAliasDeclaration {
+  /**
+   * The declaration of an exported type, by name. Two packages may export one name (`StrictTableProps`
+   * is the primitive of ui and the table of data-views): the name is then qualified by the folder of
+   * its package, `data-views:StrictTableProps`, and an unqualified one that matches twice is an error.
+   */
+  private _find(qualifiedName: string): ts.InterfaceDeclaration | ts.TypeAliasDeclaration {
+    const [ owner, typeName ] = qualifiedName.includes(':') ? qualifiedName.split(':') : [ undefined, qualifiedName ];
+    const root = owner ? this._roots.find((candidate) => path.basename(path.dirname(candidate)) === owner) : undefined;
     const matches: (ts.InterfaceDeclaration | ts.TypeAliasDeclaration)[] = [];
 
+    if (owner && !root) {
+      throw new Error(`No package folder named ${owner} among the sources of the props`);
+    }
+
     for (const source of this._program?.getSourceFiles() ?? []) {
-      if (!this.owns(source.fileName)) {
+      if (root ? !source.fileName.startsWith(root + path.sep) : !this.owns(source.fileName)) {
         continue;
       }
 
@@ -253,7 +274,7 @@ class PropsReader {
     }
 
     if (matches.length !== 1) {
-      throw new Error(`${matches.length ? 'More than one' : 'No'} exported type named ${typeName} in @proedis/ui`);
+      throw new Error(`${matches.length ? 'More than one' : 'No'} exported type named ${qualifiedName}: qualify it as <package>:${typeName}`);
     }
 
     return matches[0];
@@ -349,8 +370,8 @@ class PropsReader {
  * Nothing is written to disk. In development an edit to the package's source drops the program and
  * reloads the pages that read a table.
  */
-export function uiProps(sourceRoot: string, prefix: string = DEFAULT_PREFIX): Plugin {
-  const reader = new PropsReader(sourceRoot);
+export function uiProps(sourceRoots: string | readonly string[], prefix: string = DEFAULT_PREFIX): Plugin {
+  const reader = new PropsReader(typeof sourceRoots === 'string' ? [ sourceRoots ] : sourceRoots);
   const resolved = `\0${prefix}`;
 
   return {

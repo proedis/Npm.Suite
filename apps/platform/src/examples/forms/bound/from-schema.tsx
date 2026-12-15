@@ -1,14 +1,14 @@
 import * as React from 'react';
 
 import { BoundField, BoundForm, useSchemaForm } from '@proedis/form';
-import { DatePicker } from '@proedis/ui/forms/date-picker';
+import { DatePicker } from '@proedis/dates/date-picker';
 import { Form } from '@proedis/ui/forms/form';
 import { NumberInput } from '@proedis/ui/forms/number-input';
 import { Select } from '@proedis/ui/forms/select';
 import { Textarea } from '@proedis/ui/forms/textarea';
 import { TextInput } from '@proedis/ui/forms/text-input';
 
-import dateLabels from '../date-picker/labels';
+import dateLabels from '../../dates/date-picker/labels';
 import selectLabels from '../select/labels';
 import { DEPOTS } from '../select/options';
 import { Submitted } from './Submitted';

@@ -1,0 +1,60 @@
+{
+  "name": "@proedis/react-query",
+  "version": "1.1.0",
+  "description": "Everything that queries through @proedis/client with @tanstack/react-query: the query, mutation, paginated and infinite hooks, the suspended boundary, search and gated invalidation",
+  "keywords": [
+    "proedis",
+    "react",
+    "react-query",
+    "tanstack",
+    "client",
+    "pagination",
+    "infinite",
+    "suspense",
+    "invalidation"
+  ],
+  "license": "MIT",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "rollup --config ../../../rollup.config.mjs"
+  },
+  "dependencies": {
+    "@proedis/utils": "^2.2.0"
+  },
+  "devDependencies": {
+    "@proedis/client": "^3.1.0",
+    "@proedis/react": "^2.2.0",
+    "@proedis/react-client": "^4.2.0",
+    "@proedis/tsconfig": "^2.1.0",
+    "rollup": "^4.62.4"
+  },
+  "proedisMetadata": {
+    "reflectPeerDependencies": {
+      "@proedis/client": {
+        "from": "self"
+      },
+      "@proedis/react": {
+        "from": "self"
+      },
+      "@proedis/react-client": {
+        "from": "self"
+      },
+      "@tanstack/react-query": {
+        "range": "^5.0.0"
+      },
+      "react": {
+        "range": ">=18.0.0 <20.0.0"
+      },
+      "class-transformer": {
+        "range": "^0.5.1"
+      }
+    },
+    "exports": [
+      "client",
+      "invalidation",
+      "suspense",
+      "search"
+    ],
+    "sideEffects": false
+  }
+}

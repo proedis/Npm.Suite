@@ -1,0 +1,23 @@
+{
+  "extends": [
+    "@proedis/tsconfig/react",
+    "@proedis/tsconfig/declaration"
+  ],
+  "include": [
+    "src"
+  ],
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "build/types",
+    "paths": {
+      "@proedis/ui": [ "../ui/build/types/index.d.ts" ],
+      "@proedis/ui/*": [ "../ui/build/types/*" ],
+      "@proedis/dates": [ "../dates/build/types/index.d.ts" ],
+      "@proedis/dates/*": [ "../dates/build/types/*" ]
+    }
+  },
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx"
+  ]
+}

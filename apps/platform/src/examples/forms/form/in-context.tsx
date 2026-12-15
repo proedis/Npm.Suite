@@ -212,7 +212,7 @@ export default function Example(): React.ReactNode {
 
       <Form.Footer>
         {saved && <Badge fill={'soft'} tone={'success'} dot className={'me-auto'}>Saved</Badge>}
-        <Button fill={'plain'} tone={'muted'}>Cancel</Button>
+        <Button fill={'subtle'} tone={'muted'}>Cancel</Button>
         <Button type={'submit'} loading={saving} loadingLabel={'Saving the vehicle'}>Add vehicle</Button>
       </Form.Footer>
     </Form>

@@ -18,7 +18,7 @@ export default function Example(): React.ReactNode {
         <LabeledContent.Value className={'text-lg'}>7,830 kg</LabeledContent.Value>
       </LabeledContent>
       <Item.Actions>
-        <Button size={'sm'} fill={'plain'}>Details</Button>
+        <Button size={'sm'} fill={'subtle'}>Details</Button>
       </Item.Actions>
     </Item>
   );

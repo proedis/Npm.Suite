@@ -56,7 +56,7 @@ export default function Example(): React.ReactNode {
         </Stack>
         <Divider />
         <Stack direction={'horizontal'} justify={'end'} gap={2}>
-          <Button fill={'plain'} tone={'muted'}>Discard</Button>
+          <Button fill={'subtle'} tone={'muted'}>Discard</Button>
           <Button>Save</Button>
         </Stack>
       </Stack>

@@ -23,7 +23,7 @@ export default function Example(): React.ReactNode {
       </Stack>
       <Cluster gap={2}>
         <Button size={'sm'} fill={'soft'} onClick={handleAdd}>A job arrives</Button>
-        <Button size={'sm'} fill={'plain'} tone={'muted'} onClick={handleClear}>Read them all</Button>
+        <Button size={'sm'} fill={'subtle'} tone={'muted'} onClick={handleClear}>Read them all</Button>
       </Cluster>
     </Cluster>
   );

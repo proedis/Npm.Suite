@@ -24,7 +24,7 @@ function Pill(props: { tone: Tone; fill: ToneFill; children: React.ReactNode }):
 export default function Example(): React.ReactNode {
   return (
     <Stack gap={3}>
-      {([ 'solid', 'soft', 'plain' ] as const).map((fill) => (
+      {([ 'solid', 'soft', 'subtle' ] as const).map((fill) => (
         <Cluster key={fill} gap={2}>
           {TONES.map((tone) => <Pill key={tone} tone={tone} fill={fill}>{tone}</Pill>)}
         </Cluster>

@@ -25,7 +25,7 @@ git diff master...HEAD -- <file>
 Collect them before reading the diff, for every changed file:
 
 1. The root `CLAUDE.md`, its *Conventions* section in particular.
-2. The `CLAUDE.md` of the package the file belongs to, when there is one (`packages/ui`, `form`,
+2. The `CLAUDE.md` of the package the file belongs to, when there is one (`packages/ui/ui`, `form`,
    `zod`, `react-query`).
 3. Every file under `.claude/rules/` (recursively) whose `paths` frontmatter matches the file. Read the
    frontmatter of each and match the globs yourself; a rule without `paths` applies everywhere.
@@ -70,7 +70,7 @@ to code that otherwise compiles:
 
 One entry per finding, most severe first:
 
-- `file:line`, what the code does, the rule it breaks quoted with its source (`packages/ui/CLAUDE.md`,
+- `file:line`, what the code does, the rule it breaks quoted with its source (`packages/ui/ui/CLAUDE.md`,
   `.claude/rules/ui/forms.md`, …), and the consequence the rule names.
 - Severity: **violation** (a rule says so, plainly), **risk** (a rule applies and the code is
   ambiguous about it, say what would settle it).

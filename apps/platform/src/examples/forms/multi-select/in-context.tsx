@@ -27,7 +27,7 @@ export default function Example(): React.ReactNode {
         <Field className={'flex-1'} label={'Waste'}>
           <MultiSelect size={'sm'} options={WASTE} value={waste} onValueChange={setWaste} placeholder={'All'} labels={labels} />
         </Field>
-        <Button size={'sm'} fill={'plain'} tone={'muted'} onClick={handleReset}>Reset</Button>
+        <Button size={'sm'} fill={'subtle'} tone={'muted'} onClick={handleReset}>Reset</Button>
       </Stack>
       <p className={'text-sm text-muted-foreground'}>
         The collection report, filtered on {towns.length || 'every'} town{towns.length === 1 ? '' : 's'} and{' '}

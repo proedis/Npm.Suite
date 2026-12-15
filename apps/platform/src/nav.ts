@@ -1,33 +1,33 @@
 import {
-  Clock,
-  Timer,
-  Bot,
   AlignVerticalSpaceAround,
   AppWindow,
   BadgeCheck,
   Bell,
   BookOpen,
+  Bot,
   Box,
   Brackets,
   CalendarClock,
   CalendarDays,
   CalendarRange,
   ChartNoAxesGantt,
+  ChevronsLeftRight,
   ChevronsUpDown,
   CircleDot,
   CircleUser,
   CircleUserRound,
+  Clock,
   Columns2,
+  Columns3,
   Compass,
-  Copy,
   Component,
   Contrast,
+  Copy,
   Crop,
   Dot,
   Ellipsis,
   FileCheck2,
   FileText,
-  Filter,
   FormInput,
   Frame,
   Grid2x2Check,
@@ -71,6 +71,7 @@ import {
   Tags,
   TextCursorInput,
   TextSearch,
+  Timer,
   ToggleLeft,
   ToggleRight,
   Tv,
@@ -85,8 +86,8 @@ import type { LucideIcon } from 'lucide-react';
  * Types Definition
  * -------- */
 
-/** An optional peer an import of the subpath needs installed */
-export type Peer = '@base-ui/react' | 'dayjs' | '@tanstack/react-table';
+/** A peer an import of the subpath needs installed: optional for ui, whose subpaths each bring their own */
+export type Peer = '@base-ui/react' | '@tanstack/react-table' | 'dayjs';
 
 export interface NavItem {
   /** The name of the page: the component, or the topic */
@@ -127,6 +128,8 @@ export interface NavGroup {
 const BASE_UI: readonly Peer[] = [ '@base-ui/react' ];
 
 const BASE_UI_DAYJS: readonly Peer[] = [ '@base-ui/react', 'dayjs' ];
+
+const BASE_UI_TANSTACK: readonly Peer[] = [ '@base-ui/react', '@tanstack/react-table' ];
 
 
 /**
@@ -210,7 +213,7 @@ export const NAV: readonly NavGroup[] = [
     description: 'What a user presses: buttons, menus, views, tabs.',
     items      : [
       { title: 'Accordion', to: '/ui/actions/accordion', subpath: '@proedis/ui/actions/accordion', peers: BASE_UI, description: 'Sections that open and close from their header, in four looks.', icon: ChevronsUpDown, ready: true },
-      { title: 'Button', to: '/ui/actions/button', subpath: '@proedis/ui/actions/button', peers: BASE_UI, description: 'Three fills, seven tones, three sizes, and IconButton with the tooltip it always carries.', icon: MousePointerClick, ready: true },
+      { title: 'Button', to: '/ui/actions/button', subpath: '@proedis/ui/actions/button', peers: BASE_UI, description: 'Four fills, seven tones, three sizes, and IconButton with the tooltip it always carries.', icon: MousePointerClick, ready: true },
       { title: 'CopyButton', to: '/ui/actions/copy-button', subpath: '@proedis/ui/actions/copy-button', peers: BASE_UI, description: 'Copies a value to the clipboard and says so, in a field too.', icon: Copy, ready: true },
       { title: 'Menu', to: '/ui/actions/menu', subpath: '@proedis/ui/actions/menu', peers: BASE_UI, description: 'The actions on a thing, with groups, view choices and one level of submenu.', icon: Ellipsis, ready: true },
       { title: 'SegmentedControl', to: '/ui/actions/segmented-control', subpath: '@proedis/ui/actions/segmented-control', peers: BASE_UI, description: 'One choice among a few views of the same thing.', icon: Columns2, ready: true },
@@ -249,15 +252,8 @@ export const NAV: readonly NavGroup[] = [
       { title: 'RangeSlider', to: '/ui/forms/range-slider', subpath: '@proedis/ui/forms/range-slider', peers: BASE_UI, description: 'The two ends of a range on a scale.', icon: SlidersHorizontal, ready: true },
       { title: 'MultiSelect', to: '/ui/forms/multi-select', subpath: '@proedis/ui/forms/multi-select', peers: BASE_UI, description: 'Several choices from a list that is not in view.', icon: ListChecks, ready: true },
       { title: 'Combobox', to: '/ui/forms/combobox', subpath: '@proedis/ui/forms/combobox', peers: BASE_UI, description: 'One record or several, among results from the server.', icon: TextSearch, ready: true },
-      { title: 'DatePicker', to: '/ui/forms/date-picker', subpath: '@proedis/ui/forms/date-picker', peers: BASE_UI_DAYJS, description: 'A date, typed or picked from a calendar.', icon: CalendarDays, ready: true },
-      { title: 'RangeDatePicker', to: '/ui/forms/range-date-picker', subpath: '@proedis/ui/forms/range-date-picker', peers: BASE_UI_DAYJS, description: 'A period in one field, typed or picked from one calendar.', icon: CalendarRange, ready: true },
-      { title: 'DateTimePicker', to: '/ui/forms/date-time-picker', subpath: '@proedis/ui/forms/date-time-picker', peers: BASE_UI_DAYJS, description: 'An instant, a date and a time side by side, in UTC.', icon: CalendarClock, ready: true },
-      { title: 'DateTimeRangePicker', to: '/ui/forms/date-time-range-picker', subpath: '@proedis/ui/forms/date-time-range-picker', peers: BASE_UI_DAYJS, description: 'A period between two instants, across days.', icon: CalendarClock, ready: true },
       { title: 'ColorPicker', to: '/ui/forms/color-picker', subpath: '@proedis/ui/forms/color-picker', peers: BASE_UI, description: 'One colour among the product’s, from a grid of swatches.', icon: Palette, ready: true },
       { title: 'IconPicker', to: '/ui/forms/icon-picker', subpath: '@proedis/ui/forms/icon-picker', peers: BASE_UI, description: 'One icon by name, from a grid drawn on demand.', icon: Shapes, ready: true },
-      { title: 'DurationInput', to: '/ui/forms/duration-input', subpath: '@proedis/ui/forms/duration-input', peers: BASE_UI, description: 'A duration typed in hours, minutes and seconds, as seconds or a TimeSpan.', icon: Timer, ready: true },
-      { title: 'TimeInput', to: '/ui/forms/time-input', subpath: '@proedis/ui/forms/time-input', peers: BASE_UI, description: 'A time of day, typed in two segments or picked from a list.', icon: Clock, ready: true },
-      { title: 'TimeRangePicker', to: '/ui/forms/time-range-picker', subpath: '@proedis/ui/forms/time-range-picker', peers: BASE_UI, description: 'A period of a day in one field, as the time slot of a service.', icon: Clock, ready: true },
       { title: 'Checkbox', to: '/ui/forms/checkbox', subpath: '@proedis/ui/forms/checkbox', peers: BASE_UI, description: 'A box, and a group with the parent box computed from its options.', icon: SquareCheck, ready: true },
       { title: 'CheckboxGrid', to: '/ui/forms/checkbox-grid', subpath: '@proedis/ui/forms/checkbox-grid', peers: BASE_UI, description: 'A grid of boxes in groups that open and close.', icon: Grid2x2Check, ready: true },
       { title: 'Radio', to: '/ui/forms/radio', subpath: '@proedis/ui/forms/radio', peers: BASE_UI, description: 'One choice in view, classic or as cards.', icon: CircleDot, ready: true },
@@ -285,12 +281,13 @@ export const NAV: readonly NavGroup[] = [
   },
   {
     title      : 'Data',
-    description: 'Lists of records and the detail of one: tables, filters, selectors.',
+    description: 'The detail of a record, the parts a table is drawn with, the pages, the choice and the columns of a list.',
     items      : [
-      { title: 'Table', to: '/ui/data/table', subpath: '@proedis/ui/data/table', peers: [ '@base-ui/react', '@tanstack/react-table' ], description: 'Sorting, pages, selection, row actions, from the client or the server.', icon: Table2, ready: true },
-      { title: 'FiltersBar', to: '/ui/data/filters-bar', subpath: '@proedis/ui/data/filters-bar', peers: BASE_UI_DAYJS, description: 'The filters of a list, with More for those that do not fit.', icon: ListFilter, ready: true },
-      { title: 'ModalSelector', to: '/ui/data/modal-selector', subpath: '@proedis/ui/data/modal-selector', peers: BASE_UI_DAYJS, description: 'Choosing records from a long list, in a dialog.', icon: Filter, ready: true },
-      { title: 'Detail', to: '/ui/data/detail', subpath: '@proedis/ui/data/detail', peers: BASE_UI, description: 'The fields of one record, on the grid of its form.', icon: Grid3x3, ready: true }
+      { title: 'Table parts', to: '/ui/data/table-parts', subpath: '@proedis/ui/data/table', peers: BASE_UI, description: 'The parts a table is drawn with: the columns, declared once by their headers, and the cells.', icon: Rows3, ready: true },
+      { title: 'Detail', to: '/ui/data/detail', subpath: '@proedis/ui/data/detail', peers: BASE_UI, description: 'The fields of one record, on the grid of its form.', icon: Grid3x3, ready: true },
+      { title: 'Pagination', to: '/ui/data/pagination', subpath: '@proedis/ui/data/pagination', peers: BASE_UI, description: 'The size of a page, the position and four arrows, controlled.', icon: ChevronsLeftRight, ready: true },
+      { title: 'SelectionBar', to: '/ui/data/selection-bar', subpath: '@proedis/ui/data/selection-bar', peers: BASE_UI, description: 'The rows chosen: how many, every row, and the actions on them.', icon: ListChecks, ready: true },
+      { title: 'ColumnsMenu', to: '/ui/data/columns-menu', subpath: '@proedis/ui/data/columns-menu', peers: BASE_UI, description: 'The columns of a table on screen, chosen from a menu.', icon: Columns3, ready: true }
     ]
   },
   {
@@ -314,13 +311,75 @@ export const NAV: readonly NavGroup[] = [
   }
 ];
 
-/** Every page, in reading order */
-export const PAGES: readonly NavItem[] = NAV.flatMap((group) => group.items);
+
+/** The navigation of the section of `@proedis/dates`, under `/dates` */
+export const DATES_NAV: readonly NavGroup[] = [
+  {
+    title      : 'Proedis Dates',
+    description: 'The date and time controls, on Proedis UI: what they share, how to install them.',
+    items      : [
+      { title: 'Overview', to: '/dates', description: 'What the package is, the peers it needs, the stylesheet it adds.', icon: BookOpen, ready: true }
+    ]
+  },
+  {
+    title      : 'Dates',
+    description: 'A day, a period, an instant: typed or picked from a calendar.',
+    items      : [
+      { title: 'DatePicker', to: '/dates/date-picker', subpath: '@proedis/dates/date-picker', peers: BASE_UI_DAYJS, description: 'A date, typed or picked from a calendar.', icon: CalendarDays, ready: true },
+      { title: 'RangeDatePicker', to: '/dates/range-date-picker', subpath: '@proedis/dates/range-date-picker', peers: BASE_UI_DAYJS, description: 'A period in one field, typed or picked from one calendar.', icon: CalendarRange, ready: true },
+      { title: 'DateTimePicker', to: '/dates/date-time-picker', subpath: '@proedis/dates/date-time-picker', peers: BASE_UI_DAYJS, description: 'An instant, a date and a time side by side, in UTC.', icon: CalendarClock, ready: true },
+      { title: 'DateTimeRangePicker', to: '/dates/date-time-range-picker', subpath: '@proedis/dates/date-time-range-picker', peers: BASE_UI_DAYJS, description: 'A period between two instants, across days.', icon: CalendarClock, ready: true }
+    ]
+  },
+  {
+    title      : 'Times',
+    description: 'A time of day, a slot of a day, a duration.',
+    items      : [
+      { title: 'TimeInput', to: '/dates/time-input', subpath: '@proedis/dates/time-input', peers: BASE_UI, description: 'A time of day, typed in two segments or picked from a list.', icon: Clock, ready: true },
+      { title: 'TimeRangePicker', to: '/dates/time-range-picker', subpath: '@proedis/dates/time-range-picker', peers: BASE_UI, description: 'A period of a day in one field, as the time slot of a service.', icon: Clock, ready: true },
+      { title: 'DurationInput', to: '/dates/duration-input', subpath: '@proedis/dates/duration-input', peers: BASE_UI, description: 'A duration typed in hours, minutes and seconds, as seconds or a TimeSpan.', icon: Timer, ready: true }
+    ]
+  }
+];
+
+/** The navigation of the section of `@proedis/data-views`, under `/data-views` */
+export const DATA_VIEWS_NAV: readonly NavGroup[] = [
+  {
+    title      : 'Proedis Data views',
+    description: 'The views of data, on Proedis UI: what they share, how to install them.',
+    items      : [
+      { title: 'Overview', to: '/data-views', description: 'What the package is, the peers it needs, the stylesheet it adds.', icon: BookOpen, ready: true }
+    ]
+  },
+  {
+    title      : 'Tables',
+    description: 'Rows sorted, paged and shown by column.',
+    items      : [
+      { title: 'DataTable', to: '/data-views/data-table', subpath: '@proedis/data-views/data-table', peers: BASE_UI_TANSTACK, description: 'A table run by its engine: order, pages, columns on screen.', icon: Table2, ready: true }
+    ]
+  },
+  {
+    title      : 'Filters',
+    description: 'Narrowing a list.',
+    items      : [
+      { title: 'FiltersBar', to: '/data-views/filters-bar', subpath: '@proedis/data-views/filters-bar', peers: BASE_UI_DAYJS, description: 'The filters of a list, with More for those that do not fit.', icon: ListFilter, ready: true }
+    ]
+  }
+];
+
+/** Every navigation of the platform, a section each */
+export const NAVS: readonly (readonly NavGroup[])[] = [ NAV, DATES_NAV, DATA_VIEWS_NAV ];
+
+/** Every page of every section, in reading order */
+export const PAGES: readonly NavItem[] = NAVS.flatMap((nav) => nav.flatMap((group) => group.items));
 
 /** The page a path belongs to, and its neighbours among the written ones */
 export function findPage(pathname: string): { page?: NavItem; previous?: NavItem; next?: NavItem } {
   const path = pathname.replace(/\/$/, '') || '/';
-  const ready = PAGES.filter((item) => item.ready);
+
+  /** The pager stays inside the section of the page: its first segment */
+  const section = `/${path.split('/')[1] ?? ''}`;
+  const ready = PAGES.filter((item) => item.ready && (item.to === section || item.to.startsWith(`${section}/`)));
   const index = ready.findIndex((item) => item.to === path);
 
   return {
@@ -332,7 +391,7 @@ export function findPage(pathname: string): { page?: NavItem; previous?: NavItem
 
 /** The group a page belongs to */
 export function findGroup(item: NavItem): NavGroup | undefined {
-  return NAV.find((group) => group.items.includes(item));
+  return NAVS.flatMap((nav) => nav).find((group) => group.items.includes(item));
 }
 
 /** The page at a route: a page component names its own route, and a typo fails as soon as it loads */

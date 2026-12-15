@@ -25,7 +25,7 @@ export default function Example(): React.ReactNode {
       </Form.Section>
 
       <Form.Footer>
-        <Button fill={'plain'} tone={'muted'}>Discard changes</Button>
+        <Button fill={'subtle'} tone={'muted'}>Discard changes</Button>
         <Button type={'submit'}>Save</Button>
       </Form.Footer>
     </Form>

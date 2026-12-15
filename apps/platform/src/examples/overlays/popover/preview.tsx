@@ -19,7 +19,7 @@ export default function Example(): React.ReactNode {
     <Popover
       title={'Route R-14'}
       width={'md'}
-      trigger={<Button fill={'plain'}>R-14</Button>}
+      trigger={<Button fill={'subtle'}>R-14</Button>}
       labels={{ close: 'Close' }}
     >
       <Stack columns={2} gap={3}>

@@ -1,7 +1,8 @@
 ---
 paths:
-  - "packages/*/package.json"
-  - "packages/react*/src/**"
+  - "packages/*/*/package.json"
+  - "packages/react/react/*/src/**"
+  - "packages/ui/ui/*/src/**"
 ---
 
 # Peer dependencies and the React range
@@ -17,7 +18,8 @@ Published peer ranges are deliberately wider than the versions pinned here: `rea
 `tailwindcss` `^4.1.5`, `eslint` `>=9.0.0 <10.0.0`, `@react-native-async-storage/async-storage`
 `>=1.18.0 <4.0.0`, `typescript` `>=5.2.0`.
 
-`tailwindcss` is the one range set by measurement rather than widened: only `@proedis/ui` declares it,
+`tailwindcss` is the one range set by measurement rather than widened: `@proedis/ui` declares it (and
+`@proedis/dates` and `@proedis/data-views` with the same range, for the stylesheet each publishes),
 and its stylesheet was compiled with each candidate floor. 4.0 does not compile it (`@source inline`
 arrived in 4.1); 4.1.0 to 4.1.4 compile it but miss `h-lh`, the box that centres the error mark on
 the first line of its message; from 4.1.5 the classes generated are the same set as the latest 4.x.
@@ -27,8 +29,9 @@ the first line of its message; from 4.1.5 the classes generated are the same set
 Compiler against `react/compiler-runtime`, and on 19 `ref` is a prop, which its polymorphic primitives
 rely on to forward one without `forwardRef`. The other React packages keep the 18 floor.
 
-⚠️ `react-dom` is **not** a peer of anything here and must not be added as one: no package in the
-suite imports it. The React range above covers `react` alone.
+⚠️ `react-dom` is **not** a peer of anything here and must not be added as one: no published code in
+the suite imports it. The tests of data-views mount the engine with `react-dom/client`, so it is a
+devDependency there, and only there. The React range above covers `react` alone.
 
 The **in-suite** peers are the exception to the width, because they are reflected from the installed
 version rather than stated: `@proedis/client`, `@proedis/react`, `@proedis/react-client` are

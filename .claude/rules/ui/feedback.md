@@ -1,13 +1,13 @@
 ---
 paths:
-  - "packages/ui/src/feedback/**"
+  - "packages/ui/ui/src/feedback/**"
   - "apps/platform/src/routes/ui/feedback/**"
   - "apps/platform/src/examples/feedback/**"
 ---
 
 # `@proedis/ui`: feedback
 
-Moved verbatim from `packages/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there.
+Moved verbatim from `packages/ui/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there.
 
 Choices in this section that look improvable and are not:
 
@@ -41,7 +41,7 @@ Three choices that look improvable and are not:
   `tone` that its parts read from a context, and `.Icon` (an IconBox, its size the empty state's),
   `.Title`, `.Description`, `.Actions` (the application's Buttons). The `kind` that fixed the tone and the
   look of each action is gone: an application writes its own empty states once. The recipes the package
-  needs itself (clear the filters plain destructive with the x, retry solid muted, create soft primary)
-  live in Table and ModalSelector, which know their case. An `inline` empty state draws only its icon and
+  needs itself (clear the filters subtle destructive with the x, retry solid muted, create soft primary)
+  live in the components that know their case. An `inline` empty state draws only its icon and
   title, in the ink of the tone.
 

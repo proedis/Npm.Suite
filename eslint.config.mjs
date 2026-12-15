@@ -5,7 +5,13 @@ import proedis from 'eslint-config-proedis';
  * @proedis/ui
  * -------- */
 
-const UI = 'packages/ui/src';
+const UI = 'packages/ui/ui/src';
+
+/**
+ * The packages that build components on @proedis/ui through its kit. They follow its rules on layout,
+ * control heights and outlines: a date picker or a table drawn there is a component of the same family.
+ */
+const UI_BUILT_ON = [ 'packages/ui/dates/src', 'packages/ui/data-views/src' ];
 
 const UI_DOCS = 'apps/platform/src';
 
@@ -173,7 +179,10 @@ export default proedis.defineConfig(
      * files rather than adding to it.
      */
     name : 'suite/ui-layout',
-    files: UI_LAYOUT_LOCKED.map((section) => `${UI}/${section}/**/*.{ts,tsx}`),
+    files: [
+      ...UI_LAYOUT_LOCKED.map((section) => `${UI}/${section}/**/*.{ts,tsx}`),
+      ...UI_BUILT_ON.map((source) => `${source}/**/*.{ts,tsx}`)
+    ],
     rules: {
       'no-restricted-syntax': [
         ...proedis.configs.tailwind.rules['no-restricted-syntax'],

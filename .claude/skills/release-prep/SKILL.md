@@ -1,6 +1,6 @@
 ---
 name: release-prep
-description: Prepare a release of the Npm.Suite packages up to the point where a human takes over. Runs the preflight (lint, build, release:verify), lists the packages lerna would bump and why, and stops before lerna version, which bumps, tags and pushes. Use it when asked to prepare, check or get ready for a release. It never bumps, tags, pushes or publishes.
+description: Prepare a release of the Npm.Suite packages up to the point where a human takes over. Runs the preflight (lint, build, the tests of data-views, release:verify), lists the packages lerna would bump and why, and stops before lerna version, which bumps, tags and pushes. Use it when asked to prepare, check or get ready for a release. It never bumps, tags, pushes or publishes.
 ---
 
 # Preparing a release

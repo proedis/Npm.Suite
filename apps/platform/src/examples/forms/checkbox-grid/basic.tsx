@@ -30,7 +30,7 @@ export default function Example(): React.ReactNode {
         labels={labels}
       />
       <Stack direction={'horizontal'} justify={'end'} gap={2}>
-        <Button fill={'plain'} tone={'muted'} onClick={handleReset}>Discard changes</Button>
+        <Button fill={'subtle'} tone={'muted'} onClick={handleReset}>Discard changes</Button>
         <Button onClick={handleSave}>Save the profile</Button>
       </Stack>
     </Stack>

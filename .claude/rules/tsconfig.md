@@ -1,6 +1,6 @@
 ---
 paths:
-  - "packages/tsconfig/**"
+  - "packages/tooling/tsconfig/**"
   - "**/tsconfig*.json"
 ---
 

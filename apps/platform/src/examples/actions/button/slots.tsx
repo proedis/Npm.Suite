@@ -18,7 +18,7 @@ export default function Example(): React.ReactNode {
         <Button leading={<Check />} loading={loading} loadingLabel={'Saving'} disabled={disabled}>Save</Button>
         <Button fill={'soft'} trailing={<ChevronDown />} disabled={disabled}>Export</Button>
         <IconButton label={'Vehicles'} icon={<Truck />} disabled={disabled} />
-        <Button size={'sm'} fill={'plain'} tone={'destructive'} disabled={disabled}>Archive</Button>
+        <Button size={'sm'} fill={'subtle'} tone={'destructive'} disabled={disabled}>Archive</Button>
       </Cluster>
       <Cluster justify={'center'} gap={'lg'}>
         <Switch checked={loading} onCheckedChange={setLoading}>Loading</Switch>

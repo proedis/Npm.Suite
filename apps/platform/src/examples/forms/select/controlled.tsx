@@ -24,7 +24,7 @@ export default function Example(): React.ReactNode {
         <span>
           Value: <code className={'font-mono text-foreground'}>{JSON.stringify(depot)}</code>
         </span>
-        <Button size={'sm'} fill={'plain'} tone={'muted'} onClick={handleReset}>Reset</Button>
+        <Button size={'sm'} fill={'subtle'} tone={'muted'} onClick={handleReset}>Reset</Button>
       </Stack>
     </Stack>
   );

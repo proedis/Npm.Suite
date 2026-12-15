@@ -23,7 +23,7 @@ const SKIN = `
     letter-spacing: 0.06em;
   }
 
-  [data-skin] [data-slot='button'][data-tone='destructive'][data-fill='plain'] {
+  [data-skin] [data-slot='button'][data-tone='destructive'][data-fill='subtle'] {
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -46,7 +46,7 @@ function Sample(props: { title: string }): React.ReactNode {
         </Cluster>
         <Cluster gap={2}>
           <Button>Start the round</Button>
-          <Button fill={'plain'} tone={'destructive'} leading={<Trash2 />}>Delete</Button>
+          <Button fill={'subtle'} tone={'destructive'} leading={<Trash2 />}>Delete</Button>
         </Cluster>
       </Stack>
     </Surface>

@@ -18,7 +18,7 @@ export default function Example(): React.ReactNode {
           214 collection points were imported from the spreadsheet.
         </Alert>
       )}
-      {!visible && <Button size={'sm'} fill={'plain'} onClick={handleShow}>Show it again</Button>}
+      {!visible && <Button size={'sm'} fill={'subtle'} onClick={handleShow}>Show it again</Button>}
     </Stack>
   );
 }

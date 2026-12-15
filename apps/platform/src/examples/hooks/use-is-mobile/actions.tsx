@@ -27,7 +27,7 @@ export default function Example(): React.ReactNode {
           <React.Fragment>
             <Button fill={'soft'} tone={'secondary'} leading={<Copy />}>Duplicate</Button>
             <Button fill={'soft'} tone={'secondary'} leading={<Printer />}>Print</Button>
-            <Button fill={'plain'} leading={<Archive />}>Archive</Button>
+            <Button fill={'subtle'} leading={<Archive />}>Archive</Button>
           </React.Fragment>
         )}
     </Stack>

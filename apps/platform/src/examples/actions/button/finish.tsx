@@ -48,7 +48,7 @@ export default function Example(): React.ReactNode {
         <Button tone={'success'}>Approve</Button>
         <Button tone={'destructive'}>Delete</Button>
         <Button fill={'soft'}>Draft</Button>
-        <Button fill={'plain'}>Cancel</Button>
+        <Button fill={'subtle'}>Cancel</Button>
       </Cluster>
     </Stack>
   );

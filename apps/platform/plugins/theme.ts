@@ -58,6 +58,17 @@ const PLUMBING = /^(?:core\/(?:cn|responsive|base|polymorphic|link|control|index
  * Types Definition
  * -------- */
 
+/**
+ * A package built on @proedis/ui through its kit: its name, the root of its source, and the key its
+ * pages read the theme under, the folder of the package (`dates/date-picker`, `data-views/filters-bar`). A
+ * key of its own, because a name can exist in two packages: `data/table` is the primitive of ui.
+ */
+export interface BuiltOnSource {
+  readonly name: string;
+  readonly root: string;
+  readonly section: string;
+}
+
 interface SheetVariable {
   readonly light?: string;
   readonly dark?: string;
@@ -81,7 +92,41 @@ interface Sheets {
    * `button-finish`): a knob of the theme, off until a product declares it
    */
   readonly knobs: ReadonlyMap<string, string>;
+
+  /**
+   * A class of a name the theme adds to a namespace of Tailwind (`px-table-cell-x`, `text-table-head`,
+   * `font-table-head`), with the variables it reads first and the group they belong to
+   */
+  readonly named: ReadonlyMap<string, readonly NamedVariable[]>;
+
+  /** The prefixes of the functional utilities that take a colour of the theme (`table-row-fill-*`) */
+  readonly colourUtilities: readonly string[];
 }
+
+interface NamedVariable {
+  readonly variable: string;
+  readonly fallback: string;
+  readonly group: ThemeVariableGroup;
+}
+
+/**
+ * The group of a knob, by what its name says it moves: a width, a size, an indent or a limit is a size, a case or a
+ * tracking is typography, a colour or a background a colour, anything else the finish of a fill
+ */
+function knobGroup(variable: string): ThemeVariableGroup {
+  if (/-(?:width|size|indent|limit)$/.test(variable)) {
+    return 'Size';
+  }
+
+  if (/-(?:case|tracking)$/.test(variable)) {
+    return 'Typography';
+  }
+
+  return /-(?:color|background)$/.test(variable) ? 'Colour' : 'Finish';
+}
+
+/** The utilities that take a step of the spacing namespace, for a name the theme adds to it */
+const SPACING_UTILITIES = [ 'p', 'px', 'py', 'ps', 'pe', 'pt', 'pb', 'h', 'min-h', 'max-h', 'w', 'min-w', 'max-w' ];
 
 
 /* --------
@@ -183,25 +228,103 @@ function stringsOf(file: string): string[] {
 }
 
 
-/** The relative imports of a source file, resolved to files of the package */
-function importsOf(file: string): string[] {
+function escape(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** A module path without extension, as an import writes it, to the file it names */
+function moduleFile(base: string): string | undefined {
+  return [ `${base}.ts`, `${base}.tsx`, path.join(base, 'index.ts'), path.join(base, 'index.tsx') ].find((name) => fs.existsSync(name));
+}
+
+/** Whether a module declares an export of that name itself, rather than passing one on */
+function declaresExport(text: string, name: string): boolean {
+  return new RegExp(`export\\s+(?:declare\\s+)?(?:async\\s+)?(?:function|const|let|class|interface|type|enum)\\s+${escape(name)}\\b`).test(text)
+    || new RegExp(`export\\s*\\{[^}]*\\b${escape(name)}\\b[^}]*\\}\\s*;`).test(text);
+}
+
+/**
+ * The module that declares a name a barrel exports, followed through `export *` and `export { … } from`.
+ * An import from a package goes through its barrel, and the barrel of a folder holds more than one
+ * component: following it whole would credit a date picker with every variable of the menu next to the
+ * button it renders. The module of the name alone is what the old relative import reached.
+ */
+function exportingModule(barrel: string, name: string, depth: number = 0): string | undefined {
+  const text = fs.readFileSync(barrel, 'utf8');
+
+  if (depth > 4) {
+    return undefined;
+  }
+
+  for (const match of text.matchAll(/export\s+(?:type\s+)?(\*|\{[^}]*\})\s+from\s+'(\.{1,2}\/[^']+)'/g)) {
+    const target = moduleFile(path.resolve(path.dirname(barrel), match[2]));
+
+    if (!target) {
+      continue;
+    }
+
+    if (match[1] !== '*') {
+      if (new RegExp(`\\b${escape(name)}\\b`).test(match[1])) {
+        return exportingModule(target, name, depth + 1) ?? target;
+      }
+
+      continue;
+    }
+
+    const targetText = fs.readFileSync(target, 'utf8');
+
+    if (declaresExport(targetText, name)) {
+      return target;
+    }
+
+    const deeper = /export\s+\*\s+from/.test(targetText) ? exportingModule(target, name, depth + 1) : undefined;
+
+    if (deeper) {
+      return deeper;
+    }
+  }
+
+  return declaresExport(text, name) ? barrel : undefined;
+}
+
+/**
+ * The modules a file imports in the packages the reader knows: relative imports as they are, and the
+ * values imported from a package (`@proedis/ui/actions/button`) resolved to the module declaring each.
+ * A type-only import is left out: a type paints nothing.
+ */
+function importsOf(file: string, packages: ReadonlyMap<string, string>): string[] {
   const text = fs.readFileSync(file, 'utf8');
   const found: string[] = [];
 
   for (const match of text.matchAll(/(?:from|import)\s+'(\.{1,2}\/[^']+)'/g)) {
-    const base = path.resolve(path.dirname(file), match[1]);
-    const candidate = [ `${base}.ts`, `${base}.tsx`, path.join(base, 'index.ts'), path.join(base, 'index.tsx') ].find((name) => fs.existsSync(name));
+    const candidate = moduleFile(path.resolve(path.dirname(file), match[1]));
 
     if (candidate) {
       found.push(candidate);
     }
   }
 
-  return found;
-}
+  for (const match of text.matchAll(/import\s+(type\s+)?\{([^}]*)\}\s+from\s+'(@proedis\/[\w-]+)(?:\/([\w/-]+))?'/g)) {
+    const root = packages.get(match[3]);
 
-function escape(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (match[1] || !root) {
+      continue;
+    }
+
+    const barrel = moduleFile(match[4] ? path.join(root, match[4]) : path.join(root, 'index'));
+    const names = match[2].split(',').map((part) => part.trim()).filter((part) => part && !part.startsWith('type '))
+      .map((part) => part.split(/\s+as\s+/)[0]);
+
+    for (const name of barrel ? names : []) {
+      const target = exportingModule(barrel as string, name);
+
+      if (target) {
+        found.push(target);
+      }
+    }
+  }
+
+  return found;
 }
 
 
@@ -223,12 +346,18 @@ class ThemeReader {
 
   private readonly _sourceRoot: string;
 
+  private readonly _builtOn: readonly BuiltOnSource[];
+
+  private readonly _packages: ReadonlyMap<string, string>;
+
 
   // ----
   // Constructor
   // ----
-  constructor(sourceRoot: string) {
+  constructor(sourceRoot: string, builtOn: readonly BuiltOnSource[]) {
     this._sourceRoot = sourceRoot;
+    this._builtOn = builtOn;
+    this._packages = new Map([ [ '@proedis/ui', sourceRoot ], ...builtOn.map((source) => [ source.name, source.root ] as const) ]);
   }
 
 
@@ -238,7 +367,7 @@ class ThemeReader {
 
   /** Whether a changed file can change an answer */
   public owns(file: string): boolean {
-    return file.startsWith(this._sourceRoot);
+    return [ this._sourceRoot, ...this._builtOn.map((source) => source.root) ].some((root) => file.startsWith(root));
   }
 
   public invalidate(): void {
@@ -251,7 +380,8 @@ class ThemeReader {
     const pascal = name.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join('');
     const candidates = [
       path.join(this._sourceRoot, section, `${pascal}.tsx`),
-      path.join(this._sourceRoot, section, name, 'index.ts')
+      path.join(this._sourceRoot, section, name, 'index.ts'),
+      ...this._builtOn.filter((source) => source.section === section).map((source) => path.join(source.root, name, 'index.ts'))
     ];
     const entry = candidates.find((candidate) => fs.existsSync(candidate));
 
@@ -278,6 +408,14 @@ class ThemeReader {
       for (const name of fs.readdirSync(path.join(this._sourceRoot, section))) {
         if (fs.existsSync(path.join(this._sourceRoot, section, name, 'index.ts'))) {
           routes.push(`${section}/${name}`);
+        }
+      }
+    }
+
+    for (const source of this._builtOn) {
+      for (const name of fs.readdirSync(source.root)) {
+        if (fs.existsSync(path.join(source.root, name, 'index.ts'))) {
+          routes.push(`${source.section}/${name}`);
         }
       }
     }
@@ -310,6 +448,12 @@ class ThemeReader {
     const defaults = new Map<string, { variable: string; fallback: string }>();
     const knobs = new Map<string, string>();
     const setByUtilities = new Set<string>();
+    const named = new Map<string, NamedVariable[]>();
+    const colourUtilities: string[] = [];
+
+    const addNamed = (utility: string, variable: string, fallback: string, group: ThemeVariableGroup): void => {
+      named.set(utility, [ ...(named.get(utility) ?? []), { variable, fallback, group } ]);
+    };
 
     for (const sheet of SHEETS) {
       const css = fs.readFileSync(path.join(this._sourceRoot, sheet), 'utf8');
@@ -345,6 +489,31 @@ class ThemeReader {
           else if (!variables.has(name) && /^--(?:spacing-control|container|text|font)-/.test(name) && !name.includes('--line-height')) {
             variables.set(name, { light: value });
           }
+
+          /* A name the theme adds to the spacing, the sizes or the weights, read first from a variable of the product */
+          const spacing = /^--spacing-(?!control-)([a-z][\w-]*)$/.exec(name);
+          const text = /^--text-([a-z][\w-]*?)(?:--line-height)?$/.exec(name);
+          const weight = /^--font-weight-([a-z][\w-]*)$/.exec(name);
+
+          if (read?.fallback && spacing) {
+            for (const utility of SPACING_UTILITIES) {
+              addNamed(`${utility}-${spacing[1]}`, read.variable, read.fallback, 'Size');
+            }
+          }
+          else if (read?.fallback && text) {
+            addNamed(`text-${text[1]}`, read.variable, read.fallback, 'Typography');
+          }
+          else if (read?.fallback && weight) {
+            addNamed(`font-${weight[1]}`, read.variable, read.fallback, 'Typography');
+          }
+        }
+      }
+
+      for (const match of css.matchAll(/@utility\s+([\w-]+)-\*\s*\{/g)) {
+        const body = blocks(css.slice(match.index), /^@utility\s+[\w-]+-\*\s*\{/)[0] ?? '';
+
+        if (body.includes('--value(--color-*)')) {
+          colourUtilities.push(match[1]);
         }
       }
 
@@ -380,7 +549,12 @@ class ThemeReader {
       knobs.delete(name);
     }
 
-    this._sheets = { variables, colours, utilities, defaults, knobs };
+    /* A variable a utility sets is the component's to choose (the sizes of a Heading): no product sets it */
+    for (const [ utility, entries ] of named) {
+      named.set(utility, entries.filter((entry) => !setByUtilities.has(entry.variable)));
+    }
+
+    this._sheets = { variables, colours, utilities, defaults, knobs, named, colourUtilities };
     return this._sheets;
   }
 
@@ -400,7 +574,7 @@ class ThemeReader {
 
       seen.add(file);
 
-      for (const next of importsOf(file)) {
+      for (const next of importsOf(file, this._packages)) {
         const relative = path.relative(this._sourceRoot, next).split(path.sep).join('/');
         const isOwn = next === entry || next.startsWith(`${ownRoot}${path.sep}`);
 
@@ -467,7 +641,20 @@ class ThemeReader {
             add(variable, /^--z-/.test(variable) ? 'Layer' : 'Colour', bare);
           }
           else if (sheets.knobs.has(variable)) {
-            add(variable, 'Finish', bare);
+            add(variable, knobGroup(variable), bare);
+          }
+        }
+
+        for (const entry of sheets.named.get(bare) ?? []) {
+          add(entry.variable, entry.group, bare);
+        }
+
+        /* A functional utility of a colour: `table-row-fill-success-soft` reads `--color-success-soft` */
+        for (const prefix of sheets.colourUtilities) {
+          const colour = bare.startsWith(`${prefix}-`) ? sheets.colours.get(bare.slice(prefix.length + 1)) : undefined;
+
+          if (colour) {
+            add(colour.variable, 'Colour', bare);
           }
         }
 
@@ -528,7 +715,13 @@ class ThemeReader {
       variable,
       group,
       via    : via.slice(0, 4),
-      default: readableValue(declared?.light ?? defaultOf?.fallback ?? colourOf?.fallback ?? sheets.knobs.get(variable)),
+      default: readableValue(
+        declared?.light
+        ?? defaultOf?.fallback
+        ?? colourOf?.fallback
+        ?? sheets.knobs.get(variable)
+        ?? [ ...sheets.named.values() ].flat().find((entry) => entry.variable === variable)?.fallback
+      ),
       dark   : readableValue(declared?.dark)
     };
   }
@@ -560,8 +753,8 @@ class ThemeReader {
  * it, for the Foundations page. Worked out from the source and the stylesheets of the package at build
  * time, like the props tables, and dropped when either changes.
  */
-export function uiTheme(sourceRoot: string): Plugin {
-  const reader = new ThemeReader(sourceRoot);
+export function uiTheme(sourceRoot: string, builtOn: readonly BuiltOnSource[] = []): Plugin {
+  const reader = new ThemeReader(sourceRoot, builtOn);
 
   return {
     name: 'platform:theme',

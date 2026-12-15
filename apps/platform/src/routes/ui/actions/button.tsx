@@ -57,7 +57,7 @@ function ButtonPage(): React.ReactNode {
         page={PAGE}
         lead={(
           <React.Fragment>
-            The button of every Proedis interface: three fills for the weight of an action, seven tones for its
+            The button of every Proedis interface: four fills for the weight of an action, seven tones for its
             meaning, three sizes. And <InlineCode>IconButton</InlineCode>, the same button with an icon for a label
             and the tooltip it can never go without.
           </React.Fragment>
@@ -75,13 +75,29 @@ function ButtonPage(): React.ReactNode {
           lead={(
             <React.Fragment>
               The fill says how much the action weighs. <InlineCode>solid</InlineCode> is the action you want taken,
-              {' '}<InlineCode>soft</InlineCode> the one beside it, <InlineCode>plain</InlineCode> the quiet one: a
-              cancel, an action in a row, a link that looks like a button. One solid button per group is the rule
-              that keeps a screen readable.
+              {' '}<InlineCode>soft</InlineCode> the one beside it, <InlineCode>subtle</InlineCode> the quiet one: a
+              cancel, a link that looks like a button. <InlineCode>ghost</InlineCode> is the quiet one repeated: the
+              actions of every row of a table. One solid button per group is the rule that keeps a screen readable.
             </React.Fragment>
           )}
         >
           <Example of={fills} />
+          <Prose>
+            <p>
+              A <InlineCode>ghost</InlineCode> button writes with the ink of a subtle one, faded until it is reached:
+              at full strength under the pointer, with the focus of the keyboard, while it is pressed and while the
+              menu it opened is open. It never draws a box: the opacity answers the pointer, and a press gives as
+              every button does. It is a fill of a button only: a badge or an icon box has no pointer to answer.
+            </p>
+          </Prose>
+          <CodeBlock
+            title={'app.css'}
+            snippet={css`
+              :root {
+                --button-ghost-opacity: 0.6;   /* 0.8 undeclared, 1 for none */
+              }
+            `}
+          />
         </Section>
 
         <Section
@@ -243,7 +259,9 @@ function ButtonPage(): React.ReactNode {
           lead={(
             <React.Fragment>
               A button can be the trigger of a menu or a popover. It stays pressed while what it opened is open, from
-              the <InlineCode>data-popup-open</InlineCode> attribute the menu writes on it, and a trailing chevron says
+              the <InlineCode>aria-expanded</InlineCode> and <InlineCode>aria-haspopup</InlineCode> the menu writes on it
+              (the <InlineCode>trigger-open:</InlineCode> variant, for a skin), never from{' '}
+              <InlineCode>data-popup-open</InlineCode>, which a tooltip writes too; and a trailing chevron says
               that it opens something rather than doing something.
             </React.Fragment>
           )}
@@ -258,7 +276,7 @@ function ButtonPage(): React.ReactNode {
               An icon with no text keeps a toolbar light, and the price of that is a tooltip on every one. IconButton
               takes a single <InlineCode>label</InlineCode> that is both its accessible name and the text of its
               tooltip, so the two cannot disagree and neither can be forgotten. It is quiet by default,{' '}
-              <InlineCode>plain</InlineCode> and <InlineCode>muted</InlineCode>, the register of a toolbar or a row.
+              <InlineCode>subtle</InlineCode> and <InlineCode>muted</InlineCode>, the register of a toolbar or a row.
             </React.Fragment>
           )}
         >
@@ -266,7 +284,7 @@ function ButtonPage(): React.ReactNode {
 
           <SubSection
             title={'Fills, tones and sizes'}
-            lead={'The same three fills, seven tones and three sizes as Button, square at the height of the size.'}
+            lead={'The same four fills, seven tones and three sizes as Button, square at the height of the size.'}
           >
             <Example of={iconButtonVariants} />
           </SubSection>
@@ -290,7 +308,7 @@ function ButtonPage(): React.ReactNode {
           lead={(
             <React.Fragment>
               A card with its actions: the quiet ones in the header as icon buttons, the less used ones behind a menu,
-              and a footer with one solid button, the action the card is for. The destructive action is plain and
+              and a footer with one solid button, the action the card is for. The destructive action is subtle and
               apart, at the other end of the footer.
             </React.Fragment>
           )}
@@ -490,7 +508,7 @@ function ButtonPage(): React.ReactNode {
                   It takes every prop of Button except <InlineCode>children</InlineCode>,{' '}
                   <InlineCode>leading</InlineCode>, <InlineCode>trailing</InlineCode>, <InlineCode>block</InlineCode>{' '}
                   and <InlineCode>aria-label</InlineCode>, with three defaults of its own:{' '}
-                  <InlineCode>{'fill={\'plain\'}'}</InlineCode>, <InlineCode>{'tone={\'muted\'}'}</InlineCode> and{' '}
+                  <InlineCode>{'fill={\'subtle\'}'}</InlineCode>, <InlineCode>{'tone={\'muted\'}'}</InlineCode> and{' '}
                   <InlineCode>focusableWhenDisabled</InlineCode>.
                 </React.Fragment>
               )}
@@ -519,7 +537,7 @@ function ButtonPage(): React.ReactNode {
               happening.
             </Guidance>
             <Guidance kind={'dont'} title={'Paint a destructive action solid red in a row'}>
-              A row of red buttons is noise. In a list the destructive action is plain or behind a menu, and it always
+              A row of red buttons is noise. In a list the destructive action is subtle or behind a menu, and it always
               opens a confirmation.
             </Guidance>
           </GuidanceGrid>

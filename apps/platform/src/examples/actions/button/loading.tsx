@@ -19,7 +19,7 @@ export default function Example(): React.ReactNode {
         Save changes
       </Button>
       <Button fill={'soft'} loading loadingLabel={'Exporting'}>Export</Button>
-      <Button fill={'plain'} size={'sm'} loading loadingLabel={'Refreshing'}>Refresh</Button>
+      <Button fill={'subtle'} size={'sm'} loading loadingLabel={'Refreshing'}>Refresh</Button>
     </Cluster>
   );
 }

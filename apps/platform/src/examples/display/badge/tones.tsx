@@ -16,7 +16,7 @@ const TONES: readonly { tone: Tone; label: string }[] = [
   { tone: 'info', label: 'On the way' }
 ];
 
-const FILLS: readonly ToneFill[] = [ 'soft', 'solid', 'plain' ];
+const FILLS: readonly ToneFill[] = [ 'soft', 'solid', 'subtle' ];
 
 
 export default function Example(): React.ReactNode {

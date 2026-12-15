@@ -8,6 +8,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 packages (plus `eslint-config-proedis`). Nothing is deployed from here: the deliverable is a set of
 libraries consumed by Proedis applications. Versioning is **independent per package**.
 
+The packages sit in a folder per group, `packages/<group>/<name>` (Marco, 2026-12-02): one npm scope,
+`@proedis`, and the folders split the libraries from the interface, the way Mantine does.
+
+| Folder | Packages |
+| --- | --- |
+| `packages/core` | `types`, `utils`, `client`, `modeler`, `formatters`, `zod` |
+| `packages/react` | `react`, `react-client`, `react-query`, `react-native-client` |
+| `packages/ui` | `ui`, `form`, `dates`, `data-views` |
+| `packages/tooling` | `tsconfig`, `eslint-config-proedis`, `cli`, `mcp` |
+
+A group is a folder and nothing else: no manifest, no build, no name on npm. ⚠️ A path that climbs to
+the root from a package counts three levels (`../../../rollup.config.mjs`); the build scripts find the
+root from their own location instead, so the depth lives in the manifests alone.
+
 One workspace is not a package: `apps/platform`, Proedis Internal Platform, the internal site whose
 first section is the documentation of `@proedis/ui`; private, never published to npm, deployed on
 CapRover. See `.claude/rules/platform.md`.
@@ -18,12 +32,17 @@ The package manager is **Yarn 4** (`packageManager: yarn@4.18.0`), resolved thro
 `corepack enable` once per machine: without it a globally installed Yarn 1 runs against a Berry
 lockfile it cannot parse (`__metadata: version: 10` instead of `# yarn lockfile v1`).
 
-There is **no test runner configured** in this repository — no jest/vitest, no spec files. Do not
-invent a `yarn test`. Verification means typecheck + lint + build.
+One package has tests: `@proedis/data-views`, with vitest in jsdom for the engine of its table (Marco,
+decision D6 of the data views plan). `yarn workspace @proedis/data-views test` runs them, and
+`yarn release:test` (`lerna run test`) is part of the preflight. No other package has a `test` script:
+for them verification means typecheck + lint + build.
 
 ```bash
 # lint everything (the release gate)
 yarn release:lint                                  # eslint .
+
+# the tests of the engine of data-views, the only package with tests
+yarn workspace @proedis/data-views test          # vitest run
 
 # typecheck a single package (run from inside the package directory)
 npx tsc -p tsconfig.json --noEmit                  # base-preset packages
@@ -51,7 +70,7 @@ Linting runs on **ESLint 9 with a flat config**: the root `eslint.config.mjs` co
 from ESLint 9 (which is why `release:lint` is a bare `eslint .`).
 
 Root `tsconfig.dev.json` extends the **base** preset (no `jsx`), so it cannot typecheck
-`packages/react*`. It is an IDE convenience only — always typecheck per package.
+the React packages (`packages/react/react/*`, `packages/ui/ui/*`). It is an IDE convenience only — always typecheck per package.
 
 ### Yarn 4 specifics
 
@@ -102,16 +121,16 @@ its `paths`. The text is the one that used to sit here, moved, not rewritten.
 | `build-pipeline.md` | `rollup.config.mjs`, `scripts/**`, a package manifest or tsconfig |
 | `peers.md` | a package manifest, the source of a React package |
 | `release.md` | `lerna.json`, `.github/**`, the root manifest, `verify-artifacts.mjs` |
-| `tsconfig.md` | `packages/tsconfig/**`, any tsconfig |
-| `eslint-config.md` | `packages/eslint-config-proedis/**`, `eslint.config.mjs` |
+| `tsconfig.md` | `packages/tooling/tsconfig/**`, any tsconfig |
+| `eslint-config.md` | `packages/tooling/eslint-config-proedis/**`, `eslint.config.mjs` |
 | `client.md` | `client`, `react-client`, `react-native-client` |
 | `modeler.md`, `react-hooks.md`, `cli.md` | their package |
 | `platform.md` | `apps/platform/**`, the captain definitions |
 | `plugin.md` | `plugins/**`, `.claude-plugin/**` |
 | `ui/<section>.md` | one section of `@proedis/ui`, with its documentation pages and examples |
 
-**`packages/<name>/CLAUDE.md`**: the inside of a package and what must not change in it, for `ui`,
-`form`, `zod`, `react-query` and `mcp`. Claude Code loads one when it touches a file of that package.
+**`packages/<group>/<name>/CLAUDE.md`**: the inside of a package and what must not change in it, for `ui`,
+`form`, `dates`, `data-views`, `zod`, `react-query` and `mcp`. Claude Code loads one when it touches a file of that package.
 
 **`.claude/skills/`**: procedures, invoked when the task matches.
 
@@ -139,12 +158,14 @@ Dependency direction is strictly one-way; `utils` and `types` are the leaves.
 | `@proedis/modeler` | `class-transformer` model base + decorators. Color/icon tokens are consumer-supplied via `ModelerOverride`, not typed against a UI kit. |
 | `@proedis/client` | The core: authenticated HTTP client over `fetch`. Zero HTTP dependencies — `store2` for browser storage is the only runtime one left besides the workspace packages. |
 | `@proedis/react` | Framework-agnostic React hooks/utils (`contextBuilder`, `useAutoControlledState`, shorthands). |
-| `@proedis/react-client` | React bindings for `@proedis/client` + `@tanstack/react-query` integration. |
+| `@proedis/react-client` | `@proedis/client` in React: `ClientProvider`, `useClient`, the state, storage and token hooks. No TanStack Query since 5.0: every query hook moved to `react-query`. |
 | `@proedis/react-native-client` | `AsyncStorage`-backed storage provider for `@proedis/client`. |
-| `@proedis/react-query` | The query boundary and the gated cache invalidation, extracted from the `query-suspense` pattern Orbit had copy-pasted for years. Three subpaths: `suspense` presupposes `useClientQuery` and therefore sits beside `react-client`; `invalidation` works against a bare `QueryClient` and `search` (`useSearchQuery`, what the ui `Combobox` takes its results from) against TanStack Query alone, and neither depends on anything of the suite. Ships **no** visible component: the five views arrive from the host application. |
+| `@proedis/react-query` | Everything that goes through TanStack Query (2.0, Marco, 2026-12-02): `ClientWithQueryProvider` and the `useClientQuery` / `useClientMutation` / `usePaginatedClientQuery` / `useInfiniteClientQuery` hooks moved from `react-client`, the boundary (`querySuspenseComponent`, which takes the query from the props, and `Suspended`), search and gated invalidation. Four subpaths: `client` and `suspense` sit on `react-client`; `invalidation` works against a bare `QueryClient` and `search` (`useSearchQuery`, what the ui `Combobox` takes its results from) against TanStack Query alone. Ships **no** visible component: the five views arrive from the host application. |
 | `@proedis/form` | react-hook-form and Zod bound to the form layer of `ui`: `useSchemaForm`, `BoundForm`, `BoundField` (never named `Form`/`Field`, so a plain ui Field cannot sit in a bound form unnoticed). A field gives its name; the schema, read through `@proedis/zod`, gives the label, the requiredness and the bounds; the control binds itself through the `binding` every ui control declares, so the package imports no control and none of their optional peers. It exists apart so that `ui` depends on no form library. The first package to import a sibling's **subpaths**: its declaration build reads `ui`'s built types, see its CLAUDE.md for why it must not read the source. |
 | `@proedis/zod` | Schema in, field descriptor out, so a form reads its label, its requiredness and its bounds off the schema instead of repeating them per field. Two subpaths, `fields` and `validators`, and neither imports the other. **No runtime import of zod**, only `import type`, which is what makes it immune to two zod instances in one bundle. |
-| `@proedis/ui` | The interface layer a Proedis frontend starts from: twelve layout primitives, the primitives and display components reading a token contract, the components with behaviour on Base UI, the class machinery and the stylesheet behind all of it. Sections in dependency order (`core`, `layout`, `primitives`, the private `internal`, `actions`, `display`, `feedback`, `forms`, `overlays`, `data`, plus `hooks`), with one subpath per component from `display` on (e.g. `data/table`), plus two published stylesheets, with `theme.css` reachable from the package name alone. Spacing is a scale by name (`xs` to `2xl`, `--space-*` in the theme, `md` is 1rem) on every spacing prop and in the classes, and every control takes `sm`, `md` and `lg` with one height per size, and one corner, `--control-radius`, which a button refines with `--button-radius` and four finish variables of its solid fill. Lint blocks hold it: the sections import only from earlier ones, every container of every component is a layout primitive, and a control height is written in one place, and every bordered control is drawn by `FieldShell`. Base UI, dayjs and TanStack Table are **optional** peers: each subpath brings only its own, so a project that imports none of them installs nothing new. No visible string ships in a component: every label arrives as a prop. Depends on `@proedis/react` for every hook and helper that knows nothing of it (`useMediaQuery`, `useDelayedBusy`, `useForkRef`, the context builders…), outside the root barrel only. The root barrel (core, layout, primitives, static display) stays renderable from a React Server Component, and `release:verify` fails if it reaches an optional peer. Documented, one page per component, by the UI section of `apps/platform`. |
+| `@proedis/ui` | The interface layer a Proedis frontend starts from: twelve layout primitives, the primitives and display components reading a token contract, the components with behaviour on Base UI, the class machinery and the stylesheet behind all of it. Sections in dependency order (`core`, `layout`, `primitives`, the private `internal`, `actions`, `display`, `feedback`, `forms`, `overlays`, `data`, plus `hooks`), with one subpath per component from `display` on (e.g. `forms/select`), plus `kit`, the building blocks `dates` and `data-views` are made of, public API name by name, plus two published stylesheets, with `theme.css` reachable from the package name alone. Spacing is a scale by name (`xs` to `2xl`, `--space-*` in the theme, `md` is 1rem) on every spacing prop and in the classes, and every control takes `sm`, `md` and `lg` with one height per size, and one corner, `--control-radius`, which a button refines with `--button-radius` and four finish variables of its solid fill. Lint blocks hold it: the sections import only from earlier ones, every container of every component is a layout primitive, and a control height is written in one place, and every bordered control is drawn by `FieldShell`. Base UI is an **optional** peer: only the subpaths with behaviour bring it, so a project that imports none of them installs nothing new. Since 3.0 the date controls and the views of data are packages of their own, with dayjs and TanStack Table leaving ui. No visible string ships in a component: every label arrives as a prop. Depends on `@proedis/react` for every hook and helper that knows nothing of it (`useMediaQuery`, `useDelayedBusy`, `useForkRef`, the context builders…), outside the root barrel only. The root barrel (core, layout, primitives, static display) stays renderable from a React Server Component, and `release:verify` fails if it reaches an optional peer. Documented, one page per component, by the UI section of `apps/platform`. |
+| `@proedis/dates` | The date and time controls, moved out of ui in its 3.0 (Marco, 2026-12-02): `Calendar`, `DatePicker`, `RangeDatePicker`, `DateTimePicker`, `DateTimeRangePicker`, `TimeInput`, `TimeRangePicker`, `DurationInput`, one subpath each. Built on ui's public subpaths and its `kit`, under ui's rules (layout lint, Strict pairs, React Compiler). Peers `@proedis/ui`, `@base-ui/react`, `dayjs`, none optional; a stylesheet of its own, `@source "."` alone, imported after ui's. 0.x: Marco has new variants and ranges in mind. |
+| `@proedis/data-views` | The views of data, moved out of ui in its 3.0. `DataTable` and `useDataTable`, the table run by its engine on TanStack Table (order, pages, columns on screen, rebuilt piece by piece from 2026-12-11 on ui's table parts), and `FiltersBar`; the selector and the lists fed by a query come later. On ui and dates, through ui's `kit`, under ui's rules. Peers include `dayjs` and `@tanstack/react-table`, none optional. The only package with tests (vitest, jsdom). 0.x while the plan of 2026-12-02 runs. |
 | `@proedis/mcp` | The documentation of `ui` and `form` for a coding agent, over MCP (stdio, five read only tools). Bin-only like the CLI. Its data is rendered from the platform at build time (`apps/platform/scripts/llms.mjs --mcp`) and ships in the package; at start it compares the documented versions with the ones the project installs. `ui` and `form` are devDependencies for the lerna cascade alone. See its CLAUDE.md. |
 | `@proedis/cli` | `proedis` binary: `scaffold enums`, `scaffold models` and `scaffold hooks`, all fed by an Orbit-style API. `init` and `generate` were removed unpublished. Published **bin-only**: `noMain`, `buildFormats: ['cjs']`, no declaration build — shipping types would force `@proedis/types`, `type-fest` and `@types/inquirer` into runtime deps for an API nobody imports. It declares `engines` (Node `>=22.13.0`), which `createPackageJson` passes through untouched: a CLI that fails at runtime on an old Node should refuse to install instead, while the libraries must not inherit a floor that has nothing to do with them. `@proedis/mcp`, bin-only too, declares the same floor for the same reason; no library does. ESLint is resolved from the *target* project at runtime, never bundled. |
 

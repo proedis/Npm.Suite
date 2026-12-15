@@ -119,7 +119,7 @@ function collectEntryPoints(manifest) {
 /**
  * Verify a single built package.
  *
- * @param packageName Directory name under packages/
+ * @param packageName Path of the package under packages/, its group included (`ui/form`)
  * @return {string[]} The problems found, empty when the artifact is sound
  */
 /**
@@ -383,8 +383,13 @@ function verifyPackage(packageName) {
 /* --------
  * Entry Point
  * -------- */
+/** The packages sit one level down, in a folder per group (core, react, ui, tooling) */
+const isDirectory = (path) => statSync(path).isDirectory();
+
 const packageNames = readdirSync(PACKAGES_DIRECTORY)
-  .filter((entry) => statSync(join(PACKAGES_DIRECTORY, entry)).isDirectory())
+  .filter((group) => isDirectory(join(PACKAGES_DIRECTORY, group)))
+  .flatMap((group) => readdirSync(join(PACKAGES_DIRECTORY, group)).map((entry) => join(group, entry)))
+  .filter((entry) => isDirectory(join(PACKAGES_DIRECTORY, entry)))
   .filter((entry) => existsSync(join(PACKAGES_DIRECTORY, entry, 'package.json')));
 
 let failed = false;

@@ -9,7 +9,8 @@ export default function Example(): React.ReactNode {
     <Cluster gap={3}>
       <Button fill={'solid'}>Publish</Button>
       <Button fill={'soft'}>Save as draft</Button>
-      <Button fill={'plain'}>Discard</Button>
+      <Button fill={'subtle'}>Discard</Button>
+      <Button fill={'ghost'}>Hide</Button>
     </Cluster>
   );
 }

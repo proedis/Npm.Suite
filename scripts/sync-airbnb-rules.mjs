@@ -48,7 +48,7 @@ const RULE_SETS = [
   'strict'
 ];
 
-const OUTPUT_DIRECTORY = resolve('packages/eslint-config-proedis/lib/airbnb');
+const OUTPUT_DIRECTORY = resolve('packages/tooling/eslint-config-proedis/lib/airbnb');
 
 const STYLISTIC_RULES = new Set(Object.keys(stylistic.rules));
 const IMPORT_RULES = new Set(Object.keys(importPlugin.rules).map((name) => `import/${name}`));

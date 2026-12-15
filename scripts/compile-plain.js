@@ -69,7 +69,7 @@ function compilePlain() {
    * package whose build directory has no LICENSE ships without one — exactly what the
    * rollup packages already avoid through their own 'producePackageFiles' copy step.
    */
-  const licensePath = path.resolve(packagePath, '..', '..', 'LICENSE');
+  const licensePath = path.resolve(__dirname, '..', 'LICENSE');
 
   if (fs.existsSync(licensePath)) {
     fs.cpSync(licensePath, path.resolve(buildPath, 'LICENSE'));

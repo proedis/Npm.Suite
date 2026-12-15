@@ -34,7 +34,7 @@ const TAKERS: readonly (readonly [ string, string ])[] = [
   [ 'Actions', 'Accordion, Button and IconButton, SegmentedControl, Tabs, Toggle.' ],
   [ 'Feedback', 'Alert, EmptyState, the jobs button of the notifications.' ],
   [ 'Forms', 'Form and its parts, Field, FieldShell, every control: TextInput and the inputs built on it, Textarea, NumberInput, Select, MultiSelect, Combobox, DatePicker, Checkbox, CheckboxGrid, Radio, Switch, FileUpload, AttachmentList.' ],
-  [ 'Data', 'Table, FiltersBar, Detail, the field of ModalSelector.' ]
+  [ 'Data', 'Table, Detail.' ]
 ];
 
 

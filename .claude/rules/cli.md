@@ -1,6 +1,6 @@
 ---
 paths:
-  - "packages/cli/**"
+  - "packages/tooling/cli/**"
 ---
 
 # `@proedis/cli`
@@ -36,8 +36,17 @@ longer fills, which a real run would have deleted while emptying it.
 models from it (`lib/scaffolders/lib/models/`, one `*Property` class per OpenAPI primitive).
 `scaffold hooks` reads the same document and writes one hook, query key, arguments builder and props
 type per operation, grouped by the **resource** — the first static segment of the route — because the
-tag is empty for most operations on a real document and everything would pile into one file. The
-download goes through the platform's own `fetch` — `node-fetch` was a leftover from a Node without
+tag is empty for most operations on a real document and everything would pile into one file.
+Since 3.0 (2026-12-02) the generated files import from `@proedis/react-query`, where the query hooks
+moved in its 2.0, and a paginated `GET` gets its arguments too, as `getXPageArgs`: the key and the
+transformer of the item, without the page. That pair is the contract the paginated hook, the infinite
+query and the tables of `@proedis/data-views` share; each adds the page its own way, so it is
+destructured, never spread (`useInfiniteClientQuery` takes the page second, like the paginated hook).
+Verified by generating from a `--spec` with a single, a list, two pages (one under a route parameter)
+and two mutations, compiling the output with a usage file against `react-query` 2.0, and `--check`
+exiting 1 on a file still importing from `react-client`.
+
+The download of the OpenAPI document goes through the platform's own `fetch` — `node-fetch` was a leftover from a Node without
 one, and the engines floor is 22.
 
 Three mappings are easy to get wrong and are verified against the compiled binary: `format:
@@ -169,6 +178,6 @@ spinner as succeeded and then print the reason it had failed underneath, which r
 was applied; a project whose ESLint cannot run still does not fail the scaffold, since the files
 are written and correct, only unformatted.
 
-`packages/cli` has no `dev` script: it used to declare one running `ts-node`, which is not installed
+`packages/tooling/cli` has no `dev` script: it used to declare one running `ts-node`, which is not installed
 in the workspace, so it failed as written. Build the package and run `build/cjs/index.js`.
 

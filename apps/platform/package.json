@@ -14,6 +14,8 @@
   "dependencies": {
     "@base-ui/react": "1.7.0",
     "@hookform/resolvers": "7.0.5",
+    "@proedis/data-views": "workspace:*",
+    "@proedis/dates": "workspace:*",
     "@proedis/form": "workspace:*",
     "@proedis/react": "workspace:*",
     "@proedis/ui": "workspace:*",

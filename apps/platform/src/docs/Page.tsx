@@ -51,6 +51,9 @@ export function PageHeader(props: PageHeaderProps): React.ReactNode {
   const group = findGroup(page);
   const { mode } = useDocsTarget();
 
+  /** A peer is optional for @proedis/ui, whose subpaths each bring their own; the packages built on it need theirs */
+  const peerKind = page.subpath?.startsWith('@proedis/ui') ? 'optional ' : '';
+
 
   // ----
   // Component Render
@@ -67,7 +70,7 @@ export function PageHeader(props: PageHeaderProps): React.ReactNode {
 
       {mode === 'text' && page.peers && page.peers.length > 0 && (
         <p>
-          Needs the optional peer{page.peers.length > 1 ? 's' : ''}{' '}
+          Needs the {peerKind}peer{page.peers.length > 1 ? 's' : ''}{' '}
           {page.peers.map((peer, index) => (
             <React.Fragment key={peer}>{index > 0 && ', '}<code>{peer}</code></React.Fragment>
           ))}
@@ -77,7 +80,7 @@ export function PageHeader(props: PageHeaderProps): React.ReactNode {
 
       {mode === 'web' && page.peers && page.peers.length > 0 && (
         <Cluster gap={2} className={'text-sm text-muted-foreground'}>
-          <span>Needs the optional peer{page.peers.length > 1 ? 's' : ''}</span>
+          <span>Needs the {peerKind}peer{page.peers.length > 1 ? 's' : ''}</span>
           {page.peers.map((peer) => (
             <Badge key={peer} fill={'soft'} tone={'secondary'} className={'font-mono'}>{peer}</Badge>
           ))}

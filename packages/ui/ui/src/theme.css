@@ -1,0 +1,1166 @@
+/*
+ * @proedis/ui/theme.css — the full token vocabulary.
+ * =====================================================================
+ * The superset of `ui.css`: it imports it, then names the semantic tokens the layer
+ * ABOVE these primitives needs. Import this one instead of the other, never both.
+ *
+ *   @import 'tailwindcss';
+ *   @import '@proedis/ui/theme.css';
+ *
+ * Why it exists at all, given the invariant next door says every token declared is read by a
+ * component that ships here.
+ *
+ * Because the contract and the components have different lifetimes, and measurement settled it: the
+ * three Proedis frontends already on Tailwind 4 declare the SAME 26 token vocabulary, copied from
+ * the same source, and they diverge exactly where each one improvised. One declares `--warning` and
+ * never registers `--color-warning`, so `bg-warning` does not exist there and its charts reach for
+ * `var(--warning)` by hand. One has `success` / `warning` / `info`, one has none of them. Three
+ * different names for the heading font. That drift is not a styling problem, it is the same token
+ * spelt three ways, and no component in this package could ever have prevented it.
+ *
+ * So the invariant holds where it belongs — `ui.css` declares what its own primitives read —
+ * and this file is the other job: the vocabulary is named ONCE, here, before a fourth application
+ * invents `--danger`. Every token below is read by the layer above (form controls, surfaces,
+ * buttons), which is a different package and a different release, and that is the whole point.
+ *
+ * What is deliberately NOT here:
+ *
+ *   - `--chart-1..5`. A five step categorical ramp has no neutral default: any value would be a
+ *     palette, and this package ships none. Naming them without defaulting them would be a comment
+ *     pretending to be code.
+ *   - `--sidebar-*`. Eight tokens that are one component's private slots, not a semantic vocabulary.
+ *     They belong to whichever package ships that component.
+ *   - The font and text scale. That is a real decision about a typographic scale and it is open;
+ *     `--text-2xs` next door is the one step a component here needed, nothing more.
+ */
+
+@import './ui.css';
+
+/*
+ * A trigger whose popup is open: a menu, a popover or a list writes `aria-haspopup` and `aria-expanded` on
+ * the control that opened it. Never `data-popup-open`, which Base UI writes on the trigger of a tooltip
+ * as well, so an icon button and the frame around it drew a press and an open list under a pointer that
+ * had opened nothing. Not `aria-expanded` alone either: the toggle of a row or of a section is expanded,
+ * not pressed.
+ */
+@custom-variant trigger-open (&[aria-haspopup]:is([aria-expanded='true']));
+
+/*
+ * The classes the interactive components build from a value per breakpoint, which no scanner can
+ * find in the source: the span and the new row of a `Field` in a form section and of a `Detail.Item`
+ * in its grid, the layout of a group of checkboxes or radios, the width of a `block` button. Each list
+ * is the whole set a prop can produce: change the prop's type, change its line here.
+ */
+@source inline("{sm:,md:,lg:,xl:,2xl:,}in-data-[slot=form-section]:col-span-{1,2,3,4,6}");
+@source inline("{sm:,md:,lg:,xl:,2xl:,}in-data-[slot=form-section]:col-start-{1,auto}");
+@source inline("{sm:,md:,lg:,xl:,2xl:,}col-span-{1,2,3,4,6}");
+@source inline("{sm:,md:,lg:,xl:,2xl:,}col-start-{1,auto}");
+@source inline("{sm:,md:,lg:,xl:,2xl:,}flex-{wrap,nowrap}");
+@source inline("{sm:,md:,lg:,xl:,2xl:,}gap-x-{2,4}");
+@source inline("{sm:,md:,lg:,xl:,2xl:,}gap-y-2");
+@source inline("{sm:,md:,lg:,xl:,2xl:,}*:flex-{1,initial}");
+@source inline("{sm:,md:,lg:,xl:,2xl:,}w-{full,auto}");
+
+/* The two orientations of a `Field`, each part placed again (`ORIENTATION_LAYOUT` in `Field.tsx`) */
+@source inline("{sm:,md:,lg:,xl:,2xl:,}grid-cols-{field,field-horizontal}");
+@source inline("{sm:,md:,lg:,xl:,2xl:,}*:{col-start-2,col-start-auto,col-span-2,row-start-1,row-start-auto}");
+@source inline("{sm:,md:,lg:,xl:,2xl:,}*:data-[slot=field-label]:{col-start-1,col-start-auto,col-span-1,col-span-2,row-start-1,row-start-auto,min-h-control-md,min-h-0,justify-center,justify-start,self-start,self-end}");
+@source inline("{sm:,md:,lg:,xl:,2xl:,}*:data-[slot=field-message]:{col-start-1,col-start-2,row-start-2,row-start-auto}");
+@source inline("{sm:,md:,lg:,xl:,2xl:,}*:data-[slot=field-counter]:{col-start-2,col-start-3,row-start-2,row-start-auto}");
+
+/* ============================================================
+ * The contract
+ * ============================================================ */
+
+/*
+ * `inline` for the same reason as everything in `ui.css`: the emitted utility references the raw
+ * variable, so a consumer's later `:root` wins by cascade. See the note there — getting it wrong
+ * breaks every override in silence.
+ *
+ * Each family is a PAIR, surface plus the ink that is legible on it, and both halves are always
+ * declared. Half a pair is what produces the tokens nobody can use: a `--warning` with no
+ * `--warning-foreground` leaves every caller guessing whether black or white goes on top.
+ */
+@theme inline {
+  /* Raised surfaces: a card, a panel, anything that sits above the canvas */
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  /* Surfaces that float: a menu, a tooltip, a dialog */
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  /* The application's own voice: a primary button, a selected row, a focused tab */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  /* The quieter action next to it */
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  /* Interaction feedback: a hover, a highlighted item, a keyboard-focused option */
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  /*
+   * The four states. Their hues are a CONVENTION rather than a brand — red for damage, amber for
+   * attention, green for success, blue for information is not a palette this package invented, which
+   * is why these have a default at all while the chart ramp does not.
+   */
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+
+  /*
+   * ⚠️ `--input` is the BORDER of a form control, not a fill. It is back here with the meaning it has
+   * in the convention it comes from, and `ui.css` is right to have dropped it: a package with no
+   * form controls had nothing to read it, and its one reader was using it as a surface. A recessed
+   * surface is `--muted`.
+   */
+  --color-input: var(--input);
+
+  /* The border of a control under the pointer: one step stronger than `--input`, never a fill */
+  --color-input-hover: var(--input-hover);
+
+  /*
+   * The example text inside an empty control. Its own token because it is the one text colour a
+   * product may deliberately set below the contrast threshold (an example, never information), and
+   * that decision has to be visible as a declaration rather than hidden in an opacity.
+   */
+  --color-placeholder: var(--placeholder);
+
+  /* The track of a switch that is off: a surface, not a line, so it holds 3:1 on its own */
+  --color-switch-off: var(--switch-off);
+
+  /* The focus ring. One token, so every focusable thing in the interface agrees */
+  --color-ring: var(--ring);
+
+  /*
+   * The layers a pressed or hovered SOLID fill gets on top of its tone: a translucent veil, so one
+   * pair serves all five coloured tones. The quiet fills (soft, subtle, and the two surface tones) need
+   * no token: their layer is their own text colour at 8% and 16%.
+   */
+  --color-state-hover: var(--state-hover);
+  --color-state-pressed: var(--state-pressed);
+
+  /*
+   * The soft register of each tone: a tinted surface, and the ink that reads on it. The subtle fill
+   * writes with the same ink on no surface at all.
+   *
+   * ⚠️ The fallback lives HERE, in the mapping, and not as a `:root` default, and the difference is
+   * not cosmetic. A `--primary-soft: color-mix(… var(--primary) …)` declared on `:root` is resolved on
+   * `:root`: a subtree that redefines `--primary` (a `.dark` section, a brand wrapper) would keep the
+   * soft colours of the page. Read through `var(--primary-soft, <fallback>)` at the point of use, the
+   * fallback follows the tone wherever it is redefined, which is exactly what `bg-primary/10` did
+   * before these tokens existed. An application that wants a designed soft palette declares the
+   * `--{tone}-soft` pair and the fallback steps aside.
+   *
+   * The defaults reproduce the previous `TONE_CLASSES` to the colour: a tenth of the tone with the
+   * tone as ink, and for the two surface tones half of the surface with its own foreground.
+   */
+  --color-muted-soft: var(--muted-soft, color-mix(in oklab, var(--muted) 50%, transparent));
+  --color-muted-soft-foreground: var(--muted-soft-foreground, var(--muted-foreground));
+
+  --color-secondary-soft: var(--secondary-soft, color-mix(in oklab, var(--secondary) 50%, transparent));
+  --color-secondary-soft-foreground: var(--secondary-soft-foreground, var(--secondary-foreground));
+
+  --color-primary-soft: var(--primary-soft, color-mix(in oklab, var(--primary) 10%, transparent));
+  --color-primary-soft-foreground: var(--primary-soft-foreground, var(--primary));
+
+  --color-success-soft: var(--success-soft, color-mix(in oklab, var(--success) 10%, transparent));
+  --color-success-soft-foreground: var(--success-soft-foreground, var(--success));
+
+  --color-warning-soft: var(--warning-soft, color-mix(in oklab, var(--warning) 10%, transparent));
+  --color-warning-soft-foreground: var(--warning-soft-foreground, var(--warning));
+
+  --color-destructive-soft: var(--destructive-soft, color-mix(in oklab, var(--destructive) 10%, transparent));
+  --color-destructive-soft-foreground: var(--destructive-soft-foreground, var(--destructive));
+
+  --color-info-soft: var(--info-soft, color-mix(in oklab, var(--info) 10%, transparent));
+  --color-info-soft-foreground: var(--info-soft-foreground, var(--info));
+
+  /*
+   * The tooltip is its own surface rather than `popover` inverted: it is dark over a light page in
+   * every product we know of, and its second line needs an ink of its own that is quiet ON that dark.
+   */
+  --color-tooltip: var(--tooltip);
+  --color-tooltip-foreground: var(--tooltip-foreground);
+  --color-tooltip-muted-foreground: var(--tooltip-muted-foreground);
+
+  /* The bar of the rows chosen, on the inverted surface of a tooltip unless a theme gives it another */
+  --color-selection-bar: var(--selection-bar-background, var(--tooltip));
+  --color-selection-bar-foreground: var(--selection-bar-foreground, var(--tooltip-foreground));
+
+  /* What covers a dialog or a drawer while it loads or saves: the card, see-through */
+  --color-busy-veil: var(--busy-veil, color-mix(in oklab, var(--card) 75%, transparent));
+
+  /* The veil under a dialog or a drawer, and the lighter one under a dialog opened from another */
+  --color-overlay: var(--overlay, color-mix(in oklab, black 40%, transparent));
+  --color-overlay-nested: var(--overlay-nested, color-mix(in oklab, black 20%, transparent));
+
+  /* The inner shadow at the edge of a body that scrolls, where more content is hidden */
+  --color-scroll-shade: var(--scroll-shade, color-mix(in oklab, black 8%, transparent));
+}
+
+/*
+ * The heights of a control, a step the layer of interactive components ADDS rather than overrides,
+ * so plain `@theme`: the variable is emitted and `h-control-md` references it, which is what lets an
+ * application retune every control at once with one `:root` declaration.
+ *
+ * Three steps, shared by every control (a text field, a select, a button) so that two controls of
+ * the same size line up in a row whatever they are. A density is a decision of the product, which is
+ * why these are tokens and not a component's private value.
+ */
+@theme {
+  --spacing-control-sm: 2rem;
+  --spacing-control-md: 2.25rem;
+  --spacing-control-lg: 2.5rem;
+
+  /*
+   * The two columns of a `Field`: what is left for the message, and the counter at its end. A named
+   * template rather than an arbitrary value, so `grid-cols-field` is a class an application can find.
+   */
+  --grid-template-columns-field: minmax(0, 1fr) auto;
+
+  /*
+   * A `Field` with the label beside: the label, the control with its messages, the counter. The label
+   * takes a third of the field, not a fraction of what the counter leaves: two fields one under the
+   * other, one with a counter, keep their controls on the same line.
+   */
+  --grid-template-columns-field-horizontal: minmax(0, calc(100% / 3)) minmax(0, 1fr) auto;
+
+  /*
+   * The segment of `LoadingBar`, a third of the track running left to right. Declared here so the
+   * bar moves on a named animation and not on an arbitrary value.
+   */
+  --animate-loading-bar: loading-bar 1.2s ease-in-out infinite;
+
+  /*
+   * The 4px jolt of a dialog (down) or a drawer (left) clicked outside when it cannot close that way:
+   * it says "not like this" without closing.
+   */
+  --animate-nudge-y: nudge-y 150ms ease-in-out;
+  --animate-nudge-x: nudge-x 150ms ease-in-out;
+
+  @keyframes nudge-y {
+    50% {
+      transform: translateY(4px);
+    }
+  }
+
+  @keyframes nudge-x {
+    50% {
+      transform: translateX(-4px);
+    }
+  }
+
+  @keyframes loading-bar {
+    from {
+      transform: translateX(-100%);
+    }
+
+    to {
+      transform: translateX(334%);
+    }
+  }
+}
+
+/*
+ * The line of text inside a frame. An `<input>` taller than its line centres the line itself, and
+ * Chrome rounds that centring apart from the way a flex row centres the prefix, the suffix and the
+ * icons beside it: measured on a 36px frame, the value sat 1px under its prefix at 1x and at 2x.
+ * So the input keeps the whole height of the frame (a press anywhere in it places the caret) with a
+ * padding that leaves exactly one line inside, and the browser has nothing left to centre.
+ *
+ * `frame-room-*` sits on the frame and says how tall its inside is, the control height less the two
+ * lines of the border; `frame-line` sits on the input. Both follow the height of a coarse pointer.
+ */
+@utility frame-room-sm { --frame-room: calc(var(--spacing-control-sm) - 2px); }
+@utility frame-room-md { --frame-room: calc(var(--spacing-control-md) - 2px); }
+@utility frame-room-lg { --frame-room: calc(var(--spacing-control-lg) - 2px); }
+
+@utility frame-line {
+  align-self: stretch;
+  height: auto;
+  padding-block: max(0px, calc((var(--frame-room) - 1lh) / 2));
+}
+
+/*
+ * Under a finger the controls grow one step, 4px each: 36, 40 and 44px. The size of a control is
+ * a decision about the pointer, not about the width of the window, so it is decided here once and
+ * not with a size per breakpoint at every call site. A phone held sideways is as wide as a small
+ * laptop and still a finger.
+ *
+ * In the `theme` layer, where Tailwind declares the three steps: an application that redeclares them
+ * in its own `:root` wins on every device, and redeclares them in its own
+ * `@media (pointer: coarse)` to keep a different step for touch.
+ */
+/*
+ * The corners of the controls, a decision of the product like their heights. `--control-radius` is the
+ * corner of every control (a field, a select, a date picker, a toggle, a segmented control, a button),
+ * so a row of them keeps one shape; `--button-radius` lets the buttons alone differ, and falls back to
+ * it. `control-inner` is the corner of what sits inside a control's padding (the items of a segmented
+ * control): the same curve, 2px tighter, which is `rounded-sm` inside the default `rounded-md`.
+ *
+ * `inline`, with the fallback in the class, so it is resolved where the control is: undeclared, the
+ * corner is a step of the radius scale and follows `--radius-scale`. Declared on `:root` like every
+ * variable of the package:
+ *
+ *   :root { --control-radius: var(--radius-full); }   every control a pill
+ *   :root { --button-radius: var(--radius-2xl); }     the buttons only
+ */
+@theme inline {
+  --radius-control: var(--control-radius, var(--radius-md));
+  --radius-control-inner: max(0px, calc(var(--control-radius, var(--radius-md)) - 2px));
+  --radius-button: var(--button-radius, var(--control-radius, var(--radius-md)));
+}
+
+/*
+ * The Accordion, every value a product may want to move, each undeclared by default and falling back
+ * in the class like the corners above:
+ *
+ *   :root {
+ *     --accordion-radius: var(--radius-xl);                      the corner of the boxed variants
+ *     --accordion-gap: var(--space-md);                          the room between separated items
+ *     --accordion-filled-background: var(--accent);              the open item of filled
+ *     --accordion-item-background: var(--muted);                 a separated item at rest
+ *     --accordion-item-open-background: var(--card);             a separated item open
+ *     --accordion-open-border: var(--primary);                   the border of a separated item open
+ *   }
+ */
+@theme inline {
+  --radius-accordion: var(--accordion-radius, var(--radius-lg));
+  --radius-loading-bar: var(--loading-bar-radius, 0px);
+  --radius-avatar: var(--avatar-radius, calc(infinity * 1px));
+  --radius-progress: var(--progress-radius, calc(infinity * 1px));
+  --color-progress-track: var(--progress-track, var(--muted));
+  --gap-accordion: var(--accordion-gap, var(--space-sm));
+  --color-accordion-filled: var(--accordion-filled-background, var(--muted));
+  --color-accordion-item: var(--accordion-item-background, var(--muted));
+  --color-accordion-item-open: var(--accordion-item-open-background, var(--card));
+  --color-accordion-open-border: var(--accordion-open-border, var(--border));
+}
+
+@layer theme {
+  @media (pointer: coarse) {
+    :root,
+    :host {
+      --spacing-control-sm: 2.25rem;
+      --spacing-control-md: 2.5rem;
+      --spacing-control-lg: 2.75rem;
+    }
+  }
+}
+
+/*
+ * The colour of a tone as a variable, `--tone`, on a component that paints with it: a solid fill of that
+ * tone is `var(--tone)`. It is what lets a theme derive a border, a shadow or a glow from whatever tone
+ * a button has, with one rule for all seven. Set by `Button`.
+ */
+@utility tone-muted {
+  --tone: var(--muted);
+}
+
+@utility tone-secondary {
+  --tone: var(--secondary);
+}
+
+@utility tone-primary {
+  --tone: var(--primary);
+}
+
+@utility tone-success {
+  --tone: var(--success);
+}
+
+@utility tone-warning {
+  --tone: var(--warning);
+}
+
+@utility tone-destructive {
+  --tone: var(--destructive);
+}
+
+@utility tone-info {
+  --tone: var(--info);
+}
+
+/*
+ * The finish of a solid button, every part of it off by default: the flat button stays the default,
+ * and a product turns the parts on from `:root`, each one a number, each one derived from the tone:
+ *
+ *   --button-gradient      0 to 1  a light top and a darker bottom over the fill
+ *   --button-border-shade  0% up   the border, the tone mixed with this much black
+ *   --button-highlight     0 to 1  a light line inside the top edge
+ *   --button-glow          0 to 1  a shadow in the colour of the tone, under the button
+ *
+ * The shadows go through Tailwind's own shadow variables (`--tw-inset-shadow`, `--tw-shadow`), so the
+ * focus ring, which is a shadow too, still composes with them. The gradient is a `::before` behind the
+ * content (the button isolates its stacking context), because the hover and pressed veils are the
+ * button's own background image and would replace a gradient written there.
+ */
+/*
+ * The corner of a rail of choices, SegmentedControl and Tabs, and of what is inside it: the items and the
+ * fill that slides take the rail's corner less its padding (`--rail-inset`, one step, three quarters on a
+ * small SegmentedControl), so the two stay concentric. Each has its theme variable, falling back to the
+ * corner it had; `rail-radius-*` sets one rail.
+ */
+@theme inline {
+  --radius-segmented: var(--rail-radius, var(--segmented-control-radius, var(--control-radius, var(--radius-md))));
+  --radius-segmented-inner: max(0px, calc(var(--rail-radius, var(--segmented-control-radius, var(--control-radius, var(--radius-md)))) - var(--rail-inset, calc(var(--spacing) * 1))));
+  --radius-tabs: var(--rail-radius, var(--tabs-radius, var(--radius-lg)));
+  --radius-tabs-inner: max(0px, calc(var(--rail-radius, var(--tabs-radius, var(--radius-lg))) - var(--rail-inset, calc(var(--spacing) * 1))));
+}
+
+@utility rail-radius-* {
+  --rail-radius: --value(--radius-*);
+}
+
+@utility rail-radius-none {
+  --rail-radius: 0px;
+}
+
+@utility rail-radius-full {
+  --rail-radius: calc(infinity * 1px);
+}
+
+@utility rail-inset-tight {
+  --rail-inset: calc(var(--spacing) * 0.75);
+}
+
+/*
+ * The corner of the overlays. `--overlay-radius` is the one corner of Dialog, Drawer and AlertDialog,
+ * which Marco wants equal; `--dialog-radius`, `--drawer-radius` and `--alert-dialog-radius` let one of
+ * them differ and fall back to it, and all of them fall back to `--radius-lg`:
+ *
+ *   :root { --overlay-radius: var(--radius-2xl); }    every overlay
+ *   :root { --drawer-radius: 0px; }                   the drawers alone
+ *
+ * The panel carries the variable of its component (`overlay-corner-dialog` & co.) or the step of its
+ * `radius` prop (`overlay-corner-xl`), and the panel and the waiting veil inside it read
+ * `rounded-overlay`, so the veil follows the corner it covers.
+ */
+@theme inline {
+  --radius-overlay: var(--overlay-corner, var(--overlay-radius, var(--radius-lg)));
+}
+
+@utility overlay-corner-dialog { --overlay-corner: var(--dialog-radius, var(--overlay-radius, var(--radius-lg))); }
+@utility overlay-corner-drawer { --overlay-corner: var(--drawer-radius, var(--overlay-radius, var(--radius-lg))); }
+@utility overlay-corner-alert-dialog { --overlay-corner: var(--alert-dialog-radius, var(--overlay-radius, var(--radius-lg))); }
+@utility overlay-corner-* { --overlay-corner: --value(--radius-*); }
+@utility overlay-corner-none { --overlay-corner: 0px; }
+
+/*
+ * The corner of every floating list (a menu, the list of a Select, a Combobox, a filter) and of its
+ * items, which sit 4px inside it and take its corner less those 4px: the two stay concentric whatever
+ * the theme declares. `list-panel-radius-*` sets it for one panel, its items following.
+ *
+ * Undeclared, the panel is drawn from the item rather than the other way round (Matteo Ballarini,
+ * 2026-12-01): the highlight of an item has the corner of a control (`--control-radius`), so it reads as
+ * the same shape as the buttons and fields beside it, and the panel takes that corner plus the 4px of
+ * its padding. At the defaults that is 6px and 10px; the old default, the panel at `md` and its items at
+ * 2px, read as square. The control's corner is capped at `2xl` here, or a theme with pill controls
+ * (`--control-radius: var(--radius-full)`) would turn every menu into a stadium.
+ */
+@theme inline {
+  --radius-list-panel: var(--list-panel-radius, calc(min(var(--control-radius, var(--radius-md)), var(--radius-2xl)) + 4px));
+  --radius-list-item: max(0px, calc(var(--list-panel-radius, calc(min(var(--control-radius, var(--radius-md)), var(--radius-2xl)) + 4px)) - 4px));
+}
+
+@utility list-panel-radius-* {
+  --list-panel-radius: --value(--radius-*);
+}
+
+@utility list-panel-radius-none {
+  --list-panel-radius: 0px;
+}
+
+/*
+ * The card. Its corner, its room and its shadow are the theme's, each falling back to what the rest of
+ * the package draws a panel with (the table's card, a dialog): `lg`, the `lg` step, none. The border is
+ * on by default and its colour is the theme's too, so a product with borderless cards declares
+ * `--surface-border-color: transparent` once.
+ */
+@theme inline {
+  --radius-surface: var(--surface-radius, var(--radius-lg));
+  --padding-surface: var(--surface-padding, var(--space-lg));
+  --shadow-surface: var(--surface-shadow, 0 0 #0000);
+  --color-surface-border: var(--surface-border-color, var(--border));
+}
+
+/*
+ * The table. Each variable a product sets (`--table-*`, on `:root` or on any ancestor) wins over the
+ * default of the density, which the root of every table declares under names of its own
+ * (`--table-density-*`): a table nested in another one declares its own, so the outer density never
+ * reaches it. The lines read their width from the dividers the root declares, the same way.
+ *
+ *   :root { --table-cell-x: 1rem; }                                       every density
+ *   [data-slot='table'][data-density='compact'] { --table-row-height: 1.5rem; }   one of them
+ *
+ * `--table-edge-x` is the room before the first cell and after the last, the room of a cell by default:
+ * a table edge to edge in a card gives it the padding of the card, so its values line up with the title.
+ */
+@theme inline {
+  --spacing-table-cell-x: var(--table-cell-x, var(--table-density-cell-x, calc(var(--spacing) * 4)));
+  --spacing-table-cell-y: var(--table-cell-y, var(--table-density-cell-y, calc(var(--spacing) * 2.5)));
+  --spacing-table-edge-x: var(--table-edge-x, var(--table-cell-x, var(--table-density-cell-x, calc(var(--spacing) * 4))));
+  --spacing-table-row: var(--table-row-height, var(--table-density-row-height, calc(var(--spacing) * 10)));
+  --color-table: var(--table-background, var(--card));
+  --color-table-foreground: var(--table-foreground, var(--card-foreground));
+  --color-table-head-background: var(--table-head-background, color-mix(in oklab, var(--muted) 50%, transparent));
+  --color-table-head-foreground: var(--table-head-foreground, var(--muted-foreground));
+  --text-table-head: var(--table-head-size, var(--text-xs));
+  --text-table-head--line-height: var(--table-head-line-height, var(--text-xs--line-height));
+  --font-weight-table-head: var(--table-head-weight, var(--font-weight-medium));
+  --font-weight-table-cell-title: var(--table-cell-title-weight, var(--font-weight-medium));
+  --color-table-border: var(--table-border-color, var(--border));
+  --radius-table: var(--table-radius, var(--radius-lg));
+}
+
+/* The three densities, a row of 32, 40 and 48px at the default spacing */
+@utility table-density-compact {
+  --table-density-cell-x: calc(var(--spacing) * 3);
+  --table-density-cell-y: calc(var(--spacing) * 1.5);
+  --table-density-row-height: calc(var(--spacing) * 8);
+}
+
+@utility table-density-regular {
+  --table-density-cell-x: calc(var(--spacing) * 4);
+  --table-density-cell-y: calc(var(--spacing) * 2.5);
+  --table-density-row-height: calc(var(--spacing) * 10);
+}
+
+@utility table-density-comfortable {
+  --table-density-cell-x: calc(var(--spacing) * 5);
+  --table-density-cell-y: calc(var(--spacing) * 3.5);
+  --table-density-row-height: calc(var(--spacing) * 12);
+}
+
+/*
+ * The names of the columns: capitals, spaced a little, on a tint of the muted surface half as strong as
+ * the surface, painted over the table so a sticky header stays opaque over the rows under it.
+ * `--table-head-case` takes `none` for names as they are written. The tracking is Tailwind's `wide`, written
+ * as its value: the reader of the platform does not follow a default holding another variable.
+ */
+@utility table-head-text {
+  text-transform: var(--table-head-case, uppercase);
+  letter-spacing: var(--table-head-tracking, 0.025em);
+}
+
+/* The lines between the rows and between the columns, as widths every cell reads: `--table-divider-width` retunes both */
+@utility table-dividers-rows {
+  --table-rule-row: var(--table-divider-width, 1px);
+  --table-rule-column: 0px;
+}
+
+@utility table-dividers-columns {
+  --table-rule-row: 0px;
+  --table-rule-column: var(--table-divider-width, 1px);
+}
+
+@utility table-dividers-all {
+  --table-rule-row: var(--table-divider-width, 1px);
+  --table-rule-column: var(--table-divider-width, 1px);
+}
+
+@utility table-dividers-none {
+  --table-rule-row: 0px;
+  --table-rule-column: 0px;
+}
+
+/*
+ * The fills of a row. A row declares one fill, `--table-row-fill`, and each of its cells paints it over
+ * the surface of the table, so a cell is opaque whatever the fill. The colour of a tone is the soft
+ * colour every component reads (`table-row-fill-success-soft` takes `--color-success-soft`), the states
+ * have colours of their own, distinct by default: the selection is the stronger tint of the primary, a
+ * highlighted row a faint one with a mark at its start, the stripes half the muted surface.
+ */
+@theme inline {
+  /* The selection is the soft primary every component reads (the default of --color-primary-soft), the highlight half of it */
+  --color-table-row-selected: var(--table-row-selected-background, var(--primary-soft, color-mix(in oklab, var(--primary) 10%, transparent)));
+  --color-table-row-highlighted: var(--table-row-highlighted-background, color-mix(in oklab, var(--primary-soft, color-mix(in oklab, var(--primary) 10%, transparent)) 50%, transparent));
+  --color-table-row-stripe: var(--table-row-stripe-background, color-mix(in oklab, var(--muted) 60%, transparent));
+  --color-table-row-hover: var(--table-row-hover-background, var(--accent));
+  --color-table-detail: var(--table-detail-background, var(--table-background, var(--card)));
+  --color-table-row-mark: var(--table-row-mark-color, var(--primary));
+  --color-table-pin-shade: var(--table-pin-shade-color, color-mix(in oklab, var(--foreground) 15%, transparent));
+  --color-table-foot: var(--table-foot-background, var(--table-head-background, color-mix(in oklab, var(--muted) 50%, transparent)));
+  --font-weight-table-foot: var(--table-foot-weight, var(--table-head-weight, var(--font-weight-medium)));
+}
+
+/*
+ * Sorting: the name of the column the rows follow writes with the ink of the values, the others with the
+ * quiet one of the headers; the arrows of a sortable column that is not followed are quieter still.
+ */
+@theme inline {
+  --color-table-head-active: var(--table-head-active-foreground, var(--foreground));
+  --color-table-sort: var(--table-sort-color, color-mix(in oklab, var(--muted-foreground) 60%, transparent));
+}
+
+@utility table-row-fill-* {
+  --table-row-fill: --value(--color-*);
+}
+
+@utility table-row-unfilled {
+  --table-row-fill: transparent;
+}
+
+/*
+ * The content of a row of detail is as wide as the scroller shows, and stays in view while the columns
+ * scroll sideways: the root is a container, so 100cqi is the width of the nearest table, a nested one
+ * included.
+ */
+@utility table-detail-content {
+  position: sticky;
+  inset-inline-start: 0;
+  width: 100cqi;
+}
+
+/* The first value of a row nested at a depth moves in, one step of indent per level: the row writes its depth */
+@utility table-row-indent {
+  padding-inline-start: calc(
+    var(--table-cell-x, var(--table-density-cell-x, calc(var(--spacing) * 4)))
+    + var(--table-row-depth) * var(--table-row-indent, 1.25rem)
+  );
+}
+
+/*
+ * The two shades a cell can draw, in one box-shadow: the mark at the start of a highlighted row (an inset
+ * line of the first cell, which takes no width) and the shade of a pinned column over what scrolls under
+ * it. Each one is a variable a class sets, so a cell both highlighted and pinned keeps both.
+ */
+@utility table-cell-shadows {
+  box-shadow: var(--table-cell-mark, 0 0 #0000), var(--table-cell-pin, 0 0 #0000);
+}
+
+/*
+ * The lines of a row with a state of its own (a tone, the selection, the highlight): the ink of its fill,
+ * `--table-row-rule-strength` of it over the surface of the table, opaque, so the four sides are one
+ * colour. Its cells draw the line over the row, the one under it and the ones between its columns in it.
+ */
+@utility table-row-rule-* {
+  --table-row-rule: color-mix(in oklab, --value(--color-*) var(--table-row-rule-mix), var(--table-background, var(--card)));
+}
+
+/*
+ * A row with no state draws the grey lines of the table. The root declares it too, for a table nested in
+ * a cell of a row with a state, and the share of the ink, which the rows with a state read from it
+ */
+@utility table-row-rule-none {
+  --table-row-rule-mix: var(--table-row-rule-strength, 25%);
+  --table-row-rule: var(--table-border-color, var(--border));
+}
+
+/* The colour of the mark is a key of the theme, read by `shadow-table-row-mark` as Tailwind reads a shadow colour */
+@utility table-row-mark {
+  --table-cell-mark: inset var(--table-row-mark-width, 2px) 0 0 0 var(--tw-shadow-color, currentColor);
+
+  &:dir(rtl) {
+    --table-cell-mark: inset calc(var(--table-row-mark-width, 2px) * -1) 0 0 0 var(--tw-shadow-color, currentColor);
+  }
+}
+
+/* The colour of the shade, a key of the theme the cells take through `table-pin-tint-table-pin-shade` */
+@utility table-pin-tint-* {
+  --table-pin-tint: --value(--color-*);
+}
+
+/*
+ * The edge of the inner pinned column while something scrolls under it: a line on its inner side, and a
+ * shade thrown over the columns under it. The shade is as tall as the row and more (a spread of its size,
+ * moved back by as much, so it starts at the edge), and the clip cuts it at the top and the bottom of the
+ * cell: the rows join with no gap and no darker seam, and it leaves the cell on its inner side alone.
+ */
+@utility table-pin-shade-start {
+  --table-cell-pin:
+    inset -1px 0 0 0 var(--table-pin-tint),
+    calc(var(--table-pin-shade-size, 8px) * -1) 0 var(--table-pin-shade-size, 8px) var(--table-pin-shade-size, 8px) var(--table-pin-tint);
+  clip-path: inset(0 calc(var(--table-pin-shade-size, 8px) * -1) 0 0);
+
+  &:dir(rtl) {
+    --table-cell-pin:
+      inset 1px 0 0 0 var(--table-pin-tint),
+      var(--table-pin-shade-size, 8px) 0 var(--table-pin-shade-size, 8px) var(--table-pin-shade-size, 8px) var(--table-pin-tint);
+    clip-path: inset(0 0 0 calc(var(--table-pin-shade-size, 8px) * -1));
+  }
+}
+
+@utility table-pin-shade-end {
+  --table-cell-pin:
+    inset 1px 0 0 0 var(--table-pin-tint),
+    var(--table-pin-shade-size, 8px) 0 var(--table-pin-shade-size, 8px) var(--table-pin-shade-size, 8px) var(--table-pin-tint);
+  clip-path: inset(0 0 0 calc(var(--table-pin-shade-size, 8px) * -1));
+
+  &:dir(rtl) {
+    --table-cell-pin:
+      inset -1px 0 0 0 var(--table-pin-tint),
+      calc(var(--table-pin-shade-size, 8px) * -1) 0 var(--table-pin-shade-size, 8px) var(--table-pin-shade-size, 8px) var(--table-pin-tint);
+    clip-path: inset(0 calc(var(--table-pin-shade-size, 8px) * -1) 0 0);
+  }
+}
+
+/* The share of the visible width the pinned columns may take before they scroll with the others */
+@utility table-pin-limit {
+  --table-pin-share: var(--table-pin-limit, 0.6667);
+}
+
+
+/*
+ * The proportions of an IconBox, from one number. Every size sets `--icon-box-scale` (`md` is 1, a box of
+ * 2.5rem); the corner is the radius step times that number, so a box, its glyph (half the box, a step of
+ * the spacing scale), its corner and its halo keep the same proportions at every size. The step is what a
+ * `md` box would show: `--icon-box-radius` for the theme, `icon-box-corner-*` for one box.
+ */
+@theme inline {
+  --radius-icon-box: calc(var(--icon-box-corner, var(--icon-box-radius, var(--radius-2xl))) * var(--icon-box-scale, 1));
+}
+
+/* One utility per size, not a functional `icon-box-scale-*`: Tailwind takes a bare number only on a quarter */
+@utility icon-box-scale-xs {
+  --icon-box-scale: 0.6;
+}
+
+@utility icon-box-scale-sm {
+  --icon-box-scale: 0.8;
+}
+
+@utility icon-box-scale-md {
+  --icon-box-scale: 1;
+}
+
+@utility icon-box-scale-lg {
+  --icon-box-scale: 1.4;
+}
+
+@utility icon-box-scale-xl {
+  --icon-box-scale: 1.8;
+}
+
+@utility icon-box-scale-2xl {
+  --icon-box-scale: 2.2;
+}
+
+@utility icon-box-corner-* {
+  --icon-box-corner: --value(--radius-*);
+}
+
+/*
+ * The halo: two rings around the box, a quarter and a half of its side wide, in the colour of the tone at
+ * 15% and 5%. Drawn as shadows of the box itself, so they follow its corner and sit in no stacking order:
+ * two spans behind it at `-z-10` fell under the background of the first ancestor that had one, and never
+ * showed. The colour comes from `icon-box-halo-*`.
+ */
+@utility icon-box-halo {
+  box-shadow:
+    0 0 0 calc(2.5rem * var(--icon-box-scale, 1) * 0.25) color-mix(in oklab, var(--icon-box-halo-color, currentColor) 15%, transparent),
+    0 0 0 calc(2.5rem * var(--icon-box-scale, 1) * 0.5) color-mix(in oklab, var(--icon-box-halo-color, currentColor) 5%, transparent);
+}
+
+@utility icon-box-halo-* {
+  --icon-box-halo-color: --value(--color-*);
+}
+
+/*
+ * The three texts of a Heading, one scale for the three: the root sets the size of each through
+ * `heading-size-*` and the parts read it, so the eyebrow, the title and the description move together. A
+ * part used alone falls back on the `sm` row. Read through `text-heading-*`, a utility of the same group as
+ * `text-xl`, so a size written on a part in `className` still replaces it.
+ */
+@theme inline {
+  --text-heading-eyebrow: var(--heading-eyebrow-size, var(--text-2xs));
+  --text-heading-eyebrow--line-height: var(--heading-eyebrow-line-height, var(--text-2xs--line-height));
+  --text-heading-title: var(--heading-title-size, var(--text-sm));
+  --text-heading-description: var(--heading-description-size, var(--text-xs));
+  --font-weight-heading-title: var(--heading-title-weight, var(--font-weight-semibold));
+}
+
+@utility heading-size-sm {
+  --heading-eyebrow-size: var(--text-2xs);
+  --heading-eyebrow-line-height: var(--text-2xs--line-height);
+  --heading-title-size: var(--text-sm);
+  --heading-title-weight: var(--font-weight-semibold);
+  --heading-description-size: var(--text-xs);
+}
+
+@utility heading-size-md {
+  --heading-eyebrow-size: var(--text-2xs);
+  --heading-eyebrow-line-height: var(--text-2xs--line-height);
+  --heading-title-size: var(--text-base);
+  --heading-title-weight: var(--font-weight-semibold);
+  --heading-description-size: var(--text-sm);
+}
+
+@utility heading-size-lg {
+  --heading-eyebrow-size: var(--text-xs);
+  --heading-eyebrow-line-height: var(--text-xs--line-height);
+  --heading-title-size: var(--text-lg);
+  --heading-title-weight: var(--font-weight-semibold);
+  --heading-description-size: var(--text-sm);
+}
+
+@utility heading-size-xl {
+  --heading-eyebrow-size: var(--text-xs);
+  --heading-eyebrow-line-height: var(--text-xs--line-height);
+  --heading-title-size: var(--text-xl);
+  --heading-title-weight: var(--font-weight-bold);
+  --heading-description-size: var(--text-base);
+}
+
+/*
+ * The body of an Accordion item opens and closes on its height, which Base UI measures and writes as
+ * `--accordion-panel-height`: an opening is a functional animation, so it is animated, short, and not at
+ * all with reduced motion. A utility because a transition of `height` has no Tailwind class but an
+ * arbitrary one.
+ */
+@utility accordion-panel {
+  height: var(--accordion-panel-height);
+  overflow: hidden;
+  transition: height 150ms ease-out;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    height: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/*
+ * The same opening for Base UI's Collapsible, on `--collapsible-panel-height`: the checklist of a
+ * PasswordInput, which opens when the field takes the focus.
+ */
+@utility collapsible-panel {
+  height: var(--collapsible-panel-height);
+  overflow: hidden;
+  transition: height 150ms ease-out;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    height: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/*
+ * The press of a button: it gives under the pointer, `--button-press-scale` of its size (0.98, 1 for
+ * none), moves by `--button-press-translate` (none; `0 1px` sinks it a pixel, the two together make a
+ * key that is pushed down), and comes back when released. Two properties of their own, `scale` and
+ * `translate`, so neither replaces a transform of the caller. None under reduced motion.
+ */
+@utility button-press {
+  &:active:not([data-disabled]) {
+    scale: var(--button-press-scale, 0.98);
+    translate: var(--button-press-translate, none);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active:not([data-disabled]) {
+      scale: none;
+      translate: none;
+    }
+  }
+}
+
+/*
+ * The ghost fill: the subtle button at `--button-ghost-opacity` (0.8, 1 for none), at full strength once
+ * the pointer, the keyboard or a press reaches it, or while the menu it opened is open. A disabled ghost
+ * takes the opacity of every disabled button, which comes later and wins.
+ */
+@utility button-ghost {
+  opacity: var(--button-ghost-opacity, 0.8);
+
+  &:is(:hover, :focus-visible, :active, [aria-expanded='true']):not(:disabled, [data-disabled]) {
+    opacity: 1;
+  }
+}
+
+@utility button-finish {
+  isolation: isolate;
+  border-color: color-mix(in oklab, var(--tone), black var(--button-border-shade, 0%));
+  --tw-inset-shadow: inset 0 1px 0 rgb(255 255 255 / var(--button-highlight, 0));
+  --tw-shadow: 0 8px 20px -6px color-mix(in oklab, var(--tone) calc(var(--button-glow, 0) * 100%), transparent);
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: linear-gradient(to bottom, rgb(255 255 255 / var(--button-gradient, 0)), rgb(0 0 0 / calc(var(--button-gradient, 0) / 2)));
+  }
+}
+
+/*
+ * The stacking order of the layers that float, in one ladder. Tailwind has no theme namespace for
+ * `z-index`, so each step is a variable and a utility reading it: an application that needs another
+ * order redeclares the variables, never the utilities.
+ *
+ * What opens from a dialog sits above it (popover over dialog), a toast stays usable over an open
+ * dialog, and a tooltip is above everything because it is only ever about the thing under the pointer.
+ */
+/* The bar of the rows chosen floats over the page, under every overlay */
+@utility z-selection-bar {
+  z-index: var(--z-selection-bar);
+}
+
+@utility z-dialog {
+  z-index: var(--z-dialog);
+}
+
+@utility z-popover {
+  z-index: var(--z-popover);
+}
+
+@utility z-toast {
+  z-index: var(--z-toast);
+}
+
+@utility z-tooltip {
+  z-index: var(--z-tooltip);
+}
+
+/*
+ * The height a textarea may take, in lines of its own text: at least its starting rows, at most
+ * `maxRows`, padding and border included. The two numbers arrive as variables set by the component,
+ * which is why this is a utility and not a pair of classes.
+ */
+@utility textarea-bounds {
+  min-height: calc(var(--textarea-rows, 3) * 1lh + var(--spacing) * 2.5 + 2px);
+  max-height: calc(var(--textarea-max-rows, 12) * 1lh + var(--spacing) * 2.5 + 2px);
+}
+
+/*
+ * A control the browser filled in on its own keeps the surface and the ink of the control.
+ *
+ * Without it the browser tints only the inner `<input>`, a coloured rectangle inside a white frame. An
+ * inset shadow as wide as the box is the one way to paint over that tint, which is why this is a
+ * utility and not a class list: the value is not on any scale.
+ */
+@utility autofill-card {
+  &:-webkit-autofill,
+  &:autofill {
+    -webkit-text-fill-color: var(--color-foreground);
+    box-shadow: inset 0 0 0 100vmax var(--color-card);
+    caret-color: var(--color-foreground);
+  }
+}
+
+/*
+ * A control that is on, in forced colours: the system's selection colour, filled. Without it the
+ * browser drops every background and an item on reads the same as one off. Used under
+ * `forced-colors:`, which is why it is a utility: system colours are not on any scale.
+ */
+/*
+ * A fill that prints. Browsers drop backgrounds unless asked, and a solid badge or the chosen item of
+ * a control loses its meaning on paper without it.
+ */
+@utility print-exact {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/*
+ * The 2px ring that parts two avatars of a group, in the colour of what is under them. A variable of
+ * the container: a table row redefines `--avatar-ring` on hover and when chosen. `card` by default.
+ */
+@utility avatar-ring {
+  --tw-ring-color: var(--avatar-ring, var(--color-card));
+}
+
+/*
+ * Where the notifications stand: 16px from the right edge, or from the left edge of an open drawer,
+ * which writes the room it takes in `--drawer-inset`. Its footer stays free.
+ */
+@utility toast-end {
+  inset-inline-end: calc(var(--drawer-inset, 0px) + var(--spacing) * 4);
+}
+
+/* The open jobs panel: 360px, never wider than the window less 16px a side */
+@utility toast-panel-width {
+  width: min(22.5rem, 100vw - var(--spacing) * 8);
+}
+
+/* The free space left of an open drawer, for the confirmation to centre in */
+@utility toast-span {
+  inset-inline: 0 var(--drawer-inset, 0px);
+}
+
+@utility forced-highlight {
+  forced-color-adjust: none;
+  background-color: Highlight;
+  color: HighlightText;
+}
+
+/* ============================================================
+ * The defaults
+ * ============================================================ */
+
+/*
+ * Anonymous on purpose, like the ones next door: a greyscale interface with conventional state
+ * colours, so a consumer sees a working application before deciding anything, and nobody mistakes
+ * these values for a design decision. Replacing them is one `:root` after the import.
+ *
+ * They reference Tailwind's own palette rather than hardcoding `oklch(...)`, so the shade names stay
+ * readable and a project that themed the palette is followed for free.
+ */
+:root {
+  --card: var(--color-white);
+  --card-foreground: var(--color-zinc-900);
+
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-zinc-900);
+
+  --primary: var(--color-zinc-900);
+  --primary-foreground: var(--color-zinc-50);
+
+  --secondary: var(--color-zinc-100);
+  --secondary-foreground: var(--color-zinc-900);
+
+  --accent: var(--color-zinc-100);
+  --accent-foreground: var(--color-zinc-900);
+
+  --destructive: var(--color-red-600);
+  --destructive-foreground: var(--color-white);
+
+  --success: var(--color-emerald-600);
+  --success-foreground: var(--color-white);
+
+  /* Amber carries dark ink at every usable weight: white on amber fails contrast in both themes */
+  --warning: var(--color-amber-500);
+  --warning-foreground: var(--color-zinc-950);
+
+  --info: var(--color-blue-600);
+  --info-foreground: var(--color-white);
+
+  /* Follows the line colour unless a project wants a control to read stronger than a divider */
+  --input: var(--border);
+  --input-hover: var(--color-zinc-400);
+
+  /* Lighter than `--muted-foreground`: an example in an empty field, never information */
+  --placeholder: var(--color-zinc-400);
+
+  --switch-off: var(--color-zinc-500);
+
+  --ring: var(--color-zinc-400);
+
+  /* A dark veil: a coloured fill under the pointer reads one step deeper */
+  --state-hover: oklch(0 0 0 / 10%);
+  --state-pressed: oklch(0 0 0 / 20%);
+
+  --tooltip: var(--color-zinc-900);
+  --tooltip-foreground: var(--color-zinc-50);
+  --tooltip-muted-foreground: var(--color-zinc-400);
+
+  --z-selection-bar: 40;
+  --z-dialog: 50;
+  --z-popover: 55;
+  --z-toast: 60;
+  --z-tooltip: 70;
+}
+
+.dark {
+  /* A raised surface on a dark canvas is lighter, not darker: the light comes from above */
+  --card: var(--color-zinc-900);
+  --card-foreground: var(--color-zinc-50);
+
+  --popover: var(--color-zinc-900);
+  --popover-foreground: var(--color-zinc-50);
+
+  /* Inverted, so the primary action stays the highest contrast thing on the screen */
+  --primary: var(--color-zinc-50);
+  --primary-foreground: var(--color-zinc-900);
+
+  /* A wash of light rather than a grey, which turns muddy over a dark canvas */
+  --secondary: oklch(1 0 0 / 8%);
+  --secondary-foreground: var(--color-zinc-50);
+
+  --accent: oklch(1 0 0 / 12%);
+  --accent-foreground: var(--color-zinc-50);
+
+  /* The state hues lighten by one step: a 600 reads as a hole on a dark canvas */
+  --destructive: var(--color-red-500);
+  --destructive-foreground: var(--color-zinc-950);
+
+  --success: var(--color-emerald-500);
+  --success-foreground: var(--color-zinc-950);
+
+  --warning: var(--color-amber-400);
+  --warning-foreground: var(--color-zinc-950);
+
+  --info: var(--color-blue-400);
+  --info-foreground: var(--color-zinc-950);
+
+  --input: oklch(1 0 0 / 15%);
+  --input-hover: oklch(1 0 0 / 30%);
+
+  --placeholder: var(--color-zinc-500);
+
+  --switch-off: var(--color-zinc-600);
+
+  --ring: var(--color-zinc-500);
+
+  /* On a dark canvas the fills are already light: the layer lightens them further */
+  --state-hover: oklch(1 0 0 / 10%);
+  --state-pressed: oklch(1 0 0 / 20%);
+
+  /* Still a step away from the canvas, which here means lighter */
+  --tooltip: var(--color-zinc-700);
+  --tooltip-foreground: var(--color-zinc-50);
+  --tooltip-muted-foreground: var(--color-zinc-300);
+}
+
+/* ============================================================
+ * The base
+ * ============================================================ */
+
+/*
+ * The hand on everything that is pressed (Matteo Ballarini, 2026-12-01, from CD Next `[M3-19]`, where it
+ * was a rule of the product's theme first). Tailwind 4 gave a `<button>` the arrow back; the package put
+ * the hand on its own components one by one, and everything else kept the arrow: a trigger written on
+ * Base UI, an item of a list, a button the application writes itself. A control that does not look
+ * pressable is a control nobody presses. This is the snippet Tailwind's upgrade guide gives to keep the
+ * cursor of version 3, widened to the roles that are pressed without being a `<button>`.
+ *
+ * ⚠️ The one rule of the package that reaches elements which are not its own, and it is allowed for that
+ * reason only: it is weightless. `@layer base` puts it under every utility, `:where()` gives it zero
+ * specificity, so any class wins, the `cursor-not-allowed` of a disabled control first of all, and a
+ * product that does not want it undoes it with one rule of its own. The disabled states are left out
+ * here as well, for what is disabled without a class. The components keep their own `cursor-pointer`:
+ * they must not lose the hand where a product has undone this rule.
+ */
+@layer base {
+  :where(
+    button,
+    a[href],
+    summary,
+    select,
+    label[for],
+    [role='button'],
+    [role='link'],
+    [role='tab'],
+    [role='option'],
+    [role='menuitem'],
+    [role='menuitemradio'],
+    [role='menuitemcheckbox'],
+    [role='checkbox'],
+    [role='radio'],
+    [role='switch']
+  ):not(:disabled, [aria-disabled='true'], [data-disabled]) {
+    cursor: pointer;
+  }
+}

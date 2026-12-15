@@ -1,0 +1,38 @@
+{
+  "name": "@proedis/react-client",
+  "version": "4.2.0",
+  "description": "The client of @proedis/client in React: the provider, the client in context, its state, storage and tokens",
+  "keywords": [
+    "proedis",
+    "react",
+    "hooks",
+    "webapp",
+    "client",
+    "authentication"
+  ],
+  "license": "MIT",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "rollup --config ../../../rollup.config.mjs"
+  },
+  "devDependencies": {
+    "@proedis/client": "^3.1.0",
+    "@proedis/react": "^2.2.0",
+    "@proedis/tsconfig": "^2.1.0",
+    "rollup": "^4.62.4"
+  },
+  "proedisMetadata": {
+    "reflectPeerDependencies": {
+      "@proedis/client": {
+        "from": "self"
+      },
+      "@proedis/react": {
+        "from": "self"
+      },
+      "react": {
+        "range": ">=18.0.0 <20.0.0"
+      }
+    }
+  },
+  "gitHead": "90312798dcd649482f0e916cbd0d209a45d544d4"
+}

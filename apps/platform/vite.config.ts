@@ -17,10 +17,18 @@ import { uiTheme } from './plugins/theme.ts';
  * -------- */
 
 /** The source of the package, read directly: the site documents what is on the branch, not a release */
-const UI_SOURCE = path.resolve(import.meta.dirname, '../../packages/ui/src');
+const UI_SOURCE = path.resolve(import.meta.dirname, '../../packages/ui/ui/src');
 
 /** @proedis/form, documented with the package it binds: its pages read its source the same way */
-const FORM_SOURCE = path.resolve(import.meta.dirname, '../../packages/form/src');
+const FORM_SOURCE = path.resolve(import.meta.dirname, '../../packages/ui/form/src');
+
+/**
+ * The packages built on @proedis/ui through its kit, read the same way. Their pages still sit in the
+ * sections of ui they came from (`forms`, `data`) until the site gives each package a section.
+ */
+const DATES_SOURCE = path.resolve(import.meta.dirname, '../../packages/ui/dates/src');
+
+const DATA_VIEWS_SOURCE = path.resolve(import.meta.dirname, '../../packages/ui/data-views/src');
 
 
 /**
@@ -30,10 +38,10 @@ const FORM_SOURCE = path.resolve(import.meta.dirname, '../../packages/form/src')
  * copies of React. Listing them up front, from the source, keeps the list from going stale.
  */
 const PEER_MODULES = [ ...new Set(
-  fs.readdirSync(UI_SOURCE, { recursive: true, encoding: 'utf8' })
+  [ UI_SOURCE, DATES_SOURCE, DATA_VIEWS_SOURCE ].flatMap((source) => fs.readdirSync(source, { recursive: true, encoding: 'utf8' })
     .filter((file) => /\.tsx?$/.test(file))
-    .flatMap((file) => [ ...fs.readFileSync(path.join(UI_SOURCE, file), 'utf8').matchAll(/from '(@base-ui\/react\/[\w-]+|@tanstack\/react-table|dayjs)'/g) ])
-    .map((match) => match[1])
+    .flatMap((file) => [ ...fs.readFileSync(path.join(source, file), 'utf8').matchAll(/from '(@base-ui\/react\/[\w-]+|@tanstack\/react-table|dayjs)'/g) ])
+    .map((match) => match[1]))
 ) ].sort();
 
 
@@ -51,9 +59,12 @@ export default defineConfig({
     }),
     examples(),
     snippets(),
-    uiProps(UI_SOURCE),
+    uiProps([ UI_SOURCE, DATES_SOURCE, DATA_VIEWS_SOURCE ]),
     uiProps(FORM_SOURCE, 'virtual:form-props/'),
-    uiTheme(UI_SOURCE),
+    uiTheme(UI_SOURCE, [
+      { name: '@proedis/dates', root: DATES_SOURCE, section: 'dates' },
+      { name: '@proedis/data-views', root: DATA_VIEWS_SOURCE, section: 'data-views' }
+    ]),
     react(),
     tailwindcss()
   ],
@@ -69,7 +80,11 @@ export default defineConfig({
        */
       { find: /^@proedis\/ui$/, replacement: path.join(UI_SOURCE, 'index.ts') },
       { find: /^@proedis\/ui\/(.+)$/, replacement: `${UI_SOURCE}/$1` },
-      { find: /^@proedis\/form$/, replacement: path.join(FORM_SOURCE, 'index.ts') }
+      { find: /^@proedis\/form$/, replacement: path.join(FORM_SOURCE, 'index.ts') },
+      { find: /^@proedis\/dates$/, replacement: path.join(DATES_SOURCE, 'index.ts') },
+      { find: /^@proedis\/dates\/(.+)$/, replacement: `${DATES_SOURCE}/$1` },
+      { find: /^@proedis\/data-views$/, replacement: path.join(DATA_VIEWS_SOURCE, 'index.ts') },
+      { find: /^@proedis\/data-views\/(.+)$/, replacement: `${DATA_VIEWS_SOURCE}/$1` }
     ],
 
     /** The package's source and the site must share one React, or every hook of the package throws */

@@ -1,25 +1,19 @@
 ---
 paths:
-  - "packages/ui/src/data/**"
+  - "packages/ui/ui/src/data/**"
   - "apps/platform/src/routes/ui/data/**"
   - "apps/platform/src/examples/data/**"
+  - "apps/platform/src/routes/data-views/**"
+  - "apps/platform/src/examples/data-views/**"
+  - "packages/ui/data-views/src/**"
 ---
 
-# `@proedis/ui`: data
+# `@proedis/ui` and `@proedis/data-views`: data
 
-Moved verbatim from `packages/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there.
+Moved verbatim from `packages/ui/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there. FiltersBar lives in `@proedis/data-views` since ui 3.0 (2026-12-02); `Detail` and the parts of a table stay in ui. The tables and the selector of data-views are being designed again (2026-12-03) and are not in the repository.
 
 Choices in this section that look improvable and are not:
 
-- **Every slice of the table's state is controlled or internal, and one `onStateChange(state, change)`
-  reports them.** A page keeps in its address only what it wants, and the change says which slice
-  moved. What follows from the props (a page past the last one after a filter, the first page after a
-  new `filterKey`, an "all" selection left empty) is adjusted during render; the effects only notify,
-  because `react-hooks/set-state-in-effect` is right about the cascade.
-- **The selection lives outside TanStack Table.** The engine can only choose rows it has loaded; "every
-  row of the filter but a few" (`{ all, excludedIds }`) is the case a server list needs.
-- **The roving tab index of the grid is written on the DOM after each render**, not through props: the
-  controls inside the cells (links, checkboxes, the ⋯, a custom cell) are not ours to render.
 - **The lists of FiltersBar are one list of ours** (`FilterList`, `aria-activedescendant` from the
   search or the list), not Base UI's Select or Combobox: the same list is the second step of "More
   filters", inside a Popover, where an engine with its own trigger and popup does not fit. Base UI's
@@ -27,12 +21,388 @@ Choices in this section that look improvable and are not:
 - **FiltersBar measures a hidden copy of its row** (`inert`, `aria-hidden`), and keeps the count it
   shows while a list is open: a button never moves under the pointer. When the list that closed takes
   its button into "More filters", the focus follows it there.
-- **ModalSelector is a `listbox` drawn as a `<table>`**, with the search as its `combobox`: the focus
-  never leaves the search. It takes the Table's pieces, not the Table: no sorting, pages, columns or
-  row actions in a selector, where one narrows instead of browsing.
 
+- **`Pagination` is controlled and counts its pages from 1** (piece E0 of the engine, 2026-12-11): a person
+  reads page 1, and the engine of data-views maps it to its own index. Two unions keep it honest:
+  `PaginationCountProps`, a `total` or a `hasNextPage` (a list read by a cursor, with no last arrow), and
+  `PaginationSizeProps`, the sizes with their handler and their words (`PaginationSizeLabels`). The size is
+  a `Menu` of radio items behind a quiet button, not a `Select`: a field would ask for the labels of a search,
+  of no results and of a clear button that mean nothing here, and it holds a choice, not a value of a form.
+  The position is in the words of `labels.range`, given the first and the last row and the count, so the
+  format of the numbers is the application's; it is `aria-live` polite. `busy` stops the arrows and the menu,
+  never the position. The four arrows are glyphs of the component alone, turned in a document written right
+  to left. Both fragments are named in `scripts/strict-props.mjs`, one by one.
+- **`SelectionBar` floats at the bottom of the view** (piece E1 of the engine; Marco, 2026-12-11: the first
+  version, a band over the table, pushed the table down when the choice started). It renders a line of no
+  height (`selection-bar-anchor`, `sticky bottom-0`), placed by the caller after the table and outside the
+  card, and the bar floats over it (`absolute bottom-md`): it stays at the bottom of the view while the table
+  runs past it and sits over the last rows once the end is in view, and nothing moves when the choice starts
+  or ends (measured: the table and the example at the same place and height, chosen or not). An ancestor that
+  clips its overflow clips the bar and stops it sticking, which is why the examples of the platform take
+  `overflow-x-visible` on their preview. It sits on the inverted surface of the theme, the one of a tooltip
+  (Marco, 2026-12-11, after a first look on `bg-popover` that blended with the rows), through
+  `--color-selection-bar` and its foreground, so `--selection-bar-background` and `--selection-bar-foreground`
+  give it the primary of a brand in one rule. Its controls write in its ink (`text-inherit` on quiet buttons,
+  whose layer under the pointer is their ink), a destructive one too: red on a blue primary did not read,
+  measured, so the red is the menu's. The lines between the groups run edge to edge (`-my-1`, in the ink at
+  20%). The corner of the list panel and `shadow-lg`; it rises into view with `starting:` and none under
+  reduced motion, and has its own step of the ladder of layers,
+  `--z-selection-bar` (40, under the dialogs). The article Marco read puts the bulk actions in place of the
+  toolbar instead; weighed and set aside, since the toolbar (search, filters) stays usable this way. Two
+  actions stand as buttons (`SHOWN_ACTIONS`), in the full ink, and the others go in a menu opening upwards;
+  `total` with `onSelectAll` and `labels.selectAll` are one union, `SelectionBarAllProps`, named in
+  `scripts/strict-props.mjs`. The count is `aria-live` polite, the bar a group named by `labels.selection`.
+- **`ColumnsMenu` is a panel on `Popover`, not a `Menu`** (piece E1, a menu of boxes; phase 4c.1, 2026-12-15,
+  a panel: Marco approved it with the order and the pins). A menu holds items, not a handle and a button inside
+  each. Every column is a row: its `Checkbox`, a handle with `onMove` (an `IconButton`, dragged with the pointer
+  against the middles of the rows measured when the drag starts, the list shown in its new order while it
+  moves; or Alt and an arrow for one place, the focus kept on the handle of the column moved and the move read
+  out with `labels.moved`) and a pin with `onPin` (a `Menu` of three radio items, filled while pinned). The
+  drag is written here, no dependency: a vertical list is a few gestures, and dnd-kit was weighed and left.
+  Every column is in the list, those that cannot leave (`hideable: false`) ticked and out of reach, and the last
+  on screen cannot leave either. The button counts the columns that differ from `defaultVisible`
+  (`changedColumns`), as a `Badge` hidden from assistive technology with `labels.changed` beside it; `Reset`
+  (`onReset`, `labels.reset`) is in reach when a box differs or `modified` says an order or a pin is there to
+  undo. Three unions tie each handler to its words, named in `scripts/strict-props.mjs`:
+  `ColumnsMenuResetProps`, `ColumnsMenuMoveProps`, `ColumnsMenuPinProps`; `labels.close` names the x of the
+  panel. Measured: Alt and an arrow moves and announces, a real drag of the pointer moves (a synthetic one with
+  an invented `pointerId` throws in `setPointerCapture`, which a real pointer never does).
+- **A column is resized by a handle on the edge of its header** (phase 4c.2, 2026-12-15): `resizable` with
+  `onResize` and `resizeLabel` on `Table.Column` (`TableColumnResizeProps`). The handle is a `separator`
+  focusable by Tab, `aria-valuenow` when the width is a number: a drag reports a width a frame at a time
+  (`requestAnimationFrame`), the arrows move it by 10px and 50 with Shift, Enter or a double press give the
+  column back its measures (`undefined`), 48px at least or the `minWidth` in pixels; right to left it is on the
+  left and a drag to the left widens. The header holds it with `relative`, unless it is pinned and sticky
+  already (`data-resizable:not-data-pinned:relative`). Measured: 119 to 179px with an arrow and Shift and an
+  arrow, back to 119 dragged by 60px, the default again with a double press.
+- **The arrangement is in the state of the engine** (phase 4c): `order` (the names in the order chosen, a column
+  not named placed after the column before it by default), `pins` (`start`, `end`, or `none` to free a column
+  pinned by default) and `widths` (pixels), each holding only what a person changed, all three preferences
+  that the persistence keeps and the reset of the panel clears. Columns pinned at the start come first and those
+  at the end last (`placePinned`), since a pinned column in the middle would stick with free columns before it.
+  A width replaces the measures of a column, a growing one included (`arrangedColumn`), so a virtualized table
+  keeps fixed columns. `DataTable` gives the panel `onMove` and `onPin` only when `labels.columns` holds their
+  words, and `resizable` asks for `labels.resize` (`DataTableResizeProps`).
+- **`DataTable` takes its columns as data** (piece E2 of the engine, 2026-12-11, `@proedis/data-views`):
+  an array of `DataTableColumn`, with the names of the props of `Table.Column`, since the engine has to
+  know the columns off screen (the menu lists them, the state remembers them) and a column not mounted is
+  invisible to the registry of the parts. `value` is what a column sorts by and shows as text; `cell`
+  draws it, a node or the content of an item (`{ leading, title, description }`, told apart from a node by
+  `isCellContent`); a column with a `cell` alone does not sort, by the union `DataTableColumnSource`. A
+  date or a boolean has no text of its own: its column formats it with `cell`. Text sorts with
+  `Intl.Collator` (`numeric`, base sensitivity), empty values last both ways through `sortUndefined`.
+- **One state, plain data**: `sort` (an array, the shape of a request, one column at a time from the
+  headers), `page` from 1, `pageSize`, and `columns`, only the choices off their default, so a column added
+  later keeps its default in a saved state. A press sorts asc, desc, none (`sortDescFirst` starts with
+  desc) and goes back to page 1; a new size keeps the first row on screen. A page past the last one is
+  brought back while rendering, and an own state is corrected in the render: no effect reports it (the
+  lint forbids a state set in an effect, and since the correction is recomputed at every render a page
+  left too far never shows), so a caller learns it with the next change. `DataTablePaginateProps` and
+  `DataTableRetryProps` tie the pages and the retry to their words, named in `scripts/strict-props.mjs`.
+- **The rows chosen are `{ all, ids }` in the state** (piece E3, 2026-12-11): the rows named, or every
+  row but those named, the shape of a request to a server that never sent every key. The order and the
+  pages leave it alone; every row taken back down to none is the empty choice. A disabled row, or one
+  `selectable` refuses, is never chosen, and the count in memory is exact (the rows that can be chosen,
+  less those left out). Shift reaches the rows on screen from the last one pressed: the box reports its
+  change without its event, so the table reads Shift on `pointerdown` and `keydown` into a ref. The bar
+  is the `SelectionBar` of ui, under the table in `data-table-frame` (a Stack of no gap, so its line of no
+  height adds no room), its "select all" the rows that can be chosen.
+- **The actions of a row are fixed on it, never under the pointer only** (Marco, 2026-12-11): a touch
+  screen has no pointer over a row. Up to three `Table.ActionIconButton`, or the first two and a menu
+  (`rowActionLayout`); one `SharedMenu` of the kit for every row, its trigger a button of the row with the
+  actions as payload. A disabled row keeps its actions, each with its own `disabled`: "Open" must still
+  work on a cancelled round. `rowState` gives the tone, the mark and the state of the parts; `onRowOpen`
+  wraps the first value in `Table.RowTrigger` (the title of an item cell). The two columns the table adds
+  are `row-selection` and `row-actions`, pinned at the start and at the end. `DataTableSelectionProps` and
+  `DataTableActionsProps` tie them to `rowName` and their words.
+- **The search is in the state, and the field commits it once typing stops** (piece E4, 2026-12-11): 300ms
+  after the last key, so a server is asked once per search and `onStateChange` fires once. The field keeps
+  what is typed and follows a search changed from outside, never the one it just committed (a committed
+  copy in its state, compared during render). In memory it looks in the `value` of every column, on screen
+  or not, accents and case ignored (`searchText`), a text or a number only. A new search goes to page 1 and
+  drops "every row but" (`withSearch`), which meant the rows of the search before; a choice by key stays.
+  The field is wrapped in a Stack with the slot `data-table-search`: a `SearchInput` writes its own
+  `data-slot`, which overwrote the one passed to it (measured). `max-w-xs`, so the count and the controls
+  stay on its line on a wide screen and wrap under it on a narrow one.
+- **`mode="server"` takes the page as it comes** (piece E4): `manualSorting` and `manualPagination` of
+  TanStack, `total` required by the union `DataTableModeProps`, the page kept inside the pages of the
+  total, the count of "every row but" from the total, and `selectedRows` the rows of the page alone. The
+  example on the platform asks the simulated server of the fixtures with `useEffect` until phase 5 brings
+  react-query; its busy state is derived (the answer on screen is for another request), never set in an
+  effect.
+- **`persistence` keeps the preferences, never the rest**: `load` once, in the initializer of the state,
+  synchronous; `save` after a change of the order, the size or the columns, with the three
+  (`preferencesOf`). A store that answers later passes `defaultState` and mounts the table then.
+- **Columns leave a narrow table by priority, measured** (phase 4b.1, 2026-12-11; Marco chose the measure
+  over breakpoints alone): `priority` on a column, the lowest leaves first, the rightmost of equals, one per
+  measure (`nextDropped`, pure, tested). `useColumnFit` watches the scroller and the `<table>` with a
+  ResizeObserver: it drops while `scrollWidth` passes `clientWidth`, and brings the last one back when the
+  room grows past the room it left at and its least width fits. The least width of a column is the one
+  measured while the table overflowed (every column, a growing one too, is then at its least): measuring a
+  grown column at rest would count its share of the room and keep columns out. The room it left at keeps a
+  column from leaving and coming back at one width. What left is not in the state and never saved; the
+  engine takes it as `unavailable`, and `ColumnsMenu` shows it out of reach with `labels.unavailable`
+  (`available` on its column, `description` on `Menu.CheckboxItem`, both added to ui for it). Measured in
+  the frame of the platform: 1536 to 768px every column, 640px the weight out, 375px the round and the
+  driver alone, and back at 768. The hook has a test of its own in jsdom, with a ResizeObserver stubbed and the
+  widths given: drop, drop, restore, and no restore at the width a column left at.
+- **`virtualized` runs on `@tanstack/virtual-core`, not on its React adapter** (phase 4b.2, 2026-12-11):
+  `useVirtualizer` returns one object across renders, which the React Compiler reports as an incompatible
+  library and skips even under `'use no memo'` (measured: 1 skipped). `useVirtualRows` keeps the
+  `Virtualizer` in a state, sets its options in a layout effect, and reads the rows to draw and the total
+  height through `useSyncExternalStore`, a new array when they change, so the compiled component follows:
+  0 skipped. The core brings no `react-dom` peer, which the adapter did. It is a dependency of data-views,
+  not a peer (Marco, 2026-12-11). ⚠️ The scroller is found through the ref of the frame, a parent, which
+  React attaches after the layout effects of its children: the first layout effect can find no scroller,
+  and the table stayed empty (measured, no row) until a passive effect attaches it once every ref is set.
+  The rows not drawn keep their room with `Table.Spacer` (ui), a row of one cell across every column at an
+  inline height, hidden from assistive technology. The union `DataTableVirtualProps` asks for a bounded
+  height, no pages, the client and `DataTableFixedColumn` (a width, or grow with its floor): a column sized
+  by its content would change width with the rows drawn. A table of a bounded height keeps its headers in
+  view (`stickyHeader`), virtualized or not. Measured on 10,000 rows: 16 to 29 rows drawn, the headers at
+  the top of the scroller at every offset, the last row reached, a search to 834 rows.
 - **`Detail.Grid` is a grid of its own, not `Form.Section`.** It is a `<dl>`, and the spans are scoped to
   nothing: a `Detail.Item` is always in one. Same six columns, same `@max-lg` rule, same three tracks
   per row (the third empty), so a detail and its form line up; `DETAIL_SPAN` extends `FIELD_SPAN`
   rather than repeating it.
 
+The parts of a table, `@proedis/ui/data/table`, rebuilt from piece 0 on 2026-12-03 (Marco): the
+previous parts were emptied after his review and come back one piece at a time, each documented on the
+page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
+
+- **No data and no engine.** Rows, order, selection and pages are the caller's; the parts draw them.
+- **The headers are the columns.** `Table.Column`, inside `Table.Head`, registers its column in a store
+  of the root while it is mounted (`tableStore.ts`), in a layout effect so a client render never paints
+  without it. There is no `columns` prop, no `columnCount` and no public `tableTrack`: the root builds the
+  tracks from the registry. A table that shows no header still has one, `Table.Head visuallyHidden`, and
+  a screen reader still reads it. ⚠️ Its headers stay in the grid at no height, not `sr-only`: an
+  absolute `<thead>` leaves the grid, and the columns would lose the width their names give them.
+- **A cell belongs to the column at its position.** `Table.Row` works out the position of every child
+  during render, the sum of the `colSpan` before it, and hands it down through a context, one provider
+  per child. ⚠️ An empty child (`{cond && <Table.Cell />}` when false) takes **no** position: React hands
+  it to the callback as `null`, and the first version counted it, which measured wrong at once, since the
+  grid has no track for it and a span after it left the next cell with no column. A column left out by the
+  same condition in the header and in the rows closes up in both, and a span counts the columns on
+  screen. The row opens a Fragment (`cellsOf`, its key in front of its children's, so two Fragments
+  never share a key) and drops the empty children; it cannot see inside a component, so one rendering two
+  cells puts both on one position and the cells after it one column early: they name their column with
+  `column`. A cell reads only its own column
+  (`useSyncExternalStore` on `getColumnAt`), so a change to one column renders that column alone.
+- **`name` identifies a column, not `id`**: the native `id` of the `<th>` stays the caller's, for an
+  `aria-labelledby`. Every cell reports the name as `data-column`, the one selector that reaches a whole
+  column from a stylesheet.
+- **One layout, with the browser's as its fallback.** Until a header registers (the HTML of a server
+  render, a table with no head) the elements are laid out as the browser's table, `data-layout="native"`;
+  then `data-layout="grid"`: the `<table>` holds the tracks and is `w-max min-w-full`, the sections and the
+  rows are **subgrids** spanning them. This reverses the earlier "not a subgrid": with the rows sharing the
+  tracks, a track sized by its content is the same in every row, which the browser's table gave and a
+  grid per row could not. A virtualized body keeps its rows in the flow with spacer rows, and forbids
+  content sized tracks.
+- **The roles are written out**, `table`, `rowgroup`, `row`, `columnheader`, `cell`: a browser may drop
+  the semantics of table elements drawn as a grid. A `role` of `grid` or `treegrid` on `tableProps` turns
+  the cells into `gridcell`.
+- **`tableProps` reaches the `<table>`.** The root is the scroller, so the role of a grid, its `aria-*`,
+  its ref and the handlers of a keyboard model go through `tableProps`; everything else on the root.
+- **No part reads the root through a `group-*` variant** (piece 2, 2026-12-04). A group variant matches
+  any ancestor, so a table nested in a cell took the layout, the density and the lines of the outer one.
+  The layout is read through a chain of child combinators from the root (`[[data-layout=grid]>table>*>tr>&]:`),
+  which stops at the nearest root; the density and the lines are variables the root declares through a
+  utility (`table-density-*`, `table-dividers-*`), which a nested root declares again; the last row is
+  `[tr:last-child>&]`, not `group-last/row`. Measured on a comfortable table with every line around a
+  compact one with the lines of its rows: 16px and 41px rows outside, 8px and 29px inside, no column line.
+- **The densities moved up one step** (Marco, 2026-12-05): the old `regular` is `compact` (rows of 32px,
+  12px at the sides), the old `comfortable` is `regular` (40px, 16px), and `comfortable` is new (48px, 20px),
+  so the default table reads as the reference of the review. The fallbacks of the keys follow `regular`.
+- **The header is the one of the tables of the documentation** (Marco, 2026-12-05): the names in capitals,
+  spaced a little (`table-head-text`, `--table-head-case` and `--table-head-tracking`), medium, on `--muted`
+  at 50%. The tint is a gradient over `bg-table`, as the fill of a row is, so a sticky header stays opaque
+  over the rows under it. A sortable header writes the names through its button with the same utility: the
+  preflight of Tailwind takes the case off a `<button>`, measured, the names came out as written. The
+  footer is written as the header (Marco, 2026-12-05): its tint (`--table-foot-background` falls back on
+  `--table-head-background`), the size, the ink, the case and the tracking of the names, and a weight that
+  falls back on theirs, so a product that retunes the header retunes the footer with it.
+- **`dividers` defaults to `all`** (Marco, 2026-12-05), the lines between the columns as well as the rows,
+  as the reference of the review draws them.
+- **A variable of the product always wins over the default of a density.** The density utilities declare
+  `--table-density-*`, names of their own; the keys of the theme read `--table-cell-x` (and the others)
+  first. A utility that set `--table-cell-x` itself would shadow a `:root` declaration, the defect of
+  problem 2 of the review. One density alone is retuned with `[data-slot='table'][data-density=…]`.
+- **`dividers` is the lines inside, `frame` the lines around** (Marco, 2026-12-04, renaming `borders`):
+  one enum for the frame rather than a border and a radius, since a corner without its lines, or two sides
+  with corners, draws nothing coherent. `none` for a table in a card, `horizontal` for a table edge to
+  edge in a flush `Surface.Section`, `all` with `--table-radius`. `--table-edge-x`, the room of the first
+  and the last cell, lines the values up with the title of the card (measured: 378px both).
+- **`bg-table-head-background`, not `bg-table-head`.** A colour key `--color-table-head` made Tailwind read
+  `text-table-head` as a colour, and the size of the headers was lost (measured 14px instead of 12px):
+  a name used by a size or a weight is never also a colour.
+- **The theme reader of the platform knows the names a key adds to a namespace** (`--spacing-*` for the
+  padding and height utilities, `--text-*`, `--font-weight-*`), with the variable they read first, and
+  files a knob ending in `-width`, `-size` or `-indent` among the sizes, and one ending in `-color` or `-background` among the colours; it follows a functional utility of a colour (`table-row-fill-*`) to the key it reads. A variable a utility sets (the sizes of a Heading) is
+  left out, since no product sets it. Compared on every page before and after: only the table changed.
+- **The measures of a column are the tracks of the grid, said plainly** (Marco, 2026-12-03, piece 1):
+  `width` (a number of pixels or a length), nothing or `minWidth` (its content), `maxWidth` (its content
+  up to a limit), `grow` (a share of the room left, `true` or a weight). One way at a time, by the union
+  `TableColumnSizingProps`; no percentage, since the table has no width to be a share of. A scale of
+  named widths and a `fill` were proposed first and rejected: a checkbox column of 44px is the common
+  case, and `fill` did not say what it took. Every track reads `--table-column-<name>-width` first.
+- **How the widths resolve was measured, not reasoned**, in Chrome with long values at 300 to 1200px.
+  The `<table>` is `w-max min-w-full`; with it a column that grows widened the table to its longest
+  value (945px in a 400px scroller). Hence: the cells of a growing column are `contain: inline-size`
+  (their width leaves the count, the header's stays, so the column is never narrower than its name);
+  only `fixed` and `capped` cells are `min-w-0`, because a content cell with no minimum let the grid
+  shrink it to its padding; every cell is `overflow: clip`, which unlike `hidden` keeps the automatic
+  minimum. `w-full min-w-min` was tried and dropped: a capped column fell to 24px. Measured result:
+  fixed columns hold, content columns keep their value, capped ones end in an ellipsis, growing ones share
+  the rest by weight down to their floor, and the scroller scrolls only after.
+- **A capped column takes its floor on the header** (`min-width` inline), since `fit-content()` takes
+  none.
+- **In development a body row checks itself after the table settles** (a timeout, since the cells learn
+  their columns in the render after the headers'): it must cover every column, each cell in a column of
+  its own. A component rendering two cells shows up as two cells on one column. One
+  message per table and per kind (`warnOnce` of the store); two columns with one name warn too.
+- **A row declares one fill, and its cells paint it over the surface of the table** (piece 3,
+  2026-12-04): `--table-row-fill`, chosen in JS by the row in a fixed order (the footer's, the selection,
+  the highlight, the tone, the stripes) and set by one class, so no two rules of CSS compete; the one
+  exception is a striped row, `table-row-unfilled` and `even:table-row-fill-table-row-stripe`, where the
+  variant wins by the order Tailwind gives variants after bare utilities; each cell
+  paints `bg-table` under a gradient of it, so a cell stays opaque under a translucent tone (pinned cells,
+  piece 6). The tones go through the functional utility `table-row-fill-*`, which reads the `--color-*`
+  keys with `--value()`: `--color-success-soft` is inlined by `@theme inline` and never emitted as a
+  variable, so `var(--color-success-soft)` would read nothing, and copying its chain would make a second
+  table of tones (problem 4 of the review). `ROW_TONE` maps the tones to those classes because a class
+  built at runtime is invisible to the scanner; it is typed on `TableRowTone`, so a new tone does not
+  compile until it has its fill, and it holds names, not colours. The stripes come from the context, not from a variable of the
+  root, which the reader of the platform could not see.
+- **A row with a state frames itself in the ink of its fill** (Marco, 2026-12-05): a grey line beside a
+  green fill read badly. The row picks its lines with its fill, in JS (`ROW_RULE`, the selection and the
+  highlight in primary): `table-row-rule-*` mixes the soft ink of the tone, `--table-row-rule-strength`
+  (25%) of it, with the surface of the table, opaque, so the four sides are one colour, and the row reports
+  `data-framed`. **Every row draws the line over itself**, so the line between two rows belongs to the lower
+  one; a framed row draws the line under itself too and the row after it draws none
+  (`[tr[data-framed]+tr>&]:border-t-0`), the row of detail likewise. The first row of the body leaves its
+  top to the line under the headers, a framed last row its bottom to the frame, and the first row of the
+  footer always draws its line. ⚠️ The first version drew the line over a framed row as an outer shadow
+  covering the line of the row above: the `clip-path` of the shade of the inner pinned column cut it, and
+  the line stayed grey in that column (measured at 5x). Widening the clip would have let the shade spill a
+  pixel and doubled it at every row. The other choice, translucent lines that darken any fill, was weighed
+  and dropped: the line over a toned row stays the row above's. `table-row-rule-none` on the plain rows and
+  on the root keeps a table nested in a cell in its grey, and declares the share the rows read: a knob read
+  by a functional utility alone is invisible to the reader of the platform. The frame of the table and the
+  line under the headers stay grey (Marco: not worth breaking anything for).
+- **A cell is its value or an `Item` drawn from its props** (Marco, 2026-12-05, from the cell of Orbit with
+  `avatar`, `icon`, `meta`, `header`, `content`): `leading`, `eyebrow`, `title`, `description`, `trailing`,
+  the names of `Item` and `Heading`, since `header` is the column's and `content` the children's. Given a
+  `title`, the cell renders an `Item` (slot `table-cell-item`) with a `Heading` of size `sm`, the title medium
+  (`font-table-cell-title`, `--table-cell-title-weight`, a key so `cn` replaces `font-heading-title`), so a
+  row of a table and a row of a list read the same. The eyebrow drops the capitals, the tracking and
+  the medium of a heading's eyebrow (Marco, 2026-12-05: it outweighed the description): 11px against the
+  12px of the description, the same grey. The children or the props, never both:
+  `TableCellContentProps` is a union, and the strict check counts `CellContent` among its fragments (`Content` alone would have skipped `LabeledContentProps`). Every line
+  takes `lines={1}` unless the column wraps; the item sits where the column aligns (`[td[data-align=end]>&]`),
+  the leading at its start. `title` shadows the native tooltip of a `<td>`, and a cell given both a title and
+  children does not compile. The rows of a first load stay one line tall, shorter than a row of such cells.
+- **No `primary` tone for a row** (Marco's review, problem 5): it is the colour of the selection, and a
+  row of that tone read as chosen. **The states are tones** (Marco, 2026-12-05): the selection is the primary
+  tone (`--primary-soft`, the default of `--color-primary-soft` written again in its key, since an inlined
+  key is no variable), the highlight half of it with a mark, a disabled row the muted tone with the quiet ink
+  (`text-muted-foreground`, no opacity), each one framed in the ink of its fill. The order of the fills is
+  disabled, selected, highlighted, tone, stripes: a row that cannot be used cannot be chosen, and a toned
+  row that is disabled loses its tone. The mark is an inset shadow on the first cell (`table-row-mark`,
+  colour through `shadow-table-row-mark`), so it takes no width (measured: 91px on every row, marked or not).
+  With the neutral defaults the primary is near black, so the frame of the selection is a darker grey than
+  the frames of the tones; a coloured primary tints it.
+- **`aria-selected` is gone from a plain table**: it means something only under the role of a grid. The
+  checkbox of the selection column (piece 8) says it; a grid gives it through the props of its rows.
+- **`sort` and `onSort` are one fragment, `TableColumnSortProps`** (piece 4, problem 8 of the review):
+  `sort` is `asc`, `desc` or `none`, never `false` or `undefined` for "sortable and not followed", so
+  leaving it out can only mean "does not sort". A sortable header gives its padding to its button
+  (`data-sort:p-0`), which takes the room of the cell and of the edges, so the whole cell is pressed
+  (measured: the button 32px in a 33px header, the line under it). The arrows stand before the name in a
+  column aligned at its end. A native `<button>`, as the package allows for the header of a sortable
+  column.
+- **The empty row and the rows of a first load read the registry** (piece 5, the rest of problem 7):
+  `useTableColumns` subscribes to the columns, so neither takes a count. Their cells are
+  `contain: inline-size`, so an empty state or a bar never widens a column: while they are on screen the
+  columns take the width of their names, and widen to their values when the rows arrive (measured
+  62/416/60/58 loading, 91/338/108/58 with rows). The bars take the side the values of their column read.
+  `busy` on the body is `aria-busy`, for a first load and a refresh alike.
+- **Where a pinned column sticks is measured, not computed** (piece 8, Marco, 2026-12-04, reversing the
+  rule of piece 6 that a pinned column must have a width): the root, in a layout effect with a
+  ResizeObserver on the pinned headers, sums the widths on screen of the headers pinned between a column
+  and its side and writes them on itself as `--table-pin-<name>`, which the cells read inline. Any column
+  can be pinned, sized by its content (the selection, the actions) or hidden at a breakpoint, where it
+  counts for nothing. The store still tells the inner column of each side. Measured: the selection 40px,
+  the code pinned after it at 40px, the district of the scrolling example at 96px.
+- **The shade of a pinned column is a state the root writes itself**: `data-overflow-start` and
+  `data-overflow-end`, from a scroll listener and a ResizeObserver, written on the element, so a scroll
+  renders nothing. The mark of a highlighted row and the shade share the box-shadow of a cell through two
+  variables (`table-cell-shadows`), so a cell both highlighted and pinned keeps both. The inner pinned
+  cell draws a 1px line on its inner edge (inset) and throws the shade outside, over the columns scrolling
+  under it (Marco's review, 2026-12-04). The shade has a spread of its size and an offset of as much back,
+  so it is taller than the row, and a `clip-path` of the cell cuts it at the top and the bottom and lets
+  it out on the inner side alone. ⚠️ Two shapes failed: a spread of minus the size shortened it at the top
+  and the bottom of every row, a gap per row; an inset shade inside the cell was continuous but made the
+  pinned column look sunk under the ones that scroll. Its colour is a key read through `table-pin-tint-*`:
+  the reader of the platform cannot follow a knob whose default holds nested parentheses, and teaching it
+  would have moved four variables of three other pages into the wrong group.
+- **Pinned columns are released past a share of the width** (Marco's review, 2026-12-04): at 320px the
+  three pinned columns of the scrolling example took 282px of a 270px scroller, so the table scrolled under
+  them and looked frozen. The root sums the measured widths of the pinned headers with the offsets, and
+  past `--table-pin-limit` of its visible width (two thirds when undeclared, read with
+  `getComputedStyle`, so a stylesheet sets it) writes `data-pins-released`, which makes the cells static
+  and turns the shades off. The widths do not change with it, so it cannot flip back and forth. Measured:
+  released at 320 (scrolled 300 by 300 with the wheel), pinned at 600 with both edges drawn.
+- **The headers stick to the table, never to the page** (decision 3): a table that scrolls sideways is a
+  scroller, and nothing inside it sticks to what is outside. `height="fill"` in a container as tall as the
+  room left is the pattern of a page that is a table.
+- **A column leaves at a breakpoint on its header** (piece 7, the rest of problem 12): `hideBelow` and
+  `hideFrom` on `Table.Column` are registered, the cells take the classes of the shared props for their
+  column (`not-md:hidden`, `lg:hidden`, already in the safelist), and the root writes one template per
+  breakpoint (`--table-columns`, `--table-columns-sm`… read by literal `sm:grid-cols-(…)` classes), so the
+  track leaves with the cells. A cell covering more columns covers the ones on screen: the store gives its
+  spans per breakpoint as one string, which compares by value, so the cell renders again only when they
+  change. Such a cell never takes the hiding of the column it starts on (the review of piece 7 found it
+  vanishing with its first column while it still covered one on screen): it leaves only where none of its
+  columns shows, through the same `not-<bp>:hidden` and `<bp>:hidden`; a gap in the middle has no class,
+  and the cell stays there on one column. Measured with a span over the driver and the vehicle: gone at
+  400px, one column at 820, two at 1200. A pinned column can be hidden too: while it is, it takes no
+  room, and the ones pinned after it close up, since where they stick is measured. Measured at 400, 820
+  and 1200px: four, four and five tracks, the total over three, three and four columns, aligned with the
+  stops at every width.
+- **Columns dropped by a measured fit, by priority, are left to the engine of data-views**: they need the
+  width of the container, a state the parts do not keep.
+- **No `actions={n}`, no width computed from the controls** (Marco, 2026-12-04): a number of actions is
+  wrong on the first row with one less or one more, and a formula of sizes and gaps drifts from the
+  controls in silence. `kind="actions"` and `kind="selection"` are sized by their content, which a subgrid
+  makes the same on every row (measured: 128px for three `sm` icon buttons and the padding, kept on the row
+  with two). The kind lays the cell out (controls at the end in a `Stack`, boxes centred), never cuts it,
+  so the focus rings show, gives the skeleton a box or a control, and an actions header only a `label`.
+- **A row is pressed through `Table.RowTrigger`, by forwarding, not by a stretched `::after`**: a sticky
+  cell is a containing block, so an overlay from a pinned trigger stayed inside its cell, and it covered
+  the other controls of the row. The row forwards a click to its trigger unless the click is on a control
+  (`INTERACTIVE`), in a row of a nested table or at the end of a selection of text; the keyboard reaches
+  the trigger, a real button or link. The row writes `data-interactive` itself when it holds a trigger of
+  its own, which the hand and the hover read; a disabled row takes neither and disables its trigger.
+- **`Table.ActionIconButton` brings Base UI into `data/table`** (Marco, 2026-12-04, reversing piece 8b):
+  an `IconButton` whose fill is `ghost` unless it says another, for the actions of a row and the toggle
+  of a row that opens. `IconButton` carries the Tooltip of Base UI, which the rule on icon-only controls
+  requires, so the subpath now needs `@base-ui/react`: a project that draws tables without it fails to
+  build. Weighed and accepted: every Proedis application has Base UI, and the default of a row's actions
+  belongs to the table. Piece 8b had kept the toggle out of the parts for that peer alone. The toggle is
+  a `Table.ActionIconButton` with `aria-expanded` and `aria-controls`, in a column of `actions` aligned at
+  the start, so it is never cut and a nested row indents its first value, not the toggle. `expanded` on a
+  row reports `data-expanded` for its chevron.
+  It is not square (Marco, 2026-12-10: the actions took a giant room): a ghost draws no box, so the square
+  was room nobody saw. `aspect-auto px-1`, 24px wide at `sm` with its border, the size a target needs, the
+  height the control's. Measured: three actions in 112px instead of 136, the icons 14px apart instead of 22.
+- **`Table.RowDetail` is one cell across every column, its content sticky at the start and `100cqi`
+  wide**: the root is a container (`@container`), so the content is as wide as the nearest table shows and
+  stays in view while the columns scroll (measured at 168px with the rows scrolled by 60). It is not a
+  `Table.Row`, so it takes no position and the rows around it keep their columns.
+- **`depth` indents the first value of a row**, the first cell of a data column, through
+  `:nth-child(1 of [data-kind=data])`, by `--table-row-indent` per level; the boxes and the controls before
+  it stay put. A treegrid's keyboard and levels are the engine's.
+- **The parts are exported flat too** (piece 9, problem 9): `TableRow`, `TableCell` and the others, the
+  same components, for a Server Component, which cannot read a property of a client module. The exception
+  to the compound invariant is written in `packages/ui/ui/CLAUDE.md`; the documentation writes the
+  compound and shows the flat names in a section of their own.

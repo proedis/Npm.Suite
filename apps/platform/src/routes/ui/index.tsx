@@ -2,56 +2,14 @@ import * as React from 'react';
 
 import { createFileRoute, Link } from '@tanstack/react-router';
 
-import { cn } from '@proedis/ui/core';
 import { Stack } from '@proedis/ui/layout';
-import { Badge } from '@proedis/ui/display/badge';
 
+import { CatalogCard } from '@/docs/CatalogCard';
 import { CodeBlock } from '@/docs/CodeBlock';
 import { InlineCode } from '@/docs/InlineCode';
 import { PageBody, PageHeader, Prose, Section, SubSection } from '@/docs/Page';
 import { bash, css, tsx } from '@/docs/snippet';
 import { NAV, pageAt } from '@/nav';
-
-import type { NavItem } from '@/nav';
-
-
-/* --------
- * Parts
- * -------- */
-
-/** A component of the catalog: a link when its page is written, a grey card when it is not yet */
-function CatalogCard(props: { item: NavItem }): React.ReactNode {
-  const { item } = props;
-  const Icon = item.icon;
-
-  const content = (
-    <React.Fragment>
-      <Stack direction={'horizontal'} align={'center'} gap={2}>
-        <Icon aria-hidden className={'size-4 shrink-0 text-muted-foreground group-hover:text-primary'} />
-        <span className={'font-semibold text-foreground'}>{item.title}</span>
-        {!item.ready && <Badge size={'sm'} fill={'soft'} tone={'muted'} className={'ms-auto'}>Soon</Badge>}
-      </Stack>
-      <p className={'text-sm/6 text-muted-foreground'}>{item.description}</p>
-    </React.Fragment>
-  );
-
-  const classes = 'group h-full rounded-xl border border-border p-4';
-
-  if (!item.ready) {
-    return <Stack gap={1.5} className={cn(classes, 'opacity-70')}>{content}</Stack>;
-  }
-
-  return (
-    <Stack
-      as={Link}
-      to={item.to as never}
-      gap={1.5}
-      className={cn(classes, 'outline-none transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:border-primary')}
-    >
-      {content}
-    </Stack>
-  );
-}
 
 
 /* --------
@@ -86,8 +44,9 @@ function OverviewPage(): React.ReactNode {
               <React.Fragment>
                 React 19 and Tailwind CSS 4.1.5 or later are required. <InlineCode>@base-ui/react</InlineCode> is an
                 optional peer: install it as soon as you use an interactive component, which is nearly always.
-                The date components want <InlineCode>dayjs</InlineCode>, the table{' '}
-                <InlineCode>@tanstack/react-table</InlineCode>, and each page says what it needs.
+                The date controls come from <InlineCode>@proedis/dates</InlineCode>, with{' '}
+                <InlineCode>dayjs</InlineCode>; the filters bar from <InlineCode>@proedis/data-views</InlineCode>. Each
+                page says what it needs.
               </React.Fragment>
             )}
           >
@@ -113,6 +72,10 @@ function OverviewPage(): React.ReactNode {
               snippet={css`
                 @import 'tailwindcss';
                 @import '@proedis/ui';
+
+                /* only with the packages built on ui, after it */
+                @import '@proedis/dates';
+                @import '@proedis/data-views';
               `}
             />
           </SubSection>
@@ -135,7 +98,7 @@ function OverviewPage(): React.ReactNode {
                 export function Toolbar() {
                   return (
                     <Stack direction={'horizontal'} gap={2}>
-                      <Button fill={'plain'}>Cancel</Button>
+                      <Button fill={'subtle'}>Cancel</Button>
                       <Button>Save</Button>
                     </Stack>
                   );
@@ -171,8 +134,9 @@ function OverviewPage(): React.ReactNode {
               arrives as a prop, so the package has no language and no translation layer to fight.
             </p>
             <p>
-              <strong>Peers you only pay for when you use them.</strong> Base UI, dayjs and TanStack Table are
-              optional, and only the subpaths that need them import them.
+              <strong>Peers you only pay for when you use them.</strong> Base UI is optional, and only the
+              subpaths that need it import it; dayjs and TanStack Table belong to the packages of the dates and of
+              the views of data.
             </p>
           </Prose>
         </Section>

@@ -40,8 +40,8 @@ function FieldShellPage(): React.ReactNode {
         lead={(
           <React.Fragment>
             The frame of every bordered control: the border, the surface, the three heights, the states and the focus.
-            TextInput, NumberInput, Select, MultiSelect, Combobox, DatePicker and the field of ModalSelector are each
-            this frame around their own content, and a control of your own is too: one the package does not have sits
+            TextInput, NumberInput, Select, MultiSelect, Combobox and DatePicker are each this frame around their own
+            content, and a control of your own is too: one the package does not have sits
             in a form and looks like the ones it does, because it is drawn by the same component.
           </React.Fragment>
         )}

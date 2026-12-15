@@ -6,7 +6,7 @@ import { prerenderToNodeStream } from 'react-dom/static';
 import { LinkProvider } from '@proedis/ui/actions/link';
 
 import { createCollector, DocsTargetContext } from '@/docs/target';
-import { NAV } from '@/nav';
+import { NAVS } from '@/nav';
 import { routeTree } from '@/routeTree.gen';
 
 import type { DocsCollector } from '@/docs/target';
@@ -40,8 +40,8 @@ export interface RenderedPage {
  * Pages
  * -------- */
 
-/** Every written page of the UI section, in reading order, with the group it sits in */
-export const TEXT_PAGES: readonly TextPage[] = NAV.flatMap((group) => group.items
+/** Every written page of every section, in reading order, with the group it sits in */
+export const TEXT_PAGES: readonly TextPage[] = NAVS.flat().flatMap((group) => group.items
   .filter((item) => item.ready)
   .map((item) => ({
     route      : item.to,

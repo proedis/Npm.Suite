@@ -11,7 +11,7 @@ import { Stack } from '@proedis/ui/layout';
 import type { ToneFill } from '@proedis/ui/core';
 
 
-const FILLS: readonly ToneFill[] = [ 'solid', 'soft', 'plain' ];
+const FILLS: readonly ToneFill[] = [ 'solid', 'soft', 'subtle' ];
 
 
 /** Ten columns: the tone, then each fill of Button, Badge and IconBox side by side */

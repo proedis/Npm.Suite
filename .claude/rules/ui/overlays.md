@@ -1,13 +1,13 @@
 ---
 paths:
-  - "packages/ui/src/overlays/**"
+  - "packages/ui/ui/src/overlays/**"
   - "apps/platform/src/routes/ui/overlays/**"
   - "apps/platform/src/examples/overlays/**"
 ---
 
 # `@proedis/ui`: overlays
 
-Moved verbatim from `packages/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there.
+Moved verbatim from `packages/ui/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there.
 
 Choices in this section that look improvable and are not:
 

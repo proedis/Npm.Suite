@@ -121,7 +121,7 @@ export default function producePackageFiles(srcDirectory, buildDirectory) {
 
         /** Copy original files into build directory */
         await Promise.all([
-          path.resolve(packagePath, '..', '..', 'LICENSE'),
+          path.resolve(import.meta.dirname, '..', '..', 'LICENSE'),
           './README.md'
         ].map(includeFile));
 

@@ -34,8 +34,7 @@ function ListPatternPage(): React.ReactNode {
         lead={(
           <React.Fragment>
             A short list of records in a card: a header with what the list is and how to add to it, then one row per
-            record. For a list that pages, sorts and filters, the Table is the component; this is the list that fits
-            on a screen.
+            record: the list that fits on a screen.
           </React.Fragment>
         )}
       />

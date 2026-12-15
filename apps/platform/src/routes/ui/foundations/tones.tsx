@@ -38,7 +38,7 @@ const TONE_ROWS: readonly (readonly [ string, string, string ])[] = [
 const FILL_ROWS: readonly (readonly [ string, string, string ])[] = [
   [ 'solid', 'The tone is the surface: the strongest weight.', 'bg-{tone} text-{tone}-foreground' ],
   [ 'soft', 'A tinted surface with the tone as ink: present, not loud.', 'bg-{tone}-soft text-{tone}-soft-foreground' ],
-  [ 'plain', 'No surface at all, the ink only: a quiet action, a word in a row.', 'text-{tone}-soft-foreground' ]
+  [ 'subtle', 'No surface at all, the ink only: a quiet action, a word in a row.', 'text-{tone}-soft-foreground' ]
 ];
 
 
@@ -99,7 +99,7 @@ function TonesPage(): React.ReactNode {
           lead={(
             <React.Fragment>
               The fill is the weight. On a screen, the solid one is the answer to “what is this for”, the soft ones sit
-              beside it, the plain ones stay out of the way. The soft and plain rows read the soft register of the theme,
+              beside it, the subtle ones stay out of the way. The soft and subtle rows read the soft register of the theme,
               which falls back to a tenth of the tone when a product declares nothing.
             </React.Fragment>
           )}
@@ -132,7 +132,7 @@ function TonesPage(): React.ReactNode {
           title={'One red'}
           lead={(
             <React.Fragment>
-              The plain row has one exception: <InlineCode>destructive</InlineCode> writes with the tone itself, not
+              The subtle row has one exception: <InlineCode>destructive</InlineCode> writes with the tone itself, not
               with its soft ink. An error, a destructive action and the border of an invalid field are one red; the soft
               ink is darker, made to sit on its tinted fill, and would be a second red next to the first.
             </React.Fragment>
@@ -160,7 +160,7 @@ function TonesPage(): React.ReactNode {
               // Every fill × tone pair, ready for a cva compound list: the shape Button, Badge and IconBox use
               const chip = cva('rounded-md px-2 py-1 text-xs', {
                 variants: {
-                  fill: { solid: '', soft: '', plain: '' },
+                  fill: { solid: '', soft: '', subtle: '' },
                   tone: { muted: '', secondary: '', primary: '', success: '', warning: '', destructive: '', info: '' }
                 },
                 compoundVariants: [ ...TONE_COMPOUNDS ],

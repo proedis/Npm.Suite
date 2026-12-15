@@ -21,7 +21,7 @@ export default function Example(): React.ReactNode {
         </p>
       </Surface.Section>
       <Surface.Footer>
-        <Button fill={'plain'} tone={'muted'}>Close</Button>
+        <Button fill={'subtle'} tone={'muted'}>Close</Button>
         <Button>Send to the municipality</Button>
       </Surface.Footer>
     </Surface>

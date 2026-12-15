@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 @import '@proedis/ui/theme.css';
+@import '@proedis/dates/dates.css';
+@import '@proedis/data-views/data-views.css';
 
 /*
  * The code of the examples and the snippets, highlighted at build time in two themes at once: each

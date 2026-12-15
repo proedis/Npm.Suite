@@ -13,7 +13,7 @@ suite (`skills/`). It is not a workspace and nothing publishes it to npm: Claude
 The page that tells a consumer how to install all of it is `/ui/ai` in `apps/platform` (2026-11-26).
 
 These skills speak to a consumer of the packages, not to a contributor of this repository: the rules for writing a
-component are in `packages/ui/CLAUDE.md` and the `ui-component` skill, never here. What a consumer skill says comes from
+component are in `packages/ui/ui/CLAUDE.md` and the `ui-component` skill, never here. What a consumer skill says comes from
 the documentation pages, not from anyone's conventions.
 
 - **Quote the `description` of a skill.** A description holding `: ` unquoted is a YAML mapping inside a mapping:

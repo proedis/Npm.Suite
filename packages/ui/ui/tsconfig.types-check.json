@@ -1,0 +1,20 @@
+{
+  "extends": "@proedis/tsconfig/react",
+  "include": [
+    "src",
+    "types.check.tsx"
+  ],
+  "compilerOptions": {
+    "paths": {
+      "@proedis/ui/*": [
+        "./src/*"
+      ],
+      "@proedis/dates/*": [
+        "../dates/src/*"
+      ],
+      "@proedis/data-views/*": [
+        "../data-views/src/*"
+      ]
+    }
+  }
+}

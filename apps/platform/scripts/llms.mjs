@@ -52,8 +52,8 @@ const SITE_IMPORT = /from '@\/(examples\/[^']+)'/g;
 /** Where the site is served: every link of the text is absolute, so a file read anywhere still points home */
 const SITE = (process.env.PLATFORM_SITE_URL ?? 'https://platform.container.proedis.com').replace(/\/$/, '');
 
-/** The groups of the navigation that are not a section of the package */
-const GUIDE_GROUPS = new Set([ 'Getting started', 'Foundations' ]);
+/** The groups of the navigation that hold guides, not components: the overview of every section among them */
+const GUIDE_GROUPS = new Set([ 'Getting started', 'Foundations', 'Proedis Dates', 'Proedis Data views' ]);
 
 const SCHEMA_VERSION = 1;
 
@@ -72,7 +72,7 @@ function mdUrl(id) {
 }
 
 function readVersion(pkg) {
-  return JSON.parse(fs.readFileSync(path.join(REPO, 'packages', pkg, 'package.json'), 'utf8')).version;
+  return JSON.parse(fs.readFileSync(path.join(REPO, 'packages', 'ui', pkg, 'package.json'), 'utf8')).version;
 }
 
 /** The kind of a page, as the MCP server filters it */
@@ -84,9 +84,15 @@ function kindOf(page) {
   return page.group === 'Hooks' ? 'hook' : 'component';
 }
 
-/** The package a page documents, from the subpath it imports */
+/** The package a page documents, from the subpath it imports: the scope and the name, `@proedis/ui` without one */
 function packageOf(page) {
-  return page.subpath?.startsWith('@proedis/form') ? '@proedis/form' : '@proedis/ui';
+  return page.subpath ? page.subpath.split('/').slice(0, 2).join('/') : '@proedis/ui';
+}
+
+/** The packages and versions the text documents, as one line: `@proedis/ui` 2.1.1, …, and `@proedis/form` 1.2.0 */
+function describeVersions(versions) {
+  const named = Object.entries(versions).map(([ name, version ]) => `\`${name}\` ${version}`);
+  return `${named.slice(0, -1).join(', ')} and ${named[named.length - 1]}`;
 }
 
 /** The words of a heading as an anchor */
@@ -244,7 +250,8 @@ function createTurndown() {
         return content;
       }
 
-      if (href.startsWith('/ui')) {
+      /* A page of a section of the platform: its text, not its screen */
+      if (/^\/(ui|dates|data-views)(\/|#|$)/.test(href)) {
         const [ route, hash ] = href.split('#');
         return `[${content}](${mdUrl(idOf(route))}${hash ? `#${hash}` : ''})`;
       }
@@ -289,7 +296,7 @@ function writeText(rendered, versions) {
     '',
     '> The interface layer a Proedis frontend starts from: layout primitives, the components that read a token contract, the components with behaviour on Base UI, and the form binding of `@proedis/form`.',
     '',
-    `This documents \`@proedis/ui\` ${versions['@proedis/ui']} and \`@proedis/form\` ${versions['@proedis/form']}. Each link is the page as Markdown; every page in one file: ${SITE}/llms-full.txt. The MCP server \`@proedis/mcp\` serves the same pages to a coding agent, with props and theme variables as data.`,
+    `This documents ${describeVersions(versions)}. Each link is the page as Markdown; every page in one file: ${SITE}/llms-full.txt. The MCP server \`@proedis/mcp\` serves the same pages to a coding agent, with props and theme variables as data.`,
     ...groups.flatMap((group) => [
       '',
       `## ${group}`,
@@ -306,7 +313,7 @@ function writeText(rendered, versions) {
   const full = [
     '# Proedis UI, the complete documentation',
     '',
-    `\`@proedis/ui\` ${versions['@proedis/ui']} and \`@proedis/form\` ${versions['@proedis/form']}. Every page of the documentation, in reading order, each one closed by a line of 80 hyphens. Every example is the source of the file the site runs, with its imports as an application writes them.`,
+    `${describeVersions(versions)}. Every page of the documentation, in reading order, each one closed by a line of 80 hyphens. Every example is the source of the file the site runs, with its imports as an application writes them.`,
     '',
     ...rendered.flatMap(({ page, markdown }) => [
       `<!-- ${page.group} / ${page.title}${page.subpath ? ` / ${page.subpath}` : ''} -->`,
@@ -389,7 +396,12 @@ async function main() {
     }
 
     const service = createTurndown();
-    const versions = { '@proedis/ui': readVersion('ui'), '@proedis/form': readVersion('form') };
+    const versions = {
+      '@proedis/ui'        : readVersion('ui'),
+      '@proedis/form'      : readVersion('form'),
+      '@proedis/dates'     : readVersion('dates'),
+      '@proedis/data-views': readVersion('data-views')
+    };
     const rendered = [];
 
     for (const page of pages) {

@@ -1,14 +1,17 @@
 ---
 paths:
-  - "packages/ui/src/forms/**"
+  - "packages/ui/ui/src/forms/**"
   - "apps/platform/src/routes/ui/forms/**"
   - "apps/platform/src/examples/forms/**"
+  - "apps/platform/src/routes/dates/**"
+  - "apps/platform/src/examples/dates/**"
   - "apps/platform/src/routes/ui/form-binding/**"
+  - "packages/ui/dates/src/**"
 ---
 
-# `@proedis/ui`: forms
+# `@proedis/ui` and `@proedis/dates`: forms
 
-Moved verbatim from `packages/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there.
+Moved verbatim from `packages/ui/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there. The date and time controls live in `@proedis/dates` since ui 3.0 (2026-12-02); what this file says of them holds there.
 
 Three things taken from the `form-control` of PinTips, shaped to this package (the rest of it was
 weighed and left out: shortcut props, a `role="alert"` error, a state icon on the border):
@@ -29,8 +32,7 @@ weighed and left out: shortcut props, a `role="alert"` error, a state icon on th
   precise value fits where any binding is asked for. This is what lets `@proedis/form` import no
   control, hence none of their optional peers. A new control declares its binding in the same commit.
 - **`FieldShell` is the one frame**, the package's and an application's. TextInput, NumberInput,
-  Select, MultiSelect, the two Combobox, DatePicker and the field of ModalSelector render it with a slot
-  of their own (`data-slot`, which also names `<slot>-leading` and `<slot>-trailing`), and the suite
+  Select, MultiSelect, the two Combobox and DatePicker render it with a slot of their own (`data-slot`, which also names `<slot>-leading` and `<slot>-trailing`), and the suite
   rule `suite/ui-field-shell` keeps it so: the classes, sizes, gap and states of `text-control` may be
   imported by `field-shell` and by `textarea` alone. Textarea is the one control that is its own frame,
   because the handle that resizes it belongs to the textarea. The focus stays a matter of CSS

@@ -6,7 +6,6 @@ import { cn } from '@proedis/ui/core';
 import { Stack } from '@proedis/ui/layout';
 
 import { FRAME_HEIGHT_MESSAGE } from '@/docs/frame';
-import FormatsShell from '@/examples/data/FormatsShell';
 
 
 /* --------
@@ -20,9 +19,7 @@ const MODULES = import.meta.glob<{ default: React.ComponentType }>('/src/example
  * The providers a section mounts once around its page, mounted here around its examples: a preview
  * is a page of its own, and an example must find what it found on the page.
  */
-const SECTION_PROVIDERS: Readonly<Record<string, React.ComponentType<{ children: React.ReactNode }>>> = {
-  data: FormatsShell
-};
+const SECTION_PROVIDERS: Readonly<Record<string, React.ComponentType<{ children: React.ReactNode }>>> = {};
 
 type FrameAlign = 'center' | 'start' | 'stretch';
 
