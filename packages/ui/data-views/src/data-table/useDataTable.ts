@@ -19,6 +19,7 @@ import type { TableSortDirection } from '@proedis/ui/data/table';
 import {
   DEFAULT_PAGE_SIZES,
   EMPTY_SELECTION,
+  arrangedColumn,
   clampPage,
   compareValues,
   initialState,
@@ -26,9 +27,12 @@ import {
   isRowSelected,
   matchesSearch,
   menuColumns,
+  moveColumn,
   nextSort,
+  orderColumns,
   pageForSize,
   pageSelection,
+  placePinned,
   preferencesOf,
   rowsBetween,
   selectionCount,
@@ -36,7 +40,9 @@ import {
   sortableValue,
   sortDirection,
   withColumnVisible,
-  withSearch
+  withPin,
+  withSearch,
+  withWidth
 } from './dataTableState';
 
 import type {
@@ -140,7 +146,12 @@ export interface DataTablePagination {
 export interface DataTableColumnsMenu {
   readonly columns: readonly ColumnsMenuColumn[];
   readonly onVisibilityChange: (key: string, visible: boolean) => void;
+  readonly onMove: (key: string, index: number) => void;
+  readonly onPin: (key: string, side: 'start' | 'end' | undefined) => void;
   readonly onReset: () => void;
+
+  /** A person reordered, pinned or resized the columns: the reset has something to undo beyond the boxes */
+  readonly modified: boolean;
 }
 
 /** What the engine gives a table to draw: the rows of the page, the columns on screen, and every handler */
@@ -177,6 +188,15 @@ export interface DataTableModel<Row> {
 
   /** Every column back to its default */
   readonly resetColumns: () => void;
+
+  /** Move a column to a place, `index` counted in the columns as arranged, those off screen included */
+  readonly moveColumn: (column: string, index: number) => void;
+
+  /** Pin a column to a side, or free it with `undefined` */
+  readonly pinColumn: (column: string, side: 'start' | 'end' | undefined) => void;
+
+  /** Give a column a width in pixels, or give it back its own measures with `undefined` */
+  readonly resizeColumn: (column: string, width: number | undefined) => void;
 
   /** Ready for a `Pagination` */
   readonly pagination: DataTablePagination;
@@ -236,6 +256,9 @@ interface EngineRow<Row> {
 const NO_ROWS: readonly never[] = [];
 
 const NO_NAMES: readonly string[] = [];
+
+/** The changes of a preference, after which the persistence saves */
+const PREFERENCES: readonly DataTableStateChange[] = [ 'sort', 'pageSize', 'columns', 'order', 'pin', 'width' ];
 
 
 /* --------
@@ -317,7 +340,7 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
 
     onStateChange?.(next, change);
 
-    if (persistence !== undefined && (change === 'sort' || change === 'pageSize' || change === 'columns')) {
+    if (persistence !== undefined && PREFERENCES.includes(change)) {
       persistence.save(preferencesOf(next));
     }
   };
@@ -326,9 +349,16 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
   // ----
   // Engine
   // ----
+  /**
+   * The columns as a person arranged them: in their order, pinned where they were put (those at the start
+   * first, at the end last) and at the width they were given
+   */
+  const arranged = placePinned(orderColumns(columns, state.order).map((column) => arrangedColumn(column, state)));
+  const originalByName = new Map(columns.map((column) => [ column.name, column ]));
+
   const columnHelper = createColumnHelper<typeof FEATURES, EngineRow<Row>>();
 
-  const engineColumns = columnHelper.columns(columns.map((column) => columnHelper.accessor(
+  const engineColumns = columnHelper.columns(arranged.map((column) => columnHelper.accessor(
     (entry: EngineRow<Row>) => sortableValue(column.value?.(entry.row)),
     {
       id           : column.name,
@@ -342,7 +372,7 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
     }
   )));
 
-  const visibility = Object.fromEntries(columns.map((column) => [
+  const visibility = Object.fromEntries(arranged.map((column) => [
     column.name,
     isColumnVisible(column, state.columns) && !unavailable.includes(column.name)
   ]));
@@ -366,7 +396,7 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
     autoResetPageIndex      : false
   });
 
-  const columnByName = new Map(columns.map((column) => [ column.name, column ]));
+  const columnByName = new Map(arranged.map((column) => [ column.name, column ]));
 
   const canChoose = (row: Row): boolean => {
     if (selectable === false || rowState?.(row).disabled === true) {
@@ -432,7 +462,23 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
   };
 
   const resetColumns = (): void => {
-    commit({ ...state, columns: {} }, 'columns');
+    commit({ ...state, columns: {}, order: [], pins: {}, widths: {} }, 'columns');
+  };
+
+  const moveTo = (name: string, index: number): void => {
+    commit({ ...state, order: moveColumn(arranged, name, index) }, 'order');
+  };
+
+  const pinColumn = (name: string, side: 'start' | 'end' | undefined): void => {
+    const column = originalByName.get(name);
+
+    if (column !== undefined) {
+      commit({ ...state, pins: withPin(state.pins, column, side) }, 'pin');
+    }
+  };
+
+  const resizeColumn = (name: string, width: number | undefined): void => {
+    commit({ ...state, widths: withWidth(state.widths, name, width) }, 'width');
   };
 
   /** A choice of every row but none is no choice: "every row" taken back down to nothing starts over */
@@ -494,6 +540,9 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
     setPageSize,
     setColumnVisible,
     resetColumns,
+    moveColumn: moveTo,
+    pinColumn,
+    resizeColumn,
     pagination: {
       page            : state.page,
       pageSize        : state.pageSize,
@@ -503,9 +552,14 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
       onPageSizeChange: setPageSize
     },
     columnsMenu: {
-      columns           : menuColumns(columns, state.columns, unavailable),
+      columns           : menuColumns(arranged, state.columns, unavailable),
       onVisibilityChange: setColumnVisible,
-      onReset           : resetColumns
+      onMove            : moveTo,
+      onPin             : pinColumn,
+      onReset           : resetColumns,
+      modified          : (state.order?.length ?? 0) > 0
+        || Object.keys(state.pins ?? {}).length > 0
+        || Object.keys(state.widths ?? {}).length > 0
     },
     selectableCount: server ? total : choosable.length,
     selectedCount  : server ? selectionCount(state.selection, total) : chosen.length,

@@ -127,6 +127,30 @@ function DataTablePage(): React.ReactNode {
         </Section>
 
         <Section
+          title={'Arranged by the reader'}
+          lead={'The order, the side and the width of the columns, chosen by a person and kept with the rest.'}
+        >
+          <Prose>
+            <p>
+              The panel of the columns over the first example moves a column by its handle, dragged or with Alt and
+              an arrow, and pins it to a side with its button, when <InlineCode>labels.columns</InlineCode> holds
+              the words of a move and of a pin. Columns pinned at the start come first and those at the end last,
+              each group in the order chosen. With <InlineCode>resizable</InlineCode> and{' '}
+              <InlineCode>labels.resize</InlineCode>, the edge of every header of data is a handle: dragged, or moved
+              by 10 pixels with the arrows and 50 with Shift, Enter or a double press giving the column back its own
+              measures. A column resized takes that width in pixels, a growing one included, so a virtualized table
+              stays one of fixed columns.
+            </p>
+            <p>
+              The state holds them as <InlineCode>order</InlineCode>, <InlineCode>pins</InlineCode> and{' '}
+              <InlineCode>widths</InlineCode>, each naming only what a person changed, so a column added in a later
+              release finds its place and its side. They are preferences: the persistence keeps them, and the reset
+              of the panel brings every one back. Reorder the first example, resize a column, reload the page.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
           title={'A narrow table'}
           lead={'Columns with a priority leave, the lowest first, when the table is too narrow for every column.'}
         >

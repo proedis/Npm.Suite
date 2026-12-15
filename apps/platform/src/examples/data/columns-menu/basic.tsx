@@ -10,6 +10,8 @@ import { FEW_ROUNDS } from '../table-parts/rows';
 
 import { COLUMNS_LABELS } from './labels';
 
+import type { Round } from '../fixtures';
+
 
 /** The columns of the table: the round cannot leave, the vehicle starts off screen */
 const COLUMNS: readonly ColumnsMenuColumn[] = [
@@ -20,18 +22,43 @@ const COLUMNS: readonly ColumnsMenuColumn[] = [
   { key: 'stops', label: 'Stops', visible: true }
 ];
 
+/** What each column shows of a round */
+const CELLS: Readonly<Record<string, (round: Round) => React.ReactNode>> = {
+  code    : (round) => round.code,
+  district: (round) => round.district,
+  driver  : (round) => round.driver.name,
+  vehicle : (round) => round.vehicle,
+  stops   : (round) => round.stops
+};
+
 /**
- * A menu of the columns over a table: the table writes a column only while it is on screen, its header
- * and its cells under the same condition, and the columns after it close up.
+ * A panel of the columns over a table: a box puts a column on screen, the handle moves it (dragged, or
+ * Alt and an arrow), the pin keeps it at a side. The table draws its columns from the same list, in its
+ * order, so the headers and the cells follow every change.
  */
 export default function Example(): React.ReactNode {
   const [ columns, setColumns ] = React.useState(COLUMNS);
 
-  const shown = (key: string): boolean => columns.some((column) => column.key === key && column.visible);
-
   const handleVisibilityChange = (key: string, visible: boolean): void => {
     setColumns((current) => current.map((column) => (column.key === key ? { ...column, visible } : column)));
   };
+
+  const handleMove = (key: string, index: number): void => {
+    setColumns((current) => {
+      const column = current.find((candidate) => candidate.key === key) as ColumnsMenuColumn;
+      const others = current.filter((candidate) => candidate.key !== key);
+
+      others.splice(index, 0, column);
+
+      return others;
+    });
+  };
+
+  const handlePin = (key: string, side: 'start' | 'end' | undefined): void => {
+    setColumns((current) => current.map((column) => (column.key === key ? { ...column, pinned: side } : column)));
+  };
+
+  const shown = columns.filter((column) => column.visible);
 
   return (
     <Stack gap={'sm'} className={'w-full'}>
@@ -39,7 +66,10 @@ export default function Example(): React.ReactNode {
         <ColumnsMenu
           columns={columns}
           onVisibilityChange={handleVisibilityChange}
+          onMove={handleMove}
+          onPin={handlePin}
           onReset={() => setColumns(COLUMNS)}
+          modified={columns.some((column, index) => column.key !== COLUMNS[index].key || column.pinned !== undefined)}
           labels={COLUMNS_LABELS}
         />
       </Stack>
@@ -47,21 +77,22 @@ export default function Example(): React.ReactNode {
         <Table caption={'Rounds, with the columns chosen'}>
           <Table.Head>
             <Table.Row>
-              <Table.Column name={'code'}>Round</Table.Column>
-              {shown('district') && <Table.Column name={'district'} grow>District</Table.Column>}
-              {shown('driver') && <Table.Column name={'driver'}>Driver</Table.Column>}
-              {shown('vehicle') && <Table.Column name={'vehicle'}>Vehicle</Table.Column>}
-              {shown('stops') && <Table.Column name={'stops'} align={'end'}>Stops</Table.Column>}
+              {shown.map((column) => (
+                <Table.Column
+                  key={column.key}
+                  name={column.key}
+                  pinned={column.pinned}
+                  align={column.key === 'stops' ? 'end' : undefined}
+                >
+                  {column.label}
+                </Table.Column>
+              ))}
             </Table.Row>
           </Table.Head>
           <Table.Body>
             {FEW_ROUNDS.map((round) => (
               <Table.Row key={round.id}>
-                <Table.Cell className={'font-mono'}>{round.code}</Table.Cell>
-                {shown('district') && <Table.Cell>{round.district}</Table.Cell>}
-                {shown('driver') && <Table.Cell>{round.driver.name}</Table.Cell>}
-                {shown('vehicle') && <Table.Cell className={'font-mono'}>{round.vehicle}</Table.Cell>}
-                {shown('stops') && <Table.Cell>{round.stops}</Table.Cell>}
+                {shown.map((column) => <Table.Cell key={column.key}>{CELLS[column.key](round)}</Table.Cell>)}
               </Table.Row>
             ))}
           </Table.Body>

@@ -52,14 +52,37 @@ Choices in this section that look improvable and are not:
   actions stand as buttons (`SHOWN_ACTIONS`), in the full ink, and the others go in a menu opening upwards;
   `total` with `onSelectAll` and `labels.selectAll` are one union, `SelectionBarAllProps`, named in
   `scripts/strict-props.mjs`. The count is `aria-live` polite, the bar a group named by `labels.selection`.
-- **`ColumnsMenu` is a `Menu` of boxes** (piece E1 of the engine, 2026-12-11): `Menu.CheckboxItem` stays open
-  on a press, so several columns change in one visit, and the keyboard and the roles are the menu's. Every
-  column is in the list, those that cannot leave (`hideable: false`) ticked and out of reach, and the last on
-  screen cannot leave either. The button counts the columns that differ from `defaultVisible`
-  (`changedColumns`, exported), as a `Badge` hidden from assistive technology with the words of
-  `labels.changed` beside it; `Reset`, with `onReset` and `labels.reset` (`ColumnsMenuResetProps`, named in
-  `scripts/strict-props.mjs`), is out of reach when none differs. The order and the widths chosen by the user
-  are phase 4c, not this menu.
+- **`ColumnsMenu` is a panel on `Popover`, not a `Menu`** (piece E1, a menu of boxes; phase 4c.1, 2026-12-15,
+  a panel: Marco approved it with the order and the pins). A menu holds items, not a handle and a button inside
+  each. Every column is a row: its `Checkbox`, a handle with `onMove` (an `IconButton`, dragged with the pointer
+  against the middles of the rows measured when the drag starts, the list shown in its new order while it
+  moves; or Alt and an arrow for one place, the focus kept on the handle of the column moved and the move read
+  out with `labels.moved`) and a pin with `onPin` (a `Menu` of three radio items, filled while pinned). The
+  drag is written here, no dependency: a vertical list is a few gestures, and dnd-kit was weighed and left.
+  Every column is in the list, those that cannot leave (`hideable: false`) ticked and out of reach, and the last
+  on screen cannot leave either. The button counts the columns that differ from `defaultVisible`
+  (`changedColumns`), as a `Badge` hidden from assistive technology with `labels.changed` beside it; `Reset`
+  (`onReset`, `labels.reset`) is in reach when a box differs or `modified` says an order or a pin is there to
+  undo. Three unions tie each handler to its words, named in `scripts/strict-props.mjs`:
+  `ColumnsMenuResetProps`, `ColumnsMenuMoveProps`, `ColumnsMenuPinProps`; `labels.close` names the x of the
+  panel. Measured: Alt and an arrow moves and announces, a real drag of the pointer moves (a synthetic one with
+  an invented `pointerId` throws in `setPointerCapture`, which a real pointer never does).
+- **A column is resized by a handle on the edge of its header** (phase 4c.2, 2026-12-15): `resizable` with
+  `onResize` and `resizeLabel` on `Table.Column` (`TableColumnResizeProps`). The handle is a `separator`
+  focusable by Tab, `aria-valuenow` when the width is a number: a drag reports a width a frame at a time
+  (`requestAnimationFrame`), the arrows move it by 10px and 50 with Shift, Enter or a double press give the
+  column back its measures (`undefined`), 48px at least or the `minWidth` in pixels; right to left it is on the
+  left and a drag to the left widens. The header holds it with `relative`, unless it is pinned and sticky
+  already (`data-resizable:not-data-pinned:relative`). Measured: 119 to 179px with an arrow and Shift and an
+  arrow, back to 119 dragged by 60px, the default again with a double press.
+- **The arrangement is in the state of the engine** (phase 4c): `order` (the names in the order chosen, a column
+  not named placed after the column before it by default), `pins` (`start`, `end`, or `none` to free a column
+  pinned by default) and `widths` (pixels), each holding only what a person changed, all three preferences
+  that the persistence keeps and the reset of the panel clears. Columns pinned at the start come first and those
+  at the end last (`placePinned`), since a pinned column in the middle would stick with free columns before it.
+  A width replaces the measures of a column, a growing one included (`arrangedColumn`), so a virtualized table
+  keeps fixed columns. `DataTable` gives the panel `onMove` and `onPin` only when `labels.columns` holds their
+  words, and `resizable` asks for `labels.resize` (`DataTableResizeProps`).
 - **`DataTable` takes its columns as data** (piece E2 of the engine, 2026-12-11, `@proedis/data-views`):
   an array of `DataTableColumn`, with the names of the props of `Table.Column`, since the engine has to
   know the columns off screen (the menu lists them, the state remembers them) and a column not mounted is

@@ -16,6 +16,7 @@ export type {
   TableColumnLength,
   TableColumnOverflow,
   TableColumnPin,
+  TableColumnResizeProps,
   TableColumnSizing,
   TableColumnSizingProps,
   TableColumnSortProps,

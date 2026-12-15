@@ -10,7 +10,8 @@ started from the review and not from that code: the engine comes back in pieces 
 `@proedis/ui/data/table`, all on 2026-12-11. E2: order, pages, columns on screen. E3: the selection, the
 actions and the look of a row, the press that opens it. E4: the search, the count and the controls over
 the table, the persistence of the preferences, a server. Phase 4b follows in two pieces: 4b.1 the columns
-that leave a narrow table by priority, 4b.2 the virtualization on `@tanstack/virtual-core`. The choice of records from a list
+that leave a narrow table by priority, 4b.2 the virtualization on `@tanstack/virtual-core`. Phase 4c the
+same week: the order, the pins and the widths chosen by the reader, in the state and kept. The choice of records from a list
 and the lists fed by a query come after it.
 
 ⚠️ 0.x on purpose, until the tables are here.

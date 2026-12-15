@@ -286,7 +286,35 @@ describe('useDataTable', () => {
     expect(save).not.toHaveBeenCalled();
 
     run((model) => model.toggleSort('stops'));
-    expect(save).toHaveBeenCalledWith({ sort: [ { column: 'stops', direction: 'desc' } ], pageSize: 50, columns: { district: false } });
+    expect(save).toHaveBeenCalledWith({
+      sort    : [ { column: 'stops', direction: 'desc' } ],
+      pageSize: 50,
+      columns : { district: false },
+      order   : [],
+      pins    : {},
+      widths  : {}
+    });
     expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('moves, pins and resizes columns, and resets them all', () => {
+    const onStateChange = vi.fn();
+    const { result, run } = mount({ ...BASE, onStateChange });
+    const shown = (): string[] => result.current.columns.map((column) => `${column.name}${column.pinned ? `:${column.pinned}` : ''}`);
+
+    run((model) => model.moveColumn('stops', 0));
+    expect(shown()).toEqual([ 'stops', 'code', 'district' ]);
+    expect(onStateChange).toHaveBeenLastCalledWith(expect.objectContaining({ order: [ 'stops', 'code', 'district', 'note' ] }), 'order');
+
+    run((model) => model.pinColumn('district', 'start'));
+    expect(shown()).toEqual([ 'district:start', 'stops', 'code' ]);
+
+    run((model) => model.resizeColumn('code', 222.6));
+    expect(result.current.columns.find((column) => column.name === 'code')).toMatchObject({ width: 223 });
+    expect(result.current.columnsMenu.modified).toBe(true);
+
+    run((model) => model.columnsMenu.onReset());
+    expect(shown()).toEqual([ 'code', 'district', 'stops' ]);
+    expect(result.current.columnsMenu.modified).toBe(false);
   });
 });

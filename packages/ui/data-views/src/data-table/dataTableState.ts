@@ -8,6 +8,7 @@ import type {
   DataTableCellContent,
   DataTableColumn,
   DataTablePageSelection,
+  DataTablePin,
   DataTablePreferences,
   DataTableRowAction,
   DataTableSelection,
@@ -180,7 +181,8 @@ export function menuColumns<Row>(
     visible       : isColumnVisible(column, choices),
     defaultVisible: column.defaultVisible ?? true,
     hideable      : column.hideable ?? true,
-    available     : !unavailable.includes(column.name)
+    available     : !unavailable.includes(column.name),
+    pinned        : column.pinned
   }));
 }
 
@@ -339,5 +341,117 @@ export function withSearch(state: DataTableState, search: string): DataTableStat
 
 /** The part of the state that is kept: the order, the size of a page, the columns. Never the page, the choice or the search */
 export function preferencesOf(state: DataTableState): DataTablePreferences {
-  return { sort: state.sort, pageSize: state.pageSize, columns: state.columns };
+  return {
+    sort    : state.sort,
+    pageSize: state.pageSize,
+    columns : state.columns,
+    order   : state.order ?? [],
+    pins    : state.pins ?? {},
+    widths  : state.widths ?? {}
+  };
+}
+
+
+/* --------
+ * Arrangement
+ * -------- */
+
+/**
+ * The columns in the order a person gave them. Those named come first, in that order; a column not named
+ * goes right after the column before it by default, or first when none is, so a column added in a later
+ * release lands where it was written. A name no column has is skipped.
+ */
+export function orderColumns<Column extends { readonly name: string }>(
+  columns: readonly Column[],
+  order: readonly string[] | undefined
+): Column[] {
+  if (order === undefined || order.length === 0) {
+    return [ ...columns ];
+  }
+
+  const byName = new Map(columns.map((column) => [ column.name, column ]));
+  const result = order.flatMap((name) => byName.get(name) ?? []);
+
+  columns.forEach((column, index) => {
+    if (result.includes(column)) {
+      return;
+    }
+
+    const previous = columns.slice(0, index).reverse().find((candidate) => result.includes(candidate));
+
+    result.splice(previous === undefined ? 0 : result.indexOf(previous) + 1, 0, column);
+  });
+
+  return result;
+}
+
+/** The order after a column moves to a place, `index` counted in the columns as arranged */
+export function moveColumn(arranged: readonly { readonly name: string }[], name: string, index: number): string[] {
+  const names = arranged.map((column) => column.name).filter((candidate) => candidate !== name);
+  const at = Math.min(Math.max(0, index), names.length);
+
+  if (names.length === arranged.length) {
+    return arranged.map((column) => column.name);
+  }
+
+  names.splice(at, 0, name);
+
+  return names;
+}
+
+/** The side a column is pinned to: the choice of a person, else its own */
+export function pinOf<Row>(column: DataTableColumn<Row>, pins: DataTableState['pins']): 'start' | 'end' | undefined {
+  const chosen = pins?.[column.name];
+
+  if (chosen === undefined) {
+    return column.pinned;
+  }
+
+  return chosen === 'none' ? undefined : chosen;
+}
+
+/** The pins after a column is pinned to a side or freed. A choice equal to the default is dropped */
+export function withPin<Row>(
+  pins: DataTableState['pins'],
+  column: DataTableColumn<Row>,
+  side: 'start' | 'end' | undefined
+): Readonly<Record<string, DataTablePin>> {
+  const { [column.name]: _previous, ...others } = pins ?? {};
+
+  return side === column.pinned ? others : { ...others, [column.name]: side ?? 'none' };
+}
+
+/** The columns pinned at the start first, then the free ones, then those pinned at the end, each group in its order */
+export function placePinned<Column extends { readonly pinned?: 'start' | 'end' }>(columns: readonly Column[]): Column[] {
+  return [
+    ...columns.filter((column) => column.pinned === 'start'),
+    ...columns.filter((column) => column.pinned === undefined),
+    ...columns.filter((column) => column.pinned === 'end')
+  ];
+}
+
+/** The widths after a column takes one, or goes back to its own measures with `undefined` */
+export function withWidth(
+  widths: DataTableState['widths'],
+  name: string,
+  width: number | undefined
+): Readonly<Record<string, number>> {
+  const { [name]: _previous, ...others } = widths ?? {};
+
+  return width === undefined ? others : { ...others, [name]: Math.round(width) };
+}
+
+/**
+ * A column as the table draws it: pinned where a person put it, and at the width a person gave it, which
+ * replaces its measures and makes a growing column a fixed one
+ */
+export function arrangedColumn<Row>(column: DataTableColumn<Row>, state: Pick<DataTableState, 'pins' | 'widths'>): DataTableColumn<Row> {
+  const pinned = pinOf(column, state.pins);
+  const width = state.widths?.[column.name];
+
+  if (width === undefined) {
+    return pinned === column.pinned ? column : { ...column, pinned };
+  }
+
+  return { ...column, pinned, width, minWidth: undefined, maxWidth: undefined, grow: undefined } as DataTableColumn<Row>;
 }

@@ -4,7 +4,14 @@ import { describe, expect, it } from 'vitest';
 
 import {
   EMPTY_SELECTION,
+  arrangedColumn,
   clampPage,
+  moveColumn,
+  orderColumns,
+  pinOf,
+  placePinned,
+  withPin,
+  withWidth,
   matchesSearch,
   preferencesOf,
   searchText,
@@ -262,6 +269,58 @@ describe('preferencesOf', () => {
   it('keeps the order, the size and the columns, never the page, the choice or the search', () => {
     const state = { sort: [ { column: 'code', direction: 'asc' as const } ], page: 4, pageSize: 50, columns: { a: false }, search: 'x', selection: EMPTY_SELECTION };
 
-    expect(preferencesOf(state)).toEqual({ sort: state.sort, pageSize: 50, columns: { a: false } });
+    expect(preferencesOf(state)).toEqual({
+      sort    : state.sort,
+      pageSize: 50,
+      columns : { a: false },
+      order   : [],
+      pins    : {},
+      widths  : {}
+    });
+  });
+});
+
+describe('arrangement', () => {
+  const named = (...names: string[]): { name: string }[] => names.map((name) => ({ name }));
+  const names = (columns: readonly { name: string }[]): string[] => columns.map((column) => column.name);
+
+  it('orders the columns named, and puts a new one after the column before it by default', () => {
+    expect(names(orderColumns(named('a', 'b', 'c', 'd'), [ 'c', 'a', 'b' ]))).toEqual([ 'c', 'd', 'a', 'b' ]);
+    expect(names(orderColumns(named('a', 'b', 'c'), [ 'c', 'b' ]))).toEqual([ 'a', 'c', 'b' ]);
+    expect(names(orderColumns(named('a', 'b'), [ 'gone', 'b', 'a' ]))).toEqual([ 'b', 'a' ]);
+    expect(names(orderColumns(named('a', 'b'), undefined))).toEqual([ 'a', 'b' ]);
+  });
+
+  it('moves a column to a place, within the bounds', () => {
+    expect(moveColumn(named('a', 'b', 'c'), 'a', 2)).toEqual([ 'b', 'c', 'a' ]);
+    expect(moveColumn(named('a', 'b', 'c'), 'c', 0)).toEqual([ 'c', 'a', 'b' ]);
+    expect(moveColumn(named('a', 'b', 'c'), 'b', 9)).toEqual([ 'a', 'c', 'b' ]);
+    expect(moveColumn(named('a', 'b'), 'x', 0)).toEqual([ 'a', 'b' ]);
+  });
+
+  it('pins a column where a person put it, and frees one pinned by default', () => {
+    const pinned: DataTableColumn<Round> = { ...CODE, pinned: 'start' };
+
+    expect(pinOf(DISTRICT, { district: 'end' })).toBe('end');
+    expect(pinOf(pinned, { code: 'none' })).toBeUndefined();
+    expect(pinOf(pinned, {})).toBe('start');
+    expect(withPin({}, pinned, undefined)).toEqual({ code: 'none' });
+    expect(withPin({ code: 'none' }, pinned, 'start')).toEqual({});
+    expect(withPin({}, DISTRICT, 'end')).toEqual({ district: 'end' });
+  });
+
+  it('puts the columns pinned at the start first and those at the end last', () => {
+    const columns = [ { name: 'a' }, { name: 'b', pinned: 'end' as const }, { name: 'c', pinned: 'start' as const }, { name: 'd' } ];
+
+    expect(names(placePinned(columns))).toEqual([ 'c', 'a', 'd', 'b' ]);
+  });
+
+  it('gives a column a width of its own, which replaces its measures', () => {
+    const growing: DataTableColumn<Round> = { name: 'g', header: 'G', value: () => 1, grow: true, minWidth: 120 };
+
+    expect(withWidth({}, 'g', 180.4)).toEqual({ g: 180 });
+    expect(withWidth({ g: 180 }, 'g', undefined)).toEqual({});
+    expect(arrangedColumn(growing, { widths: { g: 200 } })).toMatchObject({ width: 200, grow: undefined, minWidth: undefined });
+    expect(arrangedColumn(growing, {})).toBe(growing);
   });
 });

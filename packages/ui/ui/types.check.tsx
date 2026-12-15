@@ -934,7 +934,11 @@ const silentAll = <SelectionBar {...barBase} total={287} onSelectAll={() => unde
 
 const menuColumns = [ { key: 'code', label: 'Round', visible: true, hideable: false }, { key: 'driver', label: 'Driver', visible: false } ];
 
-const menuLabels = { trigger: 'Columns', menu: 'Columns of the table', changed: (count: number) => `${count} changed` };
+const menuLabels = { trigger: 'Columns', menu: 'Columns of the table', close: 'Close', changed: (count: number) => `${count} changed` };
+
+const moveLabels = { move: (name: string) => `Move ${name}`, moved: (name: string, at: number, of: number) => `${name}, ${at} of ${of}` };
+
+const pinLabels = { pin: (name: string) => `Pin ${name}`, pinNone: 'Not pinned', pinStart: 'Pin at the start', pinEnd: 'Pin at the end' };
 
 const columnsBase = { columns: menuColumns, onVisibilityChange: () => undefined };
 
@@ -944,6 +948,16 @@ const resetColumns = <ColumnsMenu {...columnsBase} onReset={() => undefined} lab
 
 /** @ts-expect-error an item that resets has to say it */
 const silentReset = <ColumnsMenu {...columnsBase} onReset={() => undefined} labels={menuLabels} />;
+
+const arrangedLabels = { ...menuLabels, ...moveLabels, ...pinLabels };
+
+const arrangedColumns = <ColumnsMenu {...columnsBase} onMove={() => undefined} onPin={() => undefined} labels={arrangedLabels} />;
+
+/** @ts-expect-error a handle that moves has to be named */
+const silentMove = <ColumnsMenu {...columnsBase} onMove={() => undefined} labels={menuLabels} />;
+
+/** @ts-expect-error a pin has to say where */
+const silentPin = <ColumnsMenu {...columnsBase} onPin={() => undefined} labels={{ ...menuLabels, ...moveLabels }} />;
 
 /* --------
  * Keep the compiler from pruning the assertions
@@ -990,5 +1004,5 @@ export const CHECKED = [
   detailRow, nestedRow, wordDepth, spannedDetail, flatParts,
   ghostButton, plainButton, ghostBadge, rowAction, subtleAction, namelessAction, itemCell, bothCell, untitledCell,
   countedPager, cursorPager, blindPager, deafSizes, sizedPager, namelessSizes,
-  plainBar, wholeBar, countlessAll, silentAll, plainColumns, resetColumns, silentReset
+  plainBar, wholeBar, countlessAll, silentAll, plainColumns, resetColumns, silentReset, arrangedColumns, silentMove, silentPin
 ];

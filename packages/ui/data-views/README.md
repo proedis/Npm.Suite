@@ -151,6 +151,9 @@ Proedis Data views. What is worth knowing before using it:
 - **A narrow table drops columns by priority.** A column with a `priority` leaves when the columns run
   past the width the table has, the lowest first, and comes back when there is room again; measured on
   the table, not the window. It is not a choice: never in the state, shown out of reach in the menu.
+- **Arranged by the reader.** The panel of the columns moves and pins them when `labels.columns` holds
+  the words of a move and of a pin, and `resizable` puts a handle on the edge of every header of data.
+  The order, the pins and the widths are preferences: kept by the persistence, cleared by the reset.
 - **Thousands of rows.** `virtualized` draws only the rows near the view, in a table of a bounded height,
   with every row in memory, no pages, and columns of a `width` or that `grow` (`DataTableFixedColumn`).
   It runs on `@tanstack/virtual-core`, a dependency. Any table of a bounded height (`height="fill"`,
@@ -166,7 +169,8 @@ Proedis Data views. What is worth knowing before using it:
 | Was, in `@proedis/ui` 2.x | Is now |
 | --- | --- |
 | `@proedis/ui/data/filters-bar` | `@proedis/data-views/filters-bar`, unchanged but for the import |
-| `@proedis/ui/data/table`, `@proedis/ui/data/modal-selector` | not in 0.1: being designed again, on the parts of a table of `@proedis/ui/data/table` |
+| `@proedis/ui/data/table`, the table with its engine | `DataTable` and `useDataTable` of `@proedis/data-views/data-table`, rebuilt on the parts of `@proedis/ui/data/table`: the columns are definitions with the names of `Table.Column`, the state one plain object |
+| `@proedis/ui/data/modal-selector` | not in 0.1: being designed again |
 | the classes, generated through the stylesheet of ui | `@import '@proedis/data-views'` after ui and dates |
 
 `@proedis/ui/data/detail` stays in ui: a detail reads a record, it does not list them.

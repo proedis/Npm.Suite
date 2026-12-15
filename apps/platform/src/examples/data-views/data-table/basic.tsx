@@ -23,8 +23,9 @@ const PERSISTENCE: DataTablePersistence = {
 
 /**
  * The 312 rounds of the fixtures, in memory: the table searches them, sorts them by the header pressed,
- * cuts them into pages of the size chosen and shows the columns chosen in the menu over it. The order,
- * the size and the columns are kept in the browser.
+ * cuts them into pages of the size chosen and shows the columns chosen in the panel over it, in the order
+ * and on the side chosen there, at the width given by the edge of their header. The order, the size and the
+ * columns are kept in the browser.
  */
 export default function Example(): React.ReactNode {
   return (
@@ -35,6 +36,7 @@ export default function Example(): React.ReactNode {
       rowKey={(round) => round.id}
       pageSizes={[ 10, 25, 50 ]}
       persistence={PERSISTENCE}
+      resizable
       toolbar={<Button size={'sm'} leading={<Plus />}>New round</Button>}
       empty={'No round to show'}
       labels={DATA_TABLE_LABELS}

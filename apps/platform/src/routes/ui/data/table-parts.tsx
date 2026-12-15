@@ -36,6 +36,7 @@ import nested from '@/examples/data/table-parts/nested.tsx?example';
 import overflow from '@/examples/data/table-parts/overflow.tsx?example';
 import positions from '@/examples/data/table-parts/positions.tsx?example';
 import scrolling from '@/examples/data/table-parts/scrolling.tsx?example';
+import resizing from '@/examples/data/table-parts/resizing.tsx?example';
 import sorting from '@/examples/data/table-parts/sorting.tsx?example';
 import states from '@/examples/data/table-parts/states.tsx?example';
 import widths from '@/examples/data/table-parts/widths.tsx?example';
@@ -370,6 +371,25 @@ function TablePartsPage(): React.ReactNode {
         </Section>
 
         <Section
+          title={'Resizing'}
+          lead={'A handle on the edge of a header widens or narrows its column: the width is the caller\'s.'}
+        >
+          <Example of={resizing} align={'stretch'} />
+          <Prose>
+            <p>
+              <InlineCode>resizable</InlineCode>, <InlineCode>onResize</InlineCode> and{' '}
+              <InlineCode>resizeLabel</InlineCode> come together. The handle is a separator on the inline end of the
+              header, reached with Tab: dragged with the pointer it reports a width a frame at a time, the arrows move
+              it by 10 pixels and by 50 with Shift, and Enter or a double press report <InlineCode>undefined</InlineCode>,
+              the column back to its own measures. It never narrows a column under 48 pixels, or under its{' '}
+              <InlineCode>minWidth</InlineCode> in pixels. Right to left, the handle is on the left and a drag to the
+              left widens. The caller gives the width back as <InlineCode>width</InlineCode>, which makes a growing
+              column a fixed one: the tables of data-views keep it in their state.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
           title={'Loading and empty'}
           lead={'The rows of a first load, and the one row of a list with nothing in it. Neither is told how many columns there are.'}
         >
@@ -640,6 +660,7 @@ function TablePartsPage(): React.ReactNode {
             rows={[
               [ 'The headers', 'every value announced with the name of its column, the headers hidden from the eye included (visuallyHidden)' ],
               [ 'A sortable column', 'a button in the header, and aria-sort on the header with the order the rows follow' ],
+              [ 'A resizable column', 'a separator named by resizeLabel, with its width as aria-valuenow when it is a number; the arrows move it' ],
               [ 'A column of actions', 'a name from label, since its header shows nothing; the type requires it' ],
               [ 'The selection', 'the boxes, with their own names: selected on a row is a look, and says nothing' ],
               [ 'Table.RowTrigger', 'the one stop of the keyboard that opens a row, a real button or link; a press on the rest of the row is for the pointer' ],
@@ -694,7 +715,8 @@ function TablePartsPage(): React.ReactNode {
               { slot: 'table-head', part: 'The <thead>', attributes: [ 'data-visually-hidden' ] },
               { slot: 'table-body', part: 'The <tbody>' },
               { slot: 'table-row', part: 'A row', attributes: [ 'data-tone', 'data-selected', 'data-highlighted', 'data-framed', 'data-disabled', 'data-interactive' ] },
-              { slot: 'table-column', part: 'The header of a column', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow', 'data-kind', 'data-visually-hidden', 'data-pinned', 'data-pin-edge', 'data-sort' ] },
+              { slot: 'table-column', part: 'The header of a column', attributes: [ 'data-column', 'data-sizing', 'data-align', 'data-overflow', 'data-kind', 'data-visually-hidden', 'data-pinned', 'data-pin-edge', 'data-sort', 'data-resizable' ] },
+              { slot: 'table-resize', part: 'The handle that resizes a column', attributes: [ 'data-resizing' ] },
               { slot: 'table-cell', part: 'A value', attributes: [ 'data-column', 'data-kind', 'data-sizing', 'data-align', 'data-overflow', 'data-pinned', 'data-pin-edge', 'data-tone' ] },
               { slot: 'table-row-trigger', part: 'The control that opens a row', attributes: [ 'data-disabled' ] },
               { slot: 'table-actions', part: 'The controls in a cell of actions' },

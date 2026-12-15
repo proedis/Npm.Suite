@@ -10,6 +10,7 @@ export const DATA_TABLE_LABELS = {
   pagination: SIZED_LABELS,
   columns   : { ...COLUMNS_LABELS, unavailable: 'Not enough room at this width' },
   retry     : 'Try again',
+  resize    : (header) => `Width of ${header}`,
   selection : {
     bar : ALL_LABELS,
     page: 'Choose the rounds of the page',

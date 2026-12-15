@@ -52,6 +52,7 @@ import type {
   TableColumnLength,
   TableColumnOverflow,
   TableColumnPin,
+  TableColumnResizeProps,
   TableColumnSizingProps,
   TableColumnSortProps,
   TableSortDirection
@@ -271,6 +272,138 @@ const COLUMN = cn(
   'data-visually-hidden:h-0 data-visually-hidden:py-0 data-visually-hidden:border-0',
   '[[data-layout=grid]>table>*>tr>&]:data-visually-hidden:h-0 [[data-layout=grid]>table>*>tr>&]:data-visually-hidden:min-h-0'
 );
+
+/** A header with a handle holds it at its edge; a pinned one is sticky, which holds it already */
+const RESIZABLE = 'data-resizable:not-data-pinned:relative';
+
+/**
+ * The handle of the width: a strip at the inline end of the header, a line in the primary under the
+ * pointer and with the focus, the cursor of a column that resizes
+ */
+const RESIZE_HANDLE = [
+  'absolute inset-y-0 end-0 z-10 w-2 cursor-col-resize touch-none',
+  'after:absolute after:inset-y-1 after:start-1/2 after:w-0.5 after:-translate-x-1/2 after:rounded-full',
+  'hover:after:bg-primary focus-visible:after:bg-primary data-resizing:after:bg-primary focus-visible:after:w-1',
+  'focus-visible:outline-none'
+].join(' ');
+
+/** The least a column narrows to with the handle, in pixels */
+const RESIZE_FLOOR = 48;
+
+/** How far an arrow moves the handle, and with Shift */
+const RESIZE_STEP = 10;
+const RESIZE_LARGE_STEP = 50;
+
+/**
+ * The handle of the width of a column. It measures its header when a drag starts and reports a width a
+ * frame at a time, so a table that renders on every change is not asked more often than the screen draws.
+ * Right to left, the handle is on the left and a drag to the left widens.
+ */
+function ResizeHandle(props: {
+  label: string;
+  width: number | undefined;
+  floor: number | undefined;
+  onResize: (width: number | undefined) => void;
+}): React.ReactNode {
+  const { floor, label, onResize, width } = props;
+
+  const dragRef = React.useRef<{ x: number; width: number; direction: number } | null>(null);
+  const frameRef = React.useRef<number | null>(null);
+  const [ resizing, setResizing ] = React.useState(false);
+
+  const least = Math.max(RESIZE_FLOOR, floor ?? 0);
+
+  const headerOf = (element: HTMLElement): HTMLElement | null => element.closest<HTMLElement>('th');
+
+  const report = (next: number): void => {
+    if (frameRef.current !== null) {
+      cancelAnimationFrame(frameRef.current);
+    }
+
+    frameRef.current = requestAnimationFrame(() => {
+      frameRef.current = null;
+      onResize(Math.max(least, next));
+    });
+  };
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLSpanElement>): void => {
+    const header = headerOf(event.currentTarget);
+
+    if (event.button !== 0 || header === null) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+
+    dragRef.current = {
+      x        : event.clientX,
+      width    : header.getBoundingClientRect().width,
+      direction: getComputedStyle(header).direction === 'rtl' ? -1 : 1
+    };
+    setResizing(true);
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLSpanElement>): void => {
+    const drag = dragRef.current;
+
+    if (drag !== null) {
+      report(drag.width + (event.clientX - drag.x) * drag.direction);
+    }
+  };
+
+  const handlePointerUp = (): void => {
+    dragRef.current = null;
+    setResizing(false);
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLSpanElement>): void => {
+    const header = headerOf(event.currentTarget);
+
+    if (header === null) {
+      return;
+    }
+
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      onResize(undefined);
+      return;
+    }
+
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+      return;
+    }
+
+    event.preventDefault();
+
+    const rtl = getComputedStyle(header).direction === 'rtl';
+    const wider = (event.key === 'ArrowRight') !== rtl;
+    const step = event.shiftKey ? RESIZE_LARGE_STEP : RESIZE_STEP;
+
+    onResize(Math.max(least, header.getBoundingClientRect().width + (wider ? step : -step)));
+  };
+
+  return (
+    <span
+      role={'separator'}
+      aria-orientation={'vertical'}
+      aria-label={label}
+      aria-valuenow={width}
+      aria-valuemin={least}
+      tabIndex={0}
+      data-slot={'table-resize'}
+      data-resizing={resizing || undefined}
+      className={RESIZE_HANDLE}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      onDoubleClick={() => onResize(undefined)}
+      onKeyDown={handleKeyDown}
+    />
+  );
+}
 
 /**
  * The button of a sortable header takes the room the cell gave up, the room of the edges included. It
@@ -1150,6 +1283,19 @@ export interface StrictTableColumnProps extends BaseProps {
    */
   onSort?: (event: React.MouseEvent<HTMLButtonElement>) => void;
 
+  /**
+   * A handle on the inline end of the header widens or narrows the column: dragged, or moved with the
+   * arrows (Shift for a larger step), Enter or a double press giving the column back its own measures.
+   * Given with `onResize`, which receives the width in pixels or `undefined`, and `resizeLabel`
+   */
+  resizable?: boolean;
+
+  /** The width a person gave the column with the handle, or `undefined` to go back to its own */
+  onResize?: (width: number | undefined) => void;
+
+  /** The name of the handle, for assistive technology: `Width of Driver` */
+  resizeLabel?: string;
+
   /** What the header shows */
   children?: React.ReactNode;
 }
@@ -1158,6 +1304,7 @@ export type TableColumnProps = StrictTableColumnProps
   & TableColumnSizingProps
   & TableColumnSortProps
   & TableColumnKindProps
+  & TableColumnResizeProps
   & Omit<React.ComponentProps<'th'>, keyof StrictTableColumnProps | 'colSpan' | 'scope'>;
 
 /**
@@ -1181,9 +1328,12 @@ export function TableColumn(props: TableColumnProps): React.ReactNode {
     maxWidth,
     minWidth,
     name,
+    onResize,
     onSort,
     overflow = 'truncate',
     pinned,
+    resizable = false,
+    resizeLabel,
     sort,
     style,
     width,
@@ -1251,7 +1401,8 @@ export function TableColumn(props: TableColumnProps): React.ReactNode {
       data-sort={sort}
       aria-sort={sort && ARIA_SORT[sort]}
       aria-label={kind === 'actions' ? undefined : label}
-      className={cn(COLUMN, baseClasses, className)}
+      data-resizable={resizable || undefined}
+      className={cn(COLUMN, RESIZABLE, baseClasses, className)}
       style={headerStyle}
       {...rest}
     >
@@ -1273,6 +1424,14 @@ export function TableColumn(props: TableColumnProps): React.ReactNode {
           </Stack>
         )
         : kind === 'actions' ? <VisuallyHidden>{label}</VisuallyHidden> : children}
+      {resizable && onResize !== undefined && (
+        <ResizeHandle
+          label={resizeLabel ?? ''}
+          width={typeof width === 'number' ? width : undefined}
+          floor={typeof minWidth === 'number' ? minWidth : undefined}
+          onResize={onResize}
+        />
+      )}
     </th>
   );
 

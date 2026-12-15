@@ -19,11 +19,12 @@ import { Table } from '@proedis/ui/data/table';
 import { createSharedMenuHandle } from '@proedis/ui/kit';
 
 import type { BaseProps } from '@proedis/ui/core';
-import type { ColumnsMenuResetLabels } from '@proedis/ui/data/columns-menu';
+import type { ColumnsMenuProps, ColumnsMenuResetLabels } from '@proedis/ui/data/columns-menu';
 import type { PaginationLabels } from '@proedis/ui/data/pagination';
 import type { SelectionBarAction, SelectionBarLabels } from '@proedis/ui/data/selection-bar';
 import type {
   TableColumnLength,
+  TableColumnResizeProps,
   TableColumnSizingProps,
   TableColumnSortProps,
   TableDensity,
@@ -76,6 +77,9 @@ export interface DataTableLabels {
 
   /** How many rows the table holds, `312 rounds`: given, the count stands over the table */
   readonly count?: (total: number) => string;
+
+  /** The name of the handle that resizes a column, given its header, with `resizable`: `Width of Driver` */
+  readonly resize?: (header: string) => string;
 }
 
 export interface DataTableSearchLabels {
@@ -213,6 +217,12 @@ export interface StrictDataTableProps<Row> extends BaseProps {
    */
   virtualized?: boolean;
 
+  /**
+   * A person widens or narrows the columns of data with a handle on the edge of their header: the width
+   * goes into the state, and the persistence keeps it. Defaults to `false`
+   */
+  resizable?: boolean;
+
   /** Every word the table shows around its rows */
   labels: DataTableLabels;
 
@@ -290,7 +300,13 @@ export type DataTableVirtualProps<Row> =
     & ({ height: 'fill'; maxHeight?: never } | { height?: 'auto'; maxHeight: TableColumnLength })
   );
 
+/** A handle that resizes has a name, given the header of its column */
+export type DataTableResizeProps =
+  | { resizable?: false }
+  | { resizable: true; labels: DataTableLabels & Required<Pick<DataTableLabels, 'resize'>> };
+
 export type DataTableProps<Row> = StrictDataTableProps<Row>
+  & DataTableResizeProps
   & DataTableVirtualProps<Row>
   & DataTableModeProps
   & DataTablePaginateProps
@@ -304,6 +320,29 @@ export type DataTableProps<Row> = StrictDataTableProps<Row>
  * Helpers
  * -------- */
 
+/**
+ * The props of the panel of the columns: a column moves when the words of a move are given, and is pinned
+ * when the words of a pin are. The unions of `ColumnsMenu` tie each handler to its words, which the
+ * labels of a table hold optionally, so the props are put together here and checked by hand
+ */
+function columnsMenuProps(menu: DataTableModel<unknown>['columnsMenu'], labels: ColumnsMenuResetLabels): ColumnsMenuProps {
+  const movable = labels.move !== undefined && labels.moved !== undefined;
+  const pinnable = labels.pin !== undefined
+    && labels.pinNone !== undefined
+    && labels.pinStart !== undefined
+    && labels.pinEnd !== undefined;
+
+  return {
+    columns           : menu.columns,
+    onVisibilityChange: menu.onVisibilityChange,
+    onReset           : menu.onReset,
+    modified          : menu.modified,
+    onMove            : movable ? menu.onMove : undefined,
+    onPin             : pinnable ? menu.onPin : undefined,
+    labels
+  } as ColumnsMenuProps;
+}
+
 /** The measures of a column, narrowed to the one way of the parts it takes */
 function sizingOf<Row>(column: DataTableColumn<Row>): TableColumnSizingProps {
   if (column.width !== undefined) {
@@ -315,6 +354,17 @@ function sizingOf<Row>(column: DataTableColumn<Row>): TableColumnSizingProps {
   }
 
   return { minWidth: column.minWidth, maxWidth: column.maxWidth };
+}
+
+/** The handle of a column a person can resize: its width goes to the engine, its name from the labels */
+function resizePropsOf<Row>(
+  model: DataTableModel<Row>,
+  column: DataTableColumn<Row>,
+  label: ((header: string) => string) | undefined
+): TableColumnResizeProps {
+  return label === undefined
+    ? {}
+    : { resizable: true, onResize: (width) => model.resizeColumn(column.name, width), resizeLabel: label(column.header) };
 }
 
 /** The order of a header: a sortable column shows its direction and asks the engine for the next one */
@@ -416,6 +466,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
     toolbar,
     total,
     virtualized = false,
+    resizable = false,
     ...others
   } = props;
 
@@ -569,7 +620,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
             data-slot={'data-table-actions'}
           >
             {toolbar}
-            {labels.columns !== undefined && <ColumnsMenu {...model.columnsMenu} labels={labels.columns} />}
+            {labels.columns !== undefined && <ColumnsMenu {...columnsMenuProps(model.columnsMenu, labels.columns)} />}
           </Stack>
         </Stack>
       )}
@@ -609,6 +660,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
                   hideFrom={column.hideFrom}
                   {...sizingOf(column)}
                   {...sortPropsOf(model, column)}
+                  {...resizePropsOf(model, column, resizable ? labels.resize : undefined)}
                 >
                   {column.header}
                 </Table.Column>

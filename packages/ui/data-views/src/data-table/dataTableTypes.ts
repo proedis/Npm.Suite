@@ -136,10 +136,25 @@ export interface DataTableState {
 
   /** The text searched, as the field committed it; empty when none */
   readonly search: string;
+
+  /**
+   * The order a person gave the columns, by name. A column not named keeps its place after the column
+   * before it by default, so one added in a later release finds its place. Left out, the order given
+   */
+  readonly order?: readonly string[];
+
+  /** The side a person pinned a column to, or `none` to free one pinned by default. A column not named keeps its default */
+  readonly pins?: Readonly<Record<string, DataTablePin>>;
+
+  /** The width a person gave a column, in pixels: it takes it whatever its measures said */
+  readonly widths?: Readonly<Record<string, number>>;
 }
 
-/** The part of the state a person expects to find again: the order, the size of a page, the columns */
-export type DataTablePreferences = Pick<DataTableState, 'sort' | 'pageSize' | 'columns'>;
+/** Where a person pins a column: a side, or `none` for no side at all */
+export type DataTablePin = 'start' | 'end' | 'none';
+
+/** The part of the state a person expects to find again: the order of the rows, the size of a page, the columns as arranged */
+export type DataTablePreferences = Pick<DataTableState, 'sort' | 'pageSize' | 'columns' | 'order' | 'pins' | 'widths'>;
 
 /** Where the preferences of a table are kept: read once when it mounts, written on every change of one */
 export interface DataTablePersistence {
@@ -151,7 +166,7 @@ export interface DataTablePersistence {
 }
 
 /** What changed in the state, handed with it: a page that keeps only the order, or only the columns, reads it */
-export type DataTableStateChange = 'sort' | 'page' | 'pageSize' | 'columns' | 'selection' | 'search';
+export type DataTableStateChange = 'sort' | 'page' | 'pageSize' | 'columns' | 'order' | 'pin' | 'width' | 'selection' | 'search';
 
 
 /* --------

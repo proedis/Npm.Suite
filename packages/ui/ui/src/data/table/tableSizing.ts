@@ -66,6 +66,14 @@ export type TableColumnSortProps =
   | { sort?: never; onSort?: never }
   | { sort: TableSortDirection; onSort: (event: React.MouseEvent<HTMLButtonElement>) => void };
 
+/**
+ * A column a person can widen or narrow takes the handler of the width and the name of its handle: a handle
+ * with no name cannot be found with a screen reader, and one that changes nothing is a lie
+ */
+export type TableColumnResizeProps =
+  | { resizable?: false; onResize?: never; resizeLabel?: never }
+  | { resizable: true; onResize: (width: number | undefined) => void; resizeLabel: string };
+
 /** The measures as a column receives them, before the union has been narrowed */
 interface ColumnMeasures {
   readonly width?: TableColumnLength;

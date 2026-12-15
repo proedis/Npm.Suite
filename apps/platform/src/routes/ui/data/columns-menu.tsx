@@ -35,15 +35,16 @@ function ColumnsMenuPage(): React.ReactNode {
         page={PAGE}
         lead={(
           <React.Fragment>
-            The choice of the columns of a table: a button that opens a menu of every column, each with its box,
-            and an item that brings them back to their default. Controlled: which columns are on screen is the
-            caller&apos;s, and so is the table that shows them.
+            The choice of the columns of a table: a button that opens a panel of every column, each with its
+            box, a handle that moves it and a button that pins it, and a button that brings them back to their
+            default. Controlled: which columns are on screen, their order and their pins are the caller&apos;s,
+            and so is the table that shows them.
           </React.Fragment>
         )}
         imports={tsx`
           import { ColumnsMenu } from '@proedis/ui/data/columns-menu';
 
-          import type { ColumnsMenuColumn, ColumnsMenuLabels, ColumnsMenuResetLabels } from '@proedis/ui/data/columns-menu';
+          import type { ColumnsMenuColumn, ColumnsMenuLabels } from '@proedis/ui/data/columns-menu';
         `}
       />
 
@@ -52,34 +53,43 @@ function ColumnsMenuPage(): React.ReactNode {
 
         <Section
           title={'Anatomy'}
-          lead={'A quiet button over the table, a menu of boxes under it.'}
+          lead={'A quiet button over the table, a panel of the columns under it.'}
         >
           <DocTable
             head={[ 'Part', 'What it is' ]}
             rows={[
               [ 'The button', 'labels.trigger with the glyph of the columns, and a count of the columns that differ from their default' ],
               [ 'The columns', 'every column of the table in its order, each a box: ticked while it is on screen' ],
-              [ 'Reset', 'brings every column back to its default, with onReset; out of reach when none differs' ]
+              [ 'The handle', 'with onMove: dragged with the pointer, or Alt and an arrow for one place; every move is read out' ],
+              [ 'The pin', 'with onPin: a button that opens the three sides, filled while the column is pinned' ],
+              [ 'Reset', 'with onReset: every column back to its default, in reach when something differs or modified is set' ]
             ]}
           />
           <Prose>
             <p>
-              The menu stays open while boxes are ticked, so several columns change in one visit; it closes on{' '}
-              <InlineCode>Reset</InlineCode>, outside it or with Escape. Each column says what it is called, whether
-              it is on screen, what its default is (<InlineCode>defaultVisible</InlineCode>, on screen when not
-              said) and whether it may leave at all. The list is the whole table: a column that cannot leave, the
-              code of a record or the boxes of the selection, stays in it, ticked and out of reach. The last column
-              on screen cannot leave either, or the table would show nothing. A column the table is too narrow
-              for (<InlineCode>available: false</InlineCode>) is out of reach as chosen, with{' '}
+              The panel stays open while boxes are ticked and columns move, so a table is arranged in one visit; it
+              closes with its x, outside it or with Escape. Each column says what it is called, whether it is on
+              screen, what its default is (<InlineCode>defaultVisible</InlineCode>, on screen when not said), whether
+              it may leave, move and be pinned. The list is the whole table: a column that cannot leave, the code of a
+              record or the boxes of the selection, stays in it, ticked and out of reach. The last column on screen
+              cannot leave either, or the table would show nothing. A column the table is too narrow for
+              (<InlineCode>available: false</InlineCode>) is out of reach as chosen, with{' '}
               <InlineCode>labels.unavailable</InlineCode> under it: the tables of data-views leave columns out by
               their priority.
             </p>
             <p>
+              <InlineCode>onMove</InlineCode> receives the place in the list the column goes to, and{' '}
+              <InlineCode>onPin</InlineCode> the side or <InlineCode>undefined</InlineCode>; each comes with its words,
+              which the types ask for (<InlineCode>ColumnsMenuMoveLabels</InlineCode>,{' '}
+              <InlineCode>ColumnsMenuPinLabels</InlineCode>). The count on the button follows the boxes alone, so{' '}
+              <InlineCode>modified</InlineCode> tells the panel that an order or a pin is there to undo. A panel
+              rather than a menu: a menu holds items, not a handle and a button inside each.
+            </p>
+            <p>
               <InlineCode>key</InlineCode> is the <InlineCode>name</InlineCode> of the{' '}
-              <InlineCode>Table.Column</InlineCode>. The table writes a column only while it is on screen, its header
-              and its cells under the same condition, and the columns after it close up, as the parts of a table
-              do for any column left out. The tables of <InlineCode>@proedis/data-views</InlineCode> will hold that
-              state themselves and keep it between visits.
+              <InlineCode>Table.Column</InlineCode>. The example draws its columns from the same list, in its order;
+              the tables of <InlineCode>@proedis/data-views</InlineCode> hold that state themselves and keep it
+              between visits.
             </p>
           </Prose>
         </Section>
@@ -88,9 +98,11 @@ function ColumnsMenuPage(): React.ReactNode {
           <DocTable
             head={[ 'What', 'What assistive technology gets' ]}
             rows={[
-              [ 'The button', 'its text, and the count in the words of labels.changed; it opens a menu' ],
-              [ 'The menu', 'named by labels.menu, its columns as menu items with a box, checked while on screen' ],
-              [ 'A column that cannot leave', 'checked and disabled, still read in the list' ]
+              [ 'The button', 'its text, and the count in the words of labels.changed; it opens a dialog' ],
+              [ 'The panel', 'a dialog titled by labels.menu, its columns a list of checkboxes, checked while on screen' ],
+              [ 'A column that cannot leave', 'checked and disabled, still read in the list' ],
+              [ 'The handle', 'a button named by labels.move; Alt and an arrow move the column, labels.moved is read out' ],
+              [ 'The pin', 'a button named by labels.pin, opening a menu of three radio items' ]
             ]}
           />
         </Section>
@@ -104,14 +116,18 @@ function ColumnsMenuPage(): React.ReactNode {
           <SlotsInspector of={basic}
             rows={[
               { slot: 'columns-menu', part: 'The button', attributes: [ 'data-size', 'data-changed', 'data-fill', 'data-tone' ] },
-              { slot: 'columns-menu-count', part: 'The count of the columns changed' }
+              { slot: 'columns-menu-count', part: 'The count of the columns changed' },
+              { slot: 'columns-menu-list', part: 'The list of the columns' },
+              { slot: 'columns-menu-item', part: 'A column', attributes: [ 'data-dragging', 'data-pinned' ] },
+              { slot: 'columns-menu-handle', part: 'The handle that moves a column' },
+              { slot: 'columns-menu-pin', part: 'The button that pins a column' },
+              { slot: 'columns-menu-reset', part: 'The button that resets the columns' }
             ]}
           />
           <Prose>
             <p>
-              The menu is a <InlineCode>Menu</InlineCode>: its panel and its items keep their slots,{' '}
-              <InlineCode>menu-checkbox-item</InlineCode> for a column and <InlineCode>menu-item</InlineCode> for the
-              reset.
+              The panel is a <InlineCode>Popover</InlineCode>, its boxes <InlineCode>Checkbox</InlineCode> and the
+              sides of a pin a <InlineCode>Menu</InlineCode>: each keeps its slots.
             </p>
           </Prose>
         </Section>
