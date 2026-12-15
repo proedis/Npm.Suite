@@ -97,7 +97,19 @@ export interface DataTableColumnBase {
    * never leaves. The menu of the columns shows one that left as out of reach
    */
   readonly priority?: number;
+
+  /** What the footer and the rows of a group show under this column: the total of its values, by its `value` */
+  readonly aggregate?: DataTableAggregate;
+
+  /** How a total of the column reads: an amount with its unit. Defaults to the number as it is */
+  readonly total?: (value: number) => React.ReactNode;
+
+  /** A person can group the rows by this column, which has a `value`. Defaults to `false` */
+  readonly groupable?: boolean;
 }
+
+/** How the values of a column are totalled: added up, their mean, the least, the largest, how many are given */
+export type DataTableAggregate = 'sum' | 'average' | 'min' | 'max' | 'count';
 
 export type DataTableColumn<Row> = DataTableColumnBase & DataTableColumnSource<Row> & TableColumnSizingProps;
 
@@ -148,13 +160,22 @@ export interface DataTableState {
 
   /** The width a person gave a column, in pixels: it takes it whatever its measures said */
   readonly widths?: Readonly<Record<string, number>>;
+
+  /** The column the rows are grouped by, a group a row each value, every row on one page */
+  readonly group?: string;
+
+  /** The groups folded, by key: their rows hidden, their row of totals kept */
+  readonly collapsed?: readonly string[];
+
+  /** The rows opened on their detail, by key */
+  readonly expanded?: readonly string[];
 }
 
 /** Where a person pins a column: a side, or `none` for no side at all */
 export type DataTablePin = 'start' | 'end' | 'none';
 
 /** The part of the state a person expects to find again: the order of the rows, the size of a page, the columns as arranged */
-export type DataTablePreferences = Pick<DataTableState, 'sort' | 'pageSize' | 'columns' | 'order' | 'pins' | 'widths'>;
+export type DataTablePreferences = Pick<DataTableState, 'sort' | 'pageSize' | 'columns' | 'order' | 'pins' | 'widths' | 'group'>;
 
 /** Where the preferences of a table are kept: read once when it mounts, written on every change of one */
 export interface DataTablePersistence {
@@ -166,7 +187,8 @@ export interface DataTablePersistence {
 }
 
 /** What changed in the state, handed with it: a page that keeps only the order, or only the columns, reads it */
-export type DataTableStateChange = 'sort' | 'page' | 'pageSize' | 'columns' | 'order' | 'pin' | 'width' | 'selection' | 'search';
+export type DataTableStateChange =
+  | 'sort' | 'page' | 'pageSize' | 'columns' | 'order' | 'pin' | 'width' | 'selection' | 'search' | 'group' | 'collapse' | 'expand';
 
 
 /* --------

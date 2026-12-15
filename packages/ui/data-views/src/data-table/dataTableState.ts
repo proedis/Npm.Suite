@@ -5,6 +5,7 @@ import type { TableSortDirection } from '@proedis/ui/data/table';
 
 import type { FitCandidate } from './dataTableFit';
 import type {
+  DataTableAggregate,
   DataTableCellContent,
   DataTableColumn,
   DataTablePageSelection,
@@ -347,7 +348,8 @@ export function preferencesOf(state: DataTableState): DataTablePreferences {
     columns : state.columns,
     order   : state.order ?? [],
     pins    : state.pins ?? {},
-    widths  : state.widths ?? {}
+    widths  : state.widths ?? {},
+    group   : state.group
   };
 }
 
@@ -454,4 +456,89 @@ export function arrangedColumn<Row>(column: DataTableColumn<Row>, state: Pick<Da
   }
 
   return { ...column, pinned, width, minWidth: undefined, maxWidth: undefined, grow: undefined } as DataTableColumn<Row>;
+}
+
+
+/* --------
+ * Totals and groups
+ * -------- */
+
+/**
+ * The total of the values of a column: added up, their mean, the least, the largest, or how many are
+ * given. Only numbers count, an empty value never; `undefined` when none is there to total, `0` for a
+ * count of nothing.
+ */
+export function aggregateValues(kind: DataTableAggregate, values: readonly DataTableValue[]): number | undefined {
+  const given = values.filter((value) => sortableValue(value) !== undefined);
+
+  if (kind === 'count') {
+    return given.length;
+  }
+
+  const numbers = given.filter((value): value is number => typeof value === 'number');
+
+  if (numbers.length === 0) {
+    return undefined;
+  }
+
+  switch (kind) {
+    case 'sum':
+      return numbers.reduce((sum, value) => sum + value, 0);
+
+    case 'average':
+      return numbers.reduce((sum, value) => sum + value, 0) / numbers.length;
+
+    case 'min':
+      return Math.min(...numbers);
+
+    default:
+      return Math.max(...numbers);
+  }
+}
+
+/** The totals of every column that has one, over some rows */
+export function aggregatesOf<Row>(
+  columns: readonly DataTableColumn<Row>[],
+  rows: readonly Row[]
+): Record<string, number | undefined> {
+  return Object.fromEntries(columns
+    .filter((column) => column.aggregate !== undefined && column.value !== undefined)
+    .map((column) => [ column.name, aggregateValues(column.aggregate ?? 'sum', rows.map((row) => column.value?.(row))) ]));
+}
+
+/** The key of the group a value belongs to: an empty value is a group of its own, keyed by the empty text */
+export function groupKey(value: DataTableValue): string {
+  const given = sortableValue(value);
+
+  return given === undefined ? '' : given instanceof Date ? given.toISOString() : String(given);
+}
+
+/** The rows in their groups, in the order they come: a group for each value, its first row where it starts */
+export function groupRows<Row>(
+  rows: readonly Row[],
+  read: (row: Row) => DataTableValue
+): { key: string; value: DataTableValue; rows: Row[] }[] {
+  const groups = new Map<string, { key: string; value: DataTableValue; rows: Row[] }>();
+
+  for (const row of rows) {
+    const value = read(row);
+    const key = groupKey(value);
+    const group = groups.get(key);
+
+    if (group === undefined) {
+      groups.set(key, { key, value, rows: [ row ] });
+    }
+    else {
+      group.rows.push(row);
+    }
+  }
+
+  return [ ...groups.values() ];
+}
+
+/** A list of keys with one taken out if it was in, or put in if it was not */
+export function toggled(keys: readonly string[] | undefined, key: string): string[] {
+  const list = keys ?? [];
+
+  return list.includes(key) ? list.filter((candidate) => candidate !== key) : [ ...list, key ];
 }

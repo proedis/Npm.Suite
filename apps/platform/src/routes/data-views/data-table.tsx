@@ -31,6 +31,7 @@ import selection from '@/examples/data-views/data-table/selection.tsx?example';
 import server from '@/examples/data-views/data-table/server.tsx?example';
 import virtualized from '@/examples/data-views/data-table/virtualized.tsx?example';
 import states from '@/examples/data-views/data-table/states.tsx?example';
+import totals from '@/examples/data-views/data-table/totals.tsx?example';
 import { pageAt } from '@/nav';
 
 
@@ -122,6 +123,35 @@ function DataTablePage(): React.ReactNode {
               their order, and every press goes back to the first page. <InlineCode>sortDescFirst</InlineCode> starts
               a column from its highest value, for days and amounts. The measures, the alignment, the pins and the
               breakpoints are the ones of <InlineCode>Table.Column</InlineCode>, written on the definition.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
+          title={'Totals, groups and details'}
+          lead={'A footer of totals, rows grouped by a column with their own totals, and the detail of a row.'}
+        >
+          <Example of={totals} align={'stretch'} />
+          <Prose>
+            <p>
+              A column with <InlineCode>aggregate</InlineCode> (<InlineCode>sum</InlineCode>,{' '}
+              <InlineCode>average</InlineCode>, <InlineCode>min</InlineCode>, <InlineCode>max</InlineCode>,{' '}
+              <InlineCode>count</InlineCode>) totals its values over every row the search holds, in a footer
+              written as the header, when <InlineCode>labels.total</InlineCode> is given; <InlineCode>total</InlineCode>{' '}
+              gives the number its format. Only numbers are totalled, never an empty value; a server sends its totals
+              in <InlineCode>aggregates</InlineCode>, since it holds the rows of every page.
+            </p>
+            <p>
+              A column with <InlineCode>groupable</InlineCode> is offered by &ldquo;Group by&rdquo; over the table.
+              Grouped, the rows follow their group and then the order chosen, every row on one page: a group is a row
+              of the muted tone with its button to fold it, its value, its count and its totals under their columns.
+              The group is a preference, kept by the persistence; the folded groups are not.
+            </p>
+            <p>
+              <InlineCode>rowDetail</InlineCode> puts a button at the start of every row that opens its detail under
+              it, across every column, with <InlineCode>aria-expanded</InlineCode> and{' '}
+              <InlineCode>aria-controls</InlineCode>. A virtualized table takes no detail: a row of unknown height
+              under a row measured would move every row after it.
             </p>
           </Prose>
         </Section>

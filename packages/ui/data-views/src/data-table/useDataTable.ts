@@ -19,9 +19,11 @@ import type { TableSortDirection } from '@proedis/ui/data/table';
 import {
   DEFAULT_PAGE_SIZES,
   EMPTY_SELECTION,
+  aggregatesOf,
   arrangedColumn,
   clampPage,
   compareValues,
+  groupRows,
   initialState,
   isColumnVisible,
   isRowSelected,
@@ -39,6 +41,7 @@ import {
   setRowsSelected,
   sortableValue,
   sortDirection,
+  toggled,
   withColumnVisible,
   withPin,
   withSearch,
@@ -89,6 +92,9 @@ export interface UseDataTableOptions<Row> {
    */
   readonly unavailable?: readonly string[];
 
+  /** The totals of the columns, from a server: in `server` mode the engine has the rows of a page alone */
+  readonly aggregates?: Readonly<Record<string, number | undefined>>;
+
   /** What identifies a row, unique in the table: the key of its element, and of its selection later */
   readonly rowKey: (row: Row) => string;
 
@@ -130,7 +136,32 @@ export interface DataTableRow<Row> {
 
   /** It is chosen */
   readonly selected: boolean;
+
+  /** It is open on its detail */
+  readonly expanded: boolean;
 }
+
+/** A group of rows, by the value of the column they are grouped by */
+export interface DataTableGroup {
+  readonly key: string;
+
+  /** The value the rows share */
+  readonly value: DataTableValue;
+
+  /** How many rows it holds, folded or not */
+  readonly count: number;
+
+  /** The totals of its rows, by column */
+  readonly aggregates: Readonly<Record<string, number | undefined>>;
+
+  /** It is folded: its rows are hidden */
+  readonly collapsed: boolean;
+}
+
+/** What the body draws, in order: a group and its rows, or the rows alone when nothing groups them */
+export type DataTableEntry<Row> =
+  | { readonly kind: 'group'; readonly group: DataTableGroup }
+  | { readonly kind: 'row'; readonly row: DataTableRow<Row> };
 
 /** The props of a `Pagination` run by the engine */
 export interface DataTablePagination {
@@ -233,6 +264,24 @@ export interface DataTableModel<Row> {
 
   /** Search a text: the first page, and "every row but" dropped. Commit the text once typed, not on every key */
   readonly setSearch: (search: string) => void;
+
+  /** The groups and the rows of the page, in the order they are drawn */
+  readonly entries: readonly DataTableEntry<Row>[];
+
+  /** The column the rows are grouped by, if any: grouped rows are all on one page */
+  readonly groupColumn: DataTableColumn<Row> | undefined;
+
+  /** The totals of the columns that have one, over every row the search holds, or the server's */
+  readonly aggregates: Readonly<Record<string, number | undefined>>;
+
+  /** Group the rows by a column, or stop with `undefined` */
+  readonly setGroup: (column: string | undefined) => void;
+
+  /** Fold a group, or unfold it */
+  readonly toggleGroup: (key: string) => void;
+
+  /** Open a row on its detail, or close it */
+  readonly toggleExpanded: (id: string) => void;
 }
 
 
@@ -258,7 +307,7 @@ const NO_ROWS: readonly never[] = [];
 const NO_NAMES: readonly string[] = [];
 
 /** The changes of a preference, after which the persistence saves */
-const PREFERENCES: readonly DataTableStateChange[] = [ 'sort', 'pageSize', 'columns', 'order', 'pin', 'width' ];
+const PREFERENCES: readonly DataTableStateChange[] = [ 'sort', 'pageSize', 'columns', 'order', 'pin', 'width', 'group' ];
 
 
 /* --------
@@ -300,7 +349,8 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
     rowState,
     selectable = false,
     total: totalOption,
-    unavailable = NO_NAMES
+    unavailable = NO_NAMES,
+    aggregates: serverAggregates
   } = options;
 
   const server = mode === 'server';
@@ -356,6 +406,17 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
   const arranged = placePinned(orderColumns(columns, state.order).map((column) => arrangedColumn(column, state)));
   const originalByName = new Map(columns.map((column) => [ column.name, column ]));
 
+  /** The column the rows are grouped by: one that has a value, in memory only */
+  const groupColumn = server || state.group === undefined
+    ? undefined
+    : columns.find((column) => column.name === state.group && column.value !== undefined);
+
+  /** Grouped rows follow their group first, then the order chosen, and all stand on one page */
+  const sorting = groupColumn === undefined
+    ? state.sort
+    : [ { column: groupColumn.name, direction: 'asc' as const }, ...state.sort.filter((entry) => entry.column !== groupColumn.name) ];
+  const paged = paginate && groupColumn === undefined;
+
   const columnHelper = createColumnHelper<typeof FEATURES, EngineRow<Row>>();
 
   const engineColumns = columnHelper.columns(arranged.map((column) => columnHelper.accessor(
@@ -383,8 +444,8 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
     data                    : found.map((row) => ({ row })),
     getRowId                : (entry: EngineRow<Row>) => rowKey(entry.row),
     state                   : {
-      sorting         : state.sort.map((entry) => ({ id: entry.column, desc: entry.direction === 'desc' })),
-      pagination      : { pageIndex: paginate ? state.page - 1 : 0, pageSize: paginate ? state.pageSize : Math.max(total, 1) },
+      sorting         : sorting.map((entry) => ({ id: entry.column, desc: entry.direction === 'desc' })),
+      pagination      : { pageIndex: paged ? state.page - 1 : 0, pageSize: paged ? state.pageSize : Math.max(total, 1) },
       columnVisibility: visibility
     },
     onSortingChange         : () => undefined,
@@ -419,9 +480,28 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
       original,
       state     : rowState?.(original) ?? {},
       selectable: rowSelectable,
-      selected  : rowSelectable && isRowSelected(state.selection, row.id)
+      selected  : rowSelectable && isRowSelected(state.selection, row.id),
+      expanded  : state.expanded?.includes(row.id) ?? false
     };
   });
+
+  const entries: DataTableEntry<Row>[] = groupColumn === undefined
+    ? pageRows.map((row) => ({ kind: 'row', row }))
+    : groupRows(pageRows, (row) => groupColumn.value?.(row.original)).flatMap((group) => {
+      const collapsed = state.collapsed?.includes(group.key) ?? false;
+      const header: DataTableEntry<Row> = {
+        kind : 'group',
+        group: {
+          key       : group.key,
+          value     : group.value,
+          count     : group.rows.length,
+          aggregates: aggregatesOf(columns, group.rows.map((row) => row.original)),
+          collapsed
+        }
+      };
+
+      return collapsed ? [ header ] : [ header, ...group.rows.map((row): DataTableEntry<Row> => ({ kind: 'row', row })) ];
+    });
 
   const pageChoosable = pageRows.filter((row) => row.selectable).map((row) => row.id);
 
@@ -514,6 +594,14 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
     commit({ ...state, selection: EMPTY_SELECTION }, 'selection');
   };
 
+  const toggleGroup = (key: string): void => {
+    commit({ ...state, collapsed: toggled(state.collapsed, key) }, 'collapse');
+  };
+
+  const toggleExpanded = (id: string): void => {
+    commit({ ...state, expanded: toggled(state.expanded, id) }, 'expand');
+  };
+
   const setSearch = (search: string): void => {
     if (search !== state.search) {
       commit(withSearch(state, search), 'search');
@@ -569,7 +657,13 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
     selectPage,
     selectAll,
     clearSelection,
-    setSearch
+    setSearch,
+    entries,
+    groupColumn,
+    aggregates: server ? serverAggregates ?? {} : aggregatesOf(columns, found),
+    setGroup  : (name) => commit({ ...state, group: name, collapsed: [], page: 1 }, 'group'),
+    toggleGroup,
+    toggleExpanded
   };
 
 }

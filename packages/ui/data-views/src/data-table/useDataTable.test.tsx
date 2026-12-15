@@ -66,8 +66,8 @@ const ROUNDS: readonly Round[] = Array.from({ length: 60 }, (_, index) => ({
 
 const COLUMNS: readonly DataTableColumn<Round>[] = [
   { name: 'code', header: 'Round', value: (round) => round.id, sortable: true, hideable: false },
-  { name: 'district', header: 'District', value: (round) => round.district, sortable: true },
-  { name: 'stops', header: 'Stops', value: (round) => round.stops, sortable: true, sortDescFirst: true },
+  { name: 'district', header: 'District', value: (round) => round.district, sortable: true, groupable: true },
+  { name: 'stops', header: 'Stops', value: (round) => round.stops, sortable: true, sortDescFirst: true, aggregate: 'sum' },
   { name: 'note', header: 'Note', cell: () => 'x', defaultVisible: false }
 ];
 
@@ -292,7 +292,8 @@ describe('useDataTable', () => {
       columns : { district: false },
       order   : [],
       pins    : {},
-      widths  : {}
+      widths  : {},
+      group   : undefined
     });
     expect(load).toHaveBeenCalledTimes(1);
   });
@@ -316,5 +317,33 @@ describe('useDataTable', () => {
     run((model) => model.columnsMenu.onReset());
     expect(shown()).toEqual([ 'code', 'district', 'stops' ]);
     expect(result.current.columnsMenu.modified).toBe(false);
+  });
+
+  it('totals every row the search holds, and groups the rows with their totals, every row on one page', () => {
+    const { result, run } = mount(BASE);
+    const sum = ROUNDS.reduce((total, round) => total + (round.stops ?? 0), 0);
+
+    expect(result.current.aggregates.stops).toBe(sum);
+
+    run((model) => model.setGroup('district'));
+    const groups = result.current.entries.filter((entry) => entry.kind === 'group');
+
+    expect(groups.map((entry) => entry.kind === 'group' && entry.group.key)).toEqual([ 'Aurora', 'Borgo Po', 'Santa Rita' ]);
+    expect(groups.map((entry) => entry.kind === 'group' && entry.group.count)).toEqual([ 20, 20, 20 ]);
+    expect(result.current.entries).toHaveLength(63);
+
+    const aurora = groups[0].kind === 'group' ? groups[0].group : undefined;
+    run((model) => model.toggleGroup(aurora?.key ?? ''));
+    expect(result.current.entries).toHaveLength(43);
+    expect(result.current.entries[0]).toMatchObject({ kind: 'group', group: { key: 'Aurora', collapsed: true } });
+  });
+
+  it('opens a row on its detail', () => {
+    const { result, run } = mount(BASE);
+
+    run((model) => model.toggleExpanded('RD-2'));
+    expect(result.current.rows[1].expanded).toBe(true);
+    run((model) => model.toggleExpanded('RD-2'));
+    expect(result.current.rows[1].expanded).toBe(false);
   });
 });

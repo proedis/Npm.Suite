@@ -83,6 +83,15 @@ Choices in this section that look improvable and are not:
   A width replaces the measures of a column, a growing one included (`arrangedColumn`), so a virtualized table
   keeps fixed columns. `DataTable` gives the panel `onMove` and `onPin` only when `labels.columns` holds their
   words, and `resizable` asks for `labels.resize` (`DataTableResizeProps`).
+- **Totals, groups and details** (phase 4d, 2026-12-15): `aggregate` on a column (`sum`, `average`, `min`, `max`,
+  `count`, numbers only, never an empty value, `aggregateValues`) totals every row the search holds in a
+  footer when `labels.total` is given, `total` its format; a server sends `aggregates`. `groupable` columns are
+  offered by "Group by"; grouped rows follow their group then the order chosen and stand all on one page
+  (pages and groups together would split a group, or show a total of rows not drawn), the body a list of
+  `entries`, a group a row of the muted tone with its fold, value, count and totals. The group is a preference,
+  the folded groups and the opened rows are not. `rowDetail` opens a `Table.RowDetail` under a row from a
+  button at its start (`DataTableDetailProps`); a virtualized table takes none, since a row of unknown height
+  under a measured one would move every row after it.
 - **`DataTable` takes its columns as data** (piece E2 of the engine, 2026-12-11, `@proedis/data-views`):
   an array of `DataTableColumn`, with the names of the props of `Table.Column`, since the engine has to
   know the columns off screen (the menu lists them, the state remembers them) and a column not mounted is

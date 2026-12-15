@@ -4,7 +4,11 @@ import { describe, expect, it } from 'vitest';
 
 import {
   EMPTY_SELECTION,
+  aggregateValues,
   arrangedColumn,
+  groupKey,
+  groupRows,
+  toggled,
   clampPage,
   moveColumn,
   orderColumns,
@@ -275,7 +279,8 @@ describe('preferencesOf', () => {
       columns : { a: false },
       order   : [],
       pins    : {},
-      widths  : {}
+      widths  : {},
+      group   : undefined
     });
   });
 });
@@ -322,5 +327,32 @@ describe('arrangement', () => {
     expect(withWidth({ g: 180 }, 'g', undefined)).toEqual({});
     expect(arrangedColumn(growing, { widths: { g: 200 } })).toMatchObject({ width: 200, grow: undefined, minWidth: undefined });
     expect(arrangedColumn(growing, {})).toBe(growing);
+  });
+});
+
+describe('totals and groups', () => {
+  it('totals the numbers of a column, never an empty value', () => {
+    const values = [ 2, null, 4, '', 6 ];
+
+    expect(aggregateValues('sum', values)).toBe(12);
+    expect(aggregateValues('average', values)).toBe(4);
+    expect(aggregateValues('min', values)).toBe(2);
+    expect(aggregateValues('max', values)).toBe(6);
+    expect(aggregateValues('count', values)).toBe(3);
+    expect(aggregateValues('sum', [ null, 'text' ])).toBeUndefined();
+    expect(aggregateValues('count', [])).toBe(0);
+  });
+
+  it('groups rows by value in the order they come, the empty value a group of its own', () => {
+    const groups = groupRows([ 'a', 'b', 'a', '', 'b' ], (value) => value);
+
+    expect(groups.map((group) => [ group.key, group.rows.length ])).toEqual([ [ 'a', 2 ], [ 'b', 2 ], [ '', 1 ] ]);
+    expect(groupKey(new Date('2026-12-15T00:00:00Z'))).toBe('2026-12-15T00:00:00.000Z');
+    expect(groupKey(null)).toBe('');
+  });
+
+  it('toggles a key in a list', () => {
+    expect(toggled(undefined, 'a')).toEqual([ 'a' ]);
+    expect(toggled([ 'a', 'b' ], 'a')).toEqual([ 'b' ]);
   });
 });

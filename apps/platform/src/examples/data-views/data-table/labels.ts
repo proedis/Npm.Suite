@@ -11,6 +11,19 @@ export const DATA_TABLE_LABELS = {
   columns   : { ...COLUMNS_LABELS, unavailable: 'Not enough room at this width' },
   retry     : 'Try again',
   resize    : (header) => `Width of ${header}`,
+  total     : 'Total',
+  group     : {
+    trigger: 'Group by',
+    menu   : 'Group the rounds by',
+    none   : 'No group',
+    empty  : 'None',
+    count  : (count) => (count === 1 ? '1 round' : `${count} rounds`),
+    toggle : (value) => `Fold or unfold ${value}`
+  },
+  detail: {
+    column: 'Details',
+    toggle: (name) => `Details of ${name}`
+  },
   selection : {
     bar : ALL_LABELS,
     page: 'Choose the rounds of the page',

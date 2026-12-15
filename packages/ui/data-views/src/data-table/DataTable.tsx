@@ -8,6 +8,7 @@ import { cn } from '@proedis/ui/core';
 import { Stack } from '@proedis/ui/layout';
 
 import { Button } from '@proedis/ui/actions/button';
+import { Menu } from '@proedis/ui/actions/menu';
 
 import { Checkbox } from '@proedis/ui/forms/checkbox';
 
@@ -33,7 +34,7 @@ import type {
   TableHeight
 } from '@proedis/ui/data/table';
 import { DataTableCell, DataTableSearch, RowActions, RowActionsMenu, VirtualRows } from './DataTableParts';
-import { fitCandidates } from './dataTableState';
+import { fitCandidates, valueText } from './dataTableState';
 import { useColumnFit } from './useColumnFit';
 import { useDataTable } from './useDataTable';
 
@@ -49,7 +50,7 @@ import type {
   DataTableState,
   DataTableStateChange
 } from './dataTableTypes';
-import type { DataTableModel, DataTableRow } from './useDataTable';
+import type { DataTableEntry, DataTableGroup, DataTableModel, DataTableRow } from './useDataTable';
 
 
 /* --------
@@ -80,6 +81,43 @@ export interface DataTableLabels {
 
   /** The name of the handle that resizes a column, given its header, with `resizable`: `Width of Driver` */
   readonly resize?: (header: string) => string;
+
+  /** What the footer says in its first column of data, beside the totals: `Total`. Given, the footer shows */
+  readonly total?: string;
+
+  /** The words of the groups, with a column `groupable` */
+  readonly group?: DataTableGroupLabels;
+
+  /** The words of the detail of a row, with `rowDetail` */
+  readonly detail?: DataTableDetailLabels;
+}
+
+export interface DataTableGroupLabels {
+  /** The text of the button that opens the choice of a column to group by, `Group by` */
+  readonly trigger: string;
+
+  /** The name of that choice */
+  readonly menu: string;
+
+  /** The choice of no group */
+  readonly none: string;
+
+  /** What a group of empty values is called */
+  readonly empty: string;
+
+  /** How many rows a group holds, `26 rounds` */
+  readonly count: (count: number) => string;
+
+  /** The name of the button that folds or unfolds a group, given its value: `Aurora` */
+  readonly toggle: (value: string) => string;
+}
+
+export interface DataTableDetailLabels {
+  /** The name of the column of the buttons that open the detail, which shows no header */
+  readonly column: string;
+
+  /** The name of the button that opens the detail of a row, given the name of the row */
+  readonly toggle: (name: string) => string;
 }
 
 export interface DataTableSearchLabels {
@@ -217,6 +255,12 @@ export interface StrictDataTableProps<Row> extends BaseProps {
    */
   virtualized?: boolean;
 
+  /** The detail of a row, opened by a button at its start, under it across every column */
+  rowDetail?: (row: Row) => React.ReactNode;
+
+  /** The totals of the columns from a server, in `server` mode: the table holds the rows of a page alone */
+  aggregates?: Readonly<Record<string, number | undefined>>;
+
   /**
    * A person widens or narrows the columns of data with a handle on the edge of their header: the width
    * goes into the state, and the persistence keeps it. Defaults to `false`
@@ -296,7 +340,7 @@ export type DataTableFixedColumn<Row> = DataTableColumnBase & DataTableColumnSou
 export type DataTableVirtualProps<Row> =
   | { virtualized?: false }
   | (
-    & { virtualized: true; paginate: false; mode?: 'client'; columns: readonly DataTableFixedColumn<Row>[] }
+    & { virtualized: true; paginate: false; mode?: 'client'; columns: readonly DataTableFixedColumn<Row>[]; rowDetail?: never }
     & ({ height: 'fill'; maxHeight?: never } | { height?: 'auto'; maxHeight: TableColumnLength })
   );
 
@@ -305,7 +349,17 @@ export type DataTableResizeProps =
   | { resizable?: false }
   | { resizable: true; labels: DataTableLabels & Required<Pick<DataTableLabels, 'resize'>> };
 
+/** The detail of a row has its words and the name of each row, for the button that opens it */
+export type DataTableDetailProps<Row> =
+  | { rowDetail?: never }
+  | {
+    rowDetail: (row: Row) => React.ReactNode;
+    rowName: (row: Row) => string;
+    labels: DataTableLabels & Required<Pick<DataTableLabels, 'detail'>>;
+  };
+
 export type DataTableProps<Row> = StrictDataTableProps<Row>
+  & DataTableDetailProps<Row>
   & DataTableResizeProps
   & DataTableVirtualProps<Row>
   & DataTableModeProps
@@ -382,6 +436,27 @@ function sortPropsOf<Row>(model: DataTableModel<Row>, column: DataTableColumn<Ro
 const SELECTION_COLUMN = 'row-selection';
 
 const ACTIONS_COLUMN = 'row-actions';
+
+const DETAIL_COLUMN = 'row-detail';
+
+/** A chevron, turned when what it opens is open */
+function ChevronGlyph(): React.ReactNode {
+  return (
+    <svg
+      viewBox={'0 0 24 24'}
+      fill={'none'}
+      stroke={'currentColor'}
+      strokeWidth={2}
+      strokeLinecap={'round'}
+      strokeLinejoin={'round'}
+      aria-hidden={'true'}
+      focusable={'false'}
+      className={'transition-transform duration-150 motion-reduce:transition-none in-aria-expanded:rotate-90 rtl:-scale-x-100'}
+    >
+      <path d={'m9 18 6-6-6-6'} />
+    </svg>
+  );
+}
 
 /** Where a virtualized row starts before it is measured: the height of a row of one line at each density */
 const ROW_ESTIMATE: Readonly<Record<TableDensity, number>> = {
@@ -467,6 +542,8 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
     total,
     virtualized = false,
     resizable = false,
+    rowDetail,
+    aggregates,
     ...others
   } = props;
 
@@ -498,7 +575,8 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
     mode,
     total,
     persistence,
-    unavailable
+    unavailable,
+    aggregates
   });
 
   if (model.state.columns !== fitChoices) {
@@ -516,7 +594,20 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
   const chosen = { selection: model.state.selection, count: model.selectedCount, rows: model.selectedRows };
   const barActions = (selectionActions ?? []).map((action) => ({ ...action, onSelect: () => action.onSelect(chosen) }));
   const selectionLabels = labels.selection;
+  const detailed = rowDetail !== undefined && labels.detail !== undefined;
+  const groupable = labels.group !== undefined
+    && columns.some((column) => column.groupable === true && column.value !== undefined);
+  const footed = labels.total !== undefined && columns.some((column) => column.aggregate !== undefined);
+  const firstData = model.columns[0]?.name;
+
+  /** The total of a column as it reads: its own format, else the number, else nothing */
+  const totalOf = (column: DataTableColumn<Row>, totals: Readonly<Record<string, number | undefined>>): React.ReactNode => {
+    const value = totals[column.name];
+
+    return value === undefined ? null : column.total?.(value) ?? String(Math.round(value * 100) / 100);
+  };
   const tools = toolbar !== undefined
+    || groupable
     || labels.search !== undefined
     || labels.count !== undefined
     || labels.columns !== undefined;
@@ -532,16 +623,61 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
   // ----
   // Rows
   // ----
+  /** The row of a group: its fold, its value and its count in the first column of data, its totals under theirs */
+  const renderGroup = (group: DataTableGroup, measure?: VirtualRowProps): React.ReactNode => {
+    const text = group.key === '' ? labels.group?.empty ?? '' : valueText(group.value) ?? group.key;
+
+    return (
+      <Table.Row key={`group:${group.key}`} {...measure} tone={'muted'} data-slot={'data-table-group'} data-collapsed={group.collapsed || undefined}>
+        {detailed && <Table.Cell />}
+        {choosing && selectionLabels !== undefined && <Table.Cell />}
+        {model.columns.map((column) => (
+          <Table.Cell key={column.name}>
+            {column.name === firstData
+              ? (
+                <Stack direction={'horizontal'} align={'center'} gap={'xs'} data-slot={'data-table-group-label'}>
+                  <Table.ActionIconButton
+                    size={'sm'}
+                    label={labels.group?.toggle(text) ?? text}
+                    icon={<ChevronGlyph />}
+                    aria-expanded={!group.collapsed}
+                    onClick={() => model.toggleGroup(group.key)}
+                  />
+                  <span className={'min-w-0 truncate font-medium'}>{text}</span>
+                  <span className={'text-muted-foreground'}>{labels.group?.count(group.count)}</span>
+                </Stack>
+              )
+              : totalOf(column, group.aggregates)}
+          </Table.Cell>
+        ))}
+        {rowActions !== undefined && labels.actions !== undefined && <Table.Cell />}
+      </Table.Row>
+    );
+  };
+
   /** A row of the body; a virtualized one carries what measures it */
-  const renderRow = (row: DataTableRow<Row>, measure?: VirtualRowProps): React.ReactNode => (
+  const renderRow = (row: DataTableRow<Row>, measure?: VirtualRowProps, detailId?: string): React.ReactNode => (
     <Table.Row
       key={row.id}
       {...measure}
+      expanded={detailed ? row.expanded : undefined}
       tone={row.state.tone}
       selected={row.selected}
       highlighted={row.state.highlighted}
       disabled={row.state.disabled}
     >
+      {detailed && (
+        <Table.Cell>
+          <Table.ActionIconButton
+            size={'sm'}
+            label={labels.detail?.toggle(nameOf(row.original)) ?? ''}
+            icon={<ChevronGlyph />}
+            aria-expanded={row.expanded}
+            aria-controls={row.expanded ? detailId : undefined}
+            onClick={() => model.toggleExpanded(row.id)}
+          />
+        </Table.Cell>
+      )}
       {choosing && selectionLabels !== undefined && (
         <Table.Cell>
           <Checkbox
@@ -584,6 +720,27 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
   );
 
 
+  /** A group or a row, with its detail under it when it is open */
+  const renderEntry = (entry: DataTableEntry<Row>, measure?: VirtualRowProps): React.ReactNode => {
+    if (entry.kind === 'group') {
+      return renderGroup(entry.group, measure);
+    }
+
+    if (!detailed || measure !== undefined) {
+      return renderRow(entry.row, measure);
+    }
+
+    const detailId = `${baseId}-detail-${entry.row.id}`;
+
+    return (
+      <React.Fragment key={entry.row.id}>
+        {renderRow(entry.row, undefined, detailId)}
+        {entry.row.expanded && <Table.RowDetail id={detailId}>{rowDetail?.(entry.row.original)}</Table.RowDetail>}
+      </React.Fragment>
+    );
+  };
+
+
   // ----
   // Component Render
   // ----
@@ -619,6 +776,19 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
             className={'ms-auto'}
             data-slot={'data-table-actions'}
           >
+            {groupable && labels.group !== undefined && (
+              <Menu
+                aria-label={labels.group.menu}
+                trigger={<Button size={'sm'} fill={'subtle'} tone={'muted'} data-slot={'data-table-group-by'}>{labels.group.trigger}</Button>}
+              >
+                <Menu.RadioGroup value={model.groupColumn?.name ?? ''} onValueChange={(value) => model.setGroup(value === '' ? undefined : value)}>
+                  <Menu.RadioItem value={''}>{labels.group.none}</Menu.RadioItem>
+                  {columns.filter((column) => column.groupable === true && column.value !== undefined).map((column) => (
+                    <Menu.RadioItem key={column.name} value={column.name}>{column.header}</Menu.RadioItem>
+                  ))}
+                </Menu.RadioGroup>
+              </Menu>
+            )}
             {toolbar}
             {labels.columns !== undefined && <ColumnsMenu {...columnsMenuProps(model.columnsMenu, labels.columns)} />}
           </Stack>
@@ -638,6 +808,9 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
         >
           <Table.Head>
             <Table.Row>
+              {detailed && (
+                <Table.Column name={DETAIL_COLUMN} kind={'actions'} align={'start'} label={labels.detail?.column ?? ''} pinned={'start'} />
+              )}
               {choosing && selectionLabels !== undefined && (
                 <Table.Column name={SELECTION_COLUMN} kind={'selection'} pinned={'start'}>
                   <Checkbox
@@ -688,9 +861,26 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
             {!failed && !model.loading && model.rows.length === 0 && <Table.Empty>{empty}</Table.Empty>}
 
             {!failed && (virtualized
-              ? <VirtualRows rows={model.rows} frame={frameRef} estimate={ROW_ESTIMATE[density ?? 'regular']} render={renderRow} />
-              : model.rows.map((row) => renderRow(row)))}
+              ? <VirtualRows rows={model.entries} frame={frameRef} estimate={ROW_ESTIMATE[density ?? 'regular']} render={renderEntry} />
+              : model.entries.map((entry) => renderEntry(entry)))}
           </Table.Body>
+
+          {footed && !failed && !model.loading && model.total > 0 && (
+            <Table.Footer>
+              <Table.Row>
+                {detailed && <Table.Cell />}
+                {choosing && selectionLabels !== undefined && <Table.Cell />}
+                {model.columns.map((column) => (
+                  <Table.Cell key={column.name} data-slot={'data-table-total'}>
+                    {column.aggregate === undefined
+                      ? (column.name === firstData ? labels.total : null)
+                      : totalOf(column, model.aggregates)}
+                  </Table.Cell>
+                ))}
+                {rowActions !== undefined && labels.actions !== undefined && <Table.Cell />}
+              </Table.Row>
+            </Table.Footer>
+          )}
         </Table>
 
         {choosing && selectionLabels !== undefined && (
@@ -720,7 +910,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
         <RowActionsMenu handle={menuHandle} label={labels.actions.menu} />
       )}
 
-      {paginate && pagination !== undefined && !failed && model.total > 0 && (
+      {paginate && pagination !== undefined && !failed && model.total > 0 && model.groupColumn === undefined && (
         sizeLabels === undefined
           ? (
             <Pagination
