@@ -2,10 +2,14 @@
 
 import * as React from 'react';
 
-import { splitBaseProps } from '@proedis/ui/core';
+import { useMediaQuery } from '@proedis/react';
+
+import { BREAKPOINT_WIDTHS, splitBaseProps } from '@proedis/ui/core';
 import { cn } from '@proedis/ui/core';
 
 import { Stack } from '@proedis/ui/layout';
+
+import { Skeleton } from '@proedis/ui/primitives';
 
 import { Button } from '@proedis/ui/actions/button';
 import { Menu } from '@proedis/ui/actions/menu';
@@ -19,7 +23,7 @@ import { Table } from '@proedis/ui/data/table';
 
 import { createSharedMenuHandle } from '@proedis/ui/kit';
 
-import type { BaseProps } from '@proedis/ui/core';
+import type { BaseProps, MediaBreakpoint } from '@proedis/ui/core';
 import type { ColumnsMenuProps, ColumnsMenuResetLabels } from '@proedis/ui/data/columns-menu';
 import type { PaginationLabels } from '@proedis/ui/data/pagination';
 import type { SelectionBarAction, SelectionBarLabels } from '@proedis/ui/data/selection-bar';
@@ -33,11 +37,13 @@ import type {
   TableFrame,
   TableHeight
 } from '@proedis/ui/data/table';
+import { DataTableCards } from './DataTableCards';
 import { DataTableCell, DataTableSearch, RowActions, RowActionsMenu, VirtualRows } from './DataTableParts';
 import { fitCandidates, valueText } from './dataTableState';
 import { useColumnFit } from './useColumnFit';
 import { useDataTable } from './useDataTable';
 
+import type { DataTableCardLayout } from './DataTableCards';
 import type { RowActionsPayload, VirtualRowProps } from './DataTableParts';
 import type {
   DataTableColumn,
@@ -90,6 +96,33 @@ export interface DataTableLabels {
 
   /** The words of the detail of a row, with `rowDetail` */
   readonly detail?: DataTableDetailLabels;
+
+  /** The words of the order of a table drawn as cards, which has no header to press */
+  readonly sort?: DataTableSortLabels;
+}
+
+export interface DataTableSortLabels {
+  /** The text of the button that opens the choice of an order, `Sort` */
+  readonly trigger: string;
+
+  /** The name of that choice */
+  readonly menu: string;
+
+  /** The order the rows are given in */
+  readonly none: string;
+
+  /** A column from its lowest value, and from its highest, given its header */
+  readonly ascending: (header: string) => string;
+  readonly descending: (header: string) => string;
+}
+
+/** A table drawn as cards under a breakpoint, a card or a line of a list for each row */
+export interface DataTableCardsOption {
+  /** Under this breakpoint the rows are cards */
+  readonly below: MediaBreakpoint;
+
+  /** A card of fields, or a line of a list. Defaults to `card` */
+  readonly layout?: DataTableCardLayout;
 }
 
 export interface DataTableGroupLabels {
@@ -255,6 +288,13 @@ export interface StrictDataTableProps<Row> extends BaseProps {
    */
   virtualized?: boolean;
 
+  /**
+   * Under a breakpoint, the rows are drawn as cards: a screen too narrow for the columns reads a card a row,
+   * its name, its box and its actions at the top and the other columns as fields. The order is chosen from
+   * a menu over them, with `labels.sort`
+   */
+  cards?: DataTableCardsOption;
+
   /** The detail of a row, opened by a button at its start, under it across every column */
   rowDetail?: (row: Row) => React.ReactNode;
 
@@ -340,7 +380,14 @@ export type DataTableFixedColumn<Row> = DataTableColumnBase & DataTableColumnSou
 export type DataTableVirtualProps<Row> =
   | { virtualized?: false }
   | (
-    & { virtualized: true; paginate: false; mode?: 'client'; columns: readonly DataTableFixedColumn<Row>[]; rowDetail?: never }
+    & {
+      virtualized: true;
+      paginate: false;
+      mode?: 'client';
+      columns: readonly DataTableFixedColumn<Row>[];
+      rowDetail?: never;
+      cards?: never;
+    }
     & ({ height: 'fill'; maxHeight?: never } | { height?: 'auto'; maxHeight: TableColumnLength })
   );
 
@@ -544,6 +591,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
     resizable = false,
     rowDetail,
     aggregates,
+    cards,
     ...others
   } = props;
 
@@ -594,6 +642,9 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
   const chosen = { selection: model.state.selection, count: model.selectedCount, rows: model.selectedRows };
   const barActions = (selectionActions ?? []).map((action) => ({ ...action, onSelect: () => action.onSelect(chosen) }));
   const selectionLabels = labels.selection;
+
+  /** Under the breakpoint of the cards, the rows are cards; on the server, the columns until the first paint */
+  const compact = useMediaQuery(cards === undefined ? 'not all' : `(max-width: ${BREAKPOINT_WIDTHS[cards.below] - 0.02}px)`);
   const detailed = rowDetail !== undefined && labels.detail !== undefined;
   const groupable = labels.group !== undefined
     && columns.some((column) => column.groupable === true && column.value !== undefined);
@@ -608,6 +659,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
   };
   const tools = toolbar !== undefined
     || groupable
+    || (compact && labels.sort !== undefined)
     || labels.search !== undefined
     || labels.count !== undefined
     || labels.columns !== undefined;
@@ -623,9 +675,38 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
   // ----
   // Rows
   // ----
+  /** The button that opens the detail of a row, in its first cell or at the top of its card */
+  const detailToggle = (row: DataTableRow<Row>, detailId?: string): React.ReactNode => (
+    <Table.ActionIconButton
+      size={'sm'}
+      label={labels.detail?.toggle(nameOf(row.original)) ?? ''}
+      icon={<ChevronGlyph />}
+      aria-expanded={row.expanded}
+      aria-controls={row.expanded ? detailId ?? `${baseId}-detail-${row.id}` : undefined}
+      onClick={() => model.toggleExpanded(row.id)}
+    />
+  );
+
   /** The row of a group: its fold, its value and its count in the first column of data, its totals under theirs */
-  const renderGroup = (group: DataTableGroup, measure?: VirtualRowProps): React.ReactNode => {
+  const renderGroup = (group: DataTableGroup, measure?: VirtualRowProps, alone = false): React.ReactNode => {
     const text = group.key === '' ? labels.group?.empty ?? '' : valueText(group.value) ?? group.key;
+    const label = (
+      <Stack direction={'horizontal'} align={'center'} gap={'xs'} data-slot={'data-table-group-label'}>
+        <Table.ActionIconButton
+          size={'sm'}
+          label={labels.group?.toggle(text) ?? text}
+          icon={<ChevronGlyph />}
+          aria-expanded={!group.collapsed}
+          onClick={() => model.toggleGroup(group.key)}
+        />
+        <span className={'min-w-0 truncate font-medium'}>{text}</span>
+        <span className={'text-muted-foreground'}>{labels.group?.count(group.count)}</span>
+      </Stack>
+    );
+
+    if (alone) {
+      return label;
+    }
 
     return (
       <Table.Row key={`group:${group.key}`} {...measure} tone={'muted'} data-slot={'data-table-group'} data-collapsed={group.collapsed || undefined}>
@@ -633,21 +714,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
         {choosing && selectionLabels !== undefined && <Table.Cell />}
         {model.columns.map((column) => (
           <Table.Cell key={column.name}>
-            {column.name === firstData
-              ? (
-                <Stack direction={'horizontal'} align={'center'} gap={'xs'} data-slot={'data-table-group-label'}>
-                  <Table.ActionIconButton
-                    size={'sm'}
-                    label={labels.group?.toggle(text) ?? text}
-                    icon={<ChevronGlyph />}
-                    aria-expanded={!group.collapsed}
-                    onClick={() => model.toggleGroup(group.key)}
-                  />
-                  <span className={'min-w-0 truncate font-medium'}>{text}</span>
-                  <span className={'text-muted-foreground'}>{labels.group?.count(group.count)}</span>
-                </Stack>
-              )
-              : totalOf(column, group.aggregates)}
+            {column.name === firstData ? label : totalOf(column, group.aggregates)}
           </Table.Cell>
         ))}
         {rowActions !== undefined && labels.actions !== undefined && <Table.Cell />}
@@ -666,18 +733,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
       highlighted={row.state.highlighted}
       disabled={row.state.disabled}
     >
-      {detailed && (
-        <Table.Cell>
-          <Table.ActionIconButton
-            size={'sm'}
-            label={labels.detail?.toggle(nameOf(row.original)) ?? ''}
-            icon={<ChevronGlyph />}
-            aria-expanded={row.expanded}
-            aria-controls={row.expanded ? detailId : undefined}
-            onClick={() => model.toggleExpanded(row.id)}
-          />
-        </Table.Cell>
-      )}
+      {detailed && <Table.Cell>{detailToggle(row, detailId)}</Table.Cell>}
       {choosing && selectionLabels !== undefined && (
         <Table.Cell>
           <Checkbox
@@ -776,6 +832,26 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
             className={'ms-auto'}
             data-slot={'data-table-actions'}
           >
+            {compact && labels.sort !== undefined && columns.some((column) => column.sortable === true) && (
+              <Menu
+                aria-label={labels.sort.menu}
+                trigger={<Button size={'sm'} fill={'subtle'} tone={'muted'} data-slot={'data-table-sort-by'}>{labels.sort.trigger}</Button>}
+              >
+                <Menu.RadioGroup
+                  value={model.state.sort[0] === undefined ? '' : `${model.state.sort[0].column}:${model.state.sort[0].direction}`}
+                  onValueChange={(value) => {
+                    const [ name, direction ] = value.split(':');
+                    model.setSort(name === '' ? undefined : name, direction === 'desc' ? 'desc' : 'asc');
+                  }}
+                >
+                  <Menu.RadioItem value={''}>{labels.sort.none}</Menu.RadioItem>
+                  {columns.filter((column) => column.sortable === true).flatMap((column) => [
+                    <Menu.RadioItem key={`${column.name}:asc`} value={`${column.name}:asc`}>{labels.sort?.ascending(column.header)}</Menu.RadioItem>,
+                    <Menu.RadioItem key={`${column.name}:desc`} value={`${column.name}:desc`}>{labels.sort?.descending(column.header)}</Menu.RadioItem>
+                  ])}
+                </Menu.RadioGroup>
+              </Menu>
+            )}
             {groupable && labels.group !== undefined && (
               <Menu
                 aria-label={labels.group.menu}
@@ -796,92 +872,142 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
       )}
 
       <Stack gap={0} data-slot={'data-table-frame'} ref={frameRef}>
-        <Table
-          caption={caption}
-          density={density}
-          dividers={dividers}
-          frame={frame}
-          striped={striped}
-          height={height}
-          maxHeight={maxHeight}
-          stickyHeader={height === 'fill' || maxHeight !== undefined}
-        >
-          <Table.Head>
-            <Table.Row>
-              {detailed && (
-                <Table.Column name={DETAIL_COLUMN} kind={'actions'} align={'start'} label={labels.detail?.column ?? ''} pinned={'start'} />
-              )}
-              {choosing && selectionLabels !== undefined && (
-                <Table.Column name={SELECTION_COLUMN} kind={'selection'} pinned={'start'}>
-                  <Checkbox
-                    aria-label={selectionLabels.page}
-                    checked={model.pageSelection === 'all'}
-                    indeterminate={model.pageSelection === 'some'}
-                    disabled={!model.rows.some((row) => row.selectable)}
-                    onCheckedChange={model.selectPage}
-                  />
-                </Table.Column>
-              )}
-              {model.columns.map((column) => (
-                <Table.Column
-                  key={column.name}
-                  name={column.name}
-                  align={column.align}
-                  overflow={column.overflow}
-                  pinned={column.pinned}
-                  hideBelow={column.hideBelow}
-                  hideFrom={column.hideFrom}
-                  {...sizingOf(column)}
-                  {...sortPropsOf(model, column)}
-                  {...resizePropsOf(model, column, resizable ? labels.resize : undefined)}
-                >
-                  {column.header}
-                </Table.Column>
-              ))}
-              {rowActions !== undefined && labels.actions !== undefined && (
-                <Table.Column name={ACTIONS_COLUMN} kind={'actions'} label={labels.actions.column} pinned={'end'} />
-              )}
-            </Table.Row>
-          </Table.Head>
-
-          <Table.Body busy={busy || model.loading}>
+        {compact && cards !== undefined && (
+          <Stack gap={'sm'} data-slot={'data-table-compact'} aria-busy={busy || model.loading || undefined}>
             {failed && (
-              <Table.Empty>
-                <Stack gap={'sm'} align={'center'} data-slot={'data-table-error'}>
-                  {error}
-                  {onRetry !== undefined && (
-                    <Button size={'sm'} fill={'soft'} tone={'secondary'} onClick={onRetry}>{labels.retry}</Button>
-                  )}
-                </Stack>
-              </Table.Empty>
+              <Stack gap={'sm'} align={'center'} data-slot={'data-table-error'} className={'py-md text-center'}>
+                {error}
+                {onRetry !== undefined && (
+                  <Button size={'sm'} fill={'soft'} tone={'secondary'} onClick={onRetry}>{labels.retry}</Button>
+                )}
+              </Stack>
             )}
-
-            {!failed && model.loading && <Table.SkeletonRows rows={Math.min(model.state.pageSize, 8)} />}
-
-            {!failed && !model.loading && model.rows.length === 0 && <Table.Empty>{empty}</Table.Empty>}
-
-            {!failed && (virtualized
-              ? <VirtualRows rows={model.entries} frame={frameRef} estimate={ROW_ESTIMATE[density ?? 'regular']} render={renderEntry} />
-              : model.entries.map((entry) => renderEntry(entry)))}
-          </Table.Body>
-
-          {footed && !failed && !model.loading && model.total > 0 && (
-            <Table.Footer>
+            {!failed && model.loading && Array.from({ length: 3 }, (_, index) => <Skeleton key={index} shape={'block'} className={'h-24'} />)}
+            {!failed && !model.loading && model.rows.length === 0 && <div className={'py-md text-center text-muted-foreground'}>{empty}</div>}
+            {!failed && !model.loading && (
+              <DataTableCards
+                entries={model.entries}
+                columns={model.columns}
+                layout={cards.layout ?? 'card'}
+                onOpen={onRowOpen}
+                renderGroup={(group) => renderGroup(group, undefined, true)}
+                renderSelect={choosing && selectionLabels !== undefined
+                  ? (row) => (
+                    <Checkbox
+                      aria-label={selectionLabels.row(nameOf(row.original))}
+                      checked={row.selected}
+                      disabled={!row.selectable}
+                      onCheckedChange={(checked) => model.selectRow(row.id, checked)}
+                    />
+                  )
+                  : undefined}
+                renderActions={rowActions !== undefined && labels.actions !== undefined
+                  ? (row) => (
+                    <React.Fragment>
+                      {detailed && detailToggle(row)}
+                      <RowActions
+                        actions={rowActions(row.original)}
+                        handle={menuHandle}
+                        id={`${baseId}-more-${row.id}`}
+                        moreLabel={labels.actions?.more ?? ''}
+                        name={nameOf(row.original)}
+                      />
+                    </React.Fragment>
+                  )
+                  : detailed ? detailToggle : undefined}
+                renderDetail={detailed ? (row) => <div id={`${baseId}-detail-${row.id}`}>{rowDetail?.(row.original)}</div> : undefined}
+              />
+            )}
+          </Stack>
+        )}
+        {!(compact && cards !== undefined) && (
+          <Table
+            caption={caption}
+            density={density}
+            dividers={dividers}
+            frame={frame}
+            striped={striped}
+            height={height}
+            maxHeight={maxHeight}
+            stickyHeader={height === 'fill' || maxHeight !== undefined}
+          >
+            <Table.Head>
               <Table.Row>
-                {detailed && <Table.Cell />}
-                {choosing && selectionLabels !== undefined && <Table.Cell />}
+                {detailed && (
+                  <Table.Column name={DETAIL_COLUMN} kind={'actions'} align={'start'} label={labels.detail?.column ?? ''} pinned={'start'} />
+                )}
+                {choosing && selectionLabels !== undefined && (
+                  <Table.Column name={SELECTION_COLUMN} kind={'selection'} pinned={'start'}>
+                    <Checkbox
+                      aria-label={selectionLabels.page}
+                      checked={model.pageSelection === 'all'}
+                      indeterminate={model.pageSelection === 'some'}
+                      disabled={!model.rows.some((row) => row.selectable)}
+                      onCheckedChange={model.selectPage}
+                    />
+                  </Table.Column>
+                )}
                 {model.columns.map((column) => (
-                  <Table.Cell key={column.name} data-slot={'data-table-total'}>
-                    {column.aggregate === undefined
-                      ? (column.name === firstData ? labels.total : null)
-                      : totalOf(column, model.aggregates)}
-                  </Table.Cell>
+                  <Table.Column
+                    key={column.name}
+                    name={column.name}
+                    align={column.align}
+                    overflow={column.overflow}
+                    pinned={column.pinned}
+                    hideBelow={column.hideBelow}
+                    hideFrom={column.hideFrom}
+                    {...sizingOf(column)}
+                    {...sortPropsOf(model, column)}
+                    {...resizePropsOf(model, column, resizable ? labels.resize : undefined)}
+                  >
+                    {column.header}
+                  </Table.Column>
                 ))}
-                {rowActions !== undefined && labels.actions !== undefined && <Table.Cell />}
+                {rowActions !== undefined && labels.actions !== undefined && (
+                  <Table.Column name={ACTIONS_COLUMN} kind={'actions'} label={labels.actions.column} pinned={'end'} />
+                )}
               </Table.Row>
-            </Table.Footer>
-          )}
-        </Table>
+            </Table.Head>
+
+            <Table.Body busy={busy || model.loading}>
+              {failed && (
+                <Table.Empty>
+                  <Stack gap={'sm'} align={'center'} data-slot={'data-table-error'}>
+                    {error}
+                    {onRetry !== undefined && (
+                      <Button size={'sm'} fill={'soft'} tone={'secondary'} onClick={onRetry}>{labels.retry}</Button>
+                    )}
+                  </Stack>
+                </Table.Empty>
+              )}
+
+              {!failed && model.loading && <Table.SkeletonRows rows={Math.min(model.state.pageSize, 8)} />}
+
+              {!failed && !model.loading && model.rows.length === 0 && <Table.Empty>{empty}</Table.Empty>}
+
+              {!failed && (virtualized
+                ? <VirtualRows rows={model.entries} frame={frameRef} estimate={ROW_ESTIMATE[density ?? 'regular']} render={renderEntry} />
+                : model.entries.map((entry) => renderEntry(entry)))}
+            </Table.Body>
+
+            {footed && !failed && !model.loading && model.total > 0 && (
+              <Table.Footer>
+                <Table.Row>
+                  {detailed && <Table.Cell />}
+                  {choosing && selectionLabels !== undefined && <Table.Cell />}
+                  {model.columns.map((column) => (
+                    <Table.Cell key={column.name} data-slot={'data-table-total'}>
+                      {column.aggregate === undefined
+                        ? (column.name === firstData ? labels.total : null)
+                        : totalOf(column, model.aggregates)}
+                    </Table.Cell>
+                  ))}
+                  {rowActions !== undefined && labels.actions !== undefined && <Table.Cell />}
+                </Table.Row>
+              </Table.Footer>
+            )}
+          </Table>
+        )}
 
         {choosing && selectionLabels !== undefined && (
           selectionLabels.bar.selectAll === undefined

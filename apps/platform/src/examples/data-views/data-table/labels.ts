@@ -20,6 +20,13 @@ export const DATA_TABLE_LABELS = {
     count  : (count) => (count === 1 ? '1 round' : `${count} rounds`),
     toggle : (value) => `Fold or unfold ${value}`
   },
+  sort: {
+    trigger   : 'Sort',
+    menu      : 'Sort the rounds by',
+    none      : 'As they come',
+    ascending : (header) => `${header}, lowest first`,
+    descending: (header) => `${header}, highest first`
+  },
   detail: {
     column: 'Details',
     toggle: (name) => `Details of ${name}`

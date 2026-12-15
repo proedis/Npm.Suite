@@ -92,6 +92,13 @@ Choices in this section that look improvable and are not:
   the folded groups and the opened rows are not. `rowDetail` opens a `Table.RowDetail` under a row from a
   button at its start (`DataTableDetailProps`); a virtualized table takes none, since a row of unknown height
   under a measured one would move every row after it.
+- **Cards on a narrow screen** (phase 4e, 2026-12-15): `cards={{ below, layout }}` draws every row as a card
+  under a breakpoint, read with `useMediaQuery` of `@proedis/react` on `BREAKPOINT_WIDTHS` (the server draws
+  the columns until the first paint): the box, the name (`card: 'title'`, else the first column of data) and
+  the actions at the top, the other columns as fields; `layout: 'list'` a line of a list, the cells as text
+  when they are text. Decision D4 says the layout is chosen on drawn options: both are drawn on the page
+  behind a switch, `card` the default proposed while Marco chooses. No header to press, so `labels.sort`
+  puts a menu of the orders over the cards (`setSort` of the engine). A virtualized table takes no cards.
 - **`DataTable` takes its columns as data** (piece E2 of the engine, 2026-12-11, `@proedis/data-views`):
   an array of `DataTableColumn`, with the names of the props of `Table.Column`, since the engine has to
   know the columns off screen (the menu lists them, the state remembers them) and a column not mounted is

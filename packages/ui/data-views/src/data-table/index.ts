@@ -28,3 +28,5 @@ export {
 export * from './useDataTable';
 
 export type * from './dataTableTypes';
+
+export type { DataTableCardLayout } from './DataTableCards';

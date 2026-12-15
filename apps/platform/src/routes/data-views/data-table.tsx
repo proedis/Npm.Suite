@@ -24,6 +24,7 @@ import { tsx } from '@/docs/snippet';
 import { SlotsInspector } from '@/docs/SlotsInspector';
 import { DocTable, PropsTable } from '@/docs/Tables';
 import basic from '@/examples/data-views/data-table/basic.tsx?example';
+import cards from '@/examples/data-views/data-table/cards.tsx?example';
 import engine from '@/examples/data-views/data-table/engine.tsx?example';
 import priorities from '@/examples/data-views/data-table/priorities.tsx?example';
 import rows from '@/examples/data-views/data-table/rows.tsx?example';
@@ -199,6 +200,30 @@ function DataTablePage(): React.ReactNode {
               out of reach, as chosen, with <InlineCode>labels.columns.unavailable</InlineCode> under it.{' '}
               <InlineCode>hideBelow</InlineCode> and <InlineCode>hideFrom</InlineCode> still apply, for a column
               that leaves at a breakpoint whatever the width of the table.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
+          title={'Cards on a narrow screen'}
+          lead={'Under a breakpoint every row is a card, or a line of a list.'}
+        >
+          <Example of={cards} resizable previewClassName={FLOATING} />
+          <Prose>
+            <p>
+              <InlineCode>cards</InlineCode> names the breakpoint under which the rows are drawn as cards, read
+              with a media query of the window: each card holds the box of the row, its name (the column with{' '}
+              <InlineCode>card: &apos;title&apos;</InlineCode>, the first column of data otherwise) and its actions at
+              the top, and the other columns under them as fields, a header over a value; a column with{' '}
+              <InlineCode>card: &apos;hidden&apos;</InlineCode> is not in the card. <InlineCode>layout: &apos;list&apos;</InlineCode>{' '}
+              draws a line of a list instead, the name and the values after it on one line. No header is there to
+              press, so <InlineCode>labels.sort</InlineCode> puts a menu of the orders over the cards. The pages, the
+              search, the choice and the groups are the table&apos;s; the totals of the footer stay with the
+              columns. Until the first paint, the server draws the columns.
+            </p>
+            <p>
+              Which of the two a product uses is a choice made on the drawings (decision D4 of the plan of the views
+              of data): both are here, behind the switch over the example.
             </p>
           </Prose>
         </Section>

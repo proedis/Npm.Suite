@@ -106,6 +106,12 @@ export interface DataTableColumnBase {
 
   /** A person can group the rows by this column, which has a `value`. Defaults to `false` */
   readonly groupable?: boolean;
+
+  /**
+   * Its place in a card, when the table is drawn as cards: `title` the name of the card (the first column
+   * of data when none says it), `hidden` nowhere. Defaults to a field, its header over its value
+   */
+  readonly card?: 'title' | 'hidden';
 }
 
 /** How the values of a column are totalled: added up, their mean, the least, the largest, how many are given */

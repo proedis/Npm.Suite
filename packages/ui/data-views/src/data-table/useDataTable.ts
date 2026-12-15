@@ -282,6 +282,9 @@ export interface DataTableModel<Row> {
 
   /** Open a row on its detail, or close it */
   readonly toggleExpanded: (id: string) => void;
+
+  /** Sort by a column in a direction, or give the rows back in their order with `undefined` */
+  readonly setSort: (column: string | undefined, direction?: 'asc' | 'desc') => void;
 }
 
 
@@ -663,7 +666,13 @@ export function useDataTable<Row>(options: UseDataTableOptions<Row>): DataTableM
     aggregates: server ? serverAggregates ?? {} : aggregatesOf(columns, found),
     setGroup  : (name) => commit({ ...state, group: name, collapsed: [], page: 1 }, 'group'),
     toggleGroup,
-    toggleExpanded
+    toggleExpanded,
+    setSort: (name, direction = 'asc') => {
+      const column = name === undefined ? undefined : columnByName.get(name);
+      const sort = column?.sortable === true ? [ { column: column.name, direction } ] : [];
+
+      commit({ ...state, sort, page: 1 }, 'sort');
+    }
   };
 
 }
