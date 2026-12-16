@@ -90,6 +90,7 @@ function DateTimePickerBase(props: DateTimePickerProps): React.ReactNode {
   // Props Deconstruct
   // ----
   const {
+    block = false,
     className,
     defaultTime = DEFAULT_TIME,
     defaultValue = null,
@@ -198,16 +199,19 @@ function DateTimePickerBase(props: DateTimePickerProps): React.ReactNode {
       {...rest}
       data-slot={'date-time-picker'}
       data-size={size}
+      data-block={block || undefined}
       data-invalid={invalid || field.invalid || undefined}
       direction={'horizontal'}
       wrap
       align={'center'}
       gap={2}
-      className={cn('w-auto justify-self-start', baseClasses, className)}
+      className={cn(!block && 'w-auto justify-self-start', baseClasses, className)}
       onBlur={handleBlur}
     >
       <DatePicker
         ref={ref}
+        block={block}
+        className={block ? 'grow' : undefined}
         value={draft.date}
         onValueChange={handleDate}
         onValidityChange={(validity) => onValidityChange?.(validity, 'date')}

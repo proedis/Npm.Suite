@@ -66,7 +66,14 @@ weighed and left out: shortcut props, a `role="alert"` error, a state icon on th
   length of an error the moment one appeared, moving the layout sideways; now the message wraps under
   the control. The controls as wide as their content (DatePicker, DurationInput, TimeInput,
   TimeRangePicker) keep that width inside a wider field (`justify-self-start` on the frame, or a row
-  around it for DatePicker), so their buttons stay at the end of what they hold. Tones like `primary` were asked
+  around it for DatePicker), so their buttons stay at the end of what they hold. `block` (Matteo,
+  2026-12-16, from CD Next `[Design-13]`: a period whose end may stay open is two DatePicker on half a
+  row each) fills the column instead, on every control of `@proedis/dates`: the frame keeps the width of
+  `FieldShell`, the text (or the segments) grows, the buttons stay at the end; in the two DateTime the
+  date grows and the time keeps its width. A boolean, not `Responsive<boolean>` like `Button.block`: a
+  class chosen per breakpoint has to be declared in a stylesheet, and `dates.css` declares nothing. A
+  single-span field already takes the whole row below 32rem, which covered the case asked for; it can
+  become responsive later without breaking a caller. Tones like `primary` were asked
   for and left out on purpose: a field has a status, not a brand colour.
 - **The rule between two `Form.Section` sits halfway**, 24px above and 24 under (Matteo, 2026-12-16,
   from a graphic review of CD Next). Above it is the gap of the form, so the section carries no margin

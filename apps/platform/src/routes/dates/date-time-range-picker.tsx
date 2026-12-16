@@ -79,7 +79,7 @@ function DateTimeRangePickerPage(): React.ReactNode {
         <Section title={'Slots and data attributes'}>
           <SlotsInspector of={basic}
             rows={[
-              { slot: 'date-time-range-picker', part: 'The row of the two ends', attributes: [ 'data-size', 'data-invalid' ] },
+              { slot: 'date-time-range-picker', part: 'The row of the two ends', attributes: [ 'data-size', 'data-block', 'data-invalid' ] },
               { slot: 'date-time-picker', part: 'An end', attributes: [ 'data-range-end' ] },
               { slot: 'date-time-range-picker-end', part: 'The dash and the end, which wrap together' },
               { slot: 'date-time-range-picker-separator', part: 'The dash between them' }

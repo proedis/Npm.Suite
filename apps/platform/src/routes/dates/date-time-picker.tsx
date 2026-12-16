@@ -101,7 +101,7 @@ function DateTimePickerPage(): React.ReactNode {
         <Section title={'Slots and data attributes'}>
           <SlotsInspector of={basic}
             rows={[
-              { slot: 'date-time-picker', part: 'The row of the two parts', attributes: [ 'data-size', 'data-invalid' ] },
+              { slot: 'date-time-picker', part: 'The row of the two parts', attributes: [ 'data-size', 'data-block', 'data-invalid' ] },
               { slot: 'date-picker', part: 'The date, with the slots of a DatePicker' },
               { slot: 'time-input', part: 'The time, with the slots of a TimeInput' }
             ]}

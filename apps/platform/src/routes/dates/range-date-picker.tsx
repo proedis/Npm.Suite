@@ -125,7 +125,7 @@ function RangeDatePickerPage(): React.ReactNode {
         <Section title={'Slots and data attributes'}>
           <SlotsInspector of={basic}
             rows={[
-              { slot: 'date-picker', part: 'The wrapper', attributes: [ 'data-mode' ] },
+              { slot: 'date-picker', part: 'The wrapper', attributes: [ 'data-mode', 'data-block' ] },
               { slot: 'date-picker-field', part: 'The frame of the text', attributes: [ 'data-size', 'data-invalid', 'data-readonly', 'data-disabled' ] },
               { slot: 'date-picker-input', part: 'The text, both dates' },
               { slot: 'date-picker-panel', part: 'The calendar, in a portal' },

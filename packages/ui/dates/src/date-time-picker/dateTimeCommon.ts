@@ -27,6 +27,12 @@ export interface CommonDateTimeFieldProps extends BaseProps {
   /** The language of the date. dayjs must have it loaded */
   locale?: string;
 
+  /**
+   * Fills its column: the date grows, the time keeps its width. Off, as wide as the two parts. Defaults
+   * to `false`
+   */
+  block?: boolean;
+
   /** `sm` in bars and tables. Defaults to `md` */
   size?: ControlSize;
 

@@ -71,6 +71,7 @@ function DateTimeRangePickerBase(props: DateTimeRangePickerProps): React.ReactNo
   // Props Deconstruct
   // ----
   const {
+    block = false,
     className,
     defaultTime,
     defaultValue = EMPTY_DATE_TIME_RANGE,
@@ -141,12 +142,13 @@ function DateTimeRangePickerBase(props: DateTimeRangePickerProps): React.ReactNo
       {...rest}
       data-slot={'date-time-range-picker'}
       data-size={size}
+      data-block={block || undefined}
       data-invalid={invalid || field.invalid || undefined}
       direction={'horizontal'}
       wrap
       align={'center'}
       gap={2}
-      className={cn('w-auto justify-self-start', baseClasses, className)}
+      className={cn(!block && 'w-auto justify-self-start', baseClasses, className)}
       onBlur={handleBlur}
     >
       <DateTimePicker
@@ -155,6 +157,8 @@ function DateTimeRangePickerBase(props: DateTimeRangePickerProps): React.ReactNo
         aria-label={labels.start}
         aria-labelledby={undefined}
         data-range-end={'from'}
+        block={block}
+        className={block ? 'grow' : undefined}
         value={value.from}
         onValueChange={(from) => change({ from, to: value.to })}
         onValidityChange={(validity, part) => onValidityChange?.(validity, 'from', part)}
@@ -163,7 +167,7 @@ function DateTimeRangePickerBase(props: DateTimeRangePickerProps): React.ReactNo
       />
 
       {/* The dash goes with the end, so a row too narrow for the period wraps before it and reads "- end" */}
-      <Stack data-slot={'date-time-range-picker-end'} direction={'horizontal'} align={'center'} gap={2}>
+      <Stack data-slot={'date-time-range-picker-end'} direction={'horizontal'} align={'center'} gap={2} className={block ? 'grow' : undefined}>
         <span aria-hidden data-slot={'date-time-range-picker-separator'} className={'h-px w-2 shrink-0 bg-muted-foreground'} />
 
         {/* The end starts where the start is: its calendar and its first day know it */}
@@ -172,6 +176,8 @@ function DateTimeRangePickerBase(props: DateTimeRangePickerProps): React.ReactNo
           aria-label={labels.end}
           aria-labelledby={undefined}
           data-range-end={'to'}
+          block={block}
+          className={block ? 'grow' : undefined}
           value={value.to}
           onValueChange={(to) => change({ from: value.from, to })}
           onValidityChange={(validity, part) => onValidityChange?.(validity, 'to', part)}

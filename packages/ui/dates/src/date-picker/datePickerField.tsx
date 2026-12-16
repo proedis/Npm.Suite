@@ -107,6 +107,9 @@ export interface CommonDateFieldProps extends BaseProps {
   /** Holidays and days to mark: `{ muted, hint }` */
   dayMeta?: (day: string) => DayMeta | undefined;
 
+  /** Fills its column, the text growing and the buttons at the end; off, as wide as the date it holds. Defaults to `false` */
+  block?: boolean;
+
   /** `sm` in bars and tables. Defaults to `md` */
   size?: ControlSize;
 
@@ -176,7 +179,7 @@ const EMPTY_RANGE: CalendarRange = { from: null, to: null };
 /** What Tab stops on, to move past the field by hand while the calendar is open */
 const TABBABLE = 'input:not([type="hidden"]), select, textarea, button, a[href], [tabindex]';
 
-/** The input fits its text, the buttons sit beside it: a date never runs under the x */
+/** The input fits its text, the buttons sit beside it: a date never runs under the x. With `block` it grows from there */
 const INPUT_WIDTH = { date: 'w-24', range: 'w-48' } as const;
 
 
@@ -218,6 +221,7 @@ export const DatePickerField = React.forwardRef<HTMLInputElement, DatePickerFiel
   // ----
   const {
     allowOpenRange: _allowOpenRange,
+    block = false,
     className,
     dayMeta,
     defaultValue: _defaultValue,
@@ -590,8 +594,9 @@ export const DatePickerField = React.forwardRef<HTMLInputElement, DatePickerFiel
         className={cn(baseClasses, className)}
         /* The mode of the picker: a part named by its slot carries no layout attribute of the stack */
         data-mode={isRange ? 'range' : 'date'}
+        data-block={block || undefined}
       >
-        {/* The frame is `FieldShell`, as wide as the date it holds rather than its row */}
+        {/* The frame is `FieldShell`, as wide as the date it holds rather than its row, unless `block` */}
         <FieldShell
           ref={anchorRef}
           data-slot={'date-picker-field'}
@@ -599,7 +604,7 @@ export const DatePickerField = React.forwardRef<HTMLInputElement, DatePickerFiel
           invalid={isInvalid}
           readOnly={readOnly}
           disabled={isDisabled}
-          className={'group/list-field w-auto min-w-auto'}
+          className={cn('group/list-field', !block && 'w-auto min-w-auto')}
         >
           <Input
             {...rest}
@@ -614,7 +619,13 @@ export const DatePickerField = React.forwardRef<HTMLInputElement, DatePickerFiel
             aria-invalid={isInvalid || undefined}
             data-slot={'date-picker-input'}
             data-field-control={''}
-            className={cn('frame-line shrink-0 bg-transparent outline-none', INPUT_WIDTH[isRange ? 'range' : 'date'], TEXT_CONTROL_TEXT, 'placeholder:text-muted-foreground')}
+            className={cn(
+              'frame-line shrink-0 bg-transparent outline-none',
+              INPUT_WIDTH[isRange ? 'range' : 'date'],
+              block && 'grow',
+              TEXT_CONTROL_TEXT,
+              'placeholder:text-muted-foreground'
+            )}
             onChange={handleChange}
             onClick={(event: React.MouseEvent<HTMLInputElement>) => {
               rest.onClick?.(event);

@@ -137,7 +137,7 @@ function DurationInputPage(): React.ReactNode {
         <Section title={'Slots and data attributes'}>
           <SlotsInspector of={basic}
             rows={[
-              { slot: 'duration-input', part: 'The frame', attributes: [ 'data-size', 'data-invalid', 'data-readonly', 'data-disabled' ] },
+              { slot: 'duration-input', part: 'The frame', attributes: [ 'data-size', 'data-block', 'data-invalid', 'data-readonly', 'data-disabled' ] },
               { slot: 'duration-input-segments', part: 'The group of the segments' },
               { slot: 'duration-input-segment', part: 'A segment', attributes: [ 'data-unit', 'data-empty' ] },
               { slot: 'duration-input-separator', part: 'A colon' }

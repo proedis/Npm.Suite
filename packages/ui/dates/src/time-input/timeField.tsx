@@ -93,6 +93,9 @@ export interface CommonTimeFieldProps extends BaseProps {
   min?: string;
   max?: string;
 
+  /** Fills its column, the text growing and the buttons at the end; off, as wide as the times it holds. Defaults to `false` */
+  block?: boolean;
+
   /** `sm` in bars and tables. Defaults to `md` */
   size?: ControlSize;
 
@@ -264,6 +267,7 @@ export function TimeField(props: TimeFieldProps): React.ReactNode {
   // Props Deconstruct
   // ----
   const {
+    block = false,
     className,
     defaultValue,
     disabled = false,
@@ -754,8 +758,9 @@ export function TimeField(props: TimeFieldProps): React.ReactNode {
         invalid={isInvalid}
         disabled={isDisabled}
         readOnly={readOnly}
-        /* As wide as the times it holds, never stretched by its field: the clock stays at the end of them */
-        className={cn('w-auto justify-self-start', baseClasses, className)}
+        /* As wide as the times it holds, so the clock stays at the end of them; with `block` it fills its field */
+        data-block={block || undefined}
+        className={cn(!block && 'w-auto justify-self-start', baseClasses, className)}
         onBlur={handleBlur}
       >
         <Stack
@@ -769,7 +774,7 @@ export function TimeField(props: TimeFieldProps): React.ReactNode {
           direction={'horizontal'}
           align={'center'}
           gap={0}
-          className={'tabular-nums'}
+          className={cn('tabular-nums', block && 'grow')}
           onPaste={handlePaste}
         >
           {renderEnd('from')}

@@ -53,6 +53,9 @@ export interface StrictDurationInputProps extends BaseProps {
   /** The texts: the package writes none */
   labels: DurationInputLabels;
 
+  /** Fills its column; off, as wide as the units it holds. Defaults to `false` */
+  block?: boolean;
+
   /** `sm` in bars and tables. Defaults to `md` */
   size?: ControlSize;
 
@@ -179,6 +182,7 @@ const DurationInputBase = React.forwardRef<HTMLSpanElement, DurationInputProps>(
   // Props Deconstruct
   // ----
   const {
+    block = false,
     className,
     defaultValue,
     disabled = false,
@@ -370,7 +374,8 @@ const DurationInputBase = React.forwardRef<HTMLSpanElement, DurationInputProps>(
       disabled={isDisabled}
       readOnly={readOnly}
       leading={leading}
-      className={cn('w-auto justify-self-start', baseClasses, className)}
+      data-block={block || undefined}
+      className={cn(!block && 'w-auto justify-self-start', baseClasses, className)}
     >
       <Stack
         {...rest}

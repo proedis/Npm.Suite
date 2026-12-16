@@ -111,6 +111,11 @@ Forms. What is worth knowing before using them:
   `min` and `max`. The value is `"08:30"`, or `{ from, to }`: a period stays in one day, an end not after
   its start is reported as `order` on leaving, never swapped. `timeFromTimeSpan` and `timeToTimeSpan`
   read and write the `"08:30:00"` of a .NET API.
+- **As wide as what they hold, or `block`.** Every control is as wide as its value by default, so its
+  buttons stay next to it inside a wider field. `block` fills the column instead, the text growing and
+  the buttons at the end, like a text field: `<DatePicker block … />` for two dates on half a row each.
+  In `DateTimePicker` and `DateTimeRangePicker` the date grows and the time keeps its width. Reported as
+  `data-block`.
 - **No text inside.** Every visible string and every accessible name comes in as a prop, through
   `labels`. The one mark the controls write on their own is the hyphen of an empty segment, `--`.
 

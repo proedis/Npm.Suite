@@ -115,7 +115,7 @@ function TimeRangePickerPage(): React.ReactNode {
         <Section title={'Slots and data attributes'}>
           <SlotsInspector of={basic}
             rows={[
-              { slot: 'time-range-picker', part: 'The frame', attributes: [ 'data-size', 'data-invalid', 'data-readonly', 'data-disabled' ] },
+              { slot: 'time-range-picker', part: 'The frame', attributes: [ 'data-size', 'data-block', 'data-invalid', 'data-readonly', 'data-disabled' ] },
               { slot: 'time-range-picker-segments', part: 'The group of the four segments' },
               { slot: 'time-range-picker-segment', part: 'A segment', attributes: [ 'data-end', 'data-unit', 'data-empty' ] },
               { slot: 'time-range-picker-separator', part: 'A colon' },

@@ -15,6 +15,7 @@ import { tsx } from '@/docs/snippet';
 import { SlotsInspector } from '@/docs/SlotsInspector';
 import { DocTable, PropsTable } from '@/docs/Tables';
 import basic from '@/examples/dates/date-picker/basic.tsx?example';
+import block from '@/examples/dates/date-picker/block.tsx?example';
 import inContext from '@/examples/dates/date-picker/in-context.tsx?example';
 import labels from '@/examples/dates/date-picker/labels.ts?source';
 import limits from '@/examples/dates/date-picker/limits.tsx?example';
@@ -136,6 +137,20 @@ function DatePickerPage(): React.ReactNode {
         </Section>
 
         <Section
+          title={'Filling the column'}
+          lead={(
+            <React.Fragment>
+              As wide as a date by default, so its buttons stay next to it. <InlineCode>block</InlineCode> fills the
+              column instead, the text growing and the buttons at the end, like a text field: two dates on half a row
+              each, a period with an end that may stay open. Every control of the package takes it, reported as{' '}
+              <InlineCode>data-block</InlineCode>.
+            </React.Fragment>
+          )}
+        >
+          <Example of={block} />
+        </Section>
+
+        <Section
           title={'In context'}
           lead={'Moving a collection: a date that cannot be in the past.'}
         >
@@ -168,7 +183,7 @@ function DatePickerPage(): React.ReactNode {
         <Section title={'Slots and data attributes'}>
           <SlotsInspector of={basic}
             rows={[
-              { slot: 'date-picker', part: 'The wrapper', attributes: [ 'data-mode' ] },
+              { slot: 'date-picker', part: 'The wrapper', attributes: [ 'data-mode', 'data-block' ] },
               { slot: 'date-picker-field', part: 'The frame of the text', attributes: [ 'data-size', 'data-invalid', 'data-readonly', 'data-disabled' ] },
               { slot: 'date-picker-input', part: 'The text, which takes the focus' },
               { slot: 'date-picker-actions', part: 'The x and the calendar button' },
