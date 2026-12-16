@@ -115,6 +115,8 @@ const SINGLE: Readonly<Record<string, string>> = {
   '--table-pin-shade-color': 'The line on the inner edge of a pinned column of a table and the shade it throws over the columns scrolling under it. Undeclared, --foreground at 15%.',
   '--table-pin-shade-size': 'How far that shade reaches over the columns scrolling under it. Undeclared, 8px.',
   '--table-pin-limit': 'The share of the visible width, between 0 and 1, the pinned columns of a table may take: past it they scroll with the others. Undeclared, 0.6667.',
+  '--data-color': 'The colour from the data, written inline by the component from its color prop: not declared by a product. Its soft and subtle ink keeps --data-color-ink-mix of it (50%), the rest the foreground; set that on :root.',
+  '--data-color-ink': 'The ink on a solid fill of a colour from the data, written inline by the component: --data-color-ink-light (white) or --data-color-ink-dark (zinc 950), picked from the luminance of the colour. Retune those two on :root.',
   '--radius-scale'    : 'A unitless multiplier over every radius step, xs to 4xl: 1 is Tailwind’s scale as documented.',
   '--background'      : 'The canvas. The application paints it; the package reads it only on the hover of the FileUpload drop zone.',
   '--foreground'      : 'The ink of a value.',

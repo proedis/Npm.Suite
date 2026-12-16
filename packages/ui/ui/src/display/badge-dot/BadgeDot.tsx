@@ -2,6 +2,7 @@ import * as React from 'react';
 
 import { splitBaseProps } from '../../core/base';
 import { cn } from '../../core/cn';
+import { dataColorStyle, hasDataColor } from '../../core/tone';
 
 import type { BaseProps } from '../../core/base';
 import type { Tone } from '../../core/tone';
@@ -19,6 +20,13 @@ export type BadgeDotPlacement = 'inline' | 'top-start' | 'top-end' | 'bottom-sta
 export interface StrictBadgeDotProps extends BaseProps {
   /** Defaults to `success` */
   tone?: Tone;
+
+  /**
+   * A colour from the data in place of the tone: the colour an application saved on a state, as a hex
+   * (`#3B82F6`), or any CSS colour. The dot and its pulse are the colour itself. Empty or `null`, the
+   * tone paints
+   */
+  color?: string | null;
 
   /** 6, 8, 10 or 12 pixels. Defaults to `sm` */
   size?: BadgeDotSize;
@@ -83,6 +91,9 @@ const PLACEMENT: Readonly<Record<BadgeDotPlacement, string>> = {
   'bottom-end'  : 'absolute end-0 bottom-0'
 };
 
+/** A colour from the data, written inline as `--data-color` and read through the token of `theme.css` */
+const DATA_COLOR = 'bg-data-color before:bg-data-color';
+
 /** Tailwind's `ping`: a copy of the dot that doubles and fades. Still under reduced motion */
 const PULSE = cn(
   'before:absolute before:inset-0 before:rounded-full before:animate-ping',
@@ -99,6 +110,7 @@ const PULSE = cn(
  *
  * ```tsx
  * <BadgeDot tone={'success'} pulse label={'Online'} />
+ * <BadgeDot color={state.color} label={state.name} />             // the colour of the state, from the data
  * <Avatar kind={'person'} name={'Rossi Mario'} initials={'RM'} indicator={<BadgeDot pulse ring />} />
  * ```
  *
@@ -107,7 +119,8 @@ const PULSE = cn(
  * happening now, and stands still with reduced motion; `ring` draws the card's colour around it, for a
  * dot over a photo.
  *
- * Parts with a slot: `badge-dot` (with `data-tone`, `data-size`, `data-placement`, `data-pulse`, `data-ring`).
+ * Parts with a slot: `badge-dot` (with `data-tone`, `color` when painted from the data with its value in
+ * `data-color`, `data-size`, `data-placement`, `data-pulse`, `data-ring`).
  */
 export function BadgeDot(props: BadgeDotProps): React.ReactNode {
 
@@ -116,6 +129,7 @@ export function BadgeDot(props: BadgeDotProps): React.ReactNode {
   // ----
   const {
     className,
+    color,
     label,
     placement = DEFAULT_VARIANTS.placement,
     pulse = false,
@@ -127,6 +141,8 @@ export function BadgeDot(props: BadgeDotProps): React.ReactNode {
 
   const { baseClasses, rest } = splitBaseProps(others);
 
+  const painted = hasDataColor(color);
+
 
   // ----
   // Component Render
@@ -135,7 +151,8 @@ export function BadgeDot(props: BadgeDotProps): React.ReactNode {
     <span
       {...(label === undefined ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })}
       data-slot={'badge-dot'}
-      data-tone={tone}
+      data-tone={painted ? 'color' : tone}
+      data-color={painted ? color : undefined}
       data-size={size}
       data-placement={placement}
       data-pulse={pulse || undefined}
@@ -144,7 +161,7 @@ export function BadgeDot(props: BadgeDotProps): React.ReactNode {
         'inline-block shrink-0 rounded-full',
         PLACEMENT[placement],
         SIZE[size],
-        TONE[tone],
+        painted ? DATA_COLOR : TONE[tone],
         pulse && PULSE,
         ring && 'ring-2 ring-card',
         'print:print-exact forced-colors:border forced-colors:border-solid',
@@ -152,6 +169,7 @@ export function BadgeDot(props: BadgeDotProps): React.ReactNode {
         className
       )}
       {...rest}
+      style={painted ? { ...dataColorStyle(color), ...rest.style } : rest.style}
     />
   );
 

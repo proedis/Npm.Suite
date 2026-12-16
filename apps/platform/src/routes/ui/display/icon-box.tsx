@@ -16,6 +16,7 @@ import { css, tsx } from '@/docs/snippet';
 import { SlotsInspector } from '@/docs/SlotsInspector';
 import { DocTable, PropsTable } from '@/docs/Tables';
 import basic from '@/examples/display/icon-box/basic.tsx?example';
+import dataColor from '@/examples/display/icon-box/data-color.tsx?example';
 import halo from '@/examples/display/icon-box/halo.tsx?example';
 import rows from '@/examples/display/icon-box/rows.tsx?example';
 import radius from '@/examples/display/icon-box/radius.tsx?example';
@@ -72,6 +73,23 @@ function IconBoxPage(): React.ReactNode {
           )}
         >
           <Example of={tones} />
+        </Section>
+
+        <Section
+          title={'A colour from the data'}
+          lead={(
+            <React.Fragment>
+              The colour an application saved on a type or a state, as a hex, in place of the tone:{' '}
+              <InlineCode>{'color={type.color}'}</InlineCode>. <InlineCode>soft</InlineCode> is a tenth of it, with half the
+              colour and half the foreground as ink, so a pale one still reads; <InlineCode>solid</InlineCode> is
+              the colour itself with a white or a dark ink, whichever contrasts more; <InlineCode>subtle</InlineCode> the
+              ink alone. Empty or <InlineCode>null</InlineCode>, the tone paints. It is written inline as{' '}
+              <InlineCode>--data-color</InlineCode>, reported as <InlineCode>data-tone=&quot;color&quot;</InlineCode> and{' '}
+              <InlineCode>data-color</InlineCode>.
+            </React.Fragment>
+          )}
+        >
+          <Example of={dataColor} />
         </Section>
 
         <Section
@@ -176,7 +194,7 @@ function IconBoxPage(): React.ReactNode {
         <Section title={'Slots and data attributes'}>
           <SlotsInspector of={halo}
             rows={[
-              { slot: 'icon-box', part: 'The box, its rings with halo', attributes: [ 'data-fill', 'data-tone', 'data-size', 'data-radius', 'data-halo' ] }
+              { slot: 'icon-box', part: 'The box, its rings with halo', attributes: [ 'data-fill', 'data-tone', 'data-color', 'data-size', 'data-radius', 'data-halo' ] }
             ]}
           />
         </Section>

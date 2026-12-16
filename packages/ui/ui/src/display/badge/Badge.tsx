@@ -4,7 +4,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { splitBaseProps } from '../../core/base';
 import { cn } from '../../core/cn';
-import { TONE_COMPOUNDS } from '../../core/tone';
+import { DATA_COLOR_CLASSES, TONE_COMPOUNDS, dataColorStyle, hasDataColor } from '../../core/tone';
 
 import { Stack } from '../../layout/Stack';
 
@@ -105,6 +105,13 @@ const GAP: Readonly<Record<NonNullable<VariantProps<typeof badgeVariants>['size'
  * Types Definition
  * -------- */
 export interface StrictBadgeProps extends BaseProps, VariantProps<typeof badgeVariants> {
+  /**
+   * A colour from the data in place of the tone: the colour an application saved on a state or a
+   * category, as a hex (`#3B82F6`), painted as `IconBox` paints it. Empty or `null`, the tone paints.
+   * ⚠️ A hex for `solid`: any other colour gets the foreground as ink there
+   */
+  color?: string | null;
+
   /** A leading dot in the current ink, for a status that needs no words next to its colour */
   dot?: boolean;
 }
@@ -123,6 +130,7 @@ export type BadgeProps<E extends React.ElementType = 'span'> = PolymorphicProps<
  * <Badge>Bozza</Badge>
  * <Badge tone={'warning'} dot>In ritardo</Badge>
  * <Badge tone={'destructive'} fill={'solid'} size={'sm'}>3</Badge>
+ * <Badge color={state.color}>{state.name}</Badge>   // the colour of the state, from the data
  * ```
  *
  * Next to a title, which is what it was asked for:
@@ -173,6 +181,7 @@ export function Badge<E extends React.ElementType = 'span'>(props: BadgeProps<E>
     as: Component = 'span',
     children,
     className,
+    color,
     dot = false,
     fill = DEFAULT_VARIANTS.fill,
     size = DEFAULT_VARIANTS.size,
@@ -181,6 +190,9 @@ export function Badge<E extends React.ElementType = 'span'>(props: BadgeProps<E>
   } = props as BadgeProps<'span'>;
 
   const { baseClasses, rest } = splitBaseProps(others);
+
+  const painted = hasDataColor(color);
+  const resolvedFill = fill ?? DEFAULT_VARIANTS.fill;
 
 
   // ----
@@ -198,6 +210,7 @@ export function Badge<E extends React.ElementType = 'span'>(props: BadgeProps<E>
    */
   const classes = cn(
     badgeVariants({ fill, size, tone }),
+    painted && DATA_COLOR_CLASSES[resolvedFill],
     fill === 'subtle' && 'px-0',
     baseClasses,
     className
@@ -214,7 +227,8 @@ export function Badge<E extends React.ElementType = 'span'>(props: BadgeProps<E>
       data-dot={dot || undefined}
       data-fill={fill}
       data-size={size}
-      data-tone={tone}
+      data-tone={painted ? 'color' : tone}
+      data-color={painted ? color : undefined}
       inline
       direction={'horizontal'}
       align={'center'}
@@ -222,6 +236,7 @@ export function Badge<E extends React.ElementType = 'span'>(props: BadgeProps<E>
       gap={GAP[size ?? DEFAULT_VARIANTS.size]}
       className={classes}
       {...rest}
+      style={painted ? { ...dataColorStyle(color, resolvedFill), ...rest.style } : rest.style}
     >
       {dot && <span aria-hidden data-slot={'badge-dot'} className={'size-1.5 shrink-0 rounded-full bg-current'} />}
       {typeof children === 'string' || typeof children === 'number'

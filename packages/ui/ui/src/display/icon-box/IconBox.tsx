@@ -4,7 +4,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { splitBaseProps } from '../../core/base';
 import { cn } from '../../core/cn';
-import { TONE_COMPOUNDS } from '../../core/tone';
+import { DATA_COLOR_CLASSES, TONE_COMPOUNDS, dataColorStyle, hasDataColor } from '../../core/tone';
 
 import { Stack } from '../../layout/Stack';
 
@@ -155,6 +155,15 @@ export interface StrictIconBoxProps extends BaseProps, VariantProps<typeof iconB
   /** The icon, as a child. Anything that renders an `svg` */
   children?: React.ReactNode;
 
+  /**
+   * A colour from the data in place of the tone: the colour an application saved on a type or a state, as
+   * a hex (`#3B82F6`). `soft` paints a tenth of it with the colour, half mixed with the foreground, as ink; `subtle` the
+   * ink alone; `solid` the colour with a white or a dark ink, whichever reads. Empty or `null`, the tone
+   * paints. ⚠️ A hex for `solid`: any other colour works on the two quiet fills, and on a solid one gets
+   * the foreground as ink
+   */
+  color?: string | null;
+
   /** Two rings around the box, echoing its tone. For an empty state, not for a header */
   halo?: boolean;
 }
@@ -174,6 +183,7 @@ export type IconBoxProps<E extends React.ElementType = 'span'> = PolymorphicProp
  * <IconBox tone={'destructive'} fill={'solid'}><Trash /></IconBox>
  * <IconBox size={'2xl'} tone={'primary'} halo><Inbox /></IconBox>  // an empty state
  * <IconBox radius={'full'} fill={'subtle'}><Check /></IconBox>
+ * <IconBox color={type.color}><Truck /></IconBox>                // the colour of the type, from the data
  * ```
  *
  * ⚠️ **Non-interactive by design**, and both frontends this draws on say the same thing in the same
@@ -197,6 +207,7 @@ export function IconBox<E extends React.ElementType = 'span'>(props: IconBoxProp
     as: Component = 'span',
     children,
     className,
+    color,
     fill = DEFAULT_VARIANTS.fill,
     halo = false,
     radius = DEFAULT_VARIANTS.radius,
@@ -207,13 +218,18 @@ export function IconBox<E extends React.ElementType = 'span'>(props: IconBoxProp
 
   const { baseClasses, rest } = splitBaseProps(others);
 
+  const painted = hasDataColor(color);
+  const resolvedFill = fill ?? DEFAULT_VARIANTS.fill;
+
 
   // ----
   // Layout Computation
   // ----
 
+  /** A colour from the data replaces the classes of the tone: appended after them, so `cn` keeps its own */
   const classes = cn(
     iconBoxVariants({ fill, radius, size, tone }),
+    painted && DATA_COLOR_CLASSES[resolvedFill],
     halo && cn('icon-box-halo', HALO[tone ?? DEFAULT_VARIANTS.tone]),
     baseClasses,
     className
@@ -246,13 +262,15 @@ export function IconBox<E extends React.ElementType = 'span'>(props: IconBoxProp
       data-halo={halo || undefined}
       data-radius={radius}
       data-size={size}
-      data-tone={tone}
+      data-tone={painted ? 'color' : tone}
+      data-color={painted ? color : undefined}
       inline
       direction={'horizontal'}
       align={'center'}
       justify={'center'}
       className={classes}
       {...rest}
+      style={painted ? { ...dataColorStyle(color, resolvedFill), ...rest.style } : rest.style}
     >
       {children}
     </Stack>

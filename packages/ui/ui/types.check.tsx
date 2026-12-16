@@ -189,6 +189,15 @@ const wrongToneName = <IconBox tone={'danger'}><svg /></IconBox>;
 /** @ts-expect-error the fill axis is closed too */
 const wrongFill = <IconBox fill={'glass'}><svg /></IconBox>;
 
+/** A colour from the data: a hex, or the `null` an API sends for a type with no colour */
+const iconBoxColor = <IconBox color={'#3B82F6'} fill={'solid'}><svg /></IconBox>;
+const iconBoxNoColor = <IconBox color={null}><svg /></IconBox>;
+const badgeColor = <Badge color={'#22C55E'}>Aperto</Badge>;
+const dotColor = <BadgeDot color={'#EF4444'} label={'Chiuso'} />;
+
+/** @ts-expect-error a colour is a string, not a number of a palette */
+const iconBoxColorNumber = <IconBox color={500}><svg /></IconBox>;
+
 const spinner = <Spinner size={'lg'} label={'Caricamento'} />;
 
 /** @ts-expect-error the label is what a screen reader reads, so it is a string and not a node */
@@ -972,7 +981,7 @@ export const CHECKED = [
   headerIsAnItem, listRow, buttonRow, emptyStateRow, divWithType, itemWrongGap, itemWrongTone,
   pair, partSize, headingWrongSize, headingAs, wrongLines, wrongGapValue, flatPart,
   softMuted, solidDestructive, emptyState, iconBoxShape, iconBoxRadiusLength,
-  wrongToneName, wrongFill, spinner, wrongSpinnerLabel,
+  wrongToneName, wrongFill, iconBoxColor, iconBoxNoColor, badgeColor, dotColor, iconBoxColorNumber, spinner, wrongSpinnerLabel,
   anchorStack, sectionStack, plainStack, wrongAttribute, wrongAttributeToo,
   scaleRespected, outsideTheScale, outsideTheColumns, outsideTheScaleResponsive,
   baseIsNotABreakpoint, unknownBreakpoint, asAWrapper, labelDefault, quietLabel, labelWithItsLine,

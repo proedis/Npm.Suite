@@ -307,8 +307,8 @@ for when the count per breakpoint *is* the design.
 | `Surface` | the card: `Surface.Header`, `.Section`, `.Separator`, `.Footer`, plus `loading` |
 | `Item` | the row: a leading visual, a block of text, a tail. `Item.Actions` and `Item.Trailing` |
 | `Heading` | the three text registers: `Heading.Eyebrow`, `.Title`, `.Description` |
-| `Badge` | a compact label: `fill × tone × size`, plus a leading `dot` |
-| `IconBox` | the frame around a single icon: `fill × tone × size`, plus `shape` and a `halo` |
+| `Badge` | a compact label: `fill × tone × size`, plus a leading `dot`, or a `color` from the data |
+| `IconBox` | the frame around a single icon: `fill × tone × size`, plus `shape` and a `halo`, or a `color` from the data |
 | `Spinner` | a CSS ring, no icon library. `label` makes it announced, its absence makes it decorative |
 | `Label` | the name of anything, of a field, an option or a value, and every label of the package: the asterisk of `required`, the word of `optional`, four emphases (`default`, `strong`, `regular` for the text of an option, `quiet` over data). `description` adds a second line and `leading` a glyph before the name. Two elements inside: the root, and the name, a `<label>` when `htmlFor` points it at a control; the description sits beside the name, never inside it, so it cannot join the name of the control |
 | `LabeledContent` | a value with a quiet label: `LabeledContent.Label` and `.Value` |
@@ -621,6 +621,7 @@ Three independent axes: **how** it is filled, **which** tone, **how big**.
 | `tone` | `muted` · `secondary` · `primary` · `success` · `warning` · `destructive` · `info` |
 | `size` | `xs` 24 · `sm` 32 · `md` 40 · `lg` 56 · `xl` 72 · `2xl` 88, one scale for the box, the glyph (half of it), the corner and the halo |
 | `radius` | `default` (the theme's `--icon-box-radius`, `2xl` undeclared) · `none` · `xs` … `3xl` · `full`. A step is what a `md` box shows, scaled with the size |
+| `color` | a colour from the data in place of the tone, see below |
 
 `Tone` is exported from `@proedis/ui/core` and is **the** tone vocabulary of the package: every
 component that offers a tone offers these seven, and each name is the name of the token pair behind it.
@@ -631,6 +632,27 @@ tinted fill treats them as an exception: a tenth of a near-white is invisible.
 The icon arrives as a **child**, which is what keeps an icon library out of this package. ⚠️ `IconBox`
 is **non-interactive by design**: no hover, no press, no focus. A clickable icon is a button with an
 icon in it, and it needs a focus ring and an accessible name that a frame has no business owning.
+
+#### A colour from the data
+
+A type or a state an application saved often carries a colour of its own, chosen by a user (a hex,
+`#3B82F6`), and the seven tones cannot paint it. `color` can, on `IconBox`, `Badge` and `BadgeDot`:
+
+```tsx
+<IconBox color={type.color}><Truck /></IconBox>       // soft: a tenth of the colour, a readable ink
+<IconBox color={'#FACC15'} fill={'solid'}><Tractor /></IconBox>   // the colour, with a dark ink
+<Badge color={state.color}>{state.name}</Badge>
+<BadgeDot color={state.color} label={state.name} />
+```
+
+`soft` is a tenth of the colour behind an ink made half of the colour and half of the foreground
+(`--data-color-ink-mix`, `50%`), so a pale colour still reads, darker on a light page and lighter on a dark one; `subtle` is that ink alone;
+`solid` is the colour itself, with a white or a dark ink, whichever contrasts more (WCAG luminance). The
+colour travels as a variable written inline (`--data-color`), read by classes like `bg-data-color-soft`,
+so a `className` still overrides it. Empty or `null`, the tone paints, so `color={type.color}` needs no
+guard. The element reports `data-tone="color"` and the value in `data-color`; the two inks of a solid
+fill are `--data-color-ink-light` and `--data-color-ink-dark`, both on `:root` with the mix. ⚠️ `solid` needs a hex to pick
+its ink: any other CSS colour works on the two quiet fills, and on a solid one gets the foreground.
 
 `halo` draws two rings around the box in its tone, for an empty state: a quarter and a half of the side
 wide, as shadows of the box, so they follow its size and its corner and no background covers them.

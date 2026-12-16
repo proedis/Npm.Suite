@@ -14,6 +14,7 @@ import { tsx } from '@/docs/snippet';
 import { SlotsInspector } from '@/docs/SlotsInspector';
 import { PropsTable } from '@/docs/Tables';
 import basic from '@/examples/display/badge-dot/basic.tsx?example';
+import dataColor from '@/examples/display/badge-dot/data-color.tsx?example';
 import placement from '@/examples/display/badge-dot/placement.tsx?example';
 import pulse from '@/examples/display/badge-dot/pulse.tsx?example';
 import tones from '@/examples/display/badge-dot/tones.tsx?example';
@@ -70,6 +71,18 @@ function BadgeDotPage(): React.ReactNode {
         </Section>
 
         <Section
+          title={'A colour from the data'}
+          lead={(
+            <React.Fragment>
+              The colour an application saved on a state, in place of the tone: <InlineCode>{'color={state.color}'}</InlineCode>.
+              The dot and its pulse are the colour itself. Empty or <InlineCode>null</InlineCode>, the tone paints.
+            </React.Fragment>
+          )}
+        >
+          <Example of={dataColor} />
+        </Section>
+
+        <Section
           title={'Pulse'}
           lead={(
             <React.Fragment>
@@ -111,7 +124,7 @@ function BadgeDotPage(): React.ReactNode {
         <Section title={'Slots and data attributes'}>
           <SlotsInspector of={pulse}
             rows={[
-              { slot: 'badge-dot', part: 'The dot', attributes: [ 'data-tone', 'data-size', 'data-placement', 'data-pulse', 'data-ring' ] }
+              { slot: 'badge-dot', part: 'The dot', attributes: [ 'data-tone', 'data-color', 'data-size', 'data-placement', 'data-pulse', 'data-ring' ] }
             ]}
           />
         </Section>

@@ -343,7 +343,11 @@ narrower stylesheet is the one you have to ask for.
   so `<Stack gap={4} className={'gap-8'} />` would stop working — and that override, resolved by
   `tailwind-merge` inside `cn`, is what makes these primitives bearable to use. Inline `style` is
   reserved for values Tailwind cannot express as a utility: the `grid-template-columns` of `Grid`,
-  the `aspect-ratio`, the `minHeight`/`maxWidth` of `Center`, the sticky edge.
+  the `aspect-ratio`, the `minHeight`/`maxWidth` of `Center`, the sticky edge, the minimum width of a
+  swatch panel counted from its columns. And a value from the data, written as a **custom property**
+  that literal classes read, never as the property itself: the `--data-color` of `IconBox`, `Badge`
+  and `BadgeDot` (`dataColorStyle` in `core/tone.ts`), so their `bg-data-color-*` classes still give way
+  to a `className`.
 - **No arbitrary value in a class. Ever.** `size-[18px]`, `text-[13px]`, `max-w-[96rem]` were all
   here and all wrong: a length invented at the call site has no name, so it is invisible to a theme
   and to every consumer who wants to retune it. An arbitrary value is the *last* resort, reached only

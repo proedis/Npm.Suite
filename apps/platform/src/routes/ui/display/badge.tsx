@@ -17,6 +17,7 @@ import { SlotsInspector } from '@/docs/SlotsInspector';
 import { PropsTable } from '@/docs/Tables';
 import basic from '@/examples/display/badge/basic.tsx?example';
 import content from '@/examples/display/badge/content.tsx?example';
+import dataColor from '@/examples/display/badge/data-color.tsx?example';
 import link from '@/examples/display/badge/link.tsx?example';
 import sizes from '@/examples/display/badge/sizes.tsx?example';
 import tones from '@/examples/display/badge/tones.tsx?example';
@@ -75,6 +76,19 @@ function BadgePage(): React.ReactNode {
           )}
         >
           <Example of={tones} />
+        </Section>
+
+        <Section
+          title={'A colour from the data'}
+          lead={(
+            <React.Fragment>
+              The colour an application saved on a state, as a hex, in place of the tone:{' '}
+              <InlineCode>{'color={state.color}'}</InlineCode>, painted exactly as an <InlineCode>IconBox</InlineCode>{' '}
+              paints it. Empty or <InlineCode>null</InlineCode>, the tone paints.
+            </React.Fragment>
+          )}
+        >
+          <Example of={dataColor} />
         </Section>
 
         <Section title={'Sizes'} lead={'sm in a dense table row, md everywhere else, lg next to a large title.'}>
@@ -171,7 +185,7 @@ function BadgePage(): React.ReactNode {
         <Section title={'Slots and data attributes'}>
           <SlotsInspector of={basic}
             rows={[
-              { slot: 'badge', part: 'The badge', attributes: [ 'data-fill', 'data-tone', 'data-size', 'data-dot' ] },
+              { slot: 'badge', part: 'The badge', attributes: [ 'data-fill', 'data-tone', 'data-color', 'data-size', 'data-dot' ] },
               { slot: 'badge-dot', part: 'The dot before the label' },
               { slot: 'badge-label', part: 'The label, when the children are text or a number' }
             ]}

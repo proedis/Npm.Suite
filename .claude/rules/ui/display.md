@@ -23,6 +23,17 @@ Choices in this section that look improvable and are not:
   spans it used to be sat at `-z-10` and went under the background of the first ancestor that had one,
   which is why it never showed. `soft` has no hairline any more.
 
+- **A colour from the data is `color`, beside `tone`, never a tone** (Matteo, 2026-12-16, from CD Next
+  `[M3-36]`: Orbit saves a hex on types and states). `IconBox`, `Badge` and `BadgeDot` take it; `tone`
+  stays the closed vocabulary of seven. The component writes it inline as `--data-color` and appends
+  `DATA_COLOR_CLASSES` of `core/tone.ts` after the tone's, so `cn` replaces them and a `className` still
+  wins: a value from the data cannot be a class, and an arbitrary value is refused by the lint. `soft` and
+  `subtle` write with the colour mixed half and half with the foreground (`--data-color-ink-mix`,
+  `50%`): measured, at 75% a light grey and a yellow fell to 2.2:1 and 2.6:1 on a light page, at 50% every
+  colour tried reads at 4.4:1 at least, 6.7:1 on a dark page. `solid` takes a white or a dark ink from the
+  WCAG luminance of the hex (`dataColorInk`), so a mid blue or red gets the dark one, being where the
+  contrast is (5.4:1 against 3.7:1 for white). The halo of an `IconBox` stays the tone's: not asked for.
+
 - **`BadgeDot` is static and sits in the root barrel**, like `Badge`: no context, no behaviour, so a
   Server Component renders it. The pulse is Tailwind's `ping` on its `before:`, gone under reduced motion
   (the copy is hidden, not frozen mid scale). It is hidden from assistive technology unless `label`
