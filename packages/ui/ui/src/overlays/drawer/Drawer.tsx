@@ -79,7 +79,7 @@ export interface StrictDrawerProps {
   toolbar?: React.ReactNode;
   children?: React.ReactNode;
 
-  /** With `lg` only, from 3 to 5. Never with tabs */
+  /** From `lg` up, from 3 to 5. Never with tabs */
   sections?: readonly OverlaySection[];
 
   /** Detail: "Edit [object]" on the right. Form: `Drawer.Cancel` and `Drawer.Submit` */
@@ -96,7 +96,10 @@ export interface StrictDrawerProps {
 
   error?: React.ReactNode;
 
-  /** 400, 560, 800px. Defaults to `md`; the same for detail and edit */
+  /**
+   * 400, 560, 800, 1200px, or `full`, the whole window but the strip of the page beside it. Each is a
+   * variable of the theme, `--drawer-width-<size>`. Defaults to `md`; the same for detail and edit
+   */
   size?: OverlaySize;
 
   /** Defaults to `floating` */
@@ -508,7 +511,7 @@ function DrawerRoot(props: DrawerProps): React.ReactNode {
                 focusable={isDetail}
                 hasFooter={hasFooter}
                 inert={wait.inert}
-                sections={size === 'lg' ? sections : undefined}
+                sections={size === 'lg' || size === 'xl' || size === 'full' ? sections : undefined}
                 sectionsLabel={labels.sections}
                 sectionErrors={labels.sectionErrors}
               >

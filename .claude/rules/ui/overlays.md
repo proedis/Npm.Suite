@@ -33,6 +33,19 @@ Choices in this section that look improvable and are not:
   also takes `variant`: `floating` (8px from the edges, the default) or `attached` (against the right
   edge, the top and the bottom, square, no `data-radius`), and `--drawer-inset` follows either.
 
+- **Five sizes by name, each a variable of the theme, and no width per call site** (Matteo, 2026-12-16,
+  from CD Next `[M3-104]`: its settings, a bar of groups and a page, opened over the current page).
+  `xl` (1200px) and `full` joined `sm`, `md` and `lg` on Dialog and Drawer. Every size reads
+  `--dialog-width-<size>` or `--drawer-width-<size>`, falling back to `--overlay-width-<size>`, as the
+  corner does: `w-dialog-xl` & co. are keys of `--width-*` in an `@theme inline` block, so the fallback
+  is resolved where the panel is. `full` is 95vw for a dialog, the whole window for a drawer (which keeps
+  its 56px of page), and a `full` dialog has a fixed height, `--dialog-height-full` (90vh), so its body
+  scrolls and the panel does not change size from page to page. No `width` prop with a free value: Orbit.Web
+  took a percentage per screen and every screen chose another one; a product retunes a size in the theme.
+  A dialog and a drawer show the index of their `sections` from `lg` up: the widest sizes are where an
+  index fits best, settings with their groups first of all. `cn` knows the ten widths and the height
+  (`w` and `h` in its classGroups), or a `className` such as `w-96` would no longer replace the size.
+
 - **The footer is 24px from the bottom, as from the sides** (Matteo, 2026-12-16, from a graphic review of
   CD Next): `px-6 pb-6` on `OverlayFooter`, so the last button sits square in the corner. At `pb-4` it was
   16px from the bottom and 24 from the side, and the corner read crooked.

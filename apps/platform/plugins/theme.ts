@@ -477,13 +477,13 @@ class ThemeReader {
         for (const [ name, value ] of declarations(body)) {
           const read = readVar(value);
           const colour = /^--color-([\w-]+)$/.exec(name);
-          const defaultClass = /^--(gap|height|radius)-([a-z-]+)$/.exec(name);
+          const defaultClass = /^--(gap|height|radius|width)-([a-z-]+)$/.exec(name);
 
           if (colour && read) {
             colours.set(colour[1], read);
           }
           else if (defaultClass && read?.fallback && !SPACE_STEPS.includes(defaultClass[2])) {
-            const utility = { gap: 'gap', height: 'h', radius: 'rounded' }[defaultClass[1] as 'gap' | 'height' | 'radius'];
+            const utility = { gap: 'gap', height: 'h', radius: 'rounded', width: 'w' }[defaultClass[1] as 'gap' | 'height' | 'radius' | 'width'];
             defaults.set(`${utility}-${defaultClass[2]}`, { variable: read.variable, fallback: read.fallback });
           }
           else if (!variables.has(name) && /^--(?:spacing-control|container|text|font)-/.test(name) && !name.includes('--line-height')) {

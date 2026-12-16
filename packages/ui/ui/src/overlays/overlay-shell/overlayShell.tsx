@@ -33,7 +33,7 @@ import { IconBox } from '../../display/icon-box/IconBox';
  * Types Definition
  * -------- */
 
-export type OverlaySize = 'sm' | 'md' | 'lg';
+export type OverlaySize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 
 export type OverlayBusy = false | 'load' | 'submit';
 
@@ -279,7 +279,15 @@ interface OverlayFrameProps {
   children: React.ReactNode;
 }
 
-const DIALOG_WIDTHS: Readonly<Record<OverlaySize, string>> = { sm: 'w-100', md: 'w-140', lg: 'w-200' };
+/**
+ * The width of each size, a variable of the theme per component (`--dialog-width-xl`, falling back to
+ * `--overlay-width-xl`): 400, 560, 800, 1200px, and nearly the whole window. A full dialog also has a
+ * height of its own, so its body scrolls instead of the panel following its content.
+ */
+const WIDTHS: Readonly<Record<'dialog' | 'drawer', Readonly<Record<OverlaySize, string>>>> = {
+  dialog: { sm: 'w-dialog-sm', md: 'w-dialog-md', lg: 'w-dialog-lg', xl: 'w-dialog-xl', full: 'w-dialog-full h-dialog-full' },
+  drawer: { sm: 'w-drawer-sm', md: 'w-drawer-md', lg: 'w-drawer-lg', xl: 'w-drawer-xl', full: 'w-drawer-full' }
+};
 
 /** 64px from the top, 120 over another dialog, 176 for the discard prompt over a nested one; less when the window is short */
 const DIALOG_TOP = [
@@ -368,7 +376,7 @@ export function OverlayFrame(props: OverlayFrameProps): React.ReactNode {
             'relative min-w-0 rounded-overlay bg-popover text-sm text-popover-foreground shadow-lg outline-none',
             attached ? 'overlay-corner-none' : (radius === 'default' ? OVERLAY_CORNER[corner] : OVERLAY_RADIUS[radius]),
             'tabular-nums wrap-anywhere',
-            DIALOG_WIDTHS[size],
+            WIDTHS[isDrawer ? 'drawer' : 'dialog'][size],
             isDrawer
               ? [
                 'h-full shrink ms-14 max-sm:ms-0',

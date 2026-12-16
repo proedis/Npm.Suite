@@ -859,8 +859,8 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | `forms/radio` | `RadioGroup`, `Radio` (classic or `variant="card"`) |
 | `forms/switch` | `Switch` |
 | `forms/file-upload` | `FileUpload`, `AttachmentList`, `validateFiles`, `acceptsFile` |
-| `overlays/dialog` | `Dialog` (`.Submit`, `.Cancel`, `.Section`) |
-| `overlays/drawer` | `Drawer` (`.Submit`, `.Cancel`, `.Section`) |
+| `overlays/dialog` | `Dialog` (`.Submit`, `.Cancel`, `.Section`), `size` `sm` · `md` · `lg` · `xl` · `full` |
+| `overlays/drawer` | `Drawer` (`.Submit`, `.Cancel`, `.Section`), the same five sizes |
 | `overlays/alert-dialog` | `AlertDialog`, in three grades |
 | `overlays/popover` | `Popover` (`.Submit`) |
 | `data/detail` | `Detail` (`.Section`, `.Grid`, `.Item`), `DETAIL_SPAN`: the read-only content of a record |
@@ -1288,7 +1288,7 @@ prevented it. So the vocabulary is named once, in a second stylesheet:
 | Tooltip | `--tooltip`, `--tooltip-foreground`, `--tooltip-muted-foreground` |
 | Stacking | `--z-dialog`, `--z-popover`, `--z-toast`, `--z-tooltip`, read by the `z-dialog` … `z-tooltip` utilities |
 | Switch | `--switch-off`, the track of a switch that is off: a surface, not a line |
-| Overlays | `--overlay`, `--overlay-nested` (the veils under a dialog and under a dialog opened from it), `--scroll-shade` (the inner shadow of a body that scrolls), `--busy-veil` (what covers a panel that waits). Each has a default, so declaring them is optional |
+| Overlays | `--overlay`, `--overlay-nested` (the veils under a dialog and under a dialog opened from it), `--scroll-shade` (the inner shadow of a body that scrolls), `--busy-veil` (what covers a panel that waits). The widths of the five sizes, `--overlay-width-sm` … `--overlay-width-full` (400, 560, 800, 1200px, and 95vw for a dialog, the window for a drawer), which `--dialog-width-<size>` and `--drawer-width-<size>` refine for one of the two, and `--dialog-height-full` (90vh), the fixed height of a `full` dialog whose body scrolls. Each has a default, so declaring them is optional |
 | Positions written at run time | `--drawer-inset` (the room an open drawer takes, for the notifications) and `--avatar-ring` (the ring of a grouped avatar, `card` unless a container sets it) |
 
 Every family is a **pair**, a surface and the ink that is legible on it, and both halves are always

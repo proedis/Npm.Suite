@@ -109,7 +109,10 @@ export interface StrictDialogProps {
   /** On the left of the footer: an option ("Create another") or a summary */
   footerStart?: React.ReactNode;
 
-  /** 400, 560, 800px. Defaults to `md` */
+  /**
+   * 400, 560, 800, 1200px, or `full`, nearly the whole window with a height of its own and a body that
+   * scrolls. Each is a variable of the theme, `--dialog-width-<size>`. Defaults to `md`
+   */
   size?: OverlaySize;
 
   /**
@@ -118,7 +121,7 @@ export interface StrictDialogProps {
    */
   radius?: OverlayRadius;
 
-  /** With `lg` only, from 3 to 5: an index beside the body. The body uses `Dialog.Section` */
+  /** From `lg` up, from 3 to 5: an index beside the body. The body uses `Dialog.Section` */
   sections?: readonly OverlaySection[];
 
   /** `load`: the veil, Esc and the x still close. `submit`: the veil over all, nothing closes */
@@ -389,7 +392,7 @@ function DialogRoot(props: DialogProps): React.ReactNode {
                 focusable={!hasFooter}
                 hasFooter={hasFooter}
                 inert={wait.inert}
-                sections={size === 'lg' ? sections : undefined}
+                sections={size === 'lg' || size === 'xl' || size === 'full' ? sections : undefined}
                 sectionsLabel={labels.sections}
                 sectionErrors={labels.sectionErrors}
               >

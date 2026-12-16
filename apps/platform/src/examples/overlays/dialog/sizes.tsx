@@ -10,7 +10,9 @@ import type { DialogSize } from '@proedis/ui/overlays/dialog';
 const WIDTHS: Readonly<Record<DialogSize, string>> = {
   sm: '400px: a confirmation, a choice between a few options, one or two fields.',
   md: '560px, the default: a form of a few rows, a detail to read.',
-  lg: '800px: a long form, a selector with a table, sections with an index.'
+  lg: '800px: a long form, a selector with a table, sections with an index.',
+  xl: '1200px: a screen of its own over the page, settings with their bar of groups, a wide table.',
+  full: '95% of the window and 90% of its height, fixed: the body scrolls, and the panel keeps its size from page to page.'
 };
 
 

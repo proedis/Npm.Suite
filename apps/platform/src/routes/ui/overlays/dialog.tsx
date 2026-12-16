@@ -95,9 +95,13 @@ function DialogPage(): React.ReactNode {
           title={'Sizes'}
           lead={(
             <React.Fragment>
-              Three widths, the same for every kind of content: <InlineCode>sm</InlineCode> 400px,{' '}
-              <InlineCode>md</InlineCode> 560px, the default, and <InlineCode>lg</InlineCode> 800px. The height follows
-              the content up to the window, and the body scrolls past that.
+              Five widths, the same for every kind of content: <InlineCode>sm</InlineCode> 400px,{' '}
+              <InlineCode>md</InlineCode> 560px, the default, <InlineCode>lg</InlineCode> 800px,{' '}
+              <InlineCode>xl</InlineCode> 1200px, and <InlineCode>full</InlineCode>, 95% of the window. The height follows
+              the content up to the window, and the body scrolls past that; a <InlineCode>full</InlineCode> dialog is 90%
+              of the window high whatever it holds. Each width is a variable of the theme,{' '}
+              <InlineCode>--dialog-width-xl</InlineCode> falling back to <InlineCode>--overlay-width-xl</InlineCode>, which
+              the Drawer reads too: names, never a width per screen.
             </React.Fragment>
           )}
         >
@@ -273,7 +277,7 @@ function DialogPage(): React.ReactNode {
           title={'Sections'}
           lead={(
             <React.Fragment>
-              A long form in an <InlineCode>lg</InlineCode> dialog can take an index beside the body:{' '}
+              A long form in a dialog from <InlineCode>lg</InlineCode> up can take an index beside the body:{' '}
               <InlineCode>sections</InlineCode>, from three to five, each with an <InlineCode>id</InlineCode> that a{' '}
               <InlineCode>Dialog.Section</InlineCode> of the body carries. The current one follows the scroll and is
               written in bold with a bar on its left, the others in the quiet ink; a click moves the focus to its title,

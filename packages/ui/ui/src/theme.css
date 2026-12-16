@@ -457,6 +457,35 @@
 }
 
 /*
+ * The width of the overlays, per size. `--overlay-width-<size>` is the width of a Dialog and a Drawer of
+ * that size; `--dialog-width-<size>` and `--drawer-width-<size>` let one of the two differ and fall back
+ * to it, as the corner does. Undeclared, 400, 560, 800 and 1200px, and `full`: 95vw for a dialog, the
+ * whole window for a drawer (which keeps 56px of the page beside it, as at every size). Any length goes,
+ * a percentage too; the panel never leaves the window:
+ *
+ *   :root { --overlay-width-xl: 80vw; }       both, at xl
+ *   :root { --dialog-width-full: 100vw; }     the dialogs alone
+ *
+ * A `full` dialog has a height of its own, `--dialog-height-full` (90vh undeclared), and its body
+ * scrolls: in a dialog that moves between pages the panel must not change size at every page. Every
+ * other dialog is as tall as its content, up to the window.
+ */
+@theme inline {
+  --width-dialog-sm: var(--dialog-width-sm, var(--overlay-width-sm, 25rem));
+  --width-dialog-md: var(--dialog-width-md, var(--overlay-width-md, 35rem));
+  --width-dialog-lg: var(--dialog-width-lg, var(--overlay-width-lg, 50rem));
+  --width-dialog-xl: var(--dialog-width-xl, var(--overlay-width-xl, 75rem));
+  --width-dialog-full: var(--dialog-width-full, var(--overlay-width-full, 95vw));
+  --height-dialog-full: var(--dialog-height-full, var(--overlay-height-full, 90vh));
+
+  --width-drawer-sm: var(--drawer-width-sm, var(--overlay-width-sm, 25rem));
+  --width-drawer-md: var(--drawer-width-md, var(--overlay-width-md, 35rem));
+  --width-drawer-lg: var(--drawer-width-lg, var(--overlay-width-lg, 50rem));
+  --width-drawer-xl: var(--drawer-width-xl, var(--overlay-width-xl, 75rem));
+  --width-drawer-full: var(--drawer-width-full, var(--overlay-width-full, 100vw));
+}
+
+/*
  * The corner of the overlays. `--overlay-radius` is the one corner of Dialog, Drawer and AlertDialog,
  * which Marco wants equal; `--dialog-radius`, `--drawer-radius` and `--alert-dialog-radius` let one of
  * them differ and fall back to it, and all of them fall back to `--radius-lg`:

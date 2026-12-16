@@ -32,7 +32,11 @@ const twMerge = extendTailwindMerge<'scrollbar'>({
       gap        : [ { gap: [ 'stack', 'cluster', 'grid', 'split', 'item', 'heading', 'accordion' ] } ],
       scrollbar  : [ { scrollbar: [ 'thin', 'hover', 'none' ] } ],
       animate    : [ { animate: [ 'loading-bar', 'nudge-x', 'nudge-y' ] } ],
-      z          : [ { z: [ 'dialog', 'popover', 'toast', 'tooltip' ] } ]
+      z          : [ { z: [ 'dialog', 'popover', 'toast', 'tooltip' ] } ],
+
+      /* The widths of the overlays, keys of `--width-*` and `--height-*` the theme adds per size */
+      w: [ { w: [ 'dialog-sm', 'dialog-md', 'dialog-lg', 'dialog-xl', 'dialog-full', 'drawer-sm', 'drawer-md', 'drawer-lg', 'drawer-xl', 'drawer-full' ] } ],
+      h: [ { h: [ 'dialog-full' ] } ]
     }
   }
 });

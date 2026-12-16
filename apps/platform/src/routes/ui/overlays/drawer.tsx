@@ -73,10 +73,34 @@ function DrawerPage(): React.ReactNode {
               The drawer is controlled only, and the caller normally ties it to the address of the list: the id of the
               item in the URL opens it, and going back to the list closes it. It runs on Base UI’s{' '}
               <InlineCode>Dialog</InlineCode>, not its <InlineCode>Drawer</InlineCode>, which drags by default, even with
-              a mouse. The widths are the Dialog’s, <InlineCode>sm</InlineCode> 400px, <InlineCode>md</InlineCode> 560px
-              (the default) and <InlineCode>lg</InlineCode> 800px, and stay the same between the detail and its edit.
+              a mouse. The widths are the Dialog’s, <InlineCode>sm</InlineCode> 400px to <InlineCode>full</InlineCode> (see
+              Sizes), and stay the same between the detail and its edit.
             </p>
           </Prose>
+        </Section>
+
+        <Section
+          title={'Sizes'}
+          lead={(
+            <React.Fragment>
+              The widths of a Dialog: <InlineCode>sm</InlineCode> 400px, <InlineCode>md</InlineCode> 560px, the default,{' '}
+              <InlineCode>lg</InlineCode> 800px, <InlineCode>xl</InlineCode> 1200px, and <InlineCode>full</InlineCode>, the
+              whole window but the strip of the page beside it. From <InlineCode>lg</InlineCode> up a drawer shows the index
+              of its <InlineCode>sections</InlineCode>. Each width is a variable of the theme,{' '}
+              <InlineCode>--drawer-width-xl</InlineCode> falling back to <InlineCode>--overlay-width-xl</InlineCode>, the
+              one the Dialog reads too.
+            </React.Fragment>
+          )}
+        >
+          <CodeBlock
+            title={'app.css'}
+            snippet={css`
+              :root {
+                --overlay-width-xl: 80vw;      /* Dialog and Drawer at xl */
+                --drawer-width-lg: 45rem;      /* the drawers alone at lg */
+              }
+            `}
+          />
         </Section>
 
         <Section
