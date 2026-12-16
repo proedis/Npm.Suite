@@ -34,6 +34,7 @@ import { ColorPicker } from './src/forms/color-picker';
 import { Autocomplete } from './src/forms/autocomplete';
 import { InputGroup } from './src/forms/input-group';
 import { SortableList } from './src/data/sortable-list';
+import { TileGrid } from './src/data/tile-grid';
 import { OtpInput } from './src/forms/otp-input';
 import { TagsInput } from './src/forms/tags-input';
 import { Combobox } from './src/forms/combobox';
@@ -58,6 +59,7 @@ import type { StackProps } from './src';
 import type { CheckboxGridLabels } from './src/forms/checkbox-grid';
 import type { MultiSelectLabels } from './src/forms/multi-select';
 import type { SelectLabels, SelectOption } from './src/forms/select';
+import type { TileGridSizes } from './src/data/tile-grid';
 
 /*
  * The parts of a compound are reachable through the dot and nowhere else, so this import has to fail.
@@ -910,6 +912,38 @@ const textHandle = <SortableList.Handle>Move</SortableList.Handle>;
 
 
 /* --------
+ * TileGrid: a tile has a key and a name, a size spans at most six columns and four rows, two columns at least
+ * -------- */
+const tileLabels = {
+  ...sortLabels,
+  size   : (tile: string) => `Size of ${tile}`,
+  remove : (tile: string) => `Remove ${tile}`,
+  resized: (size: string) => `Size: ${size}`
+};
+
+const tileSizes = {
+  small : { label: 'Small', columns: 1, rows: 1 },
+  hero  : { label: 'Hero', columns: 3, rows: 2 },
+  banner: { label: 'Banner', columns: 'full', rows: 1 }
+} satisfies TileGridSizes;
+
+const homeTiles = (
+  <TileGrid sizes={tileSizes} editing columns={{ base: 2, lg: 6 }} onResize={({ size }) => size} labels={tileLabels}>
+    <TileGrid.Tile id={'reports'} label={'Open reports'} size={'hero'} sizes={[ 'small', 'hero' ]}>24</TileGrid.Tile>
+  </TileGrid>
+);
+
+/** @ts-expect-error a tile is named: its content is out of reach while the grid is edited */
+const namelessTile = <TileGrid sizes={tileSizes} labels={tileLabels}><TileGrid.Tile id={'reports'} size={'small'}>24</TileGrid.Tile></TileGrid>;
+
+/** @ts-expect-error a size spans four rows at most */
+const tallestSize: TileGridSizes = { tower: { label: 'Tower', columns: 1, rows: 5 } };
+
+/** @ts-expect-error one column would leave a wide tile without its second */
+const narrowTiles = <TileGrid sizes={tileSizes} columns={1} labels={tileLabels}><TileGrid.Tile id={'r'} label={'R'} size={'small'}>24</TileGrid.Tile></TileGrid>;
+
+
+/* --------
  * InputGroup: every part has a key in the value and a name for a screen reader
  * -------- */
 const streetNumber = (
@@ -1219,6 +1253,7 @@ export const CHECKED = [
   streetSuggestions, silentAutocomplete, recordSuggestions, fuzzyAutocomplete,
   optionTags, silentTags, oneTextTags, numericTags,
   sortedStates, silentSortable, keylessItem, textHandle,
+  homeTiles, namelessTile, tallestSize, narrowTiles,
   namedEnds, namelessEnds,
   namedTable, namelessTable, namedColumn, namelessColumn, spanningColumn, spanningCell, wrongTableSpan, hiddenHead,
   fixedColumn, lengthColumn, growingColumn, cappedColumn, fixedWithLimit, cappedGrowth, fixedGrowth, percentColumn,

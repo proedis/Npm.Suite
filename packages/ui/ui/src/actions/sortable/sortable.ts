@@ -7,8 +7,8 @@ import { useEnhancedEffect, useSyncedRef } from '@proedis/react';
 
 /*
  * The engine of a list the user reorders: by dragging, with a mouse, a pen or a finger, and from the
- * keyboard. Private to the package: `data/sortable-list` is its first reader, the widget grid and the
- * tags of `forms/tags-input` are the next ones.
+ * keyboard. Private to the package: `data/sortable-list` and `data/tile-grid` read it, the tags of
+ * `forms/tags-input` are the next ones.
  *
  * It knows nothing of the layout. The order is a list of keys, and while an item is dragged the list is
  * drawn in a draft order: hovering another item moves the dragged one to its place, and the browser lays
@@ -58,6 +58,9 @@ export interface SortableLabels {
 
 export type SortableGrip = 'item' | 'handle';
 
+/** How the arrows move an item: one place along a list, or to the item above and below in a grid */
+export type SortableLayout = 'list' | 'grid';
+
 export interface SortableOptions {
   /** The keys of the items, in their order */
   readonly keys: readonly string[];
@@ -67,6 +70,9 @@ export interface SortableOptions {
   readonly disabled: boolean;
 
   readonly labels: SortableLabels;
+
+  /** Defaults to `list` */
+  readonly layout?: SortableLayout;
 }
 
 export interface Sortable {
@@ -96,6 +102,18 @@ export interface Sortable {
 
   /** The focus leaving an item, or its handle */
   readonly blur: (key: string) => void;
+
+  /**
+   * Called just before the items change place for another reason (an item resized, removed, added), in
+   * the same event: once the change is drawn, the items glide from where they were
+   */
+  readonly animateLayout: (except?: string) => void;
+
+  /** Says something in the status region: a change the engine does not make itself (a size) */
+  readonly announce: (message: string) => void;
+
+  /** The element of an item, to move the focus to it */
+  readonly element: (key: string) => HTMLElement | undefined;
 }
 
 interface PointerSession {
@@ -206,6 +224,49 @@ function edgeSpeed(position: number, start: number, end: number): number {
   return 0;
 }
 
+/**
+ * The item above or below another in a grid, as the eye finds it: the nearest row on that side, and in
+ * it the item whose middle is closest to the middle of the one moved. `null` at the edge
+ */
+function verticalNeighbour(
+  keys: readonly string[],
+  elements: ReadonlyMap<string, HTMLElement>,
+  key: string,
+  direction: -1 | 1
+): string | null {
+  const from = elements.get(key)?.getBoundingClientRect();
+
+  if (!from) {
+    return null;
+  }
+
+  const middle = from.left + from.width / 2;
+  let best: { key: string; row: number; across: number } | null = null;
+
+  for (const other of keys) {
+    const rect = other === key ? null : elements.get(other)?.getBoundingClientRect();
+
+    if (!rect) {
+      continue;
+    }
+
+    /* Wholly on that side: a tall item beside the moved one is not above it */
+    const row = direction < 0 ? from.top - rect.bottom : rect.top - from.bottom;
+
+    if (row < -1) {
+      continue;
+    }
+
+    const across = Math.abs(rect.left + rect.width / 2 - middle);
+
+    if (!best || row < best.row - 1 || (Math.abs(row - best.row) <= 1 && across < best.across)) {
+      best = { key: other, row, across };
+    }
+  }
+
+  return best?.key ?? null;
+}
+
 /** A click right after a drop is the end of the drag, not a press on what was under the pointer */
 function swallowNextClick(): void {
   const stop = (event: MouseEvent): void => {
@@ -240,6 +301,7 @@ export function useSortable(options: SortableOptions): Sortable {
   const [ activeKey, setActiveKey ] = React.useState<string | null>(null);
   const [ mode, setMode ] = React.useState<'pointer' | 'keyboard' | null>(null);
   const [ announcement, setAnnouncement ] = React.useState({ message: '', count: 0 });
+  const [ layoutTick, setLayoutTick ] = React.useState(0);
 
   const instructionsId = React.useId();
 
@@ -275,7 +337,7 @@ export function useSortable(options: SortableOptions): Sortable {
   };
 
   /** Where every item but the one moved stands now, for the animation from there to the next place */
-  const snapshot = (except: string): void => {
+  const snapshot = (except: string | null): void => {
     const rects = new Map<string, DOMRect>();
 
     for (const [ key, element ] of elementsRef.current) {
@@ -324,6 +386,10 @@ export function useSortable(options: SortableOptions): Sortable {
     session.shiftX = session.x - session.grabX - left;
     session.shiftY = session.y - session.grabY - top;
     element.style.transform = `translate(${session.shiftX}px, ${session.shiftY}px)`;
+
+    /* The way back to its place, for a part that marks where it will land (the slot of a tile) */
+    element.style.setProperty('--sortable-back-x', `${-session.shiftX}px`);
+    element.style.setProperty('--sortable-back-y', `${-session.shiftY}px`);
   };
 
   /** The item under the pointer takes the dragged one to its place, once until the pointer leaves it */
@@ -400,6 +466,8 @@ export function useSortable(options: SortableOptions): Sortable {
 
     if (element && session?.active) {
       element.style.transform = '';
+      element.style.removeProperty('--sortable-back-x');
+      element.style.removeProperty('--sortable-back-y');
 
       if (!reducedMotion() && (session.shiftX !== 0 || session.shiftY !== 0)) {
         element.animate(
@@ -646,10 +714,13 @@ export function useSortable(options: SortableOptions): Sortable {
 
     const current = draftRef.current ?? [ ...keys ];
     const index = current.indexOf(key);
+    const grid = latestRef.current.layout === 'grid';
+    const above = grid && event.key === 'ArrowUp' ? verticalNeighbour(current, elementsRef.current, key, -1) : null;
+    const below = grid && event.key === 'ArrowDown' ? verticalNeighbour(current, elementsRef.current, key, 1) : null;
     const steps: Record<string, number> = {
-      ArrowUp   : index - 1,
+      ArrowUp   : grid ? (above === null ? -1 : current.indexOf(above)) : index - 1,
       ArrowLeft : index - 1,
-      ArrowDown : index + 1,
+      ArrowDown : grid ? (below === null ? -1 : current.indexOf(below)) : index + 1,
       ArrowRight: index + 1,
       Home      : 0,
       End       : current.length - 1
@@ -682,6 +753,11 @@ export function useSortable(options: SortableOptions): Sortable {
       event.stopPropagation();
       finishKeyboard(key, false);
     }
+  };
+
+  const animateLayout = (except?: string): void => {
+    snapshot(except ?? null);
+    setLayoutTick((tick) => tick + 1);
   };
 
   /* Leaving the item while it is held gives the move up; the blur of an item moved in the DOM does not */
@@ -727,7 +803,7 @@ export function useSortable(options: SortableOptions): Sortable {
     }
 
     movingRef.current = false;
-  }, [ draft ]);
+  }, [ draft, layoutTick ]);
 
   /* A list that goes away in the middle of a drag leaves no listener behind */
   React.useEffect(() => () => {
@@ -754,7 +830,10 @@ export function useSortable(options: SortableOptions): Sortable {
     register,
     pointerDown,
     keyDown,
-    blur
+    blur,
+    animateLayout,
+    announce,
+    element: (key: string) => elementsRef.current.get(key)
   };
 
 }

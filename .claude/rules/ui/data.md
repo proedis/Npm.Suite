@@ -236,6 +236,45 @@ Choices in this section that look improvable and are not:
   dialog, the bug of Orbit.Web. Measured both ways: with the check out, a drag from the title of the dialog of a
   row moved the row to position 4; with it, nothing moved, and a space typed in the field of the dialog stayed
   in the field.
+- **`TileGrid` is a list of tiles with sizes, not a canvas** (Matteo, 2026-12-16, task C14, for the home of
+  widgets of CD Next). The sizes are a catalogue the caller gives (`sizes`, `TileGridSizes`: a name, its `label`,
+  1 to 6 `columns` or `full`, 1 to 4 `rows`; Matteo, after five fixed sizes felt too few), and a tile names its
+  `size` and the `sizes` it accepts. A tile writes its spans as custom properties (`--tile-columns`,
+  `--tile-rows`, values from the data) read by `tile-span`, which takes `min()` of them and of
+  `--tile-grid-columns`: the grid declares the count per breakpoint with `tile-grid-columns-*` beside the
+  template of its `Stack` (safelisted, 2 to 6), so a size wider than the grid takes the whole row with no
+  class per size (measured: `span 3` at 4 columns, `span 2` at 2). `columns` never takes 1, where a wide
+  tile would open a column of its own. Every row is `--tile-grid-row-height` tall and holes are filled by later
+  tiles (`tile-grid-flow`, `grid-auto-flow: dense`), as the request asked: the order on screen may differ from
+  the order of the list, which Tab, the screen reader and the announcements follow. It runs on the engine of
+  `SortableList` with `layout: 'grid'`: Left and Right move one place in the list, Up and Down to the index of
+  the tile above or below, found by measuring (`verticalNeighbour`). Outside `editing` it is a plain grid;
+  while editing the content of each tile is `inert` (a press opens nothing, the home of a phone), the tile is
+  the grip and is named by its `label`, required for that reason, and a bar on its corner (`-top-2 -end-2`,
+  outside the content, so it never covers a title) holds a `Menu` of its sizes and a remove button, each only
+  when the grid takes `onResize` or `onRemove`. The opposite corner (`tile-grid-tile-resize`, Matteo: the menu
+  and the corner both) is pulled with a pointer, and the tile follows it, pixel by pixel (Matteo: a tile
+  jumping from size to size read as stuck): the engine of the grid writes `--tile-resize-width` and
+  `--tile-resize-height` on the tile, which `data-resizing:w-(…)` reads, from the corner where the tile stands
+  now (a new size may move it), within one cell and the room to the edge of the grid, four rows at most. The
+  box is measured in cells of the grid (the template, the gaps, the rows): the nearest of the sizes the tile
+  accepts is its preview, in the state of the grid, so the others reflow and glide while the pointer moves, and
+  its cells are drawn dotted under the tile (`--tile-slot-width`, `--tile-slot-height`, a `::before`). On the
+  release the tile settles from the box it had into its cells (150ms, none under reduced motion), one `onResize`,
+  none for the same size; Esc gives it back. The bars of the other tiles step aside meanwhile. It is hidden from assistive technology and takes no focus: the menu offers the same sizes. A
+  resize and a removal call `animateLayout` of the engine before the caller's handler, in the same event, so
+  the tiles glide to their new places; a removed tile hands the focus to the next once it is gone (a caller may
+  confirm first). The radio items of `Menu` keep it open after a choice, as in Pagination.
+  While a tile moves every place it can take is dotted (Matteo, 2026-12-16): the other tiles with an outline
+  (`data-drop-target`) and the slot it will land in with a `::before` of the dragged tile moved back by
+  `--sortable-back-x` and `--sortable-back-y`, which the engine writes beside its transform, so the slot needs
+  no element of its own. The colour is `--tile-grid-drop-color` (the quiet ink, at 40%); the bars of the tiles
+  step aside until the drop, since they floated over the tile being dragged.
+  Measured in the browser: a drag from a small tile onto the last moved it there, Space, Down, Up, Right and
+  Enter moved and dropped with the focus kept, sizes from the menu announced, the corner pulled one column made
+  a small tile wide (announced, no move of the order) and further a hero, Esc gave it back, a removal focused the
+  next tile, a press on a button of a tile opened nothing while editing and its dialog outside, and at 420px
+  the grid had two columns with every wider size across the row.
 - **`Detail.Grid` is a grid of its own, not `Form.Section`.** It is a `<dl>`, and the spans are scoped to
   nothing: a `Detail.Item` is always in one. Same six columns, same `@max-lg` rule, same three tracks
   per row (the third empty), so a detail and its form line up; `DETAIL_SPAN` extends `FIELD_SPAN`

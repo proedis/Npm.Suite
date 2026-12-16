@@ -115,6 +115,31 @@ export function ClearGlyph(): React.ReactNode {
 }
 
 
+/** Two arrows to opposite corners: another size */
+export function ResizeGlyph(): React.ReactNode {
+  return (
+    <Stroke>
+      <path d={'M15 3h6v6'} />
+      <path d={'M9 21H3v-6'} />
+      <path d={'M21 3l-7 7'} />
+      <path d={'M3 21l7-7'} />
+    </Stroke>
+  );
+}
+
+
+/** A double arrow on the diagonal, from the top start to the bottom end: the corner that resizes what it sits on */
+export function CornerGlyph(): React.ReactNode {
+  return (
+    <Stroke>
+      <path d={'M5 11V5h6'} />
+      <path d={'M19 13v6h-6'} />
+      <path d={'M5 5l14 14'} />
+    </Stroke>
+  );
+}
+
+
 /** Two sheets, the second over the first: copy */
 export function CopyGlyph(): React.ReactNode {
   return (

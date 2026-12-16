@@ -55,6 +55,7 @@
 @source inline("{sm:,md:,lg:,xl:,2xl:,}in-data-[slot=form-section]:col-start-{1,auto}");
 @source inline("{sm:,md:,lg:,xl:,2xl:,}col-span-{1,2,3,4,6}");
 @source inline("{sm:,md:,lg:,xl:,2xl:,}col-start-{1,auto}");
+@source inline("{sm:,md:,lg:,xl:,2xl:,}tile-grid-columns-{2,3,4,5,6}");
 @source inline("{sm:,md:,lg:,xl:,2xl:,}flex-{wrap,nowrap}");
 @source inline("{sm:,md:,lg:,xl:,2xl:,}gap-x-{2,4}");
 @source inline("{sm:,md:,lg:,xl:,2xl:,}gap-y-2");
@@ -218,6 +219,9 @@
   /* The bar of the rows chosen, on the inverted surface of a tooltip unless a theme gives it another */
   --color-selection-bar: var(--selection-bar-background, var(--tooltip));
   --color-selection-bar-foreground: var(--selection-bar-foreground, var(--tooltip-foreground));
+
+  /* The places a dragged tile can take: a dotted line, light, around every tile and where it will land */
+  --color-tile-grid-drop: var(--tile-grid-drop-color, var(--muted-foreground));
 
   /* What covers a dialog or a drawer while it loads or saves: the card, see-through */
   --color-busy-veil: var(--busy-veil, color-mix(in oklab, var(--card) 75%, transparent));
@@ -770,6 +774,26 @@
  */
 @theme inline {
   --radius-icon-box: calc(var(--icon-box-corner, var(--icon-box-radius, var(--radius-2xl))) * var(--icon-box-scale, 1));
+}
+
+/*
+ * The rows of a TileGrid: one height for every row, so a tile two rows tall is twice a small one, and
+ * the holes filled by the tiles after them. `--tile-grid-row-height` retunes it, 10rem by default.
+ */
+@utility tile-grid-flow {
+  grid-auto-rows: var(--tile-grid-row-height, calc(var(--spacing) * 40));
+  grid-auto-flow: row dense;
+}
+
+/* The count of columns, per breakpoint beside the template of the grid: a tile reads it to keep in the row */
+@utility tile-grid-columns-* {
+  --tile-grid-columns: --value(integer);
+}
+
+/* A tile spans the columns and rows of its size, written by the tile, never more columns than the grid has */
+@utility tile-span {
+  grid-column: span min(var(--tile-columns, 1), var(--tile-grid-columns, 1));
+  grid-row: span var(--tile-rows, 1);
 }
 
 /* One utility per size, not a functional `icon-box-scale-*`: Tailwind takes a bare number only on a quarter */

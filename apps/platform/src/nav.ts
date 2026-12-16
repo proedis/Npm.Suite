@@ -41,6 +41,7 @@ import {
   ImageIcon,
   Inbox,
   KeyRound,
+  LayoutDashboard,
   LayoutGrid,
   LayoutList,
   Link2,
@@ -298,7 +299,8 @@ export const NAV: readonly NavGroup[] = [
       { title: 'Pagination', to: '/ui/data/pagination', subpath: '@proedis/ui/data/pagination', peers: BASE_UI, description: 'The size of a page, the position and four arrows, controlled.', icon: ChevronsLeftRight, ready: true },
       { title: 'SelectionBar', to: '/ui/data/selection-bar', subpath: '@proedis/ui/data/selection-bar', peers: BASE_UI, description: 'The rows chosen: how many, every row, and the actions on them.', icon: ListChecks, ready: true },
       { title: 'ColumnsMenu', to: '/ui/data/columns-menu', subpath: '@proedis/ui/data/columns-menu', peers: BASE_UI, description: 'The columns of a table on screen, chosen from a menu.', icon: Columns3, ready: true },
-      { title: 'SortableList', to: '/ui/data/sortable-list', subpath: '@proedis/ui/data/sortable-list', description: 'A list the user puts in order, by dragging or from the keyboard.', icon: ArrowDownUp, ready: true }
+      { title: 'SortableList', to: '/ui/data/sortable-list', subpath: '@proedis/ui/data/sortable-list', description: 'A list the user puts in order, by dragging or from the keyboard.', icon: ArrowDownUp, ready: true },
+      { title: 'TileGrid', to: '/ui/data/tile-grid', subpath: '@proedis/ui/data/tile-grid', peers: BASE_UI, description: 'Tiles of a few sizes the user moves, resizes and removes: a home of widgets.', icon: LayoutDashboard, ready: true }
     ]
   },
   {

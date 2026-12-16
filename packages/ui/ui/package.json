@@ -103,6 +103,7 @@
       "data/pagination",
       "data/selection-bar",
       "data/sortable-list",
+      "data/tile-grid",
       "data/table",
       "kit"
     ],
