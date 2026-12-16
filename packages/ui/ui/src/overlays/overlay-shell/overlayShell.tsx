@@ -850,7 +850,7 @@ export function OverlayFooter(props: OverlayFooterProps): React.ReactNode {
       align={'center'}
       justify={'end'}
       gap={2}
-      className={cn('flex-none px-6 pb-4', hasBody ? 'pt-4' : 'pt-2')}
+      className={cn('flex-none px-6 pb-6', hasBody ? 'pt-4' : 'pt-2')}
     >
       {isPresent(start) && (
         <Stack data-slot={`${dataSlot}-footer-start`} direction={'horizontal'} align={'center'} gap={2} className={'me-auto min-w-0'}>

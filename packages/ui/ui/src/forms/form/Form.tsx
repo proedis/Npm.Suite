@@ -384,7 +384,13 @@ function FormSection(props: FormSectionProps): React.ReactNode {
       aria-describedby={hasDescription ? descriptionId : undefined}
       className={cn(
         SECTION_GRID,
-        '[[data-slot=form-section]+&]:mt-6 [[data-slot=form-section]+&]:border-t [[data-slot=form-section]+&]:pt-6',
+        /**
+         * The rule between two sections sits halfway: 24px above, the gap of the form, and 24px under.
+         * The margin is only for two sections outside a form, which has no gap to give: inside one the
+         * two added up, 48px above the rule and 24 under it.
+         */
+        '[[data-slot=form-section]+&]:border-t [[data-slot=form-section]+&]:pt-6',
+        '[:not([data-slot=form])>[data-slot=form-section]+&]:mt-6',
         baseClasses,
         className
       )}

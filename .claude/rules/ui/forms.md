@@ -68,6 +68,10 @@ weighed and left out: shortcut props, a `role="alert"` error, a state icon on th
   TimeRangePicker) keep that width inside a wider field (`justify-self-start` on the frame, or a row
   around it for DatePicker), so their buttons stay at the end of what they hold. Tones like `primary` were asked
   for and left out on purpose: a field has a status, not a brand colour.
+- **The rule between two `Form.Section` sits halfway**, 24px above and 24 under (Matteo, 2026-12-16,
+  from a graphic review of CD Next). Above it is the gap of the form, so the section carries no margin
+  inside a form; it carries `mt-6` only outside one, where nothing else keeps the two apart. Both
+  together were 48px above the rule and 24 under it.
 - **`optional`** takes its word from the caller, and is not shown with `required`.
 - **`Field` `orientation`** is ignored in a `Form.Section` (`FormSectionContext`), whose rows of
   three tracks keep the labels aligned. Out of one, the label takes a third of the field
@@ -115,6 +119,10 @@ weighed and left out: shortcut props, a `role="alert"` error, a state icon on th
   field: `typedOption` offers the typed value first (the option of the palette with that hex, when there
   is one) and `outsideOption` shows a saved value that is not in the palette. Saved `#RRGGBB`, uppercase,
   which is what Orbit.Web already saves; opt in, because Orbit.Web disallowed typing on purpose.
+  The panel is not as wide as the field, as every other list is: it is at least as wide as its grid at
+  32px a cell (`panelMinWidth`, an inline style since `columns` is a prop), and sticks out of a narrow
+  field (Matteo, 2026-12-16, from the cost centres of CD Next: under a narrow field the eight cells had
+  shrunk to the 20px of the icon, and the icons touched).
 
 - **`TimeInput` and `TimeRangePicker` are one private field, `forms/time-input/timeField`** (Matteo,
   2026-12-01, for the time slots of the services in CD Next, `ServiceDayTimeShift`, two `TimeSpan` in one

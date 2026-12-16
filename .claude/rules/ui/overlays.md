@@ -33,3 +33,6 @@ Choices in this section that look improvable and are not:
   also takes `variant`: `floating` (8px from the edges, the default) or `attached` (against the right
   edge, the top and the bottom, square, no `data-radius`), and `--drawer-inset` follows either.
 
+- **The footer is 24px from the bottom, as from the sides** (Matteo, 2026-12-16, from a graphic review of
+  CD Next): `px-6 pb-6` on `OverlayFooter`, so the last button sits square in the corner. At `pb-4` it was
+  16px from the bottom and 24 from the side, and the corner read crooked.

@@ -182,6 +182,19 @@ const CELL = [
  * Helpers
  * -------- */
 
+/**
+ * The narrowest panel that keeps a cell 32px wide: under a narrow field (the colour and the icon of a type,
+ * side by side in a form) a panel as wide as the field shrank the eight cells to the size of the icon, and
+ * the icons touched. In steps of `--spacing`: 8 a cell, 1 the gap between two, 2 the padding of the panel
+ * and 1 that of the grid. The panel may stick out of its field, never out of the room there is beside it,
+ * and never under the 160px of every list. An inline style, because the columns are a prop.
+ */
+function panelMinWidth(columns: number): string {
+  const steps = (columns * 8) + (columns - 1) + 2 + 1;
+
+  return `min(var(--available-width), max(calc(var(--spacing) * 40), calc(var(--spacing) * ${steps})))`;
+}
+
 /** The options in rows of `columns`: the grid of Base UI reads its rows from the DOM */
 function inRows<T>(options: readonly T[], columns: number): T[][] {
   const rows: T[][] = [];
@@ -429,7 +442,12 @@ export function SwatchField<TOption extends SwatchOption>(
 
       <ComboboxPrimitive.Portal>
         <ComboboxPrimitive.Positioner anchor={frameRef} sideOffset={LIST_SIDE_OFFSET} className={LIST_POSITIONER}>
-          <ComboboxPrimitive.Popup data-slot={`${slot}-panel`} render={LIST_PANEL_LAYOUT} className={LIST_PANEL}>
+          <ComboboxPrimitive.Popup
+            data-slot={`${slot}-panel`}
+            render={LIST_PANEL_LAYOUT}
+            className={LIST_PANEL}
+            style={{ minWidth: panelMinWidth(columns) }}
+          >
             <Stack data-slot={`${slot}-search`} direction={'horizontal'} align={'center'} gap={2} className={LIST_SEARCH}>
               <SearchGlyph />
               <ComboboxPrimitive.Input data-slot={`${slot}-search-input`} placeholder={labels.search} className={LIST_SEARCH_INPUT} />
