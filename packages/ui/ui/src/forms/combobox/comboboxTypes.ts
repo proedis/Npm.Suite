@@ -25,6 +25,12 @@ export interface ComboboxItem {
   readonly disabled?: boolean;
 }
 
+/** What a row of the list knows of itself, beside its item */
+export interface ComboboxItemState {
+  /** The item is a value of the field */
+  readonly selected: boolean;
+}
+
 export interface ComboboxLabels {
   /** An example, as in a TextInput: "E.g. Rossi or UT-004812" */
   readonly placeholder?: string;
@@ -61,9 +67,19 @@ export interface ComboboxLabels {
 }
 
 /** What the two variants share: the search and the states of a field */
-export interface StrictComboboxSearchProps extends BaseProps {
-  /** The results of the current search */
-  items: readonly ComboboxItem[];
+export interface StrictComboboxSearchProps<TItem extends ComboboxItem = ComboboxItem> extends BaseProps {
+  /**
+   * The results of the current search. An item may carry the fields of its record (an icon, a colour,
+   * the record itself): `renderOption` receives it whole
+   */
+  items: readonly TItem[];
+
+  /**
+   * What a row of the list shows in place of the label and the line of `code` and `description`: an
+   * icon, a colour, a layout of its own. The row, its highlight and its tick or box stay the Combobox's.
+   * The label still names the item and fills the field, so a visual of its own is `aria-hidden`
+   */
+  renderOption?: (item: TItem, state: ComboboxItemState) => React.ReactNode;
 
   /** Every change of the text typed: the caller's search term */
   onInputValueChange?: (text: string) => void;
@@ -97,10 +113,10 @@ export interface StrictComboboxSearchProps extends BaseProps {
   /** Classes for the frame, last so they win */
   className?: string;
 }
-export type ComboboxSearchProps = StrictComboboxSearchProps;
+export type ComboboxSearchProps<TItem extends ComboboxItem = ComboboxItem> = StrictComboboxSearchProps<TItem>;
 
 
-export interface StrictSingleComboboxProps extends ComboboxSearchProps {
+export interface StrictSingleComboboxProps<TItem extends ComboboxItem = ComboboxItem> extends ComboboxSearchProps<TItem> {
   multiple?: false;
 
   /**
@@ -114,10 +130,10 @@ export interface StrictSingleComboboxProps extends ComboboxSearchProps {
 
   /** The key of the chosen record, or `null` */
   value?: string | null;
-  onValueChange?: (value: string | null, item: ComboboxItem | null) => void;
+  onValueChange?: (value: string | null, item: TItem | null) => void;
 
   /** The record of the value: the field shows it without asking the server, even if no search finds it */
-  selectedItem?: ComboboxItem | null;
+  selectedItem?: TItem | null;
 
   labels: ComboboxLabels;
 }
@@ -137,15 +153,15 @@ export interface MultipleComboboxLabels extends Omit<ComboboxLabels, 'clear' | '
   readonly moreRest: (count: number) => string;
 }
 
-export interface StrictMultipleComboboxProps extends ComboboxSearchProps {
+export interface StrictMultipleComboboxProps<TItem extends ComboboxItem = ComboboxItem> extends ComboboxSearchProps<TItem> {
   multiple: true;
 
   /** The keys of the chosen records, in the order they were chosen */
   value?: readonly string[];
-  onValueChange?: (values: string[], items: ComboboxItem[]) => void;
+  onValueChange?: (values: string[], items: TItem[]) => void;
 
   /** The records of the values: the chips take their labels from here, not from the current results */
-  selectedItems: readonly ComboboxItem[];
+  selectedItems: readonly TItem[];
 
   /** Chips shown at most; the rest go into "+N". Defaults to 3 */
   maxChips?: number;
@@ -154,17 +170,19 @@ export interface StrictMultipleComboboxProps extends ComboboxSearchProps {
 }
 
 /** The frame takes `className` and the shared props; the native props and the ref reach the text */
-export type SingleComboboxProps = StrictSingleComboboxProps & Omit<
+export type SingleComboboxProps<TItem extends ComboboxItem = ComboboxItem> = StrictSingleComboboxProps<TItem> & Omit<
   React.ComponentProps<'input'>,
   keyof StrictSingleComboboxProps | 'ref' | 'children' | 'value' | 'defaultValue' | 'onChange' | 'size' | 'type'
 >;
 
 /** The frame takes `className` and the shared props; the native props and the ref reach the button under the chips */
-export type MultipleComboboxProps = StrictMultipleComboboxProps & Omit<
+export type MultipleComboboxProps<TItem extends ComboboxItem = ComboboxItem> = StrictMultipleComboboxProps<TItem> & Omit<
   React.ComponentProps<'button'>,
   keyof StrictMultipleComboboxProps | 'ref' | 'children' | 'value' | 'defaultValue' | 'onChange' | 'type'
 >;
 
-export type StrictComboboxProps = StrictSingleComboboxProps | StrictMultipleComboboxProps;
+export type StrictComboboxProps<TItem extends ComboboxItem = ComboboxItem> =
+  | StrictSingleComboboxProps<TItem>
+  | StrictMultipleComboboxProps<TItem>;
 
-export type ComboboxProps = SingleComboboxProps | MultipleComboboxProps;
+export type ComboboxProps<TItem extends ComboboxItem = ComboboxItem> = SingleComboboxProps<TItem> | MultipleComboboxProps<TItem>;

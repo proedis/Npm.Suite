@@ -31,7 +31,7 @@ import {
 
 import { useFieldControl } from '../field/fieldContext';
 import { FieldShell } from '../field-shell/FieldShell';
-import { LIST_ITEM_LAYOUT, LIST_PANEL_LAYOUT, LIST_RETRY, remoteListMessages } from '../list-field/listField';
+import { LIST_CUSTOM_ITEM_LAYOUT, LIST_ITEM_LAYOUT, LIST_PANEL_LAYOUT, LIST_RETRY, remoteListMessages } from '../list-field/listField';
 import { TEXT_CONTROL_TEXT } from '../text-control/textControl';
 
 import { MultipleCombobox } from './MultipleCombobox';
@@ -110,14 +110,21 @@ function sameText(a: string, b: string): boolean {
  *   scanner that ends with Enter gets the right record;
  * - after an error the only item is "Retry", already active.
  *
+ * Items richer than a label and a line of code and description are drawn by `renderOption`, which
+ * receives the item whole: give the item the fields of its record and read them there, typed. The field
+ * keeps the label and the code.
+ *
  * Slots: `combobox` (the frame, with `data-size` and the states), `combobox-input`, `combobox-code`,
- * `combobox-end`, `combobox-clear`, `combobox-chevron`, `combobox-panel`, `combobox-item`, `combobox-item-text`,
+ * `combobox-end`, `combobox-clear`, `combobox-chevron`, `combobox-panel`, `combobox-item` (with `data-custom`
+ * when `renderOption` draws it), `combobox-item-text`,
  * `combobox-message`, `combobox-current`, `combobox-too-many`, `combobox-status`. With `multiple`, also
  * `combobox-trigger`, `combobox-chips`, `combobox-chip`, `combobox-chip-remove`, `combobox-more`,
  * `combobox-search`, `combobox-item-box`, `combobox-item-text`, `combobox-item-label`, `combobox-retry`
  * and `combobox-footer`, the footer of actions.
  */
-const SingleCombobox = React.forwardRef<HTMLInputElement, SingleComboboxProps>((props, forwardedRef) => {
+function SingleCombobox<TItem extends ComboboxItem = ComboboxItem>(
+  props: SingleComboboxProps<TItem> & { ref?: React.Ref<HTMLInputElement> }
+): React.ReactNode {
 
   // ----
   // Props Deconstruct
@@ -137,6 +144,8 @@ const SingleCombobox = React.forwardRef<HTMLInputElement, SingleComboboxProps>((
     onRetry,
     onValueChange,
     readOnly = false,
+    ref: forwardedRef,
+    renderOption,
     required = false,
     resultsFor,
     searchError = false,
@@ -167,13 +176,18 @@ const SingleCombobox = React.forwardRef<HTMLInputElement, SingleComboboxProps>((
   // ----
   /** Neither `value` nor `selectedItem`: the field keeps its own choice, or leaving it would forget it */
   const uncontrolled = value === undefined && props.selectedItem === undefined;
-  const [ ownItem, setOwnItem ] = React.useState<ComboboxItem | null>(null);
+  const [ ownItem, setOwnItem ] = React.useState<TItem | null>(null);
 
-  const selected = uncontrolled
+  /** A value with no record of its own (a `value` no `selectedItem` matches): its key is its label */
+  const bare: ComboboxItem | null = !uncontrolled && value !== undefined && value !== null && selectedItem?.value !== value
+    ? { value, label: value }
+    : null;
+
+  const selected: TItem | ComboboxItem | null = uncontrolled
     ? ownItem
     : value === undefined
       ? selectedItem
-      : value === null ? null : selectedItem?.value === value ? selectedItem : { value, label: value };
+      : value === null ? null : bare ?? selectedItem;
 
   const [ text, setText ] = React.useState(restText(selected));
   const [ open, setOpen ] = React.useState(false);
@@ -204,10 +218,10 @@ const SingleCombobox = React.forwardRef<HTMLInputElement, SingleComboboxProps>((
   // ----
   const choose = (item: ComboboxItem | null): void => {
     if (uncontrolled) {
-      setOwnItem(item);
+      setOwnItem(item as TItem | null);
     }
 
-    onValueChange?.(item?.value ?? null, item);
+    onValueChange?.(item?.value ?? null, item as TItem | null);
     setText(focused ? focusText(item) : restText(item));
     onInputValueChange?.('');
     setOpen(false);
@@ -485,39 +499,49 @@ const SingleCombobox = React.forwardRef<HTMLInputElement, SingleComboboxProps>((
             {message && <div data-slot={'combobox-message'} className={cn(LIST_MESSAGE, 'text-xs')}>{message}</div>}
 
             <ComboboxPrimitive.List aria-busy={searching || undefined} className={cn(LIST_ITEMS, 'empty:hidden')}>
-              {(item: ComboboxItem) => (
-                <ComboboxPrimitive.Item
-                  key={item.value}
-                  value={item}
-                  disabled={item.disabled}
-                  data-slot={'combobox-item'}
-                  render={LIST_ITEM_LAYOUT}
-                  className={cn(LIST_ITEM, 'data-selected:font-medium', item.code || item.description ? 'min-h-12' : '')}
-                >
-                  {item === LIST_RETRY
-                    ? <span className={'min-w-0 flex-1'}>{labels.retry}</span>
-                    : (
-                      <Stack gap={0} as={'span'} data-slot={'combobox-item-text'} className={'min-w-0 flex-1'}>
-                        <span>{item.label}</span>
-                        {(item.code || item.description) && (
-                          <span className={'text-xs text-muted-foreground'}>
-                            {item.code && <span className={'tabular-nums'}>{item.code}</span>}
-                            {item.code && item.description && (
-                              <React.Fragment>
-                                <span aria-hidden={'true'}>{' · '}</span>
-                                <span className={'sr-only'}>{', '}</span>
-                              </React.Fragment>
-                            )}
-                            {item.description}
-                          </span>
-                        )}
-                      </Stack>
-                    )}
-                  <ComboboxPrimitive.ItemIndicator className={'ms-auto mt-0.5 shrink-0 [&_svg]:size-4 [&_svg]:text-primary'}>
-                    <CheckGlyph />
-                  </ComboboxPrimitive.ItemIndicator>
-                </ComboboxPrimitive.Item>
-              )}
+              {(item: ComboboxItem) => {
+                /* A record of the caller: not "Retry", not a value with no record */
+                const custom = renderOption !== undefined && item !== LIST_RETRY && item !== bare;
+
+                return (
+                  <ComboboxPrimitive.Item
+                    key={item.value}
+                    value={item}
+                    disabled={item.disabled}
+                    data-slot={'combobox-item'}
+                    data-custom={custom ? '' : undefined}
+                    render={custom ? LIST_CUSTOM_ITEM_LAYOUT : LIST_ITEM_LAYOUT}
+                    className={cn(LIST_ITEM, 'data-selected:font-medium', !custom && (item.code || item.description) && 'min-h-12')}
+                  >
+                    {item === LIST_RETRY
+                      ? <span className={'min-w-0 flex-1'}>{labels.retry}</span>
+                      : custom ? (
+                        <span data-slot={'combobox-item-text'} className={'min-w-0 flex-1'}>
+                          {renderOption(item as TItem, { selected: item.value === selected?.value })}
+                        </span>
+                      ) : (
+                        <Stack gap={0} as={'span'} data-slot={'combobox-item-text'} className={'min-w-0 flex-1'}>
+                          <span>{item.label}</span>
+                          {(item.code || item.description) && (
+                            <span className={'text-xs text-muted-foreground'}>
+                              {item.code && <span className={'tabular-nums'}>{item.code}</span>}
+                              {item.code && item.description && (
+                                <React.Fragment>
+                                  <span aria-hidden={'true'}>{' · '}</span>
+                                  <span className={'sr-only'}>{', '}</span>
+                                </React.Fragment>
+                              )}
+                              {item.description}
+                            </span>
+                          )}
+                        </Stack>
+                      )}
+                    <ComboboxPrimitive.ItemIndicator className={cn('ms-auto mt-0.5 shrink-0 [&_svg]:size-4 [&_svg]:text-primary', custom && 'mt-0')}>
+                      <CheckGlyph />
+                    </ComboboxPrimitive.ItemIndicator>
+                  </ComboboxPrimitive.Item>
+                );
+              }}
             </ComboboxPrimitive.List>
 
             {editing && hasMore && !searching && !searchError && (
@@ -531,7 +555,7 @@ const SingleCombobox = React.forwardRef<HTMLInputElement, SingleComboboxProps>((
     </ComboboxPrimitive.Root>
   );
 
-});
+}
 
 SingleCombobox.displayName = 'SingleCombobox';
 
@@ -541,11 +565,15 @@ SingleCombobox.displayName = 'SingleCombobox';
  * See the two variants above and in `MultipleCombobox`.
  */
 /** The ref is the element that takes the focus: the text of the single field, the button of the multiple one */
-const ComboboxBase = React.forwardRef<HTMLElement, ComboboxProps>((props, ref) => (
-  props.multiple
-    ? <MultipleCombobox {...props} ref={ref as React.Ref<HTMLButtonElement>} />
-    : <SingleCombobox {...props} ref={ref as React.Ref<HTMLInputElement>} />
-));
+function ComboboxBase<TItem extends ComboboxItem = ComboboxItem>(
+  props: ComboboxProps<TItem> & { ref?: React.Ref<HTMLElement> }
+): React.ReactNode {
+  const { ref, ...others } = props;
+
+  return others.multiple
+    ? <MultipleCombobox<TItem> {...others} ref={ref as React.Ref<HTMLButtonElement>} />
+    : <SingleCombobox<TItem> {...others} ref={ref as React.Ref<HTMLInputElement>} />;
+}
 
 ComboboxBase.displayName = 'Combobox';
 

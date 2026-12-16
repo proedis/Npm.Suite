@@ -187,7 +187,13 @@ engine while a list is open.
   typeahead only highlights. A row drawn by the render centres its tick or its box on the row
   (`LIST_CUSTOM_ITEM_LAYOUT`, Matteo, 2026-12-16): its content is often an icon box and two lines, and at
   the top the box read as belonging to the title alone. A plain label that wraps keeps them on its first
-  line, as a Checkbox with a description does. Measured: box, tick and content on the same middle. Built-in fields (an `icon`, a
+  line, as a Checkbox with a description does. Measured: box, tick and content on the same middle.
+  The two `Combobox` take it too, generic in their item (`ComboboxItem`), in place of the label and the
+  line of `code` and `description` they draw on their own; the field keeps the label and the code, the
+  chips the label, and no `renderValue`. A value with no record (a `value` no `selectedItem` or
+  `selectedItems` matches, shown as `{ value: key, label: key }`) is not handed to the render: it is not a
+  record of the caller's type, so it keeps the plain row. An application that maps its results into
+  richer items keeps the array stable across renders (`useMemo`), or the list is a new one at every render. Built-in fields (an `icon`, a
   `color` on `SelectOption`) were weighed and left out: the render composes `Item`, `IconBox` and
   `BadgeDot`, which already take a colour from the data.
 - **A letter typed while the list closes goes to the trigger.** Escape closes the list, but Base UI keeps

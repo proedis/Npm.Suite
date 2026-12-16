@@ -21,6 +21,7 @@ import labelsMultiple from '@/examples/forms/combobox/labels-multiple.ts?source'
 import labels from '@/examples/forms/combobox/labels.ts?source';
 import multiple from '@/examples/forms/combobox/multiple.tsx?example';
 import required from '@/examples/forms/combobox/required.tsx?example';
+import richOptions from '@/examples/forms/combobox/rich-options.tsx?example';
 import scanner from '@/examples/forms/combobox/scanner.tsx?example';
 import states from '@/examples/forms/combobox/states.tsx?example';
 import tooMany from '@/examples/forms/combobox/too-many.tsx?example';
@@ -202,6 +203,28 @@ function ComboboxPage(): React.ReactNode {
             The multiple field takes neither <InlineCode>resultsFor</InlineCode> nor <InlineCode>onFlush</InlineCode>:
             it has no pending Enter to resolve. Spread the search without them, as the example does, or the two reach
             the DOM.
+          </Callout>
+        </Section>
+
+        <Section
+          title={'Items richer than a label'}
+          lead={(
+            <React.Fragment>
+              Without help an item shows its label and, under it, its <InlineCode>code</InlineCode> and{' '}
+              <InlineCode>description</InlineCode>. For more, an icon, a colour, a layout of its own,{' '}
+              <InlineCode>renderOption</InlineCode> draws the content of a row and receives the item whole: give the
+              item the fields of its record and the render reads them typed, in the single field and in the multiple
+              one. The row, its highlight and its tick or box stay the Combobox’s, and a row it draws carries{' '}
+              <InlineCode>data-custom</InlineCode>. The field keeps the label and the code, the chips the label.
+            </React.Fragment>
+          )}
+        >
+          <Example of={richOptions} />
+          <Callout>
+            The label still names the item for a screen reader and fills the field, so a visual of its own is{' '}
+            <InlineCode>aria-hidden</InlineCode>, as the initials of an IconBox already are. A value whose record
+            never arrived, a <InlineCode>value</InlineCode> no <InlineCode>selectedItem</InlineCode> matches, is not
+            drawn by the render: it shows its key, as before.
           </Callout>
         </Section>
 

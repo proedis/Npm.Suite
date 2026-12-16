@@ -686,6 +686,53 @@ const multiValueRender = (
 );
 
 /* --------
+ * Combobox: the item carries its record too, in the single and the multiple field
+ * -------- */
+interface ContractItem {
+  readonly value: string;
+  readonly label: string;
+  readonly holder: string;
+}
+
+const contracts: readonly ContractItem[] = [ { value: 'c1', label: 'UT-004812', holder: 'Rossi Mario' } ];
+
+const richCombobox = (
+  <Combobox
+    items={contracts}
+    renderOption={(contract, { selected }) => `${contract.holder}${selected ? ' ✓' : ''}`}
+    onValueChange={(_value, contract) => contract?.holder}
+    labels={comboboxLabels}
+  />
+);
+
+const richMultipleCombobox = (
+  <Combobox
+    multiple
+    items={contracts}
+    selectedItems={contracts}
+    renderOption={(contract) => contract.holder}
+    onValueChange={(_values, picked) => picked.map((contract) => contract.holder)}
+    labels={{} as never}
+  />
+);
+
+const comboboxUnknownField = (
+  // @ts-expect-error the items carry no address: the render reads only what the record holds
+  <Combobox items={contracts} renderOption={(contract) => contract.address} labels={comboboxLabels} />
+);
+
+const multipleComboboxUnknownField = (
+  <Combobox
+    multiple
+    items={contracts}
+    selectedItems={contracts}
+    // @ts-expect-error the same in the multiple field
+    renderOption={(contract) => contract.address}
+    labels={{} as never}
+  />
+);
+
+/* --------
  * DatePicker and RangeDatePicker: two components, each with its own labels
  * -------- */
 
@@ -1067,6 +1114,7 @@ export const CHECKED = [
   composedEmptyState, emptyStateKind, emptyStateIconSize,
   filtersBarRoot, filtersBarChildren, singlePendingEnter, multiplePendingEnter,
   richSelect, unknownField, labellessOption, richMultiSelect, multiUnknownField, multiValueRender,
+  richCombobox, richMultipleCombobox, comboboxUnknownField, multipleComboboxUnknownField,
   namedSteps, unknownStep, unknownStepResponsive, controlsAtLarge, controlOffTheScale,
   oneDate, period, dateWithMode, periodWithoutFooter,
   checkedPassword, silentRules, namedThumbs, namelessThumbs,

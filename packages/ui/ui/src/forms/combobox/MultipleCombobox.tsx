@@ -33,7 +33,15 @@ import {
 
 import { useFieldControl, useNonNativeFieldLabel } from '../field/fieldContext';
 import { FieldShell } from '../field-shell/FieldShell';
-import { LIST_ITEM_LAYOUT, LIST_PANEL_LAYOUT, LIST_RETRY, ListChips, remoteListMessages, toggleFromFrame } from '../list-field/listField';
+import {
+  LIST_CUSTOM_ITEM_LAYOUT,
+  LIST_ITEM_LAYOUT,
+  LIST_PANEL_LAYOUT,
+  LIST_RETRY,
+  ListChips,
+  remoteListMessages,
+  toggleFromFrame
+} from '../list-field/listField';
 
 import type { ComboboxItem, MultipleComboboxProps } from './comboboxTypes';
 
@@ -48,9 +56,12 @@ import type { ComboboxItem, MultipleComboboxProps } from './comboboxTypes';
  * results with their boxes. The footer has only "Clear": "Select all" would pick the first fifty found.
  *
  * The text searched stays after a tick and is reset when the list closes. Backspace in the search does
- * not remove chips: a value goes with its x or from the list.
+ * not remove chips: a value goes with its x or from the list. `renderOption` draws a row beside its box;
+ * the chips keep the label.
  */
-export const MultipleCombobox = React.forwardRef<HTMLButtonElement, MultipleComboboxProps>((props, forwardedRef) => {
+export function MultipleCombobox<TItem extends ComboboxItem = ComboboxItem>(
+  props: MultipleComboboxProps<TItem> & { ref?: React.Ref<HTMLButtonElement> }
+): React.ReactNode {
 
   // ----
   // Props Deconstruct
@@ -70,6 +81,8 @@ export const MultipleCombobox = React.forwardRef<HTMLButtonElement, MultipleComb
     onRetry,
     onValueChange,
     readOnly = false,
+    ref: forwardedRef,
+    renderOption,
     required = false,
     searchError = false,
     searching = false,
@@ -102,16 +115,31 @@ export const MultipleCombobox = React.forwardRef<HTMLButtonElement, MultipleComb
   const [ open, setOpen ] = React.useState(false);
   const [ query, setQuery ] = React.useState('');
 
-  const chosen = value === undefined
+  /** A value with no record among `selectedItems`: its key is its label, and `renderOption` does not draw it */
+  const bare = new Set<ComboboxItem>();
+
+  const chosen: readonly ComboboxItem[] = value === undefined
     ? selectedItems
-    : value.map((key) => selectedItems.find((item) => item.value === key) ?? { value: key, label: key });
+    : value.map((key) => {
+      const record = selectedItems.find((item) => item.value === key);
+
+      if (record) {
+        return record;
+      }
+
+      const item = { value: key, label: key };
+
+      bare.add(item);
+
+      return item;
+    });
 
 
   // ----
   // Handlers
   // ----
   const change = (next: readonly ComboboxItem[]): void => {
-    onValueChange?.(next.map((item) => item.value), [ ...next ]);
+    onValueChange?.(next.map((item) => item.value), [ ...next ] as TItem[]);
   };
 
   const search = (text: string): void => {
@@ -294,44 +322,56 @@ export const MultipleCombobox = React.forwardRef<HTMLButtonElement, MultipleComb
             {message && <div data-slot={'combobox-message'} className={cn(LIST_MESSAGE, 'text-xs')}>{message}</div>}
 
             <ComboboxPrimitive.List aria-busy={searching || undefined} className={cn(LIST_ITEMS, 'empty:hidden')}>
-              {(item: ComboboxItem) => (
-                <ComboboxPrimitive.Item
-                  key={item.value}
-                  value={item}
-                  disabled={item.disabled}
-                  data-slot={'combobox-item'}
-                  render={LIST_ITEM_LAYOUT}
-                  className={cn(LIST_ITEM, 'group/option', item.code || item.description ? 'min-h-12' : '')}
-                >
-                  {item === LIST_RETRY
-                    ? <span data-slot={'combobox-retry'} className={'min-w-0 flex-1'}>{labels.retry}</span>
-                    : (
-                      <React.Fragment>
-                        <Stack
-                          gap={0}
-                          as={'span'}
-                          data-slot={'combobox-item-box'}
-                          inline
-                          direction={'horizontal'}
-                          align={'center'}
-                          justify={'center'}
-                          className={LIST_OPTION_BOX}
-                          aria-hidden={'true'}
-                        >
-                          <CheckGlyph />
-                        </Stack>
-                        <Stack gap={0} as={'span'} data-slot={'combobox-item-text'} className={'min-w-0 flex-1'}>
-                          <span data-slot={'combobox-item-label'}>{item.label}</span>
-                          {(item.code || item.description) && (
-                            <span className={'text-xs text-muted-foreground'}>
-                              {[ item.code, item.description ].filter(Boolean).join(' · ')}
+              {(item: ComboboxItem) => {
+                /* A record of the caller: not "Retry", not a value with no record */
+                const custom = renderOption !== undefined && item !== LIST_RETRY && !bare.has(item);
+
+                return (
+                  <ComboboxPrimitive.Item
+                    key={item.value}
+                    value={item}
+                    disabled={item.disabled}
+                    data-slot={'combobox-item'}
+                    data-custom={custom ? '' : undefined}
+                    render={custom ? LIST_CUSTOM_ITEM_LAYOUT : LIST_ITEM_LAYOUT}
+                    className={cn(LIST_ITEM, 'group/option', !custom && (item.code || item.description) && 'min-h-12')}
+                  >
+                    {item === LIST_RETRY
+                      ? <span data-slot={'combobox-retry'} className={'min-w-0 flex-1'}>{labels.retry}</span>
+                      : (
+                        <React.Fragment>
+                          <Stack
+                            gap={0}
+                            as={'span'}
+                            data-slot={'combobox-item-box'}
+                            inline
+                            direction={'horizontal'}
+                            align={'center'}
+                            justify={'center'}
+                            className={cn(LIST_OPTION_BOX, custom && 'mt-0')}
+                            aria-hidden={'true'}
+                          >
+                            <CheckGlyph />
+                          </Stack>
+                          {custom ? (
+                            <span data-slot={'combobox-item-text'} className={'min-w-0 flex-1'}>
+                              {renderOption(item as TItem, { selected: chosen.some((picked) => picked.value === item.value) })}
                             </span>
+                          ) : (
+                            <Stack gap={0} as={'span'} data-slot={'combobox-item-text'} className={'min-w-0 flex-1'}>
+                              <span data-slot={'combobox-item-label'}>{item.label}</span>
+                              {(item.code || item.description) && (
+                                <span className={'text-xs text-muted-foreground'}>
+                                  {[ item.code, item.description ].filter(Boolean).join(' · ')}
+                                </span>
+                              )}
+                            </Stack>
                           )}
-                        </Stack>
-                      </React.Fragment>
-                    )}
-                </ComboboxPrimitive.Item>
-              )}
+                        </React.Fragment>
+                      )}
+                  </ComboboxPrimitive.Item>
+                );
+              }}
             </ComboboxPrimitive.List>
 
             {!underMin && hasMore && !searching && !searchError && (
@@ -350,6 +390,6 @@ export const MultipleCombobox = React.forwardRef<HTMLButtonElement, MultipleComb
     </ComboboxPrimitive.Root>
   );
 
-});
+}
 
 MultipleCombobox.displayName = 'MultipleCombobox';
