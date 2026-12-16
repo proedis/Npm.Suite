@@ -88,7 +88,10 @@ machine, after `npm login`, and configured right after. That first publish may l
 publishing, as `@proedis/form` did: the registry then holds a `0.0.0-stage` placeholder as `latest`
 while the real version waits for approval on npmjs.com; the placeholder is enough to configure the
 package, and the workflow publishes the real version. A publish that answers `404 Not Found` on a `PUT`
-is an authentication failure, not a missing package: `npm whoami` says so with a `401`.
+is an authentication failure, not a missing package: `npm whoami` says so with a `401`. In the workflow it
+means npm refused the exchange for that package (no trusted publisher, or one that does not match), which
+lerna logs only at `verbose`: hence `--loglevel verbose` on the publish step. `eslint-config-proedis@3.1.0`
+failed that way on 2026-12-15, the first time it went through the workflow.
 
 With every package configured, "Require two-factor authentication and disallow tokens" in the settings of
 each package makes a stolen token useless for publishing.

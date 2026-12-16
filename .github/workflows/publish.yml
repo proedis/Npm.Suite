@@ -56,5 +56,7 @@ jobs:
       - name: Preflight
         run: yarn release:preflight
 
+      # Verbose, because lerna logs a refused OIDC exchange only at that level: without it the
+      # publish falls back to no token and npm answers a bare `E404 Not found` on the PUT
       - name: Publish
-        run: yarn release:publish --yes
+        run: yarn release:publish --yes --loglevel verbose
