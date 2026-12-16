@@ -117,6 +117,12 @@ export const LIST_PANEL_LAYOUT = <Stack gap={0} />;
 
 export const LIST_ITEM_LAYOUT = <Stack direction={'horizontal'} align={'start'} gap={2} />;
 
+/**
+ * An option drawn by `renderOption`: its content is often taller than a line (an icon box, a second line),
+ * so the box or the tick sits in its middle. A plain label that wraps keeps them on its first line
+ */
+export const LIST_CUSTOM_ITEM_LAYOUT = <Stack direction={'horizontal'} align={'center'} gap={2} />;
+
 
 /* --------
  * Helpers

@@ -850,7 +850,7 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | `forms/select` | `Select`, with a search past `searchThreshold` options; generic in its option, whose record `renderOption` and `renderValue` draw (an icon, a colour, a second line) while `label` still searches and names it |
 | `forms/slider` | `Slider`, one number on a scale, as a line with a thumb or a bar the height of a field |
 | `forms/range-slider` | `RangeSlider`, the two ends of a range, in the same two looks |
-| `forms/multi-select` | `MultiSelect`, and the `SelectOption` type its options take |
+| `forms/multi-select` | `MultiSelect`, and the `SelectOption` type its options take; generic in its option like `Select`, with `renderOption` (the chips keep the label) |
 | `forms/combobox` | `Combobox`, one record or several (`multiple`) among results from the server |
 | `forms/color-picker` | `ColorPicker`, one colour among the product's, from a grid of swatches; the `ColorOption` type |
 | `forms/icon-picker` | `IconPicker`, one icon by name, drawn by the application's `renderIcon`; the `IconOption` type |

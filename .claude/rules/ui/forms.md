@@ -181,7 +181,13 @@ engine while a list is open.
   `label` stays required and does everything that is not drawing (the search, the letter on the closed
   field, the read only text), so a visual in the render is `aria-hidden`; measured, the name of a row is
   its text, "Compactor 12 FG 482 KT", the icon left out. `renderValue` draws the value in the closed
-  field, where Orbit.Web had `renderLeftSection`; read only shows the label. Built-in fields (an `icon`, a
+  field, where Orbit.Web had `renderLeftSection`; read only shows the label. `MultiSelect` takes the same
+  `renderOption`, beside its box, and no `renderValue`: its closed field is chips, which keep the label.
+  It does not have the bug of the letter after Escape below: in a list of several values Base UI's
+  typeahead only highlights. A row drawn by the render centres its tick or its box on the row
+  (`LIST_CUSTOM_ITEM_LAYOUT`, Matteo, 2026-12-16): its content is often an icon box and two lines, and at
+  the top the box read as belonging to the title alone. A plain label that wraps keeps them on its first
+  line, as a Checkbox with a description does. Measured: box, tick and content on the same middle. Built-in fields (an `icon`, a
   `color` on `SelectOption`) were weighed and left out: the render composes `Item`, `IconBox` and
   `BadgeDot`, which already take a colour from the data.
 - **A letter typed while the list closes goes to the trigger.** Escape closes the list, but Base UI keeps

@@ -18,6 +18,7 @@ import basic from '@/examples/forms/multi-select/basic.tsx?example';
 import chips from '@/examples/forms/multi-select/chips.tsx?example';
 import inContext from '@/examples/forms/multi-select/in-context.tsx?example';
 import labels from '@/examples/forms/multi-select/labels.ts?source';
+import richOptions from '@/examples/forms/multi-select/rich-options.tsx?example';
 import search from '@/examples/forms/multi-select/search.tsx?example';
 import states from '@/examples/forms/multi-select/states.tsx?example';
 import { pageAt } from '@/nav';
@@ -87,6 +88,21 @@ function MultiSelectPage(): React.ReactNode {
           )}
         >
           <Example of={chips} />
+        </Section>
+
+        <Section
+          title={'Options richer than a name'}
+          lead={(
+            <React.Fragment>
+              As on Select, <InlineCode>renderOption</InlineCode> draws the content of a row beside its box, and
+              receives the option whole: an option carries the fields of its record, read typed in the render. The
+              box, the highlight and the keyboard stay the MultiSelect’s, and a row it draws carries{' '}
+              <InlineCode>data-custom</InlineCode>. The chips keep the label, which also searches and names the
+              option, so a visual of its own is <InlineCode>aria-hidden</InlineCode>.
+            </React.Fragment>
+          )}
+        >
+          <Example of={richOptions} />
         </Section>
 
         <Section
@@ -163,7 +179,7 @@ function MultiSelectPage(): React.ReactNode {
               { slot: 'multi-select-empty', part: 'The line that replaces a search with no result' },
               { slot: 'multi-select-item', part: 'An option', attributes: [ 'data-selected', 'data-highlighted', 'data-disabled' ] },
               { slot: 'multi-select-item-box', part: 'The box of an option' },
-              { slot: 'multi-select-item-label', part: 'The label of an option' },
+              { slot: 'multi-select-item-label', part: 'The label of an option, or what renderOption draws' },
               { slot: 'multi-select-footer', part: 'The footer of the list' },
               { slot: 'multi-select-select-all', part: 'Its “Select all” button' },
               { slot: 'multi-select-clear-all', part: 'Its “Clear” button' }

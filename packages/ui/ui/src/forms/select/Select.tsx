@@ -35,7 +35,7 @@ import {
 
 import { useFieldControl, useNonNativeFieldLabel } from '../field/fieldContext';
 import { FieldShell } from '../field-shell/FieldShell';
-import { LIST_ITEM_LAYOUT, LIST_PANEL_LAYOUT, toggleFromFrame } from '../list-field/listField';
+import { LIST_CUSTOM_ITEM_LAYOUT, LIST_ITEM_LAYOUT, LIST_PANEL_LAYOUT, toggleFromFrame } from '../list-field/listField';
 import { TEXT_CONTROL_TEXT } from '../text-control/textControl';
 
 import type { BaseProps } from '../../core/base';
@@ -471,7 +471,7 @@ function SelectBase<TOption extends SelectOption = SelectOption>(
   const item = (content: React.ReactNode, Indicator: React.ElementType): React.ReactNode => (
     <React.Fragment>
       <span data-slot={'select-item-label'} className={'min-w-0 flex-1'}>{content}</span>
-      <Indicator data-slot={'select-item-tick'} className={TICK}>
+      <Indicator data-slot={'select-item-tick'} className={cn(TICK, renderOption && 'mt-0')}>
         <CheckGlyph />
       </Indicator>
     </React.Fragment>
@@ -537,7 +537,7 @@ function SelectBase<TOption extends SelectOption = SelectOption>(
                     data-slot={'select-item'}
                     data-option-value={option.value}
                     data-custom={renderOption ? '' : undefined}
-                    render={LIST_ITEM_LAYOUT}
+                    render={renderOption ? LIST_CUSTOM_ITEM_LAYOUT : LIST_ITEM_LAYOUT}
                     className={cn(LIST_ITEM, 'data-selected:font-medium')}
                   >
                     {item(
@@ -612,7 +612,7 @@ function SelectBase<TOption extends SelectOption = SelectOption>(
                   data-slot={'select-item'}
                   data-option-value={option.value}
                   data-custom={renderOption ? '' : undefined}
-                  render={LIST_ITEM_LAYOUT}
+                  render={renderOption ? LIST_CUSTOM_ITEM_LAYOUT : LIST_ITEM_LAYOUT}
                   className={cn(LIST_ITEM, 'data-selected:font-medium')}
                 >
                   {item(optionContent(option), ComboboxPrimitive.ItemIndicator)}

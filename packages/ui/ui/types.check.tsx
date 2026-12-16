@@ -43,6 +43,7 @@ import { RangeSlider } from './src/forms/range-slider';
 import { SegmentedControl } from './src/actions/segmented-control';
 import { Switch } from './src/forms/switch';
 import { Pagination } from './src/data/pagination';
+import { MultiSelect } from './src/forms/multi-select';
 import { Select } from './src/forms/select';
 import { SelectionBar } from './src/data/selection-bar';
 import { Table, TableCell, TableColumn, TableRow } from './src/data/table';
@@ -51,6 +52,7 @@ import { Toggle, ToggleGroup } from './src/actions/toggle';
 
 import type { StackProps } from './src';
 import type { CheckboxGridLabels } from './src/forms/checkbox-grid';
+import type { MultiSelectLabels } from './src/forms/multi-select';
 import type { SelectLabels, SelectOption } from './src/forms/select';
 
 /*
@@ -663,6 +665,26 @@ const labellessOption = (
   <Select options={[ { value: 'v1' } ]} labels={selectLabels} />
 );
 
+const multiSelectLabels = {} as MultiSelectLabels;
+
+const richMultiSelect = (
+  <MultiSelect
+    options={vehicles}
+    renderOption={(vehicle, { selected }) => `${vehicle.plate}${selected ? ' ✓' : ''}`}
+    labels={multiSelectLabels}
+  />
+);
+
+const multiUnknownField = (
+  // @ts-expect-error the options carry no colour: the render reads only what the record holds
+  <MultiSelect options={vehicles} renderOption={(vehicle) => vehicle.colour} labels={multiSelectLabels} />
+);
+
+const multiValueRender = (
+  // @ts-expect-error the closed field holds chips, which keep the label: no renderValue
+  <MultiSelect options={vehicles} renderValue={(vehicle: VehicleOption) => vehicle.plate} labels={multiSelectLabels} />
+);
+
 /* --------
  * DatePicker and RangeDatePicker: two components, each with its own labels
  * -------- */
@@ -1043,7 +1065,8 @@ export const CHECKED = [
   silentIconButton, silentPassword, namelessArrows, namelessConfirm,
   dirtyWithoutPrompt, dirtyWithPrompt, neverDirty, drawerDirtyWithoutPrompt,
   composedEmptyState, emptyStateKind, emptyStateIconSize,
-  filtersBarRoot, filtersBarChildren, singlePendingEnter, multiplePendingEnter, richSelect, unknownField, labellessOption,
+  filtersBarRoot, filtersBarChildren, singlePendingEnter, multiplePendingEnter,
+  richSelect, unknownField, labellessOption, richMultiSelect, multiUnknownField, multiValueRender,
   namedSteps, unknownStep, unknownStepResponsive, controlsAtLarge, controlOffTheScale,
   oneDate, period, dateWithMode, periodWithoutFooter,
   checkedPassword, silentRules, namedThumbs, namelessThumbs,

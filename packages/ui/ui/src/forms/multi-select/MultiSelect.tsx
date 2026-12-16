@@ -36,12 +36,12 @@ import {
 
 import { useFieldControl, useNonNativeFieldLabel } from '../field/fieldContext';
 import { FieldShell } from '../field-shell/FieldShell';
-import { LIST_ITEM_LAYOUT, LIST_PANEL_LAYOUT, ListChips, toggleFromFrame } from '../list-field/listField';
+import { LIST_CUSTOM_ITEM_LAYOUT, LIST_ITEM_LAYOUT, LIST_PANEL_LAYOUT, ListChips, toggleFromFrame } from '../list-field/listField';
 
 import type { BaseProps } from '../../core/base';
 import type { BoundValue } from '../../core/binding';
 
-import type { SelectOption } from '../select/Select';
+import type { SelectOption, SelectOptionState } from '../select/Select';
 import type { TextControlSize } from '../text-control/textControl';
 
 
@@ -50,7 +50,7 @@ import type { TextControlSize } from '../text-control/textControl';
  * -------- */
 
 /** The options are the ones of `Select`, re-exported so the subpath is enough to type them */
-export type { SelectOption };
+export type { SelectOption, SelectOptionState };
 
 export interface MultiSelectLabels {
   /** The placeholder of the search, past the threshold */
@@ -75,9 +75,19 @@ export interface MultiSelectLabels {
   readonly moreRest: (count: number) => string;
 }
 
-export interface StrictMultiSelectProps extends BaseProps {
-  /** Every option, all at once */
-  options: readonly SelectOption[];
+export interface StrictMultiSelectProps<TOption extends SelectOption = SelectOption> extends BaseProps {
+  /**
+   * Every option, all at once. An option may carry the fields of its record (an icon, a colour, the
+   * record itself): `renderOption` receives it whole
+   */
+  options: readonly TOption[];
+
+  /**
+   * What a row of the list shows in place of its label: an icon, a colour, a second line. The row, its
+   * box and its highlight stay the MultiSelect's. The label still searches, names the option and is the
+   * text of its chip, so a visual of its own is `aria-hidden`
+   */
+  renderOption?: (option: TOption, state: SelectOptionState) => React.ReactNode;
 
   /** The chosen values, always in the order of the list */
   value?: readonly string[];
@@ -114,10 +124,11 @@ export type MultiSelectLoadingProps =
  * The frame takes `className` and the shared props; the native props and the ref reach the button that
  * opens the list, under the chips, the element that takes the focus.
  */
-export type MultiSelectProps = StrictMultiSelectProps & MultiSelectLoadingProps & Omit<
-  React.ComponentProps<'button'>,
-  keyof StrictMultiSelectProps | 'loading' | 'ref' | 'children' | 'value' | 'defaultValue' | 'onChange' | 'type'
->;
+export type MultiSelectProps<TOption extends SelectOption = SelectOption> =
+  StrictMultiSelectProps<TOption> & MultiSelectLoadingProps & Omit<
+    React.ComponentProps<'button'>,
+    keyof StrictMultiSelectProps | 'loading' | 'ref' | 'children' | 'value' | 'defaultValue' | 'onChange' | 'type'
+  >;
 
 
 /* --------
@@ -150,11 +161,17 @@ const DEFAULT_THRESHOLD = 8;
  * a Tab stop. A chosen option that is disabled stays chosen, and its chip has no x. Read only every
  * value is in view, chips wrap, nothing opens.
  *
+ * Options richer than a name are drawn by `renderOption`, as on `Select`: it receives the option whole,
+ * typed, and draws the row beside its box. The chips keep the label.
+ *
  * Slots: `multi-select` (the frame), `multi-select-chips`, `multi-select-chip`, `multi-select-chip-remove`,
- * `multi-select-more`, `multi-select-trigger`, `multi-select-panel`, `multi-select-item`,
+ * `multi-select-more`, `multi-select-trigger`, `multi-select-panel`, `multi-select-item` (with
+ * `data-custom` when `renderOption` draws it), `multi-select-item-box`, `multi-select-item-label`,
  * `multi-select-footer`.
  */
-const MultiSelectBase = React.forwardRef<HTMLButtonElement, MultiSelectProps>((props, forwardedRef) => {
+function MultiSelectBase<TOption extends SelectOption = SelectOption>(
+  props: MultiSelectProps<TOption> & { ref?: React.Ref<HTMLButtonElement> }
+): React.ReactNode {
 
   // ----
   // Props Deconstruct
@@ -173,6 +190,8 @@ const MultiSelectBase = React.forwardRef<HTMLButtonElement, MultiSelectProps>((p
     options,
     placeholder,
     readOnly = false,
+    ref: forwardedRef,
+    renderOption,
     searchThreshold = DEFAULT_THRESHOLD,
     size = 'md',
     value,
@@ -337,7 +356,7 @@ const MultiSelectBase = React.forwardRef<HTMLButtonElement, MultiSelectProps>((p
     );
   }
 
-  const optionContent = (option: SelectOption): React.ReactNode => (
+  const optionContent = (option: TOption): React.ReactNode => (
     <React.Fragment>
       <Stack
         gap={0}
@@ -347,12 +366,14 @@ const MultiSelectBase = React.forwardRef<HTMLButtonElement, MultiSelectProps>((p
         direction={'horizontal'}
         align={'center'}
         justify={'center'}
-        className={LIST_OPTION_BOX}
+        className={cn(LIST_OPTION_BOX, renderOption && 'mt-0')}
         aria-hidden={'true'}
       >
         <CheckGlyph />
       </Stack>
-      <span data-slot={'multi-select-item-label'} className={'min-w-0 flex-1'}>{option.label}</span>
+      <span data-slot={'multi-select-item-label'} className={'min-w-0 flex-1'}>
+        {renderOption ? renderOption(option, { selected: current.includes(option.value) }) : option.label}
+      </span>
     </React.Fragment>
   );
 
@@ -371,7 +392,7 @@ const MultiSelectBase = React.forwardRef<HTMLButtonElement, MultiSelectProps>((p
     return (
       <SelectPrimitive.Root
         multiple
-        items={options as SelectOption[]}
+        items={options as TOption[]}
         value={[ ...current ]}
         onValueChange={(next) => change(next as string[])}
         open={open}
@@ -409,7 +430,8 @@ const MultiSelectBase = React.forwardRef<HTMLButtonElement, MultiSelectProps>((p
                     label={option.label}
                     disabled={option.disabled}
                     data-slot={'multi-select-item'}
-                    render={LIST_ITEM_LAYOUT}
+                    data-custom={renderOption ? '' : undefined}
+                    render={renderOption ? LIST_CUSTOM_ITEM_LAYOUT : LIST_ITEM_LAYOUT}
                     className={cn(LIST_ITEM, 'group/option')}
                   >
                     {optionContent(option)}
@@ -428,13 +450,13 @@ const MultiSelectBase = React.forwardRef<HTMLButtonElement, MultiSelectProps>((p
   return (
     <ComboboxPrimitive.Root
       multiple
-      items={options as SelectOption[]}
+      items={options as TOption[]}
       value={chosen}
-      onValueChange={(next) => change((next as SelectOption[]).map((option) => option.value))}
-      itemToStringLabel={(option: SelectOption) => option.label}
-      itemToStringValue={(option: SelectOption) => option.value}
-      isItemEqualToValue={(a: SelectOption, b: SelectOption) => a.value === b.value}
-      filter={(option: SelectOption, text: string) => matchesSearch(option.label, text)}
+      onValueChange={(next) => change((next as TOption[]).map((option) => option.value))}
+      itemToStringLabel={(option: TOption) => option.label}
+      itemToStringValue={(option: TOption) => option.value}
+      isItemEqualToValue={(a: TOption, b: TOption) => a.value === b.value}
+      filter={(option: TOption, text: string) => matchesSearch(option.label, text)}
       inputValue={query}
       onInputValueChange={setQuery}
       autoHighlight
@@ -463,13 +485,14 @@ const MultiSelectBase = React.forwardRef<HTMLButtonElement, MultiSelectProps>((p
             </ComboboxPrimitive.Empty>
 
             <ComboboxPrimitive.List className={LIST_ITEMS}>
-              {(option: SelectOption) => (
+              {(option: TOption) => (
                 <ComboboxPrimitive.Item
                   key={option.value}
                   value={option}
                   disabled={option.disabled}
                   data-slot={'multi-select-item'}
-                  render={LIST_ITEM_LAYOUT}
+                  data-custom={renderOption ? '' : undefined}
+                  render={renderOption ? LIST_CUSTOM_ITEM_LAYOUT : LIST_ITEM_LAYOUT}
                   className={cn(LIST_ITEM, 'group/option')}
                 >
                   {optionContent(option)}
@@ -484,7 +507,7 @@ const MultiSelectBase = React.forwardRef<HTMLButtonElement, MultiSelectProps>((p
     </ComboboxPrimitive.Root>
   );
 
-});
+}
 
 MultiSelectBase.displayName = 'MultiSelect';
 
