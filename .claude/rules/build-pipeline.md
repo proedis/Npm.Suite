@@ -43,6 +43,15 @@ markers are right. The dependency check exists because the build compiles happil
 `.d.ts` that imports a stripped `devDependency` — verified by reintroducing that exact regression:
 the build still exits 0, `release:verify` exits 1.
 
+It also compiles every stylesheet listed in `proedisMetadata.styles` with Tailwind, after
+`@import 'tailwindcss'` as an application does, and fails when postcss cannot parse the result. A
+stylesheet with `@source "."` hands the whole built output to Tailwind, comments included, and anything
+shaped like `[a:b]` becomes an arbitrary property: `[hh:mm[:ss[.fffffff]]]` in a comment of
+`@proedis/dates` 0.1.0 became `hh: mm[:ss[.fffffff]]` and failed the production build of every application
+("Missed semicolon"), while their development servers, which never run postcss on the whole sheet, showed
+nothing. The failure names the text Tailwind read and the built file holding it. Tailwind, its oxide
+scanner and postcss are root devDependencies for this check alone.
+
 It also fails when `README.md` or `LICENSE` is missing from a build directory. Publishing runs with
 `--contents build`, so a file that never gets copied there does not exist for a consumer: the
 rollup packages copy both through `producePackageFiles`, and `compile-plain` copies the root LICENSE

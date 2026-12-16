@@ -1,7 +1,11 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { builtinModules } from 'node:module';
-import { join, relative, resolve } from 'node:path';
+import { builtinModules, createRequire } from 'node:module';
+import { dirname, join, relative, resolve } from 'node:path';
 import process from 'node:process';
+
+
+/** Tailwind and postcss, root devDependencies, for the check of the stylesheets (5) */
+const require = createRequire(import.meta.url);
 
 
 /* --------
@@ -182,7 +186,62 @@ function verifyMainEntryPeers(manifest, buildPath) {
 }
 
 
-function verifyPackage(packageName) {
+/**
+ * Every published stylesheet must compile, in an application, into CSS that postcss parses.
+ *
+ * A stylesheet with `@source "."` hands the whole built output to Tailwind, comments included, and
+ * Tailwind takes anything shaped like `[a:b]` for an arbitrary property: the `TimeSpan` notation
+ * `[hh:mm[:ss[.fffffff]]]` in a comment of `@proedis/dates` became `hh: mm[:ss[.fffffff]]`, a rule
+ * postcss refuses ("Missed semicolon"), failing the production build of every application while the
+ * development server, which never runs postcss on the whole sheet, showed nothing.
+ *
+ * The sheet is compiled after `tailwindcss` itself, as an application imports it, and on its own: the
+ * tokens of another package are not needed to tell whether the CSS parses.
+ */
+async function verifyStylesheets(sourceManifest, buildPath) {
+  const { compile } = require('@tailwindcss/node');
+  const { Scanner } = require('@tailwindcss/oxide');
+  const postcss = require('postcss');
+
+  const problems = [];
+
+  for (const sheet of sourceManifest.proedisMetadata?.styles ?? []) {
+    const sheetPath = join(buildPath, 'esm', sheet);
+
+    if (!existsSync(sheetPath)) {
+      problems.push(`stylesheet '${sheet}' is declared but missing from esm/`);
+      continue;
+    }
+
+    const input = `@import 'tailwindcss';\n@import ${JSON.stringify(sheetPath)};\n`;
+    const compiler = await compile(input, { base: dirname(sheetPath), from: sheetPath, onDependency: () => undefined });
+    const scanner = new Scanner({ sources: compiler.sources });
+    const output = compiler.build(scanner.scan());
+
+    try {
+      postcss.parse(output);
+    }
+    catch (error) {
+      /** The selector of the rule that broke, unescaped, is the text Tailwind read somewhere in the build */
+      const lines = output.split('\n').slice(0, error.line);
+      const selector = lines.reverse().find((line) => line.trim().endsWith('{')) ?? '';
+      const candidate = selector.trim().replace(/^\./, '').replace(/\s*\{$/, '').replace(/\\/g, '');
+      const culprit = candidate
+        ? collectFiles(buildPath, [ '.js', '.css' ]).find((file) => readFileSync(file, 'utf-8').includes(candidate))
+        : undefined;
+
+      problems.push(
+        `stylesheet '${sheet}' compiles into CSS postcss refuses (${error.reason}): `
+        + `Tailwind read '${candidate}'${culprit ? ` in ${relative(buildPath, culprit)}` : ''}`
+      );
+    }
+  }
+
+  return problems;
+}
+
+
+async function verifyPackage(packageName) {
   const packagePath = resolve(PACKAGES_DIRECTORY, packageName);
   const buildPath = join(packagePath, BUILD_DIRECTORY);
   const manifestPath = join(buildPath, 'package.json');
@@ -376,6 +435,11 @@ function verifyPackage(packageName) {
   // ----
   problems.push(...verifyMainEntryPeers(manifest, buildPath));
 
+  // ----
+  // 5. Every published stylesheet compiles into CSS that parses
+  // ----
+  problems.push(...await verifyStylesheets(sourceManifest, buildPath));
+
   return problems;
 }
 
@@ -394,18 +458,18 @@ const packageNames = readdirSync(PACKAGES_DIRECTORY)
 
 let failed = false;
 
-packageNames.forEach((packageName) => {
-  const problems = verifyPackage(packageName);
+for (const packageName of packageNames) {
+  const problems = await verifyPackage(packageName);
 
   if (!problems.length) {
     process.stdout.write(`  ok    ${packageName}\n`);
-    return;
+    continue;
   }
 
   failed = true;
   process.stdout.write(`  FAIL  ${packageName}\n`);
   problems.forEach((problem) => process.stdout.write(`          ${problem}\n`));
-});
+}
 
 if (failed) {
   process.stdout.write('\nPublishable artifact verification failed.\n');

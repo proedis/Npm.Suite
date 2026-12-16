@@ -39,7 +39,11 @@ const TIME = /^(\d{2}):(\d{2})$/;
 /** What a paste may hold: `8:30`, `08.30`, `0830`, `08:30:00` */
 const PASTED_TIME = /^(\d{1,2})[:.]?(\d{2})(?::\d{2}(?:\.\d+)?)?$/;
 
-/** A `TimeSpan` of less than a day: `[hh:mm[:ss[.fffffff]]]`, the days part refused */
+/**
+ * A `TimeSpan` of less than a day: `hh:mm`, `hh:mm:ss` or `hh:mm:ss.fffffff`, the days part refused.
+ * ⚠️ Never in .NET's bracket notation: `dates.css` hands this file to Tailwind, which reads a bracketed
+ * `a:b` as an arbitrary property and writes a rule postcss refuses, failing every application's build.
+ */
 const TIME_SPAN = /^(\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/;
 
 
