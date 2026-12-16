@@ -195,6 +195,11 @@ engine while a list is open.
   the option and its typeahead chose the first match: a value changed with the list closed, measured on
   the plain Select (Chieri, Escape, `p`: Pinerolo). The popup takes such a letter in its capture phase
   and does what the closed field does with it.
+- **The search of a MultiSelect stays after a tick**, as its JSDoc always said. Base UI's Combobox in
+  multiple mode empties a search that sits in the popup once an option is chosen while filtering
+  (`input-clear`, in the same press as the `item-press` of the choice), so every tick sent the list back
+  whole: measured, `mo`, a press on Moncalieri, 20 towns again. That one emptying is refused (the ref set
+  by an `item-press` with a search, read once); the user's own emptying and the one of closing go through.
 
 - **The input inside a frame is exactly one line tall, and the frame keeps the press.** An `<input>`
   taller than its line centres the text on its own, and Chrome rounds that centring apart from the way

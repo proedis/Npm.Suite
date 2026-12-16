@@ -213,6 +213,9 @@ function MultiSelectBase<TOption extends SelectOption = SelectOption>(
   const handleTriggerRef = useForkRef(triggerRef, forwardedRef);
   const summaryId = React.useId();
 
+  /** A tick made while searching: the emptying of the search Base UI sends right after it is refused */
+  const keepQueryRef = React.useRef(false);
+
 
   // ----
   // Internal State
@@ -266,6 +269,29 @@ function MultiSelectBase<TOption extends SelectOption = SelectOption>(
     }
 
     setOpen(next);
+  };
+
+  /**
+   * The search stays after a tick. In a list of several values Base UI empties the search inside the
+   * popup once an option is chosen while filtering (`input-clear`, in the same press), so the next tick
+   * would start from the whole list again. That one emptying is refused; the user's own, a deleted text
+   * or the x of the search, and the one of closing the list still go through.
+   */
+  const handleSearchChange = (next: string, details: { reason: string }): void => {
+    const afterTick = keepQueryRef.current;
+
+    keepQueryRef.current = false;
+
+    if (afterTick && next === '' && details.reason === 'input-clear') {
+      return;
+    }
+
+    setQuery(next);
+  };
+
+  const handleComboboxValueChange = (next: TOption[], details: { reason: string }): void => {
+    keepQueryRef.current = details.reason === 'item-press' && query !== '';
+    change(next.map((option) => option.value));
   };
 
   const handleFrameMouseDown = (event: React.MouseEvent<HTMLDivElement>): void => {
@@ -452,13 +478,13 @@ function MultiSelectBase<TOption extends SelectOption = SelectOption>(
       multiple
       items={options as TOption[]}
       value={chosen}
-      onValueChange={(next) => change((next as TOption[]).map((option) => option.value))}
+      onValueChange={(next, details) => handleComboboxValueChange(next as TOption[], details)}
       itemToStringLabel={(option: TOption) => option.label}
       itemToStringValue={(option: TOption) => option.value}
       isItemEqualToValue={(a: TOption, b: TOption) => a.value === b.value}
       filter={(option: TOption, text: string) => matchesSearch(option.label, text)}
       inputValue={query}
-      onInputValueChange={setQuery}
+      onInputValueChange={handleSearchChange}
       autoHighlight
       open={open}
       onOpenChange={handleOpenChange}
