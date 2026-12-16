@@ -32,7 +32,7 @@ weighed and left out: shortcut props, a `role="alert"` error, a state icon on th
   precise value fits where any binding is asked for. This is what lets `@proedis/form` import no
   control, hence none of their optional peers. A new control declares its binding in the same commit.
 - **`FieldShell` is the one frame**, the package's and an application's. TextInput, NumberInput,
-  Select, MultiSelect, the two Combobox and DatePicker render it with a slot of their own (`data-slot`, which also names `<slot>-leading` and `<slot>-trailing`), and the suite
+  Select, MultiSelect, the two Combobox, Autocomplete and DatePicker render it with a slot of their own (`data-slot`, which also names `<slot>-leading` and `<slot>-trailing`), and the suite
   rule `suite/ui-field-shell` keeps it so: the classes, sizes, gap and states of `text-control` may be
   imported by `field-shell` and by `textarea` alone. Textarea is the one control that is its own frame,
   because the handle that resizes it belongs to the textarea. The focus stays a matter of CSS
@@ -216,6 +216,21 @@ engine while a list is open.
   richer items keeps the array stable across renders (`useMemo`), or the list is a new one at every render. Built-in fields (an `icon`, a
   `color` on `SelectOption`) were weighed and left out: the render composes `Item`, `IconBox` and
   `BadgeDot`, which already take a colour from the data.
+- **`Autocomplete` is a text, and a suggestion only helps to write it** (Matteo, 2026-12-16, task C7, from
+  the street of an address in CD Next, a `TextInput` with a native `datalist`). On Base UI's `Autocomplete`,
+  whose guide sends a value that may be any text there and a record to the Combobox. Bound as `text`, empty
+  `''`, so it takes the place of a `TextInput` with the schema unchanged. The suggestions are strings: a
+  record is a Combobox, and an item type with `renderOption` was weighed and left out. `filter` is
+  `contains` (accents and case aside, `matchesSearch` of the list panel) for a list of the caller's, `none`
+  for results a server already searched; the field filters before Base UI, which gets `filter={null}`. Four
+  decisions, each measured with real keys: nothing is highlighted on its own, or "via ro" and Enter would
+  write "Via Roma" unasked; the arrows highlight without touching the text (`mode` `list`); no suggestion
+  closes the list and says nothing, since a new text is not an error, and a suggestion equal to the text is
+  left out; Esc with the list closed is refused to Base UI, which empties the text there (measured, the
+  value gone), and goes on to the container. A failed search is a quiet line in the grey of a message, not
+  the red `ListError` of the Combobox: the text typed is still a value. "Searching…" only past 300ms
+  (`useDelayedBusy`), the count announced on arrival.
+
 - **A letter typed while the list closes goes to the trigger.** Escape closes the list, but Base UI keeps
   it mounted for its exit with the focus on the highlighted option, so a letter right after Escape reached
   the option and its typeahead chose the first match: a value changed with the list closed, measured on

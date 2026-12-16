@@ -31,6 +31,7 @@ import { Drawer } from './src/overlays/drawer';
 import { Checkbox, CheckboxGroup } from './src/forms/checkbox';
 import { CheckboxGrid } from './src/forms/checkbox-grid';
 import { ColorPicker } from './src/forms/color-picker';
+import { Autocomplete } from './src/forms/autocomplete';
 import { InputGroup } from './src/forms/input-group';
 import { OtpInput } from './src/forms/otp-input';
 import { Combobox } from './src/forms/combobox';
@@ -838,6 +839,23 @@ const otpLetters = <OtpInput length={8} characters={'alpha'} labels={otpLabels} 
 
 
 /* --------
+ * Autocomplete: the suggestions are texts, and every visible text is the caller's
+ * -------- */
+const autocompleteLabels = { searching: 'Searching', results: (count: number) => `${count} streets`, error: 'Unavailable' };
+
+const streetSuggestions = <Autocomplete suggestions={[ 'Via Roma' ]} filter={'none'} labels={autocompleteLabels} />;
+
+/** @ts-expect-error `labels` is required: "Searching" and the count are announced */
+const silentAutocomplete = <Autocomplete suggestions={[ 'Via Roma' ]} />;
+
+/** @ts-expect-error a suggestion is a text, not a record: a record is a Combobox */
+const recordSuggestions = <Autocomplete suggestions={[ { value: '1', label: 'Via Roma' } ]} labels={autocompleteLabels} />;
+
+/** @ts-expect-error the field filters by `contains` or not at all */
+const fuzzyAutocomplete = <Autocomplete suggestions={[]} filter={'fuzzy'} labels={autocompleteLabels} />;
+
+
+/* --------
  * InputGroup: every part has a key in the value and a name for a screen reader
  * -------- */
 const streetNumber = (
@@ -1144,6 +1162,7 @@ export const CHECKED = [
   paletteOnly, customColor, customColorWithoutName,
   sixDigits, otpWithoutLength, otpLetters,
   streetNumber, namelessPart, partWithValue, numericParts,
+  streetSuggestions, silentAutocomplete, recordSuggestions, fuzzyAutocomplete,
   namedEnds, namelessEnds,
   namedTable, namelessTable, namedColumn, namelessColumn, spanningColumn, spanningCell, wrongTableSpan, hiddenHead,
   fixedColumn, lengthColumn, growingColumn, cappedColumn, fixedWithLimit, cappedGrowth, fixedGrowth, percentColumn,

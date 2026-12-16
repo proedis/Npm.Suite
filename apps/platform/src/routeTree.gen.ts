@@ -63,6 +63,7 @@ import { Route as UiFeedbackNotificationsRouteImport } from './routes/ui/feedbac
 import { Route as UiFeedbackProgressBarRouteImport } from './routes/ui/feedback/progress-bar'
 import { Route as UiFormBindingBoundFieldRouteImport } from './routes/ui/form-binding/bound-field'
 import { Route as UiFormBindingBoundFormRouteImport } from './routes/ui/form-binding/bound-form'
+import { Route as UiFormsAutocompleteRouteImport } from './routes/ui/forms/autocomplete'
 import { Route as UiFormsCheckboxRouteImport } from './routes/ui/forms/checkbox'
 import { Route as UiFormsCheckboxGridRouteImport } from './routes/ui/forms/checkbox-grid'
 import { Route as UiFormsColorPickerRouteImport } from './routes/ui/forms/color-picker'
@@ -396,6 +397,11 @@ const UiFormBindingBoundFieldRoute = UiFormBindingBoundFieldRouteImport.update({
 const UiFormBindingBoundFormRoute = UiFormBindingBoundFormRouteImport.update({
   id: '/form-binding/bound-form',
   path: '/form-binding/bound-form',
+  getParentRoute: () => UiRouteRoute,
+} as any)
+const UiFormsAutocompleteRoute = UiFormsAutocompleteRouteImport.update({
+  id: '/forms/autocomplete',
+  path: '/forms/autocomplete',
   getParentRoute: () => UiRouteRoute,
 } as any)
 const UiFormsCheckboxRoute = UiFormsCheckboxRouteImport.update({
@@ -769,6 +775,7 @@ export interface FileRoutesByFullPath {
   '/ui/feedback/progress-bar': typeof UiFeedbackProgressBarRoute
   '/ui/form-binding/bound-field': typeof UiFormBindingBoundFieldRoute
   '/ui/form-binding/bound-form': typeof UiFormBindingBoundFormRoute
+  '/ui/forms/autocomplete': typeof UiFormsAutocompleteRoute
   '/ui/forms/checkbox': typeof UiFormsCheckboxRoute
   '/ui/forms/checkbox-grid': typeof UiFormsCheckboxGridRoute
   '/ui/forms/color-picker': typeof UiFormsColorPickerRoute
@@ -883,6 +890,7 @@ export interface FileRoutesByTo {
   '/ui/feedback/progress-bar': typeof UiFeedbackProgressBarRoute
   '/ui/form-binding/bound-field': typeof UiFormBindingBoundFieldRoute
   '/ui/form-binding/bound-form': typeof UiFormBindingBoundFormRoute
+  '/ui/forms/autocomplete': typeof UiFormsAutocompleteRoute
   '/ui/forms/checkbox': typeof UiFormsCheckboxRoute
   '/ui/forms/checkbox-grid': typeof UiFormsCheckboxGridRoute
   '/ui/forms/color-picker': typeof UiFormsColorPickerRoute
@@ -1002,6 +1010,7 @@ export interface FileRoutesById {
   '/ui/feedback/progress-bar': typeof UiFeedbackProgressBarRoute
   '/ui/form-binding/bound-field': typeof UiFormBindingBoundFieldRoute
   '/ui/form-binding/bound-form': typeof UiFormBindingBoundFormRoute
+  '/ui/forms/autocomplete': typeof UiFormsAutocompleteRoute
   '/ui/forms/checkbox': typeof UiFormsCheckboxRoute
   '/ui/forms/checkbox-grid': typeof UiFormsCheckboxGridRoute
   '/ui/forms/color-picker': typeof UiFormsColorPickerRoute
@@ -1122,6 +1131,7 @@ export interface FileRouteTypes {
     | '/ui/feedback/progress-bar'
     | '/ui/form-binding/bound-field'
     | '/ui/form-binding/bound-form'
+    | '/ui/forms/autocomplete'
     | '/ui/forms/checkbox'
     | '/ui/forms/checkbox-grid'
     | '/ui/forms/color-picker'
@@ -1236,6 +1246,7 @@ export interface FileRouteTypes {
     | '/ui/feedback/progress-bar'
     | '/ui/form-binding/bound-field'
     | '/ui/form-binding/bound-form'
+    | '/ui/forms/autocomplete'
     | '/ui/forms/checkbox'
     | '/ui/forms/checkbox-grid'
     | '/ui/forms/color-picker'
@@ -1354,6 +1365,7 @@ export interface FileRouteTypes {
     | '/ui/feedback/progress-bar'
     | '/ui/form-binding/bound-field'
     | '/ui/form-binding/bound-form'
+    | '/ui/forms/autocomplete'
     | '/ui/forms/checkbox'
     | '/ui/forms/checkbox-grid'
     | '/ui/forms/color-picker'
@@ -1805,6 +1817,13 @@ declare module '@tanstack/react-router' {
       path: '/form-binding/bound-form'
       fullPath: '/ui/form-binding/bound-form'
       preLoaderRoute: typeof UiFormBindingBoundFormRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
+    '/ui/forms/autocomplete': {
+      id: '/ui/forms/autocomplete'
+      path: '/forms/autocomplete'
+      fullPath: '/ui/forms/autocomplete'
+      preLoaderRoute: typeof UiFormsAutocompleteRouteImport
       parentRoute: typeof UiRouteRoute
     }
     '/ui/forms/checkbox': {
@@ -2338,6 +2357,7 @@ interface UiRouteRouteChildren {
   UiFeedbackProgressBarRoute: typeof UiFeedbackProgressBarRoute
   UiFormBindingBoundFieldRoute: typeof UiFormBindingBoundFieldRoute
   UiFormBindingBoundFormRoute: typeof UiFormBindingBoundFormRoute
+  UiFormsAutocompleteRoute: typeof UiFormsAutocompleteRoute
   UiFormsCheckboxRoute: typeof UiFormsCheckboxRoute
   UiFormsCheckboxGridRoute: typeof UiFormsCheckboxGridRoute
   UiFormsColorPickerRoute: typeof UiFormsColorPickerRoute
@@ -2436,6 +2456,7 @@ const UiRouteRouteChildren: UiRouteRouteChildren = {
   UiFeedbackProgressBarRoute: UiFeedbackProgressBarRoute,
   UiFormBindingBoundFieldRoute: UiFormBindingBoundFieldRoute,
   UiFormBindingBoundFormRoute: UiFormBindingBoundFormRoute,
+  UiFormsAutocompleteRoute: UiFormsAutocompleteRoute,
   UiFormsCheckboxRoute: UiFormsCheckboxRoute,
   UiFormsCheckboxGridRoute: UiFormsCheckboxGridRoute,
   UiFormsColorPickerRoute: UiFormsColorPickerRoute,

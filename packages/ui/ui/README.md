@@ -853,6 +853,7 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | `forms/range-slider` | `RangeSlider`, the two ends of a range, in the same two looks |
 | `forms/multi-select` | `MultiSelect`, and the `SelectOption` type its options take; generic in its option like `Select`, with `renderOption` (the chips keep the label) |
 | `forms/combobox` | `Combobox`, one record or several (`multiple`) among results from the server; generic in its item, whose record `renderOption` draws in place of the label and the line of `code` and `description` |
+| `forms/autocomplete` | `Autocomplete`, a text with suggestions, the value whatever is typed: a list of the caller's narrowed as you type, or the results of a search; the types `AutocompleteFilter` and `AutocompleteLabels` |
 | `forms/color-picker` | `ColorPicker`, one colour among the product's, from a grid of swatches; the `ColorOption` type |
 | `forms/icon-picker` | `IconPicker`, one icon by name, drawn by the application's `renderIcon`; the `IconOption` type |
 | `forms/checkbox` | `Checkbox`, `CheckboxGroup` (with a computed parent box) |

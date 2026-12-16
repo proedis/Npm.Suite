@@ -70,6 +70,7 @@
       "feedback/jobs",
       "feedback/notifications",
       "feedback/progress-bar",
+      "forms/autocomplete",
       "forms/checkbox",
       "forms/checkbox-grid",
       "forms/color-picker",
