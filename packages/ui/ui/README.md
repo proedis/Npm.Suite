@@ -847,7 +847,7 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | `forms/search-input` | `SearchInput` |
 | `forms/number-input` | `NumberInput` |
 | `forms/textarea` | `Textarea` |
-| `forms/select` | `Select`, with a search past `searchThreshold` options |
+| `forms/select` | `Select`, with a search past `searchThreshold` options; generic in its option, whose record `renderOption` and `renderValue` draw (an icon, a colour, a second line) while `label` still searches and names it |
 | `forms/slider` | `Slider`, one number on a scale, as a line with a thumb or a bar the height of a field |
 | `forms/range-slider` | `RangeSlider`, the two ends of a range, in the same two looks |
 | `forms/multi-select` | `MultiSelect`, and the `SelectOption` type its options take |

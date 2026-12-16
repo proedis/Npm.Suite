@@ -56,6 +56,12 @@ export interface SelectOption {
   readonly disabled?: boolean;
 }
 
+/** What a row of the list knows of itself, beside its option */
+export interface SelectOptionState {
+  /** The option is the value of the field */
+  readonly selected: boolean;
+}
+
 export interface SelectLabels {
   /** The placeholder of the search, past the threshold */
   readonly search: string;
@@ -67,9 +73,22 @@ export interface SelectLabels {
   readonly clear: string;
 }
 
-export interface StrictSelectProps extends BaseProps {
-  /** Every option, all at once: a Select does not load in pieces */
-  options: readonly SelectOption[];
+export interface StrictSelectProps<TOption extends SelectOption = SelectOption> extends BaseProps {
+  /**
+   * Every option, all at once: a Select does not load in pieces. An option may carry the fields of its
+   * record (an icon, a colour, the record itself): `renderOption` and `renderValue` receive it whole
+   */
+  options: readonly TOption[];
+
+  /**
+   * What a row of the list shows in place of its label: an icon, a colour, a second line. The row, its
+   * highlight and its tick stay the Select's. The label still searches, names the option and fills the
+   * field, so a visual of its own is `aria-hidden`
+   */
+  renderOption?: (option: TOption, state: SelectOptionState) => React.ReactNode;
+
+  /** What the closed field shows of its value in place of the label: its icon beside it. Read only, the label */
+  renderValue?: (option: TOption) => React.ReactNode;
 
   value?: string | null;
   defaultValue?: string | null;
@@ -114,7 +133,7 @@ export type SelectLoadingProps =
  * The frame takes `className` and the shared props; the native props and the ref reach the button
  * that opens the list, the element that takes the focus: `id`, `aria-*`, `onBlur` for a form library.
  */
-export type SelectProps = StrictSelectProps & SelectLoadingProps & Omit<
+export type SelectProps<TOption extends SelectOption = SelectOption> = StrictSelectProps<TOption> & SelectLoadingProps & Omit<
   React.ComponentProps<'button'>,
   keyof StrictSelectProps | 'loading' | 'ref' | 'children' | 'value' | 'defaultValue' | 'onChange' | 'type'
 >;
@@ -140,7 +159,7 @@ const TICK = 'ms-auto mt-0.5 shrink-0 [&_svg]:size-4 [&_svg]:text-primary';
  * Helpers
  * -------- */
 
-function firstStartingWith(options: readonly SelectOption[], key: string): SelectOption | undefined {
+function firstStartingWith<TOption extends SelectOption>(options: readonly TOption[], key: string): TOption | undefined {
   const wanted = normalizeForSearch(key);
 
   return options.find((option) => !option.disabled && normalizeForSearch(option.label).startsWith(wanted));
@@ -174,11 +193,33 @@ function firstStartingWith(options: readonly SelectOption[], key: string): Selec
  *   value and does not open;
  * - the label of its field names it and focuses it, without opening the list.
  *
+ * Options richer than a name, an icon, a colour, a second line, are drawn by `renderOption`, which
+ * receives the option whole: give the option the fields of its record and read them there, typed.
+ *
+ * ```tsx
+ * <Select
+ *   options={vehicles}                                   // [ { value, label, plate, color }, … ]
+ *   renderOption={(vehicle) => (
+ *     <Item gap={2} align={'center'}>
+ *       <Item.Icon><IconBox size={'xs'} color={vehicle.color}><Truck /></IconBox></Item.Icon>
+ *       <Item.Heading size={'sm'}>
+ *         <Heading.Title>{vehicle.label}</Heading.Title>
+ *         <Heading.Description>{vehicle.plate}</Heading.Description>
+ *       </Item.Heading>
+ *     </Item>
+ *   )}
+ *   labels={selectLabels}
+ * />
+ * ```
+ *
  * Slots: `select` (the frame, with `data-size` and the states), `select-trigger`, `select-value`,
- * `select-clear`, `list-field-end`, `list-chevron`, `select-panel`, `select-search`, `select-item`,
+ * `select-clear`, `list-field-end`, `list-chevron`, `select-panel`, `select-search`, `select-item`
+ * (with `data-custom` when `renderOption` draws it), `select-item-label`, `select-item-tick`,
  * `select-empty`.
  */
-const SelectBase = React.forwardRef<HTMLButtonElement, SelectProps>((props, forwardedRef) => {
+function SelectBase<TOption extends SelectOption = SelectOption>(
+  props: SelectProps<TOption> & { ref?: React.Ref<HTMLButtonElement> }
+): React.ReactNode {
 
   // ----
   // Props Deconstruct
@@ -196,6 +237,9 @@ const SelectBase = React.forwardRef<HTMLButtonElement, SelectProps>((props, forw
     options,
     placeholder,
     readOnly = false,
+    ref: forwardedRef,
+    renderOption,
+    renderValue,
     required = false,
     searchThreshold = DEFAULT_THRESHOLD,
     size = 'md',
@@ -410,7 +454,21 @@ const SelectBase = React.forwardRef<HTMLButtonElement, SelectProps>((props, forw
     );
   }
 
-  const item = (option: SelectOption, content: React.ReactNode, Indicator: React.ElementType): React.ReactNode => (
+  /** The label, or what `renderOption` draws in its place */
+  const optionContent = (option: TOption): React.ReactNode => (
+    renderOption ? renderOption(option, { selected: option.value === current }) : option.label
+  );
+
+  /** The value at rest: the label, or what `renderValue` draws of it; the placeholder without one */
+  const valueContent = (option: TOption | null): React.ReactNode => {
+    if (!option) {
+      return placeholder;
+    }
+
+    return renderValue ? renderValue(option) : option.label;
+  };
+
+  const item = (content: React.ReactNode, Indicator: React.ElementType): React.ReactNode => (
     <React.Fragment>
       <span data-slot={'select-item-label'} className={'min-w-0 flex-1'}>{content}</span>
       <Indicator data-slot={'select-item-tick'} className={TICK}>
@@ -422,7 +480,7 @@ const SelectBase = React.forwardRef<HTMLButtonElement, SelectProps>((props, forw
   if (!searchable) {
     return (
       <SelectPrimitive.Root
-        items={options as SelectOption[]}
+        items={options as TOption[]}
         value={current}
         onValueChange={(next) => change(next as string | null)}
         open={open}
@@ -440,7 +498,9 @@ const SelectBase = React.forwardRef<HTMLButtonElement, SelectProps>((props, forw
             className={TRIGGER}
             onKeyDown={handleTriggerKeyDown}
           >
-            <SelectPrimitive.Value placeholder={placeholder} data-slot={'select-value'} className={VALUE} />
+            <SelectPrimitive.Value placeholder={placeholder} data-slot={'select-value'} className={VALUE}>
+              {renderValue ? () => valueContent(selected) : undefined}
+            </SelectPrimitive.Value>
           </SelectPrimitive.Trigger>
 
           <ListFieldEnd loading={loading} spinner={spinner}>{clearButton}</ListFieldEnd>
@@ -476,12 +536,12 @@ const SelectBase = React.forwardRef<HTMLButtonElement, SelectProps>((props, forw
                     disabled={option.disabled}
                     data-slot={'select-item'}
                     data-option-value={option.value}
+                    data-custom={renderOption ? '' : undefined}
                     render={LIST_ITEM_LAYOUT}
                     className={cn(LIST_ITEM, 'data-selected:font-medium')}
                   >
                     {item(
-                      option,
-                      <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>,
+                      <SelectPrimitive.ItemText>{optionContent(option)}</SelectPrimitive.ItemText>,
                       SelectPrimitive.ItemIndicator
                     )}
                   </SelectPrimitive.Item>
@@ -496,13 +556,13 @@ const SelectBase = React.forwardRef<HTMLButtonElement, SelectProps>((props, forw
 
   return (
     <ComboboxPrimitive.Root
-      items={options as SelectOption[]}
+      items={options as TOption[]}
       value={selected}
-      onValueChange={(next) => change((next as SelectOption | null)?.value ?? null)}
-      itemToStringLabel={(option: SelectOption) => option.label}
-      itemToStringValue={(option: SelectOption) => option.value}
-      isItemEqualToValue={(a: SelectOption, b: SelectOption) => a.value === b.value}
-      filter={(option: SelectOption, query: string) => matchesSearch(option.label, query)}
+      onValueChange={(next) => change((next as TOption | null)?.value ?? null)}
+      itemToStringLabel={(option: TOption) => option.label}
+      itemToStringValue={(option: TOption) => option.value}
+      isItemEqualToValue={(a: TOption, b: TOption) => a.value === b.value}
+      filter={(option: TOption, query: string) => matchesSearch(option.label, query)}
       autoHighlight
       open={open}
       onOpenChange={handleOpenChange}
@@ -520,9 +580,9 @@ const SelectBase = React.forwardRef<HTMLButtonElement, SelectProps>((props, forw
           onKeyDown={handleTriggerKeyDown}
         >
           <ComboboxPrimitive.Value placeholder={placeholder}>
-            {(option: SelectOption | null) => (
+            {(option: TOption | null) => (
               <span data-slot={'select-value'} data-placeholder={option ? undefined : ''} className={VALUE}>
-                {option ? option.label : placeholder}
+                {valueContent(option)}
               </span>
             )}
           </ComboboxPrimitive.Value>
@@ -544,17 +604,18 @@ const SelectBase = React.forwardRef<HTMLButtonElement, SelectProps>((props, forw
             </ComboboxPrimitive.Empty>
 
             <ComboboxPrimitive.List className={LIST_ITEMS}>
-              {(option: SelectOption) => (
+              {(option: TOption) => (
                 <ComboboxPrimitive.Item
                   key={option.value}
                   value={option}
                   disabled={option.disabled}
                   data-slot={'select-item'}
                   data-option-value={option.value}
+                  data-custom={renderOption ? '' : undefined}
                   render={LIST_ITEM_LAYOUT}
                   className={cn(LIST_ITEM, 'data-selected:font-medium')}
                 >
-                  {item(option, option.label, ComboboxPrimitive.ItemIndicator)}
+                  {item(optionContent(option), ComboboxPrimitive.ItemIndicator)}
                 </ComboboxPrimitive.Item>
               )}
             </ComboboxPrimitive.List>
@@ -564,7 +625,7 @@ const SelectBase = React.forwardRef<HTMLButtonElement, SelectProps>((props, forw
     </ComboboxPrimitive.Root>
   );
 
-});
+}
 
 SelectBase.displayName = 'Select';
 

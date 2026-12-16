@@ -43,6 +43,7 @@ import { RangeSlider } from './src/forms/range-slider';
 import { SegmentedControl } from './src/actions/segmented-control';
 import { Switch } from './src/forms/switch';
 import { Pagination } from './src/data/pagination';
+import { Select } from './src/forms/select';
 import { SelectionBar } from './src/data/selection-bar';
 import { Table, TableCell, TableColumn, TableRow } from './src/data/table';
 import { Tabs } from './src/actions/tabs';
@@ -50,6 +51,7 @@ import { Toggle, ToggleGroup } from './src/actions/toggle';
 
 import type { StackProps } from './src';
 import type { CheckboxGridLabels } from './src/forms/checkbox-grid';
+import type { SelectLabels, SelectOption } from './src/forms/select';
 
 /*
  * The parts of a compound are reachable through the dot and nowhere else, so this import has to fail.
@@ -633,6 +635,35 @@ const multiplePendingEnter = (
 );
 
 /* --------
+ * Select: an option carries its record, and the render functions read it typed
+ * -------- */
+interface VehicleOption extends SelectOption {
+  readonly plate: string;
+}
+
+const vehicles: readonly VehicleOption[] = [ { value: 'v1', label: 'Truck', plate: 'AB123CD' } ];
+const selectLabels = {} as SelectLabels;
+
+const richSelect = (
+  <Select
+    options={vehicles}
+    renderOption={(vehicle, { selected }) => `${vehicle.plate}${selected ? ' ✓' : ''}`}
+    renderValue={(vehicle) => vehicle.plate}
+    labels={selectLabels}
+  />
+);
+
+const unknownField = (
+  // @ts-expect-error the options carry no colour: the render reads only what the record holds
+  <Select options={vehicles} renderOption={(vehicle) => vehicle.colour} labels={selectLabels} />
+);
+
+const labellessOption = (
+  // @ts-expect-error an option without a label: it is what searches, names the option and fills the field
+  <Select options={[ { value: 'v1' } ]} labels={selectLabels} />
+);
+
+/* --------
  * DatePicker and RangeDatePicker: two components, each with its own labels
  * -------- */
 
@@ -1012,7 +1043,7 @@ export const CHECKED = [
   silentIconButton, silentPassword, namelessArrows, namelessConfirm,
   dirtyWithoutPrompt, dirtyWithPrompt, neverDirty, drawerDirtyWithoutPrompt,
   composedEmptyState, emptyStateKind, emptyStateIconSize,
-  filtersBarRoot, filtersBarChildren, singlePendingEnter, multiplePendingEnter,
+  filtersBarRoot, filtersBarChildren, singlePendingEnter, multiplePendingEnter, richSelect, unknownField, labellessOption,
   namedSteps, unknownStep, unknownStepResponsive, controlsAtLarge, controlOffTheScale,
   oneDate, period, dateWithMode, periodWithoutFooter,
   checkedPassword, silentRules, namedThumbs, namelessThumbs,

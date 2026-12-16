@@ -172,6 +172,18 @@ Two engines under one look, on purpose: `Select` and `MultiSelect` run on Base U
 `searchThreshold` and on its `Combobox` past it, because a Select cannot hold a search. Never switch
 engine while a list is open.
 
+- **An option richer than a name is drawn by the caller, through `renderOption`** (Matteo and Marco,
+  2026-12-16, task C11, the `renderOption` of Orbit.Web). The option type is generic
+  (`Select<TOption extends SelectOption>`), so the option carries the fields of its record and the render
+  reads them typed: on Orbit.Web, on Mantine, the render had only `value` and `label` and looked the record
+  up by key in every selector. The render replaces the content of the row only: the row, the highlight,
+  the keyboard and the tick stay the Select's, and the render receives `selected` for a look of its own.
+  `label` stays required and does everything that is not drawing (the search, the letter on the closed
+  field, the read only text), so a visual in the render is `aria-hidden`; measured, the name of a row is
+  its text, "Compactor 12 FG 482 KT", the icon left out. `renderValue` draws the value in the closed
+  field, where Orbit.Web had `renderLeftSection`; read only shows the label. Built-in fields (an `icon`, a
+  `color` on `SelectOption`) were weighed and left out: the render composes `Item`, `IconBox` and
+  `BadgeDot`, which already take a colour from the data.
 - **A letter typed while the list closes goes to the trigger.** Escape closes the list, but Base UI keeps
   it mounted for its exit with the focus on the highlighted option, so a letter right after Escape reached
   the option and its typeahead chose the first match: a value changed with the list closed, measured on

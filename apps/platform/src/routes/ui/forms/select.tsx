@@ -20,6 +20,7 @@ import disabledOptions from '@/examples/forms/select/disabled-options.tsx?exampl
 import inContext from '@/examples/forms/select/in-context.tsx?example';
 import labels from '@/examples/forms/select/labels.ts?source';
 import required from '@/examples/forms/select/required.tsx?example';
+import richOptions from '@/examples/forms/select/rich-options.tsx?example';
 import search from '@/examples/forms/select/search.tsx?example';
 import server from '@/examples/forms/select/server.tsx?example';
 import sizes from '@/examples/forms/select/sizes.tsx?example';
@@ -160,6 +161,26 @@ function SelectPage(): React.ReactNode {
         </Section>
 
         <Section
+          title={'Options richer than a name'}
+          lead={(
+            <React.Fragment>
+              An icon, a colour, a second line: <InlineCode>renderOption</InlineCode> draws the content of a row,
+              and <InlineCode>renderValue</InlineCode> what the closed field shows of its value. Both receive the
+              option whole, so an option carries the fields of its record and the render reads them typed, with no
+              lookup by key. The row, its highlight and its tick stay with the Select.
+            </React.Fragment>
+          )}
+        >
+          <Example of={richOptions} />
+          <Callout>
+            The <InlineCode>label</InlineCode> still does everything that is not drawing: the search and the letter
+            typed on the closed field match it, a screen reader reads the text of the row, and a read only field
+            shows it. Mark a visual of its own <InlineCode>aria-hidden</InlineCode>, as the IconBox above, so it does
+            not repeat the name.
+          </Callout>
+        </Section>
+
+        <Section
           title={'An option no longer offered'}
           lead={(
             <React.Fragment>
@@ -224,7 +245,7 @@ function SelectPage(): React.ReactNode {
           title={'Slots and data attributes'}
           lead={'The frame is the one of every text control; the list is the panel Menu and MultiSelect share.'}
         >
-          <SlotsInspector of={controlled}
+          <SlotsInspector of={richOptions}
             rows={[
               { slot: 'select', part: 'The frame', attributes: [ 'data-size', 'data-loading', 'data-invalid', 'data-readonly', 'data-disabled' ] },
               { slot: 'select-trigger', part: 'The button that opens the list, which takes the focus', attributes: [ 'data-field-control', 'data-popup-open' ] },
@@ -235,8 +256,8 @@ function SelectPage(): React.ReactNode {
               { slot: 'select-panel', part: 'The list, in a portal' },
               { slot: 'select-search', part: 'The search at the top of a long list' },
               { slot: 'select-search-input', part: 'Its input' },
-              { slot: 'select-item', part: 'An option', attributes: [ 'data-option-value', 'data-selected', 'data-highlighted', 'data-disabled' ] },
-              { slot: 'select-item-label', part: 'The label of an option' },
+              { slot: 'select-item', part: 'An option', attributes: [ 'data-option-value', 'data-selected', 'data-highlighted', 'data-disabled', 'data-custom' ] },
+              { slot: 'select-item-label', part: 'The label of an option, or what renderOption draws' },
               { slot: 'select-item-tick', part: 'The tick of the chosen option' },
               { slot: 'select-empty', part: 'The line that replaces a search with no result' }
             ]}
