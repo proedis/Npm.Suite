@@ -85,6 +85,7 @@ import { Route as UiFormsSearchInputRouteImport } from './routes/ui/forms/search
 import { Route as UiFormsSelectRouteImport } from './routes/ui/forms/select'
 import { Route as UiFormsSliderRouteImport } from './routes/ui/forms/slider'
 import { Route as UiFormsSwitchRouteImport } from './routes/ui/forms/switch'
+import { Route as UiFormsTagsInputRouteImport } from './routes/ui/forms/tags-input'
 import { Route as UiFormsTextInputRouteImport } from './routes/ui/forms/text-input'
 import { Route as UiFormsTextareaRouteImport } from './routes/ui/forms/textarea'
 import { Route as UiFoundationsCustomizationRouteImport } from './routes/ui/foundations/customization'
@@ -509,6 +510,11 @@ const UiFormsSwitchRoute = UiFormsSwitchRouteImport.update({
   path: '/forms/switch',
   getParentRoute: () => UiRouteRoute,
 } as any)
+const UiFormsTagsInputRoute = UiFormsTagsInputRouteImport.update({
+  id: '/forms/tags-input',
+  path: '/forms/tags-input',
+  getParentRoute: () => UiRouteRoute,
+} as any)
 const UiFormsTextInputRoute = UiFormsTextInputRouteImport.update({
   id: '/forms/text-input',
   path: '/forms/text-input',
@@ -797,6 +803,7 @@ export interface FileRoutesByFullPath {
   '/ui/forms/select': typeof UiFormsSelectRoute
   '/ui/forms/slider': typeof UiFormsSliderRoute
   '/ui/forms/switch': typeof UiFormsSwitchRoute
+  '/ui/forms/tags-input': typeof UiFormsTagsInputRoute
   '/ui/forms/text-input': typeof UiFormsTextInputRoute
   '/ui/forms/textarea': typeof UiFormsTextareaRoute
   '/ui/foundations/customization': typeof UiFoundationsCustomizationRoute
@@ -912,6 +919,7 @@ export interface FileRoutesByTo {
   '/ui/forms/select': typeof UiFormsSelectRoute
   '/ui/forms/slider': typeof UiFormsSliderRoute
   '/ui/forms/switch': typeof UiFormsSwitchRoute
+  '/ui/forms/tags-input': typeof UiFormsTagsInputRoute
   '/ui/forms/text-input': typeof UiFormsTextInputRoute
   '/ui/forms/textarea': typeof UiFormsTextareaRoute
   '/ui/foundations/customization': typeof UiFoundationsCustomizationRoute
@@ -1032,6 +1040,7 @@ export interface FileRoutesById {
   '/ui/forms/select': typeof UiFormsSelectRoute
   '/ui/forms/slider': typeof UiFormsSliderRoute
   '/ui/forms/switch': typeof UiFormsSwitchRoute
+  '/ui/forms/tags-input': typeof UiFormsTagsInputRoute
   '/ui/forms/text-input': typeof UiFormsTextInputRoute
   '/ui/forms/textarea': typeof UiFormsTextareaRoute
   '/ui/foundations/customization': typeof UiFoundationsCustomizationRoute
@@ -1153,6 +1162,7 @@ export interface FileRouteTypes {
     | '/ui/forms/select'
     | '/ui/forms/slider'
     | '/ui/forms/switch'
+    | '/ui/forms/tags-input'
     | '/ui/forms/text-input'
     | '/ui/forms/textarea'
     | '/ui/foundations/customization'
@@ -1268,6 +1278,7 @@ export interface FileRouteTypes {
     | '/ui/forms/select'
     | '/ui/forms/slider'
     | '/ui/forms/switch'
+    | '/ui/forms/tags-input'
     | '/ui/forms/text-input'
     | '/ui/forms/textarea'
     | '/ui/foundations/customization'
@@ -1387,6 +1398,7 @@ export interface FileRouteTypes {
     | '/ui/forms/select'
     | '/ui/forms/slider'
     | '/ui/forms/switch'
+    | '/ui/forms/tags-input'
     | '/ui/forms/text-input'
     | '/ui/forms/textarea'
     | '/ui/foundations/customization'
@@ -1973,6 +1985,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UiFormsSwitchRouteImport
       parentRoute: typeof UiRouteRoute
     }
+    '/ui/forms/tags-input': {
+      id: '/ui/forms/tags-input'
+      path: '/forms/tags-input'
+      fullPath: '/ui/forms/tags-input'
+      preLoaderRoute: typeof UiFormsTagsInputRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
     '/ui/forms/text-input': {
       id: '/ui/forms/text-input'
       path: '/forms/text-input'
@@ -2379,6 +2398,7 @@ interface UiRouteRouteChildren {
   UiFormsSelectRoute: typeof UiFormsSelectRoute
   UiFormsSliderRoute: typeof UiFormsSliderRoute
   UiFormsSwitchRoute: typeof UiFormsSwitchRoute
+  UiFormsTagsInputRoute: typeof UiFormsTagsInputRoute
   UiFormsTextInputRoute: typeof UiFormsTextInputRoute
   UiFormsTextareaRoute: typeof UiFormsTextareaRoute
   UiFoundationsCustomizationRoute: typeof UiFoundationsCustomizationRoute
@@ -2478,6 +2498,7 @@ const UiRouteRouteChildren: UiRouteRouteChildren = {
   UiFormsSelectRoute: UiFormsSelectRoute,
   UiFormsSliderRoute: UiFormsSliderRoute,
   UiFormsSwitchRoute: UiFormsSwitchRoute,
+  UiFormsTagsInputRoute: UiFormsTagsInputRoute,
   UiFormsTextInputRoute: UiFormsTextInputRoute,
   UiFormsTextareaRoute: UiFormsTextareaRoute,
   UiFoundationsCustomizationRoute: UiFoundationsCustomizationRoute,

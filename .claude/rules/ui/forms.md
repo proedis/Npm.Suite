@@ -231,6 +231,25 @@ engine while a list is open.
   the red `ListError` of the Combobox: the text typed is still a value. "Searching…" only past 300ms
   (`useDelayedBusy`), the count announced on arrival.
 
+- **`TagsInput` is a list of texts the user writes, each a tag** (Matteo, 2026-12-16, task C9, for the options
+  of a custom field in CD Next, written one per line in a `Textarea`). Written here on `FieldShell`: Base UI
+  has no field of free tags, and the chips of `ListChips` are a closed field (one row, "+N", an x without
+  the focus). The value is a `string[]`, bound as `options`, empty `[]`, so `.min(1)` makes it required;
+  `max` is a prop, since `@proedis/form` hands a list control nothing and changing that would reach
+  MultiSelect too. A tag is trimmed, an empty one never added, a duplicate refused whatever its case: the
+  text stays in the input, the tag it repeats is marked (`data-duplicate`) until the next keystroke, and the
+  refusal is announced. Enter and the comma add (the comma read in `onChange` too, which a phone keyboard
+  inserts without a key event), a paste with commas, lines or tabs adds one tag each, and leaving the field
+  adds what was left, so nothing typed is lost in silence; an empty Enter is left to the form. The tags wrap
+  and the frame grows (`h-auto min-h-control-*`: one row is the height of the control, measured 32, 36 and
+  40; two rows 54), since they are being edited. From the keyboard Backspace or ← at the start of the input
+  moves to the last tag and a second Backspace removes it, never the first press. The text is Base UI's
+  `Input`, the control of the field: a native `<input>` was named by its placeholder instead of the label
+  (measured, "Add an option" for "Options"). The blur reaches a form once, when the focus leaves tags and
+  input together. Reordering by dragging waits for C6, as a prop that breaks nothing. ⚠️ The React Compiler
+  does not lower `||=` (`BuildHIR::lowerExpression`): the build skipped the whole component until it was
+  written as a plain assignment.
+
 - **A letter typed while the list closes goes to the trigger.** Escape closes the list, but Base UI keeps
   it mounted for its exit with the focus on the highlighted option, so a letter right after Escape reached
   the option and its typeahead chose the first match: a value changed with the list closed, measured on

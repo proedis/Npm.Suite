@@ -91,6 +91,7 @@
       "forms/select",
       "forms/slider",
       "forms/switch",
+      "forms/tags-input",
       "forms/text-input",
       "forms/textarea",
       "overlays/alert-dialog",

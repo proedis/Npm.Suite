@@ -860,6 +860,7 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | `forms/checkbox-grid` | `CheckboxGrid`: boxes in sections that open and close, a row of parent boxes in each open group, a box per item on request |
 | `forms/radio` | `RadioGroup`, `Radio` (classic or `variant="card"`) |
 | `forms/switch` | `Switch` |
+| `forms/tags-input` | `TagsInput`, a list of short texts written one by one, each a tag with its x: Enter, a comma or a paste adds, duplicates refused, `max`; the type `TagsInputLabels` |
 | `forms/file-upload` | `FileUpload`, `AttachmentList`, `validateFiles`, `acceptsFile` |
 | `overlays/dialog` | `Dialog` (`.Submit`, `.Cancel`, `.Section`), `size` `sm` · `md` · `lg` · `xl` · `full` |
 | `overlays/drawer` | `Drawer` (`.Submit`, `.Cancel`, `.Section`), the same five sizes |

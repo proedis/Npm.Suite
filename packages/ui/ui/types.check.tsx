@@ -34,6 +34,7 @@ import { ColorPicker } from './src/forms/color-picker';
 import { Autocomplete } from './src/forms/autocomplete';
 import { InputGroup } from './src/forms/input-group';
 import { OtpInput } from './src/forms/otp-input';
+import { TagsInput } from './src/forms/tags-input';
 import { Combobox } from './src/forms/combobox';
 import { ColumnsMenu } from './src/data/columns-menu';
 import { Detail } from './src/data/detail';
@@ -856,6 +857,29 @@ const fuzzyAutocomplete = <Autocomplete suggestions={[]} filter={'fuzzy'} labels
 
 
 /* --------
+ * TagsInput: a list of texts, and every announcement is the caller's
+ * -------- */
+const tagsLabels = {
+  remove   : (tag: string) => `Remove ${tag}`,
+  added    : (tag: string) => `${tag} added`,
+  removed  : (tag: string) => `${tag} removed`,
+  duplicate: (tag: string) => `${tag} is already there`,
+  full     : (max: number) => `At most ${max}`
+};
+
+const optionTags = <TagsInput defaultValue={[ 'Small', 'Large' ]} max={10} labels={tagsLabels} />;
+
+/** @ts-expect-error `labels` is required: every change is announced */
+const silentTags = <TagsInput defaultValue={[ 'Small' ]} />;
+
+/** @ts-expect-error the value is a list of texts, not one text */
+const oneTextTags = <TagsInput defaultValue={'Small, Large'} labels={tagsLabels} />;
+
+/** @ts-expect-error a tag is a text */
+const numericTags = <TagsInput value={[ 1, 2 ]} labels={tagsLabels} />;
+
+
+/* --------
  * InputGroup: every part has a key in the value and a name for a screen reader
  * -------- */
 const streetNumber = (
@@ -1163,6 +1187,7 @@ export const CHECKED = [
   sixDigits, otpWithoutLength, otpLetters,
   streetNumber, namelessPart, partWithValue, numericParts,
   streetSuggestions, silentAutocomplete, recordSuggestions, fuzzyAutocomplete,
+  optionTags, silentTags, oneTextTags, numericTags,
   namedEnds, namelessEnds,
   namedTable, namelessTable, namedColumn, namelessColumn, spanningColumn, spanningCell, wrongTableSpan, hiddenHead,
   fixedColumn, lengthColumn, growingColumn, cappedColumn, fixedWithLimit, cappedGrowth, fixedGrowth, percentColumn,

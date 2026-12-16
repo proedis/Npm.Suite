@@ -260,6 +260,7 @@ export const NAV: readonly NavGroup[] = [
       { title: 'MultiSelect', to: '/ui/forms/multi-select', subpath: '@proedis/ui/forms/multi-select', peers: BASE_UI, description: 'Several choices from a list that is not in view.', icon: ListChecks, ready: true },
       { title: 'Combobox', to: '/ui/forms/combobox', subpath: '@proedis/ui/forms/combobox', peers: BASE_UI, description: 'One record or several, among results from the server.', icon: TextSearch, ready: true },
       { title: 'Autocomplete', to: '/ui/forms/autocomplete', subpath: '@proedis/ui/forms/autocomplete', peers: BASE_UI, description: 'A text with suggestions, the value whatever is typed.', icon: TextCursorInput, ready: true },
+      { title: 'TagsInput', to: '/ui/forms/tags-input', subpath: '@proedis/ui/forms/tags-input', peers: BASE_UI, description: 'A list of short texts written one by one, each a tag.', icon: Tags, ready: true },
       { title: 'ColorPicker', to: '/ui/forms/color-picker', subpath: '@proedis/ui/forms/color-picker', peers: BASE_UI, description: 'One colour among the product’s, from a grid of swatches.', icon: Palette, ready: true },
       { title: 'IconPicker', to: '/ui/forms/icon-picker', subpath: '@proedis/ui/forms/icon-picker', peers: BASE_UI, description: 'One icon by name, from a grid drawn on demand.', icon: Shapes, ready: true },
       { title: 'Checkbox', to: '/ui/forms/checkbox', subpath: '@proedis/ui/forms/checkbox', peers: BASE_UI, description: 'A box, and a group with the parent box computed from its options.', icon: SquareCheck, ready: true },
