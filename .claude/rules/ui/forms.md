@@ -172,6 +172,12 @@ Two engines under one look, on purpose: `Select` and `MultiSelect` run on Base U
 `searchThreshold` and on its `Combobox` past it, because a Select cannot hold a search. Never switch
 engine while a list is open.
 
+- **A letter typed while the list closes goes to the trigger.** Escape closes the list, but Base UI keeps
+  it mounted for its exit with the focus on the highlighted option, so a letter right after Escape reached
+  the option and its typeahead chose the first match: a value changed with the list closed, measured on
+  the plain Select (Chieri, Escape, `p`: Pinerolo). The popup takes such a letter in its capture phase
+  and does what the closed field does with it.
+
 - **The input inside a frame is exactly one line tall, and the frame keeps the press.** An `<input>`
   taller than its line centres the text on its own, and Chrome rounds that centring apart from the way
   the flex row centres the prefix, the suffix and the icons beside it: measured on the 36px frame, the

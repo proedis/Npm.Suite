@@ -294,6 +294,24 @@ const SelectBase = React.forwardRef<HTMLButtonElement, SelectProps>((props, forw
   };
 
   /**
+   * A letter typed while the list is closing. Escape closes it, but the list stays mounted for its exit
+   * and the focus on its highlighted option until the end, so the key reaches the option, where Base UI's
+   * typeahead chooses the first match: a value changed with the list closed, which the trigger refuses.
+   * The letter is taken here instead and does what it does on the closed field.
+   */
+  const handleClosingKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
+    if (open || event.key.length !== 1 || event.key === ' ' || event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    triggerRef.current?.focus();
+    pendingKeyRef.current = event.key;
+    handleOpenChange(true);
+  };
+
+  /**
    * Once the list is open, after Base UI has highlighted the value: the letter goes into the search,
    * or, with no search, the first option starting with it takes the highlight.
    */
@@ -435,7 +453,13 @@ const SelectBase = React.forwardRef<HTMLButtonElement, SelectProps>((props, forw
             sideOffset={LIST_SIDE_OFFSET}
             className={LIST_POSITIONER}
           >
-            <SelectPrimitive.Popup ref={popupRef} data-slot={'select-panel'} render={LIST_PANEL_LAYOUT} className={LIST_PANEL}>
+            <SelectPrimitive.Popup
+              ref={popupRef}
+              data-slot={'select-panel'}
+              render={LIST_PANEL_LAYOUT}
+              className={LIST_PANEL}
+              onKeyDownCapture={handleClosingKeyDown}
+            >
               {/* Base UI's Select has no empty line of its own: without it a list of no options opens blank */}
               {options.length === 0 && (
                 <div role={'status'} aria-live={'polite'} aria-atomic data-slot={'select-empty'} className={LIST_MESSAGE}>
