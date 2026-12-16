@@ -215,6 +215,27 @@ Choices in this section that look improvable and are not:
   by its content would change width with the rows drawn. A table of a bounded height keeps its headers in
   view (`stickyHeader`), virtualized or not. Measured on 10,000 rows: 16 to 29 rows drawn, the headers at
   the top of the scroller at every offset, the last row reached, a search to 834 rows.
+- **`SortableList` runs on an engine written here, `actions/sortable`, no dependency** (Matteo, 2026-12-16,
+  task C6, for the states and the custom fields of CD Next, `[M3-38]` and `[M3-39]`). dnd-kit, which Orbit.Web
+  uses, was weighed and left, as for `ColumnsMenu`: a second peer of behaviour, and its grid assumes items of
+  one size, while the widget grid of C14 needs spans. The order is a list of keys and the draft moves the
+  dragged key to the place of the item under the pointer, so the browser lays the items out again: one engine
+  for a column, a grid and a row that wraps. The others glide from where they were (150ms, none under reduced
+  motion), the dragged one follows the pointer through an inline transform. The list keeps no order:
+  `onReorder({ key, from, to })` once on the drop, the shape of `POST states/sort?from&to`, and `moveItem` for
+  the array. The whole row is dragged by default (Matteo: both ways, the row unless a handle is there): a
+  control inside it (a button, a link, a field, a menu) keeps its press, a press that moves less than 4px stays
+  a click, the click after a drop is swallowed, and no text is selected; under a finger the row is picked up
+  after a hold of 250ms, so a swipe scrolls. `SortableList.Handle` wraps any element (Matteo chose a part over
+  a prop: the row is the caller's `Item`, so the list cannot know where to draw a handle) and, mounted, makes
+  the handle the only grip, with `touch-none` so a finger drags at once. From the keyboard the grip is a stop of
+  Tab: Space or Enter picks up and drops, the arrows, Home and End move, Esc puts back (during a pointer drag
+  too), the focus kept on the item moved, every step announced. ⚠️ **An event is taken only when its target is
+  inside the item in the DOM** (and a key only on the grip itself): React carries the events of a portal through
+  the tree of the components, so a press or a key in a dialog opened from a row picked the row up behind the
+  dialog, the bug of Orbit.Web. Measured both ways: with the check out, a drag from the title of the dialog of a
+  row moved the row to position 4; with it, nothing moved, and a space typed in the field of the dialog stayed
+  in the field.
 - **`Detail.Grid` is a grid of its own, not `Form.Section`.** It is a `<dl>`, and the spans are scoped to
   nothing: a `Detail.Item` is always in one. Same six columns, same `@max-lg` rule, same three tracks
   per row (the third empty), so a detail and its form line up; `DETAIL_SPAN` extends `FIELD_SPAN`

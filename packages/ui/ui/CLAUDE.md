@@ -152,7 +152,9 @@ The private modules, shared by relative import and never exported by a barrel:
   arrows of a group of buttons, written by hand because Base UI's ToggleGroup skips an `aria-disabled`
   item), `actions/anchor` (closing a floating layer when its control leaves the view),
   `actions/menu/menuPanel` and `actions/menu/SharedMenu` (the panel of Menu, and one menu for many
-  triggers, used by the rows of the Table of `@proedis/data-views`).
+  triggers, used by the rows of the Table of `@proedis/data-views`), `actions/sortable` (the engine of a
+  list the user reorders, by dragging and from the keyboard, read by `data/sortable-list`; it sits in
+  `actions` so `forms` and `data` can both reach it).
 - `forms/text-control` (the frame and the states of every bordered text control), `forms/choice` (the
   row, the marks and the description of Checkbox, Radio and Switch), `forms/list-field` (what the fields
   that open a list share beyond its look: the messages and the `status` text of a list fed by a server,

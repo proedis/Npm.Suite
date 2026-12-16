@@ -33,6 +33,7 @@ import { CheckboxGrid } from './src/forms/checkbox-grid';
 import { ColorPicker } from './src/forms/color-picker';
 import { Autocomplete } from './src/forms/autocomplete';
 import { InputGroup } from './src/forms/input-group';
+import { SortableList } from './src/data/sortable-list';
 import { OtpInput } from './src/forms/otp-input';
 import { TagsInput } from './src/forms/tags-input';
 import { Combobox } from './src/forms/combobox';
@@ -880,6 +881,35 @@ const numericTags = <TagsInput value={[ 1, 2 ]} labels={tagsLabels} />;
 
 
 /* --------
+ * SortableList: every step is announced, every item has its key, a handle is an element
+ * -------- */
+const sortLabels = {
+  instructions: 'Space picks it up',
+  grabbed     : (position: number, count: number) => `${position} of ${count}`,
+  moved       : (position: number, count: number) => `${position} of ${count}`,
+  dropped     : (position: number, count: number) => `${position} of ${count}`,
+  canceled    : (position: number, count: number) => `${position} of ${count}`
+};
+
+const sortedStates = (
+  <SortableList divided onReorder={({ from, to }) => [ from, to ]} labels={sortLabels}>
+    <SortableList.Item id={'new'}>
+      <SortableList.Handle><button type={'button'}>Move</button></SortableList.Handle>
+    </SortableList.Item>
+  </SortableList>
+);
+
+/** @ts-expect-error `labels` is required: picking up, moving and dropping are announced */
+const silentSortable = <SortableList><SortableList.Item id={'new'}>New</SortableList.Item></SortableList>;
+
+/** @ts-expect-error an item has a key, the one the move reports */
+const keylessItem = <SortableList labels={sortLabels}><SortableList.Item>New</SortableList.Item></SortableList>;
+
+/** @ts-expect-error a handle wraps one element, which receives the press and the keys */
+const textHandle = <SortableList.Handle>Move</SortableList.Handle>;
+
+
+/* --------
  * InputGroup: every part has a key in the value and a name for a screen reader
  * -------- */
 const streetNumber = (
@@ -1188,6 +1218,7 @@ export const CHECKED = [
   streetNumber, namelessPart, partWithValue, numericParts,
   streetSuggestions, silentAutocomplete, recordSuggestions, fuzzyAutocomplete,
   optionTags, silentTags, oneTextTags, numericTags,
+  sortedStates, silentSortable, keylessItem, textHandle,
   namedEnds, namelessEnds,
   namedTable, namelessTable, namedColumn, namelessColumn, spanningColumn, spanningCell, wrongTableSpan, hiddenHead,
   fixedColumn, lengthColumn, growingColumn, cappedColumn, fixedWithLimit, cappedGrowth, fixedGrowth, percentColumn,
