@@ -34,6 +34,16 @@ Choices in this section that look improvable and are not:
   WCAG luminance of the hex (`dataColorInk`), so a mid blue or red gets the dark one, being where the
   contrast is (5.4:1 against 3.7:1 for white). The halo of an `IconBox` stays the tone's: not asked for.
 
+- **Initials in an IconBox are a prop, `initials`, shown as given** (Matteo, 2026-12-16, from CD Next
+  `[Design-14]`: a type with no icon shows the first two letters of its code, as the avatar of Orbit.Web).
+  A prop rather than a part (`IconBox.Initials`) or a string child: a string child would turn any text
+  passed by mistake into initials unnoticed, and the prop is the shape `image` will take too. The
+  component neither cuts nor capitalises: the caller knows which letters say the most, as with
+  `Avatar`. The size is a share of the side (`--icon-box-initials-size`, 0.4, in the `icon-box-initials`
+  utility), not a `--text-*` step per size, because those steps are not proportional (an Avatar's text is
+  35% of its side at 40px and 46% at 24px). The letters are `aria-hidden`, like an icon: the box sits
+  beside the name it stands for. The root reports `data-content`, `icon` or `initials`.
+
 - **`BadgeDot` is static and sits in the root barrel**, like `Badge`: no context, no behaviour, so a
   Server Component renders it. The pulse is Tailwind's `ping` on its `before:`, gone under reduced motion
   (the copy is hidden, not frozen mid scale). It is hidden from assistive technology unless `label`

@@ -73,6 +73,8 @@ const SINGLE: Readonly<Record<string, string>> = {
   '--surface-shadow'  : 'The shadow of a Surface that declares no elevation. Undeclared, none.',
   '--surface-border-color': 'The line around a Surface that declares no border. Undeclared, --border; transparent for none.',
   '--icon-box-radius' : 'The corner of an IconBox that declares no radius, as a md box shows it: scaled with every size. Undeclared, --radius-2xl.',
+  '--icon-box-initials-size'  : 'The initials of an IconBox, as a share of its side: they grow and shrink with the box. Undeclared, 0.4 (16px in a md box).',
+  '--icon-box-initials-weight': 'The weight of the initials of an IconBox. Undeclared, --font-weight-semibold.',
   '--list-panel-radius': 'The corner of every floating list: a menu, the list of a Select, a Combobox, a filter. Its items take it less 4px. Undeclared, the items take the corner of a control (--control-radius, capped at --radius-2xl) and the panel that corner plus 4px.',
   '--segmented-control-radius': 'The corner of a SegmentedControl that declares no radius; its items take it less the padding. Undeclared, --control-radius.',
   '--tabs-radius'     : 'The corner of the rail of Tabs that declares no radius; its tabs take it less the padding. Undeclared, --radius-lg.',

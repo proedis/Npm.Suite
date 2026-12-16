@@ -18,6 +18,7 @@ import { DocTable, PropsTable } from '@/docs/Tables';
 import basic from '@/examples/display/icon-box/basic.tsx?example';
 import dataColor from '@/examples/display/icon-box/data-color.tsx?example';
 import halo from '@/examples/display/icon-box/halo.tsx?example';
+import initials from '@/examples/display/icon-box/initials.tsx?example';
 import rows from '@/examples/display/icon-box/rows.tsx?example';
 import radius from '@/examples/display/icon-box/radius.tsx?example';
 import sizes from '@/examples/display/icon-box/sizes.tsx?example';
@@ -90,6 +91,21 @@ function IconBoxPage(): React.ReactNode {
           )}
         >
           <Example of={dataColor} />
+        </Section>
+
+        <Section
+          title={'Initials in place of an icon'}
+          lead={(
+            <React.Fragment>
+              A thing with no icon shows letters instead: <InlineCode>{'initials={code.slice(0, 2)}'}</InlineCode>. They
+              are shown as given, neither cut nor capitalised, at a share of the side
+              (<InlineCode>--icon-box-initials-size</InlineCode>, 0.4), so they follow every size, in the ink of the tone or
+              of the <InlineCode>color</InlineCode>. The children are ignored while there are initials; the box reports{' '}
+              <InlineCode>data-content=&quot;initials&quot;</InlineCode>.
+            </React.Fragment>
+          )}
+        >
+          <Example of={initials} />
         </Section>
 
         <Section
@@ -180,7 +196,7 @@ function IconBoxPage(): React.ReactNode {
             <p>
               The box adds nothing to the accessibility tree: the icon inside it decides. A decorative icon next to a
               title is <InlineCode>aria-hidden</InlineCode>, which lucide icons are by default; an icon that carries meaning
-              alone needs a name of its own.
+              alone needs a name of its own. Initials are hidden the same way: the name the box stands beside says it.
             </p>
           </Prose>
           <Callout tone={'warning'} title={'A frame, not a control'}>
@@ -192,9 +208,10 @@ function IconBoxPage(): React.ReactNode {
         <Customization theme={themeDoc} name={PAGE.title} />
 
         <Section title={'Slots and data attributes'}>
-          <SlotsInspector of={halo}
+          <SlotsInspector of={initials}
             rows={[
-              { slot: 'icon-box', part: 'The box, its rings with halo', attributes: [ 'data-fill', 'data-tone', 'data-color', 'data-size', 'data-radius', 'data-halo' ] }
+              { slot: 'icon-box', part: 'The box, its rings with halo', attributes: [ 'data-fill', 'data-tone', 'data-color', 'data-content', 'data-size', 'data-radius', 'data-halo' ] },
+              { slot: 'icon-box-initials', part: 'The letters, in place of the icon', attributes: [] }
             ]}
           />
         </Section>

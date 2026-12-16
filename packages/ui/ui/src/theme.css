@@ -789,6 +789,19 @@
 }
 
 /*
+ * The initials an IconBox shows in place of an icon: a share of its side (`--icon-box-initials-size`, 0.4
+ * undeclared, 16px in a `md` box), so they grow and shrink with it the way the glyph does. A share rather
+ * than a `--text-*` step per size, because the steps are not proportional: the text of an Avatar is 35%
+ * of its side at 40px and 46% at 24px. The weight is `--icon-box-initials-weight`, semibold undeclared, as
+ * the initials of an Avatar.
+ */
+@utility icon-box-initials {
+  font-size: calc(2.5rem * var(--icon-box-scale, 1) * var(--icon-box-initials-size, 0.4));
+  font-weight: var(--icon-box-initials-weight, var(--font-weight-semibold));
+  line-height: 1;
+}
+
+/*
  * The three texts of a Heading, one scale for the three: the root sets the size of each through
  * `heading-size-*` and the parts read it, so the eyebrow, the title and the description move together. A
  * part used alone falls back on the `sm` row. Read through `text-heading-*`, a utility of the same group as

@@ -152,7 +152,7 @@ export type IconBoxRadius = NonNullable<VariantProps<typeof iconBoxVariants>['ra
 
 
 export interface StrictIconBoxProps extends BaseProps, VariantProps<typeof iconBoxVariants> {
-  /** The icon, as a child. Anything that renders an `svg` */
+  /** The icon, as a child. Anything that renders an `svg`. Ignored when `initials` are given */
   children?: React.ReactNode;
 
   /**
@@ -166,6 +166,14 @@ export interface StrictIconBoxProps extends BaseProps, VariantProps<typeof iconB
 
   /** Two rings around the box, echoing its tone. For an empty state, not for a header */
   halo?: boolean;
+
+  /**
+   * Letters in place of the icon, for a thing that has none: the first two of a code (`'DE'` for DEV-UOT).
+   * Shown as given, neither cut nor capitalised, sized with the box, in the ink of the tone or of the
+   * `color`. Hidden from a screen reader, as an icon is: the name the box stands beside says the same.
+   * Empty, blank or `null`, the children show
+   */
+  initials?: string | null;
 }
 
 export type IconBoxProps<E extends React.ElementType = 'span'> = PolymorphicProps<E, StrictIconBoxProps>;
@@ -184,6 +192,7 @@ export type IconBoxProps<E extends React.ElementType = 'span'> = PolymorphicProp
  * <IconBox size={'2xl'} tone={'primary'} halo><Inbox /></IconBox>  // an empty state
  * <IconBox radius={'full'} fill={'subtle'}><Check /></IconBox>
  * <IconBox color={type.color}><Truck /></IconBox>                // the colour of the type, from the data
+ * <IconBox initials={'DE'} color={type.color} />                  // a type with no icon
  * ```
  *
  * ⚠️ **Non-interactive by design**, and both frontends this draws on say the same thing in the same
@@ -210,6 +219,7 @@ export function IconBox<E extends React.ElementType = 'span'>(props: IconBoxProp
     color,
     fill = DEFAULT_VARIANTS.fill,
     halo = false,
+    initials,
     radius = DEFAULT_VARIANTS.radius,
     size = DEFAULT_VARIANTS.size,
     tone = DEFAULT_VARIANTS.tone,
@@ -220,6 +230,7 @@ export function IconBox<E extends React.ElementType = 'span'>(props: IconBoxProp
 
   const painted = hasDataColor(color);
   const resolvedFill = fill ?? DEFAULT_VARIANTS.fill;
+  const lettered = typeof initials === 'string' && initials.trim() !== '';
 
 
   // ----
@@ -264,6 +275,7 @@ export function IconBox<E extends React.ElementType = 'span'>(props: IconBoxProp
       data-size={size}
       data-tone={painted ? 'color' : tone}
       data-color={painted ? color : undefined}
+      data-content={lettered ? 'initials' : 'icon'}
       inline
       direction={'horizontal'}
       align={'center'}
@@ -272,7 +284,9 @@ export function IconBox<E extends React.ElementType = 'span'>(props: IconBoxProp
       {...rest}
       style={painted ? { ...dataColorStyle(color, resolvedFill), ...rest.style } : rest.style}
     >
-      {children}
+      {lettered
+        ? <span data-slot={'icon-box-initials'} aria-hidden={true} className={'icon-box-initials whitespace-nowrap'}>{initials}</span>
+        : children}
     </Stack>
   );
 

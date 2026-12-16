@@ -308,7 +308,7 @@ for when the count per breakpoint *is* the design.
 | `Item` | the row: a leading visual, a block of text, a tail. `Item.Actions` and `Item.Trailing` |
 | `Heading` | the three text registers: `Heading.Eyebrow`, `.Title`, `.Description` |
 | `Badge` | a compact label: `fill × tone × size`, plus a leading `dot`, or a `color` from the data |
-| `IconBox` | the frame around a single icon: `fill × tone × size`, plus `shape` and a `halo`, or a `color` from the data |
+| `IconBox` | the frame around a single icon: `fill × tone × size`, plus `shape` and a `halo`, a `color` from the data, `initials` in place of the icon |
 | `Spinner` | a CSS ring, no icon library. `label` makes it announced, its absence makes it decorative |
 | `Label` | the name of anything, of a field, an option or a value, and every label of the package: the asterisk of `required`, the word of `optional`, four emphases (`default`, `strong`, `regular` for the text of an option, `quiet` over data). `description` adds a second line and `leading` a glyph before the name. Two elements inside: the root, and the name, a `<label>` when `htmlFor` points it at a control; the description sits beside the name, never inside it, so it cannot join the name of the control |
 | `LabeledContent` | a value with a quiet label: `LabeledContent.Label` and `.Value` |
@@ -613,6 +613,7 @@ Three independent axes: **how** it is filled, **which** tone, **how big**.
 <IconBox fill={'solid'} tone={'destructive'}><Trash /></IconBox>
 <IconBox size={'2xl'} tone={'primary'} halo><Inbox /></IconBox>   // an empty state
 <IconBox radius={'full'} fill={'subtle'}><Check /></IconBox>
+<IconBox initials={'DE'} color={type.color} />                    // a type with no icon
 ```
 
 | Axis | Values |
@@ -622,6 +623,7 @@ Three independent axes: **how** it is filled, **which** tone, **how big**.
 | `size` | `xs` 24 · `sm` 32 · `md` 40 · `lg` 56 · `xl` 72 · `2xl` 88, one scale for the box, the glyph (half of it), the corner and the halo |
 | `radius` | `default` (the theme's `--icon-box-radius`, `2xl` undeclared) · `none` · `xs` … `3xl` · `full`. A step is what a `md` box shows, scaled with the size |
 | `color` | a colour from the data in place of the tone, see below |
+| `initials` | letters in place of the icon, see below |
 
 `Tone` is exported from `@proedis/ui/core` and is **the** tone vocabulary of the package: every
 component that offers a tone offers these seven, and each name is the name of the token pair behind it.
@@ -632,6 +634,14 @@ tinted fill treats them as an exception: a tenth of a near-white is invisible.
 The icon arrives as a **child**, which is what keeps an icon library out of this package. ⚠️ `IconBox`
 is **non-interactive by design**: no hover, no press, no focus. A clickable icon is a button with an
 icon in it, and it needs a focus ring and an accessible name that a frame has no business owning.
+
+A thing with no icon gets **letters** instead: `initials={code.slice(0, 2)}`. They are shown as given,
+neither cut nor capitalised (the caller knows which two letters say the most), at a share of the side,
+`--icon-box-initials-size` (`0.4`, 16px in a `md` box), so they follow every size; the weight is
+`--icon-box-initials-weight` (semibold), the ink the tone's or the `color`'s. While there are initials
+the children are ignored, the letters sit in the `icon-box-initials` slot, hidden from a screen reader
+as an icon is, and the box reports `data-content="initials"` (`"icon"` otherwise). Empty, blank or
+`null`, the children show, so `initials={type.icon ? null : type.code.slice(0, 2)}` needs no second branch.
 
 #### A colour from the data
 

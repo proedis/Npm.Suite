@@ -198,6 +198,13 @@ const dotColor = <BadgeDot color={'#EF4444'} label={'Chiuso'} />;
 /** @ts-expect-error a colour is a string, not a number of a palette */
 const iconBoxColorNumber = <IconBox color={500}><svg /></IconBox>;
 
+/** Initials in place of the icon, for a type with none: a string, or the `null` of a type that has an icon */
+const iconBoxInitials = <IconBox initials={'DE'} color={'#3B82F6'} />;
+const iconBoxNoInitials = <IconBox initials={null}><svg /></IconBox>;
+
+/** @ts-expect-error initials are text, not a node: an icon goes in the children */
+const iconBoxInitialsNode = <IconBox initials={<svg />} />;
+
 const spinner = <Spinner size={'lg'} label={'Caricamento'} />;
 
 /** @ts-expect-error the label is what a screen reader reads, so it is a string and not a node */
@@ -981,7 +988,8 @@ export const CHECKED = [
   headerIsAnItem, listRow, buttonRow, emptyStateRow, divWithType, itemWrongGap, itemWrongTone,
   pair, partSize, headingWrongSize, headingAs, wrongLines, wrongGapValue, flatPart,
   softMuted, solidDestructive, emptyState, iconBoxShape, iconBoxRadiusLength,
-  wrongToneName, wrongFill, iconBoxColor, iconBoxNoColor, badgeColor, dotColor, iconBoxColorNumber, spinner, wrongSpinnerLabel,
+  wrongToneName, wrongFill, iconBoxColor, iconBoxNoColor, badgeColor, dotColor, iconBoxColorNumber,
+  iconBoxInitials, iconBoxNoInitials, iconBoxInitialsNode, spinner, wrongSpinnerLabel,
   anchorStack, sectionStack, plainStack, wrongAttribute, wrongAttributeToo,
   scaleRespected, outsideTheScale, outsideTheColumns, outsideTheScaleResponsive,
   baseIsNotABreakpoint, unknownBreakpoint, asAWrapper, labelDefault, quietLabel, labelWithItsLine,
