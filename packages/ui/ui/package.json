@@ -79,6 +79,7 @@
       "forms/file-upload",
       "forms/form",
       "forms/icon-picker",
+      "forms/input-group",
       "forms/multi-select",
       "forms/number-input",
       "forms/otp-input",

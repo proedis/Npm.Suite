@@ -161,6 +161,26 @@ weighed and left out: shortcut props, a `role="alert"` error, a state icon on th
   whole code, or a form validating on blur would report an incomplete code at the second digit. Bound as
   `text` (empty `''`); the counter of `BoundField` is opt-in, so none appears under the boxes.
 
+- **`InputGroup` is one value in parts, one frame, one object** (Matteo, 2026-12-16, task C10, from the
+  `StreetNumberInput` of CD Next: a `FieldShell` around two native inputs with their own value and blur).
+  A compound, `InputGroup.Input` and `InputGroup.Separator` as direct children, the value
+  `Record<string, string>` under the `name` of each part, `{}` while empty and a part never typed missing;
+  bound as `text`. Layout only (each input with its own value) and a config prop were weighed and left
+  out: the first leaves the binding and the blur to every application, the second takes the JSX away. The
+  first part is Base UI's `Input`, tied to the label, description and message of the `Field`, and the ref;
+  the others are native inputs named by `label`, required on every part (the first uses it outside a
+  field): a second Base UI control in one field would take the id of the label away. Every part carries
+  `data-field-control`, and a frame may hold several: it lights from any of them, while a press on the frame
+  and the error summary go to the first, the one `querySelector` finds. The blur reaches a form once, as in `OtpInput`.
+  The keyboard is written here: the text of the next separator typed at the end of a part moves on and is
+  not written, the arrows at the edges and a Backspace on an empty part move between parts (measured with
+  real keys; a synthetic insert of text fires no keydown). Equal parts by default (`flex-1`), a short one in
+  its `className`. ⚠️ A field shows the message of its own name, so a schema with a rule on a key
+  (`streetNumber.number`) refuses to submit with nothing on screen (measured: no message, no invalid
+  frame, no submit): the parts are optional and the rule a `refine` on the object, which the documentation
+  says in a warning. The ref of the group reaches the first part through a context of its own: inside the
+  state the React Compiler's lint read every field as a ref.
+
 - **No long dash on screen, ever** (Matteo, 2026-12-01). An empty segment of TimeInput, TimeRangePicker
   and DurationInput is `--`, two `EMPTY_MARK`; the dash of a period (dates, times, a range slider) is
   `' - '`, the hyphen between two spaces. The spaces are load-bearing: a date may hold hyphens of its own

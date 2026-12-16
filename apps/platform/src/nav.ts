@@ -249,6 +249,7 @@ export const NAV: readonly NavGroup[] = [
       { title: 'FieldShell', to: '/ui/forms/field-shell', subpath: '@proedis/ui/forms/field-shell', peers: BASE_UI, description: 'The frame of every bordered control, the package’s and yours.', icon: Frame, ready: true },
       { title: 'TextInput', to: '/ui/forms/text-input', subpath: '@proedis/ui/forms/text-input', peers: BASE_UI, description: 'The single line text field, with its actions.', icon: TextCursorInput, ready: true },
       { title: 'PasswordInput', to: '/ui/forms/password-input', subpath: '@proedis/ui/forms/password-input', peers: BASE_UI, description: 'A text field that shows and hides its value.', icon: KeyRound, ready: true },
+      { title: 'InputGroup', to: '/ui/forms/input-group', subpath: '@proedis/ui/forms/input-group', peers: BASE_UI, description: 'One value in parts inside one frame: a number and its suffix.', icon: Columns2, ready: true },
       { title: 'OtpInput', to: '/ui/forms/otp-input', subpath: '@proedis/ui/forms/otp-input', peers: BASE_UI, description: 'A one-time code in boxes, one character each.', icon: RectangleEllipsis, ready: true },
       { title: 'SearchInput', to: '/ui/forms/search-input', subpath: '@proedis/ui/forms/search-input', peers: BASE_UI, description: 'A lens, a clear action, and Esc that empties it.', icon: Search, ready: true },
       { title: 'NumberInput', to: '/ui/forms/number-input', subpath: '@proedis/ui/forms/number-input', peers: BASE_UI, description: 'A quantity, a weight, an amount.', icon: Hash, ready: true },

@@ -72,6 +72,7 @@ import { Route as UiFormsFieldShellRouteImport } from './routes/ui/forms/field-s
 import { Route as UiFormsFileUploadRouteImport } from './routes/ui/forms/file-upload'
 import { Route as UiFormsFormRouteImport } from './routes/ui/forms/form'
 import { Route as UiFormsIconPickerRouteImport } from './routes/ui/forms/icon-picker'
+import { Route as UiFormsInputGroupRouteImport } from './routes/ui/forms/input-group'
 import { Route as UiFormsMultiSelectRouteImport } from './routes/ui/forms/multi-select'
 import { Route as UiFormsNumberInputRouteImport } from './routes/ui/forms/number-input'
 import { Route as UiFormsOtpInputRouteImport } from './routes/ui/forms/otp-input'
@@ -442,6 +443,11 @@ const UiFormsIconPickerRoute = UiFormsIconPickerRouteImport.update({
   path: '/forms/icon-picker',
   getParentRoute: () => UiRouteRoute,
 } as any)
+const UiFormsInputGroupRoute = UiFormsInputGroupRouteImport.update({
+  id: '/forms/input-group',
+  path: '/forms/input-group',
+  getParentRoute: () => UiRouteRoute,
+} as any)
 const UiFormsMultiSelectRoute = UiFormsMultiSelectRouteImport.update({
   id: '/forms/multi-select',
   path: '/forms/multi-select',
@@ -772,6 +778,7 @@ export interface FileRoutesByFullPath {
   '/ui/forms/file-upload': typeof UiFormsFileUploadRoute
   '/ui/forms/form': typeof UiFormsFormRoute
   '/ui/forms/icon-picker': typeof UiFormsIconPickerRoute
+  '/ui/forms/input-group': typeof UiFormsInputGroupRoute
   '/ui/forms/multi-select': typeof UiFormsMultiSelectRoute
   '/ui/forms/number-input': typeof UiFormsNumberInputRoute
   '/ui/forms/otp-input': typeof UiFormsOtpInputRoute
@@ -885,6 +892,7 @@ export interface FileRoutesByTo {
   '/ui/forms/file-upload': typeof UiFormsFileUploadRoute
   '/ui/forms/form': typeof UiFormsFormRoute
   '/ui/forms/icon-picker': typeof UiFormsIconPickerRoute
+  '/ui/forms/input-group': typeof UiFormsInputGroupRoute
   '/ui/forms/multi-select': typeof UiFormsMultiSelectRoute
   '/ui/forms/number-input': typeof UiFormsNumberInputRoute
   '/ui/forms/otp-input': typeof UiFormsOtpInputRoute
@@ -1003,6 +1011,7 @@ export interface FileRoutesById {
   '/ui/forms/file-upload': typeof UiFormsFileUploadRoute
   '/ui/forms/form': typeof UiFormsFormRoute
   '/ui/forms/icon-picker': typeof UiFormsIconPickerRoute
+  '/ui/forms/input-group': typeof UiFormsInputGroupRoute
   '/ui/forms/multi-select': typeof UiFormsMultiSelectRoute
   '/ui/forms/number-input': typeof UiFormsNumberInputRoute
   '/ui/forms/otp-input': typeof UiFormsOtpInputRoute
@@ -1122,6 +1131,7 @@ export interface FileRouteTypes {
     | '/ui/forms/file-upload'
     | '/ui/forms/form'
     | '/ui/forms/icon-picker'
+    | '/ui/forms/input-group'
     | '/ui/forms/multi-select'
     | '/ui/forms/number-input'
     | '/ui/forms/otp-input'
@@ -1235,6 +1245,7 @@ export interface FileRouteTypes {
     | '/ui/forms/file-upload'
     | '/ui/forms/form'
     | '/ui/forms/icon-picker'
+    | '/ui/forms/input-group'
     | '/ui/forms/multi-select'
     | '/ui/forms/number-input'
     | '/ui/forms/otp-input'
@@ -1352,6 +1363,7 @@ export interface FileRouteTypes {
     | '/ui/forms/file-upload'
     | '/ui/forms/form'
     | '/ui/forms/icon-picker'
+    | '/ui/forms/input-group'
     | '/ui/forms/multi-select'
     | '/ui/forms/number-input'
     | '/ui/forms/otp-input'
@@ -1858,6 +1870,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UiFormsIconPickerRouteImport
       parentRoute: typeof UiRouteRoute
     }
+    '/ui/forms/input-group': {
+      id: '/ui/forms/input-group'
+      path: '/forms/input-group'
+      fullPath: '/ui/forms/input-group'
+      preLoaderRoute: typeof UiFormsInputGroupRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
     '/ui/forms/multi-select': {
       id: '/ui/forms/multi-select'
       path: '/forms/multi-select'
@@ -2328,6 +2347,7 @@ interface UiRouteRouteChildren {
   UiFormsFileUploadRoute: typeof UiFormsFileUploadRoute
   UiFormsFormRoute: typeof UiFormsFormRoute
   UiFormsIconPickerRoute: typeof UiFormsIconPickerRoute
+  UiFormsInputGroupRoute: typeof UiFormsInputGroupRoute
   UiFormsMultiSelectRoute: typeof UiFormsMultiSelectRoute
   UiFormsNumberInputRoute: typeof UiFormsNumberInputRoute
   UiFormsOtpInputRoute: typeof UiFormsOtpInputRoute
@@ -2425,6 +2445,7 @@ const UiRouteRouteChildren: UiRouteRouteChildren = {
   UiFormsFileUploadRoute: UiFormsFileUploadRoute,
   UiFormsFormRoute: UiFormsFormRoute,
   UiFormsIconPickerRoute: UiFormsIconPickerRoute,
+  UiFormsInputGroupRoute: UiFormsInputGroupRoute,
   UiFormsMultiSelectRoute: UiFormsMultiSelectRoute,
   UiFormsNumberInputRoute: UiFormsNumberInputRoute,
   UiFormsOtpInputRoute: UiFormsOtpInputRoute,

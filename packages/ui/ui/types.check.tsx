@@ -31,6 +31,7 @@ import { Drawer } from './src/overlays/drawer';
 import { Checkbox, CheckboxGroup } from './src/forms/checkbox';
 import { CheckboxGrid } from './src/forms/checkbox-grid';
 import { ColorPicker } from './src/forms/color-picker';
+import { InputGroup } from './src/forms/input-group';
 import { OtpInput } from './src/forms/otp-input';
 import { Combobox } from './src/forms/combobox';
 import { ColumnsMenu } from './src/data/columns-menu';
@@ -837,6 +838,27 @@ const otpLetters = <OtpInput length={8} characters={'alpha'} labels={otpLabels} 
 
 
 /* --------
+ * InputGroup: every part has a key in the value and a name for a screen reader
+ * -------- */
+const streetNumber = (
+  <InputGroup defaultValue={{ number: '29' }}>
+    <InputGroup.Input name={'number'} label={'Number'} />
+    <InputGroup.Separator>/</InputGroup.Separator>
+    <InputGroup.Input name={'suffix'} label={'Suffix'} />
+  </InputGroup>
+);
+
+/** @ts-expect-error every part takes a `label`, its name when the field does not give one */
+const namelessPart = <InputGroup><InputGroup.Input name={'suffix'} /></InputGroup>;
+
+/** @ts-expect-error the value of a part is the group's, under its `name` */
+const partWithValue = <InputGroup><InputGroup.Input name={'number'} label={'Number'} value={'29'} /></InputGroup>;
+
+/** @ts-expect-error the value is one text per part */
+const numericParts = <InputGroup value={{ number: 29 }}><InputGroup.Input name={'number'} label={'Number'} /></InputGroup>;
+
+
+/* --------
  * DateTimeRangePicker: each end has a name
  * -------- */
 declare const dateTimeLabels: React.ComponentProps<typeof DateTimeRangePicker>['labels'];
@@ -1121,6 +1143,7 @@ export const CHECKED = [
   gridWithoutItemBoxes, gridWithItemBoxes, gridItemBoxesWithoutNames,
   paletteOnly, customColor, customColorWithoutName,
   sixDigits, otpWithoutLength, otpLetters,
+  streetNumber, namelessPart, partWithValue, numericParts,
   namedEnds, namelessEnds,
   namedTable, namelessTable, namedColumn, namelessColumn, spanningColumn, spanningCell, wrongTableSpan, hiddenHead,
   fixedColumn, lengthColumn, growingColumn, cappedColumn, fixedWithLimit, cappedGrowth, fixedGrowth, percentColumn,

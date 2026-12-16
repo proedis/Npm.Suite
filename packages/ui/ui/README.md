@@ -842,6 +842,7 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | `forms/field` | `Field`, `FIELD_SPAN`, `useFieldControl`, the types `FieldStatus` and `FieldControlState` |
 | `forms/field-shell` | `FieldShell`, the frame of every bordered control, the package's and yours |
 | `forms/text-input` | `TextInput` (`.Action`, `.Copy`) |
+| `forms/input-group` | `InputGroup` (`.Input`, `.Separator`), one value in parts inside one frame, an object with one text per part; the type `InputGroupValue` |
 | `forms/otp-input` | `OtpInput`, a one-time code in boxes of a `length` the caller fixes, digits or alphanumeric, in `groups`, with `onComplete` and `autoSubmit` |
 | `forms/password-input` | `PasswordInput`, with its `rules` and `strength`; `passwordRules`, `checkPassword` |
 | `forms/search-input` | `SearchInput` |
