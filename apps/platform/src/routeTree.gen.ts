@@ -51,6 +51,7 @@ import { Route as UiDisplayBadgeCounterRouteImport } from './routes/ui/display/b
 import { Route as UiDisplayBadgeDotRouteImport } from './routes/ui/display/badge-dot'
 import { Route as UiDisplayHeadingRouteImport } from './routes/ui/display/heading'
 import { Route as UiDisplayIconBoxRouteImport } from './routes/ui/display/icon-box'
+import { Route as UiDisplayImageBoxRouteImport } from './routes/ui/display/image-box'
 import { Route as UiDisplayItemRouteImport } from './routes/ui/display/item'
 import { Route as UiDisplayLabeledContentRouteImport } from './routes/ui/display/labeled-content'
 import { Route as UiDisplayPersonRouteImport } from './routes/ui/display/person'
@@ -334,6 +335,11 @@ const UiDisplayHeadingRoute = UiDisplayHeadingRouteImport.update({
 const UiDisplayIconBoxRoute = UiDisplayIconBoxRouteImport.update({
   id: '/display/icon-box',
   path: '/display/icon-box',
+  getParentRoute: () => UiRouteRoute,
+} as any)
+const UiDisplayImageBoxRoute = UiDisplayImageBoxRouteImport.update({
+  id: '/display/image-box',
+  path: '/display/image-box',
   getParentRoute: () => UiRouteRoute,
 } as any)
 const UiDisplayItemRoute = UiDisplayItemRouteImport.update({
@@ -745,6 +751,7 @@ export interface FileRoutesByFullPath {
   '/ui/display/badge-dot': typeof UiDisplayBadgeDotRoute
   '/ui/display/heading': typeof UiDisplayHeadingRoute
   '/ui/display/icon-box': typeof UiDisplayIconBoxRoute
+  '/ui/display/image-box': typeof UiDisplayImageBoxRoute
   '/ui/display/item': typeof UiDisplayItemRoute
   '/ui/display/labeled-content': typeof UiDisplayLabeledContentRoute
   '/ui/display/person': typeof UiDisplayPersonRoute
@@ -857,6 +864,7 @@ export interface FileRoutesByTo {
   '/ui/display/badge-dot': typeof UiDisplayBadgeDotRoute
   '/ui/display/heading': typeof UiDisplayHeadingRoute
   '/ui/display/icon-box': typeof UiDisplayIconBoxRoute
+  '/ui/display/image-box': typeof UiDisplayImageBoxRoute
   '/ui/display/item': typeof UiDisplayItemRoute
   '/ui/display/labeled-content': typeof UiDisplayLabeledContentRoute
   '/ui/display/person': typeof UiDisplayPersonRoute
@@ -974,6 +982,7 @@ export interface FileRoutesById {
   '/ui/display/badge-dot': typeof UiDisplayBadgeDotRoute
   '/ui/display/heading': typeof UiDisplayHeadingRoute
   '/ui/display/icon-box': typeof UiDisplayIconBoxRoute
+  '/ui/display/image-box': typeof UiDisplayImageBoxRoute
   '/ui/display/item': typeof UiDisplayItemRoute
   '/ui/display/labeled-content': typeof UiDisplayLabeledContentRoute
   '/ui/display/person': typeof UiDisplayPersonRoute
@@ -1092,6 +1101,7 @@ export interface FileRouteTypes {
     | '/ui/display/badge-dot'
     | '/ui/display/heading'
     | '/ui/display/icon-box'
+    | '/ui/display/image-box'
     | '/ui/display/item'
     | '/ui/display/labeled-content'
     | '/ui/display/person'
@@ -1204,6 +1214,7 @@ export interface FileRouteTypes {
     | '/ui/display/badge-dot'
     | '/ui/display/heading'
     | '/ui/display/icon-box'
+    | '/ui/display/image-box'
     | '/ui/display/item'
     | '/ui/display/labeled-content'
     | '/ui/display/person'
@@ -1320,6 +1331,7 @@ export interface FileRouteTypes {
     | '/ui/display/badge-dot'
     | '/ui/display/heading'
     | '/ui/display/icon-box'
+    | '/ui/display/image-box'
     | '/ui/display/item'
     | '/ui/display/labeled-content'
     | '/ui/display/person'
@@ -1697,6 +1709,13 @@ declare module '@tanstack/react-router' {
       path: '/display/icon-box'
       fullPath: '/ui/display/icon-box'
       preLoaderRoute: typeof UiDisplayIconBoxRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
+    '/ui/display/image-box': {
+      id: '/ui/display/image-box'
+      path: '/display/image-box'
+      fullPath: '/ui/display/image-box'
+      preLoaderRoute: typeof UiDisplayImageBoxRouteImport
       parentRoute: typeof UiRouteRoute
     }
     '/ui/display/item': {
@@ -2288,6 +2307,7 @@ interface UiRouteRouteChildren {
   UiDisplayBadgeDotRoute: typeof UiDisplayBadgeDotRoute
   UiDisplayHeadingRoute: typeof UiDisplayHeadingRoute
   UiDisplayIconBoxRoute: typeof UiDisplayIconBoxRoute
+  UiDisplayImageBoxRoute: typeof UiDisplayImageBoxRoute
   UiDisplayItemRoute: typeof UiDisplayItemRoute
   UiDisplayLabeledContentRoute: typeof UiDisplayLabeledContentRoute
   UiDisplayPersonRoute: typeof UiDisplayPersonRoute
@@ -2384,6 +2404,7 @@ const UiRouteRouteChildren: UiRouteRouteChildren = {
   UiDisplayBadgeDotRoute: UiDisplayBadgeDotRoute,
   UiDisplayHeadingRoute: UiDisplayHeadingRoute,
   UiDisplayIconBoxRoute: UiDisplayIconBoxRoute,
+  UiDisplayImageBoxRoute: UiDisplayImageBoxRoute,
   UiDisplayItemRoute: UiDisplayItemRoute,
   UiDisplayLabeledContentRoute: UiDisplayLabeledContentRoute,
   UiDisplayPersonRoute: UiDisplayPersonRoute,

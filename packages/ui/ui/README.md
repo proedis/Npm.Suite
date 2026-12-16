@@ -33,7 +33,7 @@ import { Dialog } from '@proedis/ui/overlays/dialog';
 | **core** | `@proedis/ui/core` | the class machinery, the shared props, the responsive types, the tones. **No JSX** |
 | **layout** | `@proedis/ui/layout` | *where things are*: `Box` · `Stack` · `Cluster` · `Grid` · `Center` · `Container` · `Split` · `Spacer` · `Sticky` · `AspectRatio` · `Bleed` · `SafeArea` |
 | **primitives** | `@proedis/ui/primitives` | the small pieces with a look: `BusyVeil` · `Divider` · `Label` · `LoadingBar` · `ScrollArea` · `Skeleton` · `Spinner` · `VisuallyHidden` |
-| **display** | `@proedis/ui/display/<name>` | what things look like: `Badge` · `BadgeCounter` · `BadgeDot` · `Heading` · `IconBox` · `Item` · `LabeledContent` · `Surface`, and `Person` on Base UI |
+| **display** | `@proedis/ui/display/<name>` | what things look like: `Badge` · `BadgeCounter` · `BadgeDot` · `Heading` · `IconBox` · `Item` · `LabeledContent` · `Surface`, and `Person` and `ImageBox` on Base UI |
 | **actions** | `@proedis/ui/actions/<name>` | what a user presses: `Accordion` · `Button` · `IconButton` · `CopyButton` · `Menu` · `SegmentedControl` · `Tabs` · `Toggle` · `Tooltip` |
 | **feedback** | `@proedis/ui/feedback/<name>` | what the interface says back: `Alert` · `EmptyState` · notifications |
 | **forms** | `@proedis/ui/forms/<name>` | `Form`, `Field` and every control |
@@ -88,7 +88,7 @@ One or the other, never both: the full sheet imports the narrow one itself. See
 | --- | --- |
 | `react` | `>=19.0.0 <20.0.0` |
 | `tailwindcss` | `^4.1.5` |
-| `@base-ui/react` | `^1.7.0`, **optional**: for `display/person` and every subpath of actions, feedback, forms, overlays and data |
+| `@base-ui/react` | `^1.7.0`, **optional**: for `display/person`, `display/image-box` and every subpath of actions, feedback, forms, overlays and data |
 
 ⚠️ The stylesheet uses Tailwind directives. Loaded as a plain `<link>` it does nothing — it has to be
 imported where Tailwind compiles.
@@ -643,6 +643,21 @@ the children are ignored, the letters sit in the `icon-box-initials` slot, hidde
 as an icon is, and the box reports `data-content="initials"` (`"icon"` otherwise). Empty, blank or
 `null`, the children show, so `initials={type.icon ? null : type.code.slice(0, 2)}` needs no second branch.
 
+A record with an **image** of its own, the logo of a job, takes `ImageBox` from `@proedis/ui/display/image-box`
+instead: the frame of an `IconBox` (its `size` and `radius`) with the image whole inside
+(`object-contain`), no tint, no frame, an empty `alt`. Every other prop but `halo` goes to the `IconBox`
+drawn when `src` is empty or `null` or the image fails, so the icon or the `initials` are always passed:
+
+```tsx
+<ImageBox src={job.logo} size={'xl'} color={type.color}><Truck /></ImageBox>
+```
+
+While the image loads the frame is empty for 300ms, then shows the `IconBox` until the image arrives: an
+image from the cache never flashes the icon first. The frame reports `data-status` (`none` · `loading` ·
+`loaded` · `error`); the fallback keeps the slot `icon-box`, so a rule written for IconBox reaches it. A
+component apart, on Base UI's Avatar, because only a script knows an image failed: `IconBox` stays
+static and renderable from a Server Component.
+
 #### A colour from the data
 
 A type or a state an application saved often carries a colour of its own, chosen by a user (a hex,
@@ -809,6 +824,7 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | Subpath | Exports |
 | --- | --- |
 | `display/person` | `Avatar` (with `radius` and an `indicator` on its corner), `AvatarGroup`, `Person` |
+| `display/image-box` | `ImageBox`: the image of a record in the frame of an `IconBox`, and the `IconBox` when it is missing or broken |
 | `actions/accordion` | `Accordion` (`.Item`): sections that open and close from their header, in four variants |
 | `actions/button` | `Button`, `IconButton`: `solid`, `soft`, `subtle` and `ghost`, the subtle one faded until it is reached (`--button-ghost-opacity`) |
 | `actions/menu` | `Menu` (`.Item`, `.Group`, `.Separator`, `.RadioGroup`, `.RadioItem`, `.CheckboxItem`, `.Submenu`) |
@@ -1360,7 +1376,7 @@ on it; nothing else of their API changed. The rest of 3.0 is in the rows below.
 | React | `>=19.0.0 <20.0.0`. The components are compiled by the React Compiler before publishing, against the `react/compiler-runtime` React 19 ships: nothing to configure, nothing else to install |
 | Tailwind | `^4.1.5` — the stylesheet uses `@source`, `@source inline`, `@theme inline`, `@utility` and `@custom-variant`, and the error mark is one line tall with `h-lh`. Measured: 4.0 does not compile the stylesheet, 4.1.0 to 4.1.4 compile it without `h-lh`, 4.1.5 generates the same classes as the latest 4.x |
 | TypeScript | `>=5.2.0`, the suite floor — the emitted declarations are compiled against it |
-| Runtime | ES2022. The package root is server-renderable; `/hooks`, `/display/person` and every subpath of actions, feedback, forms, overlays and data are client-only |
+| Runtime | ES2022. The package root is server-renderable; `/hooks`, `/display/person`, `/display/image-box` and every subpath of actions, feedback, forms, overlays and data are client-only |
 | Base UI | `^1.7.0`, optional, for those same client-only subpaths |
 
 ## 📄 License

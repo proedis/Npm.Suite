@@ -62,7 +62,14 @@ function objectLiteral(checker: ts.TypeChecker, node: ts.Expression | undefined)
   }
 
   if (current && ts.isIdentifier(current)) {
-    const declaration = checker.getSymbolAtLocation(current)?.valueDeclaration;
+    /* A constant imported from a module beside the component (`ICON_BOX_DEFAULTS`) is an alias first */
+    let symbol = checker.getSymbolAtLocation(current);
+
+    if (symbol && hasFlag(symbol.flags, ts.SymbolFlags.Alias)) {
+      symbol = checker.getAliasedSymbol(symbol);
+    }
+
+    const declaration = symbol?.valueDeclaration;
     return declaration && ts.isVariableDeclaration(declaration) ? objectLiteral(checker, declaration.initializer) : undefined;
   }
 

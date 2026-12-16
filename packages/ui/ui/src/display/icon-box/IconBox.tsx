@@ -8,6 +8,8 @@ import { DATA_COLOR_CLASSES, TONE_COMPOUNDS, dataColorStyle, hasDataColor } from
 
 import { Stack } from '../../layout/Stack';
 
+import { ICON_BOX_DEFAULTS, ICON_BOX_RADIUS, ICON_BOX_SIDE } from './frame';
+
 import type { BaseProps } from '../../core/base';
 import type { PolymorphicProps } from '../../core/polymorphic';
 import type { Tone } from '../../core/tone';
@@ -17,17 +19,8 @@ import type { Tone } from '../../core/tone';
  * Constants Definition
  * -------- */
 
-/**
- * The resolved defaults, in **one** place, because two things need them: `cva`, to apply them, and
- * the component, to report them as `data-*`. A component cannot report a variant it does not know it
- * has, and `cva` resolves its defaults internally where the caller cannot see them.
- */
-const DEFAULT_VARIANTS = {
-  fill  : 'soft',
-  radius: 'default',
-  size  : 'md',
-  tone  : 'muted'
-} as const;
+/** The resolved defaults, in `frame.ts` with the side and the corner, which `ImageBox` reads too */
+const DEFAULT_VARIANTS = ICON_BOX_DEFAULTS;
 
 
 /* --------
@@ -88,30 +81,19 @@ const iconBoxVariants = cva(
        * hatch for an icon that has to be optically corrected.
        */
       size: {
-        xs   : 'icon-box-scale-xs size-6 [&_svg:not([class*=size-])]:size-3',
-        sm   : 'icon-box-scale-sm size-8 [&_svg:not([class*=size-])]:size-4',
-        md   : 'icon-box-scale-md size-10 [&_svg:not([class*=size-])]:size-5',
-        lg   : 'icon-box-scale-lg size-14 [&_svg:not([class*=size-])]:size-7',
-        xl   : 'icon-box-scale-xl size-18 [&_svg:not([class*=size-])]:size-9',
-        '2xl': 'icon-box-scale-2xl size-22 [&_svg:not([class*=size-])]:size-11'
+        xs   : cn(ICON_BOX_SIDE.xs, '[&_svg:not([class*=size-])]:size-3'),
+        sm   : cn(ICON_BOX_SIDE.sm, '[&_svg:not([class*=size-])]:size-4'),
+        md   : cn(ICON_BOX_SIDE.md, '[&_svg:not([class*=size-])]:size-5'),
+        lg   : cn(ICON_BOX_SIDE.lg, '[&_svg:not([class*=size-])]:size-7'),
+        xl   : cn(ICON_BOX_SIDE.xl, '[&_svg:not([class*=size-])]:size-9'),
+        '2xl': cn(ICON_BOX_SIDE['2xl'], '[&_svg:not([class*=size-])]:size-11')
       },
 
       /**
        * The corner, as the step a `md` box would show, scaled with the size. `default` is the theme's
        * (`--icon-box-radius`, `2xl` undeclared); `none` and `full` are absolutes, the same at every size.
        */
-      radius: {
-        default: 'rounded-icon-box',
-        none   : 'rounded-none',
-        xs     : 'rounded-icon-box icon-box-corner-xs',
-        sm     : 'rounded-icon-box icon-box-corner-sm',
-        md     : 'rounded-icon-box icon-box-corner-md',
-        lg     : 'rounded-icon-box icon-box-corner-lg',
-        xl     : 'rounded-icon-box icon-box-corner-xl',
-        '2xl'  : 'rounded-icon-box icon-box-corner-2xl',
-        '3xl'  : 'rounded-icon-box icon-box-corner-3xl',
-        full   : 'rounded-full'
-      }
+      radius: ICON_BOX_RADIUS
     },
 
     /** Every `fill × tone` pair, from the one table the whole package paints tones with */

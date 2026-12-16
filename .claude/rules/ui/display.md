@@ -37,12 +37,25 @@ Choices in this section that look improvable and are not:
 - **Initials in an IconBox are a prop, `initials`, shown as given** (Matteo, 2026-12-16, from CD Next
   `[Design-14]`: a type with no icon shows the first two letters of its code, as the avatar of Orbit.Web).
   A prop rather than a part (`IconBox.Initials`) or a string child: a string child would turn any text
-  passed by mistake into initials unnoticed, and the prop is the shape `image` will take too. The
+  passed by mistake into initials unnoticed. An image took another shape, `ImageBox` (below), because its
+  fallback needs a script. The
   component neither cuts nor capitalises: the caller knows which letters say the most, as with
   `Avatar`. The size is a share of the side (`--icon-box-initials-size`, 0.4, in the `icon-box-initials`
   utility), not a `--text-*` step per size, because those steps are not proportional (an Avatar's text is
   35% of its side at 40px and 46% at 24px). The letters are `aria-hidden`, like an icon: the box sits
   beside the name it stands for. The root reports `data-content`, `icon` or `initials`.
+
+- **An image in the frame of an IconBox is `ImageBox`, a component apart** (Matteo, 2026-12-16, from CD Next
+  `[Design-13]`: the logo of a job in the header of its record). Not an `image` prop on `IconBox`: falling
+  back to the icon when the image fails takes a script, and `IconBox` would have become a client
+  component everywhere, out of what the root barrel promises a Server Component. `ImageBox` sits in its
+  own subpath on Base UI's Avatar, which loads the image apart and renders it only once loaded. The frame
+  reads the side and the corner from `display/icon-box/frame.ts` (private, not re-exported), so the two
+  cannot drift; every prop of IconBox but `halo` goes to the IconBox drawn in its place, whose slot stays
+  `icon-box`. The frame is empty for the first 300ms of a load, then shows the IconBox (the `delay` of the
+  Fallback): an image from the cache never flashes the icon first. The image is decorative (`alt=""`) and
+  whole (`object-contain`). `data-status` folds Base UI's `idle` into `loading` and says `none` with no
+  source.
 
 - **`BadgeDot` is static and sits in the root barrel**, like `Badge`: no context, no behaviour, so a
   Server Component renders it. The pulse is Tailwind's `ping` on its `before:`, gone under reduced motion

@@ -29,7 +29,7 @@ subpath or a family of them, ordered by what they may depend on (see *Structure*
 - **`primitives`**: the small pieces with a look of their own that the components above share:
   `BusyVeil`, `Divider`, `Label`, `LoadingBar`, `ScrollArea`, `Skeleton`, `Spinner`, `VisuallyHidden`.
 - **`display`**: answers *what things look like*. `Badge`, `BadgeCounter`, `Heading`, `IconBox`,
-  `Item`, `LabeledContent`, `Surface`, and `Person` on Base UI.
+  `Item`, `LabeledContent`, `Surface`, and `Person` and `ImageBox` on Base UI.
 - **`actions`**, **`feedback`**, **`forms`**, **`overlays`**, **`data`**: the components with behaviour,
   on Base UI, one subpath each.
 - **`hooks`**: client-only, `'use client'`.
@@ -56,8 +56,8 @@ tones are the token vocabulary; a `PinCard` is out because it is a product.
   overflow precisely because the Radix version would put a UI framework into this package. The
   dependency budget of the root (core, layout, primitives, the static display components) is `clsx`,
   `tailwind-merge` and `cva`, and `release:verify` fails when the root entry reaches an optional peer.
-  Anything with a portal, a focus trap or a state machine goes in `display/person` or in the sections
-  from `actions` on, on Base UI as an **optional** peer, and nowhere else: that line moved by decision
+  Anything with a portal, a focus trap or a state machine goes in `display/person`, `display/image-box`
+  or in the sections from `actions` on, on Base UI as an **optional** peer, and nowhere else: that line moved by decision
   when the interactive components of the Proedis design systems came here, with their logic shared and
   their look left to each product's skin.
 - Inline styles for anything a class can express. See the invariant below.
@@ -103,7 +103,7 @@ renders a `Tooltip`; the static display components import nothing from actions.
 | `@proedis/ui/core` | **no JSX at all** | is it a type, a helper or a class builder? |
 | `@proedis/ui/layout` | answers *where things are* | would it still make sense with no colours? |
 | `@proedis/ui/primitives` | a piece with a look, no behaviour, shared by the sections above | do two components above need it? |
-| `@proedis/ui/display/<name>` | answers *what things look like*, static but for `person` | does it read the token contract and do nothing? |
+| `@proedis/ui/display/<name>` | answers *what things look like*, static but for `person` and `image-box` | does it read the token contract and do nothing? |
 | `@proedis/ui/<section>/<name>` | behaviour on Base UI, `'use client'`, **one subpath per component** | does it need a portal, a focus trap or a state machine? Which of actions, feedback, forms, overlays, data does it belong to? |
 | `@proedis/ui/hooks` | client-only, `'use client'` | does it touch `window`? |
 

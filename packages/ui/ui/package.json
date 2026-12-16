@@ -51,6 +51,7 @@
       "display/badge-dot",
       "display/heading",
       "display/icon-box",
+      "display/image-box",
       "display/item",
       "display/labeled-content",
       "display/person",

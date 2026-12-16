@@ -21,6 +21,7 @@ import { RangeDatePicker } from '@proedis/dates/range-date-picker';
 import type { FiltersBarLabels } from '@proedis/data-views/filters-bar';
 import { Badge, BadgeDot, Box, Container, Heading, IconBox, Item, Label, Spinner, Stack, Surface, VisuallyHidden } from './src';
 import { Avatar } from './src/display/person';
+import { ImageBox } from './src/display/image-box';
 import { AlertDialog } from './src/overlays/alert-dialog';
 import { Button, IconButton } from './src/actions/button';
 import { Dialog } from './src/overlays/dialog';
@@ -204,6 +205,13 @@ const iconBoxNoInitials = <IconBox initials={null}><svg /></IconBox>;
 
 /** @ts-expect-error initials are text, not a node: an icon goes in the children */
 const iconBoxInitialsNode = <IconBox initials={<svg />} />;
+
+/** An image in the frame of an IconBox, with the props of the IconBox drawn when there is none */
+const imageBox = <ImageBox src={'/logo.png'} size={'xl'} color={'#3B82F6'}><svg /></ImageBox>;
+const imageBoxNoSource = <ImageBox src={null} initials={'CO'} />;
+
+/** @ts-expect-error the halo of an empty state has no place around a record's image */
+const imageBoxHalo = <ImageBox src={'/logo.png'} halo><svg /></ImageBox>;
 
 const spinner = <Spinner size={'lg'} label={'Caricamento'} />;
 
@@ -989,7 +997,8 @@ export const CHECKED = [
   pair, partSize, headingWrongSize, headingAs, wrongLines, wrongGapValue, flatPart,
   softMuted, solidDestructive, emptyState, iconBoxShape, iconBoxRadiusLength,
   wrongToneName, wrongFill, iconBoxColor, iconBoxNoColor, badgeColor, dotColor, iconBoxColorNumber,
-  iconBoxInitials, iconBoxNoInitials, iconBoxInitialsNode, spinner, wrongSpinnerLabel,
+  iconBoxInitials, iconBoxNoInitials, iconBoxInitialsNode, imageBox, imageBoxNoSource, imageBoxHalo,
+  spinner, wrongSpinnerLabel,
   anchorStack, sectionStack, plainStack, wrongAttribute, wrongAttributeToo,
   scaleRespected, outsideTheScale, outsideTheColumns, outsideTheScaleResponsive,
   baseIsNotABreakpoint, unknownBreakpoint, asAWrapper, labelDefault, quietLabel, labelWithItsLine,
