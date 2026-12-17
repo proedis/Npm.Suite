@@ -6,6 +6,7 @@ import { useEnhancedEffect, useForkRef } from '@proedis/react';
 
 import { splitBaseProps } from '../../core/base';
 import { cn } from '../../core/cn';
+import { linkProps } from '../../core/link';
 import { BREAKPOINTS } from '../../core/responsive';
 import { TONE_CLASSES } from '../../core/tone';
 
@@ -17,6 +18,7 @@ import { VisuallyHidden } from '../../primitives/VisuallyHidden';
 import { isPresent } from '../../internal/presence';
 
 import { IconButton } from '../../actions/button/IconButton';
+import { useLinkNavigate } from '../../actions/link/LinkProvider';
 
 import { Heading } from '../../display/heading/Heading';
 import { Item } from '../../display/item/Item';
@@ -38,6 +40,7 @@ import { cssLength, pinVariable, sizingOf, trackOf } from './tableSizing';
 import { columnsTemplates, createTableStore, NO_COLUMNS } from './tableStore';
 
 import type { BaseProps } from '../../core/base';
+import type { LinkTarget } from '../../core/link';
 import type { PolymorphicProps } from '../../core/polymorphic';
 import type { MediaBreakpoint } from '../../core/responsive';
 import type { Tone } from '../../core/tone';
@@ -251,7 +254,7 @@ const ROW_STATES = [
 ].join(' ');
 
 const ROW_TRIGGER = [
-  'cursor-pointer rounded-sm text-start text-inherit hover:underline underline-offset-2 disabled:cursor-default disabled:no-underline',
+  'cursor-pointer rounded-sm text-start text-inherit hover:underline underline-offset-2 data-disabled:cursor-default data-disabled:no-underline',
   'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring'
 ].join(' ');
 
@@ -1009,6 +1012,54 @@ function triggerOf(row: HTMLTableRowElement): HTMLElement | undefined {
   return [ ...row.querySelectorAll<HTMLElement>('[data-slot=table-row-trigger]') ].find((trigger) => trigger.closest('tr') === row);
 }
 
+/**
+ * The trigger a press on a row reaches: none when something took the press already, when the row is
+ * disabled or holds no trigger of its own, when the press landed on a control of the row or in a row of a
+ * table nested in a cell, or when it ends a selection of text. A press of the middle button or with Shift
+ * held selects nothing (the row keeps Shift from extending a selection, see `handleMouseDown`), so a
+ * selection left on the page does not stop it.
+ */
+function pressedTrigger(event: React.MouseEvent<HTMLTableRowElement>, disabled: boolean): HTMLElement | undefined {
+  const row = event.currentTarget;
+  const target = event.target as Element;
+  const trigger = triggerOf(row);
+
+  if (event.defaultPrevented || disabled || !trigger || target.closest('tr') !== row) {
+    return undefined;
+  }
+
+  const selecting = event.button === 0 && !event.shiftKey && Boolean(window.getSelection()?.toString());
+
+  if (target.closest(INTERACTIVE) || selecting) {
+    return undefined;
+  }
+
+  return trigger;
+}
+
+/** Whether a trigger is a link a browser can open elsewhere: an anchor that points somewhere */
+function isLink(trigger: HTMLElement): trigger is HTMLAnchorElement {
+  return trigger instanceof HTMLAnchorElement && trigger.hasAttribute('href');
+}
+
+/**
+ * Presses the trigger as the press on the row asks, so a link does what it would do pressed itself: Ctrl,
+ * Cmd or the middle button open its address in a new tab, Shift in a new window, and a plain press is a
+ * plain click on it, which a router's link (or `linkProps`) takes over. A button is clicked whatever the keys.
+ *
+ * ⚠️ A new tab is opened here, not by a click with the keys sent to the link: a click a script sends is not
+ * one the browser can be trusted to read the keys of, and a browser that ignores them follows the link in
+ * this tab, losing the page. `noopener`, as a link opened elsewhere has no hold on this page.
+ */
+function pressTrigger(trigger: HTMLElement, event: React.MouseEvent<HTMLTableRowElement>): void {
+  if (isLink(trigger) && (event.button === 1 || event.ctrlKey || event.metaKey || event.shiftKey)) {
+    window.open(trigger.href, '_blank', event.shiftKey ? 'noopener,popup' : 'noopener');
+    return;
+  }
+
+  trigger.click();
+}
+
 export function TableRow(props: TableRowProps): React.ReactNode {
 
   // ----
@@ -1021,7 +1072,9 @@ export function TableRow(props: TableRowProps): React.ReactNode {
     disabled = false,
     expanded = false,
     highlighted = false,
+    onAuxClick,
     onClick,
+    onMouseDown,
     ref,
     selected = false,
     style,
@@ -1088,19 +1141,33 @@ export function TableRow(props: TableRowProps): React.ReactNode {
   const handleClick = (event: React.MouseEvent<HTMLTableRowElement>): void => {
     onClick?.(event);
 
-    const row = event.currentTarget;
-    const target = event.target as Element;
-    const trigger = triggerOf(row);
-
-    if (event.defaultPrevented || disabled || !trigger || target.closest('tr') !== row) {
-      return;
+    const trigger = pressedTrigger(event, disabled);
+    if (trigger) {
+      pressTrigger(trigger, event);
     }
+  };
 
-    if (target.closest(INTERACTIVE) || window.getSelection()?.toString()) {
-      return;
+  /** The middle button opens the link of the row in a new tab, as it does on the link itself */
+  const handleAuxClick = (event: React.MouseEvent<HTMLTableRowElement>): void => {
+    onAuxClick?.(event);
+
+    const trigger = event.button === 1 ? pressedTrigger(event, disabled) : undefined;
+    if (trigger && isLink(trigger)) {
+      pressTrigger(trigger, event);
     }
+  };
 
-    trigger.click();
+  /**
+   * Where a press opens the link of the row elsewhere, the browser does nothing else with it: the middle
+   * button starts no scrolling (Windows), Shift extends no selection of text up to the row
+   */
+  const handleMouseDown = (event: React.MouseEvent<HTMLTableRowElement>): void => {
+    onMouseDown?.(event);
+
+    const trigger = event.button === 1 || (event.button === 0 && event.shiftKey) ? pressedTrigger(event, disabled) : undefined;
+    if (trigger && isLink(trigger)) {
+      event.preventDefault();
+    }
   };
 
 
@@ -1150,6 +1217,8 @@ export function TableRow(props: TableRowProps): React.ReactNode {
       className={cn(ROW, section !== 'head' && fill, section !== 'head' && rule, ROW_STATES, baseClasses, className)}
       style={(depth > 0 ? { ...style, '--table-row-depth': depth } : style) as React.CSSProperties | undefined}
       onClick={handleClick}
+      onAuxClick={handleAuxClick}
+      onMouseDown={handleMouseDown}
       {...rest}
     >
       <TableRowContext value={rowValue}>
@@ -1170,21 +1239,29 @@ export function TableRow(props: TableRowProps): React.ReactNode {
 export interface StrictTableRowTriggerProps extends BaseProps {
   /** The name of what the row opens: the code of a record, its title */
   children?: React.ReactNode;
+
+  /**
+   * Where the row leads: the trigger renders an `<a href>`, whatever `as` says, and a plain click goes
+   * through the router of the `LinkProvider`, while Ctrl, Cmd, Shift and the middle button, on the link or
+   * anywhere on the row, open it as the browser does. A router's own link component goes in `as` instead.
+   */
+  to?: LinkTarget;
 }
 
 export type TableRowTriggerProps<E extends React.ElementType = 'button'> = PolymorphicProps<E, StrictTableRowTriggerProps>;
 
 /**
- * The one control that opens what a row stands for: a button, or a link with `as={'a'}`. The keyboard
- * reaches it, and a press anywhere else on its row presses it, so the whole row is pressable while the
- * other controls of the row keep their own. In a disabled row it is disabled too.
+ * The one control that opens what a row stands for: a button, or a link with `to` (or a router's link in
+ * `as`). The keyboard reaches it, and a press anywhere else on its row presses it, with the keys held, so
+ * the whole row is pressable, a link row opens in a new tab like a link, and the other controls of the
+ * row keep their own. In a disabled row it is disabled too.
  */
 export function TableRowTrigger<E extends React.ElementType = 'button'>(props: TableRowTriggerProps<E>): React.ReactNode {
 
   // ----
   // Props Deconstruct
   // ----
-  const { as: Component = 'button', className, ...others } = props as TableRowTriggerProps<'button'>;
+  const { as = 'button', className, to, ...others } = props as TableRowTriggerProps<'button'>;
 
   const { baseClasses, rest } = splitBaseProps(others);
 
@@ -1193,15 +1270,43 @@ export function TableRowTrigger<E extends React.ElementType = 'button'>(props: T
   // Internal Hooks
   // ----
   const { disabled } = useTableRow();
+  const navigate = useLinkNavigate();
 
 
   // ----
   // Component Render
   // ----
   /** A button is disabled; anything else is announced so, and leaves the order of the keyboard */
-  const state = Component === 'button'
+  const state = as === 'button' && to === undefined
     ? { type: 'button' as const, disabled }
     : { 'aria-disabled': disabled || undefined, tabIndex: disabled ? -1 : undefined };
+
+  if (to !== undefined) {
+    const { onClick, ...anchorRest } = rest as React.ComponentProps<'a'>;
+    const link = linkProps(to, navigate);
+
+    /** The caller's click first, so its `preventDefault` keeps the navigation from happening */
+    const handleClick = (event: React.MouseEvent<HTMLAnchorElement>): void => {
+      onClick?.(event);
+      link.onClick(event);
+    };
+
+    /** A disabled link points nowhere, so neither a press nor a new tab can follow it */
+    return (
+      <a
+        data-slot={'table-row-trigger'}
+        data-disabled={disabled || undefined}
+        className={cn(ROW_TRIGGER, baseClasses, className)}
+        {...state}
+        {...anchorRest}
+        href={disabled ? undefined : link.href}
+        role={disabled ? 'link' : undefined}
+        onClick={disabled ? undefined : handleClick}
+      />
+    );
+  }
+
+  const Component = as;
 
   return (
     <Component

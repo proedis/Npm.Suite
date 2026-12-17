@@ -145,7 +145,8 @@ Proedis Data views. What is worth knowing before using it:
   its count and the rows in memory it reaches.
 - **The look and the actions of a row are functions of the row**: `rowState` (a tone, a mark, disabled),
   `rowActions` (three buttons, or two and a menu every row shares), `onRowOpen` (its first value becomes
-  the trigger). A disabled row is out of the choice and keeps its actions.
+  the trigger) or `rowTo` (it becomes a link: a press on the row opens it here, Ctrl, Cmd or the middle
+  button in a new tab). A disabled row is out of the choice and keeps its actions.
 - **In memory or on a server.** By default the table searches, sorts and pages every row it holds; with
   `mode="server"` it takes the page a server sent and its `total`, and the state (order, page, size,
   search) is the request. The search reaches the state once typing stops, so a server is asked once per

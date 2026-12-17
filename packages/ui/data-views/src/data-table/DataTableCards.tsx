@@ -2,13 +2,16 @@
 
 import * as React from 'react';
 
-import { cn } from '@proedis/ui/core';
+import { cn, linkProps } from '@proedis/ui/core';
+import type { LinkTarget } from '@proedis/ui/core';
 
 import { Stack } from '@proedis/ui/layout';
 
 import { Heading } from '@proedis/ui/display/heading';
 import { Item } from '@proedis/ui/display/item';
 import { Surface } from '@proedis/ui/display/surface';
+
+import { useLinkNavigate } from '@proedis/ui/actions/link';
 
 import { isCellContent, valueText } from './dataTableState';
 
@@ -35,6 +38,7 @@ export interface DataTableCardsProps<Row> {
   readonly renderDetail?: (row: DataTableRow<Row>) => React.ReactNode;
   readonly renderGroup: (group: DataTableGroup) => React.ReactNode;
   readonly onOpen?: (row: Row) => void;
+  readonly to?: (row: Row) => LinkTarget;
 }
 
 
@@ -113,6 +117,29 @@ function textOf<Row>(column: DataTableColumn<Row>, row: Row): string | undefined
 }
 
 
+/**
+ * The control that opens a row of the cards: a link when the row leads somewhere, through the router of the
+ * `LinkProvider`, so Ctrl, Cmd and the middle button open it in a new tab; a button when the caller opens it
+ */
+function OpenControl(props: {
+  children: React.ReactNode;
+  className: string;
+  onOpen?: () => void;
+  slot: string;
+  to?: LinkTarget;
+}): React.ReactNode {
+  const { children, className, onOpen, slot, to } = props;
+
+  const navigate = useLinkNavigate();
+
+  if (to !== undefined) {
+    return <a data-slot={slot} className={className} {...linkProps(to, navigate)}>{children}</a>;
+  }
+
+  return <button type={'button'} data-slot={slot} className={className} onClick={onOpen}>{children}</button>;
+}
+
+
 /* --------
  * Component Definition
  * -------- */
@@ -122,7 +149,7 @@ function textOf<Row>(column: DataTableColumn<Row>, row: Row): string | undefined
  * the row when it opens), the actions. What a list fed by a query draws
  */
 function ItemList<Row>(props: Omit<DataTableCardsProps<Row>, 'layout'>): React.ReactNode {
-  const { columns, entries, item, label, onOpen, renderActions, renderDetail, renderGroup, renderSelect } = props;
+  const { columns, entries, item, label, onOpen, renderActions, renderDetail, renderGroup, renderSelect, to } = props;
 
   const title = columns.find((column) => column.card === 'title') ?? columns[0];
 
@@ -161,17 +188,17 @@ function ItemList<Row>(props: Omit<DataTableCardsProps<Row>, 'layout'>): React.R
             >
               <Stack direction={'horizontal'} align={'center'} gap={'sm'} className={'px-sm py-xs'}>
                 {renderSelect?.(row)}
-                {onOpen === undefined
+                {onOpen === undefined && to === undefined
                   ? <ItemValue drawn={drawnOf(row.original)} />
                   : (
-                    <button
-                      type={'button'}
-                      data-slot={'data-table-item-open'}
+                    <OpenControl
+                      slot={'data-table-item-open'}
                       className={cn(OPEN, 'flex-1 font-normal')}
-                      onClick={() => onOpen(row.original)}
+                      onOpen={onOpen === undefined ? undefined : () => onOpen(row.original)}
+                      to={to?.(row.original)}
                     >
                       <ItemValue drawn={drawnOf(row.original)} />
-                    </button>
+                    </OpenControl>
                   )}
                 {renderActions !== undefined && (
                   <Stack direction={'horizontal'} align={'center'} gap={0} data-slot={'data-table-card-actions'}>
@@ -197,7 +224,7 @@ ItemList.displayName = 'DataTableItemList';
  * them as rows of their own.
  */
 export function DataTableCards<Row>(props: DataTableCardsProps<Row>): React.ReactNode {
-  const { columns, entries, item, label, layout, onOpen, renderActions, renderDetail, renderGroup, renderSelect } = props;
+  const { columns, entries, item, label, layout, onOpen, renderActions, renderDetail, renderGroup, renderSelect, to } = props;
 
   if (layout === 'item') {
     return (
@@ -207,6 +234,7 @@ export function DataTableCards<Row>(props: DataTableCardsProps<Row>): React.Reac
         entries={entries}
         item={item}
         onOpen={onOpen}
+        to={to}
         renderActions={renderActions}
         renderDetail={renderDetail}
         renderGroup={renderGroup}
@@ -245,12 +273,17 @@ export function DataTableCards<Row>(props: DataTableCardsProps<Row>): React.Reac
               <Stack direction={'horizontal'} align={'center'} gap={'sm'} data-slot={'data-table-card-header'}>
                 {renderSelect?.(row)}
                 <Stack gap={0} className={'min-w-0 flex-1'}>
-                  {onOpen === undefined
+                  {onOpen === undefined && to === undefined
                     ? <span className={'min-w-0 truncate font-medium'}>{name}</span>
                     : (
-                      <button type={'button'} data-slot={'data-table-card-open'} className={OPEN} onClick={() => onOpen(row.original)}>
+                      <OpenControl
+                        slot={'data-table-card-open'}
+                        className={OPEN}
+                        onOpen={onOpen === undefined ? undefined : () => onOpen(row.original)}
+                        to={to?.(row.original)}
+                      >
                         {name}
-                      </button>
+                      </OpenControl>
                     )}
                   {layout === 'list' && fields.length > 0 && (
                     <span className={'truncate text-xs text-muted-foreground'}>

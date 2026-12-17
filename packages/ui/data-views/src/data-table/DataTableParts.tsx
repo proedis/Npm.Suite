@@ -10,6 +10,7 @@ import { SearchInput } from '@proedis/ui/forms/search-input';
 
 import { Table } from '@proedis/ui/data/table';
 
+import type { LinkTarget } from '@proedis/ui/core';
 import type { createSharedMenuHandle } from '@proedis/ui/kit';
 import { SharedMenu, SharedMenuTrigger } from '@proedis/ui/kit';
 
@@ -74,15 +75,24 @@ function MoreGlyph(): React.ReactNode {
 
 /**
  * A cell of a row: its value as text, the node its column draws, or an item from the content it gives.
- * With `onOpen`, the first value of the row is the trigger that opens it.
+ * With `onOpen` or `to`, the first value of the row is the trigger that opens it: a button, or a link.
  */
-export function DataTableCell<Row>(props: { column: DataTableColumn<Row>; row: Row; onOpen?: () => void }): React.ReactNode {
-  const { column, onOpen, row } = props;
+export function DataTableCell<Row>(props: {
+  column: DataTableColumn<Row>;
+  row: Row;
+  onOpen?: () => void;
+  to?: LinkTarget;
+}): React.ReactNode {
+  const { column, onOpen, row, to } = props;
 
   const drawn = column.cell === undefined ? valueText(column.value?.(row)) : column.cell(row);
-  const open = (node: React.ReactNode): React.ReactNode => (
-    onOpen === undefined ? node : <Table.RowTrigger onClick={onOpen}>{node}</Table.RowTrigger>
-  );
+  const open = (node: React.ReactNode): React.ReactNode => {
+    if (to !== undefined) {
+      return <Table.RowTrigger to={to}>{node}</Table.RowTrigger>;
+    }
+
+    return onOpen === undefined ? node : <Table.RowTrigger onClick={onOpen}>{node}</Table.RowTrigger>;
+  };
 
   if (isCellContent(drawn)) {
     return <Table.Cell {...drawn} title={open(drawn.title)} />;

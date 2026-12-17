@@ -106,6 +106,32 @@ describe('DataList', () => {
     expect(opened).toHaveBeenCalledWith(CUSTOMERS[0]);
   });
 
+  it('makes every item a link with rowTo, its plain press handed to the destination', () => {
+    const went = vi.fn();
+
+    render(
+      <DataList
+        caption={'Customers'}
+        fields={fields}
+        item={(customer) => ({ title: customer.name })}
+        rows={CUSTOMERS}
+        rowKey={(customer) => customer.id}
+        paginate={false}
+        rowTo={(customer) => ({ href: `/customers/${customer.id}`, go: () => went(customer.id) })}
+        empty={'No customer'}
+        labels={{}}
+      />
+    );
+
+    const links = [ ...container.querySelectorAll<HTMLAnchorElement>('a[data-slot="data-table-item-open"]') ];
+
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([ '/customers/1', '/customers/2', '/customers/3' ]);
+
+    act(() => links[1]?.click());
+
+    expect(went).toHaveBeenCalledWith('2');
+  });
+
   it('asks for more when the end nears the view, and draws bars while more come', () => {
     const more = vi.fn();
 

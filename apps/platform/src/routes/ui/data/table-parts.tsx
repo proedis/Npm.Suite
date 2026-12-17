@@ -29,6 +29,7 @@ import basic from '@/examples/data/table-parts/basic.tsx?example';
 import cells from '@/examples/data/table-parts/cells.tsx?example';
 import detail from '@/examples/data/table-parts/detail.tsx?example';
 import hierarchy from '@/examples/data/table-parts/hierarchy.tsx?example';
+import links from '@/examples/data/table-parts/links.tsx?example';
 import loading from '@/examples/data/table-parts/loading.tsx?example';
 import look from '@/examples/data/table-parts/look.tsx?example';
 import narrow from '@/examples/data/table-parts/narrow.tsx?example';
@@ -445,6 +446,35 @@ function TablePartsPage(): React.ReactNode {
         </Section>
 
         <Section
+          title={'Rows that are links'}
+          lead={'A row that leads to a page opens like a link: here with a press, in a new tab with Ctrl, Cmd or the middle button.'}
+        >
+          <Example of={links} align={'stretch'} />
+          <DocTable
+            head={[ 'Press on the row', 'What it does' ]}
+            rows={[
+              [ 'a plain press', 'what a plain click on the link does: the go of the destination, or the navigate of the LinkProvider' ],
+              [ 'Ctrl or Cmd', 'the address in a new tab' ],
+              [ 'Shift', 'the address in a new window' ],
+              [ 'the middle button', 'the address in a new tab' ]
+            ]}
+          />
+          <Prose>
+            <p>
+              <InlineCode>to</InlineCode> makes <InlineCode>Table.RowTrigger</InlineCode> a real{' '}
+              <InlineCode>{'<a href>'}</InlineCode>, written as every link of the package (see{' '}
+              <InlineCode>LinkProvider</InlineCode>): a string goes through the router, a destination gives its own{' '}
+              <InlineCode>href</InlineCode> and <InlineCode>go</InlineCode>. A plain press on the row is a plain click on
+              the link, which the router takes; with Ctrl, Cmd, Shift or the middle button the row opens the address
+              of the link itself, in a new tab or window, since a click sent by a script is not one whose keys every
+              browser reads. A row whose trigger is a button opens with any key held, and the middle button does nothing
+              on it, as on a button. A disabled row points nowhere. The link of a router can go in{' '}
+              <InlineCode>as</InlineCode> instead, with its own props: the row presses it the same way.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section
           title={'Expandable rows'}
           lead={'A row opens a detail under it, or rows of its own under it: both are yours to show, the table draws them.'}
         >
@@ -756,7 +786,7 @@ function TablePartsPage(): React.ReactNode {
           <SubSection title={'Table.RowTrigger'} id={'api-table-row-trigger'}>
             <PropsTable
               props={rowTriggerProps}
-              rest={'Polymorphic, a button by default: as={\'a\'} with an href, or the link of a router, and every other prop goes to the element.'}
+              rest={'Polymorphic, a button by default: to for a link of the package, as={\'a\'} with an href, or the link of a router, and every other prop goes to the element.'}
             />
           </SubSection>
           <SubSection title={'Table.ActionIconButton'} id={'api-table-action-icon-button'}>

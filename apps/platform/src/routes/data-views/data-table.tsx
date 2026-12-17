@@ -27,6 +27,7 @@ import basic from '@/examples/data-views/data-table/basic.tsx?example';
 import cards from '@/examples/data-views/data-table/cards.tsx?example';
 import engine from '@/examples/data-views/data-table/engine.tsx?example';
 import filtersExample from '@/examples/data-views/data-table/filters.tsx?example';
+import links from '@/examples/data-views/data-table/links.tsx?example';
 import priorities from '@/examples/data-views/data-table/priorities.tsx?example';
 import rows from '@/examples/data-views/data-table/rows.tsx?example';
 import selection from '@/examples/data-views/data-table/selection.tsx?example';
@@ -329,6 +330,7 @@ function DataTablePage(): React.ReactNode {
               [ 'rowState', 'a tone of the row, a mark, or disabled: muted and out of the choice, its actions still there' ],
               [ 'rowActions', 'up to three ghost buttons at the end of the row, named by their tooltips; past three, two and a menu' ],
               [ 'onRowOpen', 'the first value of the row becomes its trigger, and a press anywhere on the row reaches it, a control excepted' ],
+              [ 'rowTo', 'the first value of the row becomes a link to it: a press on the row opens it here, Ctrl, Cmd or the middle button in a new tab' ],
               [ 'rowName', 'what a row is called, in the names of its box and of its menu' ]
             ]}
           />
@@ -340,6 +342,16 @@ function DataTablePage(): React.ReactNode {
               of the menu that is disabled leaves the menu, as any item of a <InlineCode>Menu</InlineCode> with no
               reason does. The two columns the table adds are named <InlineCode>row-selection</InlineCode> and{' '}
               <InlineCode>row-actions</InlineCode>, so a column of the caller must not take those names.
+            </p>
+          </Prose>
+          <Example of={links} align={'stretch'} />
+          <Prose>
+            <p>
+              A row that leads to a page takes <InlineCode>rowTo</InlineCode> instead of{' '}
+              <InlineCode>onRowOpen</InlineCode>: a <InlineCode>LinkTarget</InlineCode>, so its first value is a real
+              link, through the <InlineCode>LinkProvider</InlineCode>, and a card or an item of a narrow screen is one
+              too. A plain press anywhere on the row opens it in the page; Ctrl, Cmd and the middle button open it in a
+              new tab, Shift in a new window, as on the link itself. Given both, <InlineCode>rowTo</InlineCode> wins.
             </p>
           </Prose>
         </Section>

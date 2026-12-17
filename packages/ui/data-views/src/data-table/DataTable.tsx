@@ -23,7 +23,7 @@ import { Table } from '@proedis/ui/data/table';
 
 import { createSharedMenuHandle } from '@proedis/ui/kit';
 
-import type { BaseProps, MediaBreakpoint } from '@proedis/ui/core';
+import type { BaseProps, LinkTarget, MediaBreakpoint } from '@proedis/ui/core';
 import type { ColumnsMenuProps, ColumnsMenuResetLabels } from '@proedis/ui/data/columns-menu';
 import type { PaginationLabels } from '@proedis/ui/data/pagination';
 import type { SelectionBarAction, SelectionBarLabels } from '@proedis/ui/data/selection-bar';
@@ -273,6 +273,14 @@ export interface StrictDataTableProps<Row> extends BaseProps {
 
   /** Open a row: its first value becomes the trigger, and a press anywhere on the row reaches it */
   onRowOpen?: (row: Row) => void;
+
+  /**
+   * Where a row leads: its first value becomes a link (through the `LinkProvider`, as every link of ui), and
+   * a press anywhere on the row follows it, in the page, or in a new tab with Ctrl, Cmd or the middle
+   * button. With both, `rowTo` wins and `onRowOpen` is never called. ⚠️ Not a union of the type, on
+   * purpose: one more union over the others ran the compiler out of memory on this package
+   */
+  rowTo?: (row: Row) => LinkTarget;
 
   /** What a row is called, in the names of its box and of its menu: its code, its title */
   rowName?: (row: Row) => string;
@@ -576,8 +584,9 @@ const ROW_ESTIMATE: Readonly<Record<TableDensity, number>> = {
  * receives the state and sends a page with its `total`; `persistence` keeps the preferences.
  * `selectable` adds a box to every row and the bar of the choice under the table, with
  * `selectionActions`; `rowActions` up to three buttons at the end of a row, or two and a menu; `rowState`
- * its tone, its mark or its disabled state; `onRowOpen` the press that opens it. The state (order, page,
- * size, columns, choice) is the table's, or the caller's through `state` and `onStateChange`;
+ * its tone, its mark or its disabled state; `onRowOpen` the press that opens it, or `rowTo` the link it
+ * is. The state (order, page, size, columns, choice) is the table's, or the caller's through `state` and
+ * `onStateChange`;
  * `useDataTable` is the same engine, for a table drawn by hand.
  *
  * Parts with a slot: `data-table` (the root, with `data-loading` and `data-error`), `data-table-tools`
@@ -616,6 +625,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
     rowKey,
     rowName,
     rowState,
+    rowTo,
     rows,
     selectable = false,
     selectionActions,
@@ -834,6 +844,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
           column={column}
           row={row.original}
           onOpen={index === 0 && onRowOpen !== undefined ? () => onRowOpen(row.original) : undefined}
+          to={index === 0 && rowTo !== undefined ? rowTo(row.original) : undefined}
         />
       ))}
       {rowActions !== undefined && labels.actions !== undefined && (
@@ -971,6 +982,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
                 label={caption}
                 item={cards.item}
                 onOpen={onRowOpen}
+                to={rowTo}
                 renderGroup={(group) => renderGroup(group, undefined, true)}
                 renderSelect={choosing && selectionLabels !== undefined
                   ? (row) => (

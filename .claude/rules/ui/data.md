@@ -166,9 +166,9 @@ Choices in this section that look improvable and are not:
   (`rowActionLayout`); one `SharedMenu` of the kit for every row, its trigger a button of the row with the
   actions as payload. A disabled row keeps its actions, each with its own `disabled`: "Open" must still
   work on a cancelled round. `rowState` gives the tone, the mark and the state of the parts; `onRowOpen`
-  wraps the first value in `Table.RowTrigger` (the title of an item cell). The two columns the table adds
-  are `row-selection` and `row-actions`, pinned at the start and at the end. `DataTableSelectionProps` and
-  `DataTableActionsProps` tie them to `rowName` and their words.
+  wraps the first value in `Table.RowTrigger` (the title of an item cell), `rowTo` too, as a link. The two
+  columns the table adds are `row-selection` and `row-actions`, pinned at the start and at the end.
+  `DataTableSelectionProps` and `DataTableActionsProps` tie them to `rowName` and their words.
 - **The search is in the state, and the field commits it once typing stops** (piece E4, 2026-12-11): 300ms
   after the last key, so a server is asked once per search and `onStateChange` fires once. The field keeps
   what is typed and follows a search changed from outside, never the one it just committed (a committed
@@ -497,6 +497,19 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   (`INTERACTIVE`), in a row of a nested table or at the end of a selection of text; the keyboard reaches
   the trigger, a real button or link. The row writes `data-interactive` itself when it holds a trigger of
   its own, which the hand and the hover read; a disabled row takes neither and disables its trigger.
+  A trigger that is a link (`to`, a `LinkTarget`, or a router's link in `as`) opens like a link from
+  anywhere on the row (Matteo, 2026-12-17, task C4, for CD Next, `[Design-14]`): a plain press is
+  `trigger.click()`, which the router takes; Ctrl, Cmd, Shift and the middle button (`auxclick`) open
+  its `href` with `window.open` (`noopener`, `popup` for Shift). ⚠️ Not a click with the keys sent to the
+  link: it was tried first, and a browser that ignores the keys of a click a script sends follows the
+  link in this tab, losing the page; the pane of the desktop app could not tell either way. Measured:
+  plain press in the page, Cmd a tab, Shift a window, the middle button a tab, a disabled row nothing,
+  a selection of text nothing. The row takes the default of a `mousedown` with the middle button (no
+  autoscroll) or with Shift (no selection extended to the row), and a selection left on the page does not
+  stop a Shift or middle press. A button trigger opens with any key held, and the middle button does
+  nothing on it. `rowTo` of DataTable is the same on every row, and makes the name of a card or an item a
+  link too; given with `onRowOpen` it wins, not a union of the type: one more union over the others ran
+  `tsc` out of memory on data-views (measured, 4GB).
 - **`Table.ActionIconButton` brings Base UI into `data/table`** (Marco, 2026-12-04, reversing piece 8b):
   an `IconButton` whose fill is `ghost` unless it says another, for the actions of a row and the toggle
   of a row that opens. `IconButton` carries the Tooltip of Base UI, which the rule on icon-only controls
