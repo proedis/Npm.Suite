@@ -53,6 +53,7 @@ import { Select } from './src/forms/select';
 import { SelectionBar } from './src/data/selection-bar';
 import { Table, TableCell, TableColumn, TableRow } from './src/data/table';
 import { Tabs } from './src/actions/tabs';
+import { Timeline } from './src/data/timeline';
 import { Toggle, ToggleGroup } from './src/actions/toggle';
 
 import type { StackProps } from './src';
@@ -1212,6 +1213,28 @@ const silentMove = <ColumnsMenu {...columnsBase} onMove={() => undefined} labels
 const silentPin = <ColumnsMenu {...columnsBase} onPin={() => undefined} labels={{ ...menuLabels, ...moveLabels }} />;
 
 /* --------
+ * Timeline: a name for the list, a word while it loads
+ * -------- */
+const namedTimeline = <Timeline aria-label={'States'}><Timeline.Event>A</Timeline.Event></Timeline>;
+
+/** @ts-expect-error a timeline is a list, and a list has a name */
+const namelessTimeline = <Timeline><Timeline.Event>A</Timeline.Event></Timeline>;
+
+const loadingTimeline = <Timeline aria-labelledby={'title'} loading loadingLabel={'Loading'} orientation={'horizontal'} />;
+
+/** @ts-expect-error while it loads, the timeline says so */
+const silentTimeline = <Timeline aria-label={'States'} loading />;
+
+/** @ts-expect-error two axes, no third */
+const diagonalTimeline = <Timeline aria-label={'States'} orientation={'diagonal'} />;
+
+/** A collapsible timeline says how many events its button shows */
+const collapsedTimeline = <Timeline aria-label={'States'} collapsible expandLabel={(hidden) => `${hidden} more`} />;
+
+// @ts-expect-error — collapsible without the text of its button
+const mutedCollapseTimeline = <Timeline aria-label={'States'} collapsible />;
+
+/* --------
  * Keep the compiler from pruning the assertions
  * -------- */
 export const CHECKED = [
@@ -1265,5 +1288,7 @@ export const CHECKED = [
   detailRow, nestedRow, wordDepth, spannedDetail, flatParts,
   ghostButton, plainButton, ghostBadge, rowAction, subtleAction, namelessAction, itemCell, bothCell, untitledCell,
   countedPager, cursorPager, blindPager, deafSizes, sizedPager, namelessSizes,
-  plainBar, wholeBar, countlessAll, silentAll, plainColumns, resetColumns, silentReset, arrangedColumns, silentMove, silentPin
+  plainBar, wholeBar, countlessAll, silentAll, plainColumns, resetColumns, silentReset, arrangedColumns, silentMove, silentPin,
+  namedTimeline, namelessTimeline, loadingTimeline, silentTimeline, diagonalTimeline,
+  collapsedTimeline, mutedCollapseTimeline
 ];

@@ -275,6 +275,30 @@ Choices in this section that look improvable and are not:
   a small tile wide (announced, no move of the order) and further a hero, Esc gave it back, a removal focused the
   next tile, a press on a button of a tile opened nothing while editing and its dialog outside, and at 420px
   the grid had two columns with every wider size across the row.
+- **`Timeline` is parts the caller maps, not an array of events** (Matteo, 2026-12-17, for the history of the
+  states of CD Next, `[M3-44]`): the events are children in the order they are read, so it sorts nothing, and
+  each date is the caller's text in a `Timeline.Time` (`<time dateTime>`), since ui has no dayjs. The mark is an
+  `IconBox` (`sm`, round) from `icon`, `tone` and a `color` of the data, a `BadgeDot` with no icon, or `marker`
+  whole, in a box of `size-8` so the line stays straight; `current` fills it and sets `aria-current`. The commands
+  are a prop of the event, `actions`, not a part: they stand at the end of the first line, which a part among the
+  children could not reach without the event reading them. `orientation` (Matteo: both ways) is a plain value
+  through a context (`optionalContextBuilder`), not `Responsive`: each event lays itself out by it, which a class
+  per breakpoint on every part would cost; a phone switches with `useIsMobile`. Across, an event is at least 12rem
+  and shares the row (`min-w-48 grow basis-0`), and the list scrolls. The last event loses its line and its room
+  through a child combinator from the event (`[[data-slot=timeline-event]:last-child>…]`), never `group-last`,
+  which a timeline nested in the last event would match. `loading` with `loadingLabel` (`TimelineLoadingProps`)
+  draws three events of skeleton in a status region; `empty` stands in for no child. An `<ol>`, named by the type
+  (`TimelineNameProps`). Measured on the platform: the title, the middle of the mark and the commands on one line
+  (to the pixel), no line nor room after the last event, four events of 210px across 838px.
+  `collapsible` (Matteo, same day) folds four events or more to the first and the last, with a `li` between them
+  holding a `Button` that shows the rest at once; its text is `expandLabel(hidden)`, asked for by the type
+  (`TimelineCollapseProps`), since the count is in the sentence. Fewer than two hidden never folds: the button
+  would take the room of the event it hides. The state is `expanded` / `defaultExpanded` / `onExpandedChange`, no
+  "show less" of its own. The button leaves with the click, so the focus moves to the first event revealed
+  (`tabindex=-1` set only when the caller set none), and only after the click, not after a change of `expanded`
+  from outside. An event marked `current` among the hidden is hidden too: in a history it is the first or the last.
+  It counts direct children (`Children.toArray`), so a `Fragment` around several events folds as one; both
+  branches render one array keyed alike, so the first and the last event are not remounted by the opening.
 - **`Detail.Grid` is a grid of its own, not `Form.Section`.** It is a `<dl>`, and the spans are scoped to
   nothing: a `Detail.Item` is always in one. Same six columns, same `@max-lg` rule, same three tracks
   per row (the third empty), so a detail and its form line up; `DETAIL_SPAN` extends `FIELD_SPAN`

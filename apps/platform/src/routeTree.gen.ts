@@ -48,6 +48,7 @@ import { Route as UiDataSelectionBarRouteImport } from './routes/ui/data/selecti
 import { Route as UiDataSortableListRouteImport } from './routes/ui/data/sortable-list'
 import { Route as UiDataTablePartsRouteImport } from './routes/ui/data/table-parts'
 import { Route as UiDataTileGridRouteImport } from './routes/ui/data/tile-grid'
+import { Route as UiDataTimelineRouteImport } from './routes/ui/data/timeline'
 import { Route as UiDisplayAvatarRouteImport } from './routes/ui/display/avatar'
 import { Route as UiDisplayBadgeRouteImport } from './routes/ui/display/badge'
 import { Route as UiDisplayBadgeCounterRouteImport } from './routes/ui/display/badge-counter'
@@ -326,6 +327,11 @@ const UiDataTablePartsRoute = UiDataTablePartsRouteImport.update({
 const UiDataTileGridRoute = UiDataTileGridRouteImport.update({
   id: '/data/tile-grid',
   path: '/data/tile-grid',
+  getParentRoute: () => UiRouteRoute,
+} as any)
+const UiDataTimelineRoute = UiDataTimelineRouteImport.update({
+  id: '/data/timeline',
+  path: '/data/timeline',
   getParentRoute: () => UiRouteRoute,
 } as any)
 const UiDisplayAvatarRoute = UiDisplayAvatarRouteImport.update({
@@ -784,6 +790,7 @@ export interface FileRoutesByFullPath {
   '/ui/data/sortable-list': typeof UiDataSortableListRoute
   '/ui/data/table-parts': typeof UiDataTablePartsRoute
   '/ui/data/tile-grid': typeof UiDataTileGridRoute
+  '/ui/data/timeline': typeof UiDataTimelineRoute
   '/ui/display/avatar': typeof UiDisplayAvatarRoute
   '/ui/display/badge': typeof UiDisplayBadgeRoute
   '/ui/display/badge-counter': typeof UiDisplayBadgeCounterRoute
@@ -903,6 +910,7 @@ export interface FileRoutesByTo {
   '/ui/data/sortable-list': typeof UiDataSortableListRoute
   '/ui/data/table-parts': typeof UiDataTablePartsRoute
   '/ui/data/tile-grid': typeof UiDataTileGridRoute
+  '/ui/data/timeline': typeof UiDataTimelineRoute
   '/ui/display/avatar': typeof UiDisplayAvatarRoute
   '/ui/display/badge': typeof UiDisplayBadgeRoute
   '/ui/display/badge-counter': typeof UiDisplayBadgeCounterRoute
@@ -1027,6 +1035,7 @@ export interface FileRoutesById {
   '/ui/data/sortable-list': typeof UiDataSortableListRoute
   '/ui/data/table-parts': typeof UiDataTablePartsRoute
   '/ui/data/tile-grid': typeof UiDataTileGridRoute
+  '/ui/data/timeline': typeof UiDataTimelineRoute
   '/ui/display/avatar': typeof UiDisplayAvatarRoute
   '/ui/display/badge': typeof UiDisplayBadgeRoute
   '/ui/display/badge-counter': typeof UiDisplayBadgeCounterRoute
@@ -1152,6 +1161,7 @@ export interface FileRouteTypes {
     | '/ui/data/sortable-list'
     | '/ui/data/table-parts'
     | '/ui/data/tile-grid'
+    | '/ui/data/timeline'
     | '/ui/display/avatar'
     | '/ui/display/badge'
     | '/ui/display/badge-counter'
@@ -1271,6 +1281,7 @@ export interface FileRouteTypes {
     | '/ui/data/sortable-list'
     | '/ui/data/table-parts'
     | '/ui/data/tile-grid'
+    | '/ui/data/timeline'
     | '/ui/display/avatar'
     | '/ui/display/badge'
     | '/ui/display/badge-counter'
@@ -1394,6 +1405,7 @@ export interface FileRouteTypes {
     | '/ui/data/sortable-list'
     | '/ui/data/table-parts'
     | '/ui/data/tile-grid'
+    | '/ui/data/timeline'
     | '/ui/display/avatar'
     | '/ui/display/badge'
     | '/ui/display/badge-counter'
@@ -1760,6 +1772,13 @@ declare module '@tanstack/react-router' {
       path: '/data/tile-grid'
       fullPath: '/ui/data/tile-grid'
       preLoaderRoute: typeof UiDataTileGridRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
+    '/ui/data/timeline': {
+      id: '/ui/data/timeline'
+      path: '/data/timeline'
+      fullPath: '/ui/data/timeline'
+      preLoaderRoute: typeof UiDataTimelineRouteImport
       parentRoute: typeof UiRouteRoute
     }
     '/ui/display/avatar': {
@@ -2419,6 +2438,7 @@ interface UiRouteRouteChildren {
   UiDataSortableListRoute: typeof UiDataSortableListRoute
   UiDataTablePartsRoute: typeof UiDataTablePartsRoute
   UiDataTileGridRoute: typeof UiDataTileGridRoute
+  UiDataTimelineRoute: typeof UiDataTimelineRoute
   UiDisplayAvatarRoute: typeof UiDisplayAvatarRoute
   UiDisplayBadgeRoute: typeof UiDisplayBadgeRoute
   UiDisplayBadgeCounterRoute: typeof UiDisplayBadgeCounterRoute
@@ -2521,6 +2541,7 @@ const UiRouteRouteChildren: UiRouteRouteChildren = {
   UiDataSortableListRoute: UiDataSortableListRoute,
   UiDataTablePartsRoute: UiDataTablePartsRoute,
   UiDataTileGridRoute: UiDataTileGridRoute,
+  UiDataTimelineRoute: UiDataTimelineRoute,
   UiDisplayAvatarRoute: UiDisplayAvatarRoute,
   UiDisplayBadgeRoute: UiDisplayBadgeRoute,
   UiDisplayBadgeCounterRoute: UiDisplayBadgeCounterRoute,
