@@ -121,10 +121,11 @@ function TimelinePage(): React.ReactNode {
           lead={(
             <React.Fragment>
               <InlineCode>collapsible</InlineCode> folds a timeline of four events or more to its first and its last, with a
-              button between them that shows the rest at once. Its text is <InlineCode>expandLabel</InlineCode>, a function of
-              how many are hidden, which the type asks for with <InlineCode>collapsible</InlineCode>. Once open it stays open:{' '}
-              <InlineCode>expanded</InlineCode> and <InlineCode>onExpandedChange</InlineCode> take the state over, to close
-              it again or keep it open from the address.
+              button between them that shows the rest at once and, open, stays in its place to fold them again. Its texts are{' '}
+              <InlineCode>expandLabel</InlineCode> and <InlineCode>collapseLabel</InlineCode>, functions of how many events
+              it shows or hides, which the type asks for with <InlineCode>collapsible</InlineCode>.{' '}
+              <InlineCode>expanded</InlineCode> and <InlineCode>onExpandedChange</InlineCode> take the state over, to keep
+              it open from the address.
             </React.Fragment>
           )}
         >
@@ -171,9 +172,9 @@ function TimelinePage(): React.ReactNode {
               marks and the line are drawn, never read: what they say is in the title.
             </p>
             <p>
-              Collapsed, the button stands in the list as an item of its own, with <InlineCode>aria-expanded</InlineCode> and{' '}
-              <InlineCode>aria-controls</InlineCode> on the list. It leaves with the click, so the focus moves to the first
-              event it revealed instead of falling to the page.
+              The button of a collapsible timeline stands in the list as an item of its own, after the first event, with{' '}
+              <InlineCode>aria-expanded</InlineCode> and <InlineCode>aria-controls</InlineCode> on the list. It stays in its
+              place, open or folded, so the focus stays on it and the events it showed follow it in the order of reading.
             </p>
           </Prose>
         </Section>
@@ -195,8 +196,8 @@ function TimelinePage(): React.ReactNode {
               { slot: 'timeline-meta', part: 'When, and who' },
               { slot: 'timeline-time', part: 'The <time>' },
               { slot: 'timeline-description', part: 'The notes' },
-              { slot: 'timeline-collapsed', part: 'The place of the hidden events, a <li>' },
-              { slot: 'timeline-expand', part: 'The button that shows them' }
+              { slot: 'timeline-fold', part: 'The fold of a collapsible timeline, a <li>', attributes: [ 'data-expanded' ] },
+              { slot: 'timeline-fold-toggle', part: 'The button that shows or hides the events' }
             ]}
           />
         </Section>

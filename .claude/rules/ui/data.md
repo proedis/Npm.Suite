@@ -291,14 +291,16 @@ Choices in this section that look improvable and are not:
   (`TimelineNameProps`). Measured on the platform: the title, the middle of the mark and the commands on one line
   (to the pixel), no line nor room after the last event, four events of 210px across 838px.
   `collapsible` (Matteo, same day) folds four events or more to the first and the last, with a `li` between them
-  holding a `Button` that shows the rest at once; its text is `expandLabel(hidden)`, asked for by the type
-  (`TimelineCollapseProps`), since the count is in the sentence. Fewer than two hidden never folds: the button
-  would take the room of the event it hides. The state is `expanded` / `defaultExpanded` / `onExpandedChange`, no
-  "show less" of its own. The button leaves with the click, so the focus moves to the first event revealed
-  (`tabindex=-1` set only when the caller set none), and only after the click, not after a change of `expanded`
-  from outside. An event marked `current` among the hidden is hidden too: in a history it is the first or the last.
-  It counts direct children (`Children.toArray`), so a `Fragment` around several events folds as one; both
-  branches render one array keyed alike, so the first and the last event are not remounted by the opening.
+  holding a `Button` that shows the rest at once; its texts are `expandLabel(hidden)` and `collapseLabel(hidden)`,
+  both asked for by the type (`TimelineCollapseProps`), since the count is in the sentence. Fewer than two hidden
+  never folds: the button would take the room of the event it hides. Open, the fold (`timeline-fold`,
+  `data-expanded`) stays after the first event with its line whole, and its button folds the events again
+  (Matteo, the same day: the first version left with the click and offered no way back). One place either way,
+  so the button stays under the pointer and keeps the focus, with nothing moved by code; the first version moved
+  the focus to the first event revealed. The state is `expanded` / `defaultExpanded` / `onExpandedChange`. An
+  event marked `current` among the hidden is hidden too: in a history it is the first or the last. It counts
+  direct children (`Children.toArray`), so a `Fragment` around several events folds as one; both branches
+  render one array keyed alike, so no event and not the fold is mounted again by a toggle.
 - **`Detail.Grid` is a grid of its own, not `Form.Section`.** It is a `<dl>`, and the spans are scoped to
   nothing: a `Detail.Item` is always in one. Same six columns, same `@max-lg` rule, same three tracks
   per row (the third empty), so a detail and its form line up; `DETAIL_SPAN` extends `FIELD_SPAN`

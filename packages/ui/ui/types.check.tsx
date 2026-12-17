@@ -1229,9 +1229,11 @@ const silentTimeline = <Timeline aria-label={'States'} loading />;
 const diagonalTimeline = <Timeline aria-label={'States'} orientation={'diagonal'} />;
 
 /** A collapsible timeline says how many events its button shows */
-const collapsedTimeline = <Timeline aria-label={'States'} collapsible expandLabel={(hidden) => `${hidden} more`} />;
+const collapsedTimeline = (
+  <Timeline aria-label={'States'} collapsible expandLabel={(n) => `${n} more`} collapseLabel={(n) => `Hide ${n}`} />
+);
 
-// @ts-expect-error — collapsible without the text of its button
+// @ts-expect-error — collapsible without the texts of its button
 const mutedCollapseTimeline = <Timeline aria-label={'States'} collapsible />;
 
 /* --------

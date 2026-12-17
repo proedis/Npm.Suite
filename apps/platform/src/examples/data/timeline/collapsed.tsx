@@ -39,13 +39,14 @@ const LONG: readonly Step[] = [
 ];
 
 
-/** Collapsed to the state it is in and the one it started from; the button shows the six between */
+/** Collapsed to the state it is in and the one it started from; the button shows the six between, and hides them again */
 export default function Example(): React.ReactNode {
   return (
     <Timeline
       aria-label={'States of GH-781-PL'}
       collapsible
       expandLabel={(hidden) => `Show ${hidden} more states`}
+      collapseLabel={(hidden) => `Hide ${hidden} states`}
       className={'w-full max-w-md'}
     >
       {LONG.map((item) => (

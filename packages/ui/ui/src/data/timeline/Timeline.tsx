@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-import { optionalContextBuilder, useForkRef } from '@proedis/react';
+import { optionalContextBuilder } from '@proedis/react';
 
 import { splitBaseProps } from '../../core/base';
 import { cn } from '../../core/cn';
@@ -55,7 +55,7 @@ export interface StrictTimelineProps extends BaseProps {
    */
   expanded?: boolean;
 
-  /** Called with `true` when the person opens a collapsed timeline */
+  /** Called with the new state when the person opens or folds the timeline again */
   onExpandedChange?: (expanded: boolean) => void;
 
   /**
@@ -76,12 +76,13 @@ export type TimelineLoadingProps =
   | { loading: boolean; loadingLabel: string };
 
 /**
- * A long timeline can collapse to its first and last event, with a button between them that shows the rest.
- * The button says how many are hidden, so its text is asked for with `collapsible`
+ * A long timeline can collapse to its first and last event, with a button between them that shows the rest
+ * and, once open, folds them again. The button says how many events it shows or hides, so both its texts
+ * are asked for with `collapsible`
  */
 export type TimelineCollapseProps =
-  | { collapsible?: false; expandLabel?: (hidden: number) => string }
-  | { collapsible: boolean; expandLabel: (hidden: number) => string };
+  | { collapsible?: false; expandLabel?: (hidden: number) => string; collapseLabel?: (hidden: number) => string }
+  | { collapsible: boolean; expandLabel: (hidden: number) => string; collapseLabel: (hidden: number) => string };
 
 export type TimelineProps = StrictTimelineProps & TimelineNameProps & TimelineLoadingProps & TimelineCollapseProps & Omit<
   React.ComponentProps<'ol'>,
@@ -275,23 +276,26 @@ function EventRail(props: React.ComponentProps<typeof EventMark> & { orientation
 
 
 /**
- * The place of the hidden events in a collapsed timeline: the line goes on, dashed, beside the button that
- * shows them. A `li`, so the list announces it with the events it stands among
+ * The fold of a collapsible timeline, after its first event: folded, it stands for the hidden events, the
+ * line going on dashed beside the button that shows them; open, the line is whole and the button folds them
+ * again. One `li` in one place either way, so the button stays under the pointer and keeps the focus
  */
-function CollapsedEvents(props: {
+function EventsFold(props: {
   controls: string;
+  expanded: boolean;
   label: string;
-  onExpand: () => void;
+  onToggle: () => void;
   orientation: TimelineOrientation;
 }): React.ReactNode {
-  const { controls, label, onExpand, orientation } = props;
+  const { controls, expanded, label, onToggle, orientation } = props;
 
   const vertical = orientation === 'vertical';
 
   return (
     <Stack
       as={'li'}
-      data-slot={'timeline-collapsed'}
+      data-slot={'timeline-fold'}
+      data-expanded={expanded || undefined}
       direction={vertical ? 'horizontal' : 'vertical'}
       gap={3}
       className={cn(!vertical && 'shrink-0')}
@@ -307,8 +311,9 @@ function CollapsedEvents(props: {
           aria-hidden
           data-slot={'timeline-connector'}
           className={cn(
-            'grow border-dashed border-border',
-            vertical ? 'w-0 border-s' : 'h-0 border-t'
+            'grow',
+            expanded ? 'bg-border' : 'border-dashed border-border',
+            vertical ? (expanded ? 'w-px' : 'w-0 border-s') : (expanded ? 'h-px' : 'h-0 border-t')
           )}
         />
       </Stack>
@@ -321,13 +326,13 @@ function CollapsedEvents(props: {
         className={BODY_ROOM[orientation]}
       >
         <Button
-          data-slot={'timeline-expand'}
+          data-slot={'timeline-fold-toggle'}
           size={'sm'}
           fill={'subtle'}
           tone={'muted'}
-          aria-expanded={false}
+          aria-expanded={expanded}
           aria-controls={controls}
-          onClick={onExpand}
+          onClick={onToggle}
         >
           {label}
         </Button>
@@ -548,7 +553,7 @@ TimelineDescription.displayName = 'Timeline.Description';
  * recent first, by convention), each date is formatted by the caller, and the commands are the ones the
  * caller renders. `vertical` runs the events down a line on the side; `horizontal` lays them across a line
  * on top, a few filling the row and many scrolling. `collapsible` folds a long one to its first and last
- * event, with a button between them that shows the rest.
+ * event, with a button between them that shows the rest and folds it again.
  */
 export function Timeline(props: TimelineProps): React.ReactNode {
 
@@ -558,6 +563,7 @@ export function Timeline(props: TimelineProps): React.ReactNode {
   const {
     children,
     className,
+    collapseLabel,
     collapsible = false,
     defaultExpanded = false,
     empty,
@@ -567,7 +573,6 @@ export function Timeline(props: TimelineProps): React.ReactNode {
     loadingLabel,
     onExpandedChange,
     orientation = 'vertical',
-    ref,
     ...others
   } = props;
 
@@ -581,52 +586,22 @@ export function Timeline(props: TimelineProps): React.ReactNode {
 
   const expanded = expandedProp ?? expandedState;
 
-  const listRef = React.useRef<HTMLOListElement>(null);
-
-  const setRefs = useForkRef(listRef, ref);
-
   const autoId = React.useId();
 
   const listId = rest.id ?? autoId;
-
-  /** Set by the button alone: an `expanded` changed from outside moves no focus */
-  const focusRevealed = React.useRef(false);
 
   const events = React.Children.toArray(children);
 
   const hidden = events.length - 2;
 
-  const collapsed = collapsible && !expanded && hidden >= MIN_HIDDEN;
+  /** Fewer than two hidden never folds: the button would take the room of the event it hides */
+  const foldable = collapsible && hidden >= MIN_HIDDEN;
 
-  /**
-   * The button that showed the events leaves with them, and the focus would fall to the page: it moves
-   * to the first event revealed, which takes it from code alone
-   */
-  React.useEffect(
-    () => {
-      if (!expanded || !focusRevealed.current) {
-        return;
-      }
+  const collapsed = foldable && !expanded;
 
-      focusRevealed.current = false;
-
-      const revealed = listRef.current?.children.item(1);
-
-      if (revealed instanceof HTMLElement) {
-        if (!revealed.hasAttribute('tabindex')) {
-          revealed.tabIndex = -1;
-        }
-
-        revealed.focus();
-      }
-    },
-    [ expanded ]
-  );
-
-  const handleExpand = (): void => {
-    focusRevealed.current = true;
-    setExpandedState(true);
-    onExpandedChange?.(true);
+  const handleToggle = (): void => {
+    setExpandedState(!expanded);
+    onExpandedChange?.(!expanded);
   };
 
   const vertical = orientation === 'vertical';
@@ -694,21 +669,24 @@ export function Timeline(props: TimelineProps): React.ReactNode {
         gap={0}
         className={classes}
         {...rest}
-        ref={setRefs}
         id={listId}
       >
-        {/* One array either way, keyed alike, so the first and the last event survive the opening */}
-        {collapsed
+        {/*
+          * One array either way, keyed alike: the events and the fold keep their place in the tree, so none is
+          * mounted again and the button keeps the focus it was pressed with
+          */}
+        {foldable
           ? [
             events[0],
-            <CollapsedEvents
-              key={'timeline-collapsed'}
+            <EventsFold
+              key={'timeline-fold'}
               controls={listId}
-              label={expandLabel?.(hidden) ?? ''}
-              onExpand={handleExpand}
+              expanded={!collapsed}
+              label={(collapsed ? expandLabel : collapseLabel)?.(hidden) ?? ''}
+              onToggle={handleToggle}
               orientation={orientation}
             />,
-            events[events.length - 1]
+            ...(collapsed ? [ events[events.length - 1] ] : events.slice(1))
           ]
           : events}
       </Stack>
