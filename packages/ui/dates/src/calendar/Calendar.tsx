@@ -12,6 +12,7 @@ import { Button } from '@proedis/ui/actions/button';
 import { IconButton } from '@proedis/ui/actions/button';
 
 import type { Dayjs } from 'dayjs';
+import { ArrowGlyph } from './ArrowGlyph';
 import { intlWeekStart } from './dateText';
 
 
@@ -89,7 +90,6 @@ const CELL_BUTTON = [
   'relative h-8 w-full rounded-sm text-sm tabular-nums outline-none',
   'hover:bg-accent hover:text-accent-foreground',
   'focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring',
-  'data-weekend:text-muted-foreground data-muted:text-muted-foreground data-outside:text-placeholder',
   'data-today:font-semibold data-today:inset-ring data-today:inset-ring-primary',
   'data-in-range:rounded-none data-in-range:bg-primary-soft data-in-range:text-primary-soft-foreground',
   'data-selected:rounded-sm data-selected:bg-primary data-selected:font-semibold data-selected:text-primary-foreground',
@@ -97,34 +97,19 @@ const CELL_BUTTON = [
   'data-unavailable:cursor-not-allowed data-unavailable:line-through data-unavailable:opacity-50'
 ].join(' ');
 
+/**
+ * The quiet ink of a weekend, a muted day and a day of another month, on a day neither chosen nor in the band
+ * of a period: written in JS, since `data-weekend:` comes after `data-selected:` and `data-in-range:` in the
+ * CSS and took the ink of a chosen Saturday (measured, grey on the primary)
+ */
+const CELL_QUIET = 'data-weekend:text-muted-foreground data-muted:text-muted-foreground data-outside:text-placeholder';
+
 /** A month or a year: a button centring its name, as a Stack (`as={'button'}`) */
 const PICK_BUTTON = [
   'h-11 rounded-sm text-sm outline-none hover:bg-accent',
   'focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring',
   'data-selected:bg-primary data-selected:font-semibold data-selected:text-primary-foreground'
 ].join(' ');
-
-
-/* --------
- * Glyphs
- * -------- */
-
-function ArrowGlyph(props: { direction: 'left' | 'right' }): React.ReactNode {
-  return (
-    <svg
-      viewBox={'0 0 24 24'}
-      fill={'none'}
-      stroke={'currentColor'}
-      strokeWidth={2}
-      strokeLinecap={'round'}
-      strokeLinejoin={'round'}
-      aria-hidden={'true'}
-      focusable={'false'}
-    >
-      <path d={props.direction === 'left' ? 'M15 18l-6-6 6-6' : 'M9 18l6-6-6-6'} />
-    </svg>
-  );
-}
 
 
 interface CalendarHeaderProps {
@@ -423,7 +408,12 @@ export function Calendar(props: CalendarProps): React.ReactNode {
                       direction={'horizontal'}
                       align={'center'}
                       justify={'center'}
-                      className={cn(CELL_BUTTON, inBand && column === 0 && 'rounded-s-sm', inBand && column === 6 && 'rounded-e-sm')}
+                      className={cn(
+                        CELL_BUTTON,
+                        !isSelected && !inBand && CELL_QUIET,
+                        inBand && column === 0 && 'rounded-s-sm',
+                        inBand && column === 6 && 'rounded-e-sm'
+                      )}
                       onClick={() => {
                         setFocused(day);
                         choose(day);

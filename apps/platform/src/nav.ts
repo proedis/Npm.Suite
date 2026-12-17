@@ -10,6 +10,7 @@ import {
   Box,
   Boxes,
   Brackets,
+  CalendarCheck,
   CalendarClock,
   CalendarDays,
   CalendarRange,
@@ -341,7 +342,8 @@ export const DATES_NAV: readonly NavGroup[] = [
       { title: 'DatePicker', to: '/dates/date-picker', subpath: '@proedis/dates/date-picker', peers: BASE_UI_DAYJS, description: 'A date, typed or picked from a calendar.', icon: CalendarDays, ready: true },
       { title: 'RangeDatePicker', to: '/dates/range-date-picker', subpath: '@proedis/dates/range-date-picker', peers: BASE_UI_DAYJS, description: 'A period in one field, typed or picked from one calendar.', icon: CalendarRange, ready: true },
       { title: 'DateTimePicker', to: '/dates/date-time-picker', subpath: '@proedis/dates/date-time-picker', peers: BASE_UI_DAYJS, description: 'An instant, a date and a time side by side, in UTC.', icon: CalendarClock, ready: true },
-      { title: 'DateTimeRangePicker', to: '/dates/date-time-range-picker', subpath: '@proedis/dates/date-time-range-picker', peers: BASE_UI_DAYJS, description: 'A period between two instants, across days.', icon: CalendarClock, ready: true }
+      { title: 'DateTimeRangePicker', to: '/dates/date-time-range-picker', subpath: '@proedis/dates/date-time-range-picker', peers: BASE_UI_DAYJS, description: 'A period between two instants, across days.', icon: CalendarClock, ready: true },
+      { title: 'YearCalendar', to: '/dates/year-calendar', subpath: '@proedis/dates/year-calendar', peers: BASE_UI_DAYJS, description: 'A whole year, month by month, whose days are chosen or pressed.', icon: CalendarCheck, ready: true }
     ]
   },
   {

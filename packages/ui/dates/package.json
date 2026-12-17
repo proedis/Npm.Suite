@@ -54,7 +54,8 @@
       "range-date-picker",
       "time-input",
       "time-range-picker",
-      "duration-input"
+      "duration-input",
+      "year-calendar"
     ],
     "styles": [
       "dates.css"

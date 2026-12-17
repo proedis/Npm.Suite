@@ -27,6 +27,7 @@ import { Route as DatesDurationInputRouteImport } from './routes/dates/duration-
 import { Route as DatesRangeDatePickerRouteImport } from './routes/dates/range-date-picker'
 import { Route as DatesTimeInputRouteImport } from './routes/dates/time-input'
 import { Route as DatesTimeRangePickerRouteImport } from './routes/dates/time-range-picker'
+import { Route as DatesYearCalendarRouteImport } from './routes/dates/year-calendar'
 import { Route as GuidesIndexRouteImport } from './routes/guides/index'
 import { Route as GuidesUpgradeUi3RouteImport } from './routes/guides/upgrade-ui-3'
 import { Route as PreviewSplatRouteImport } from './routes/preview/$'
@@ -219,6 +220,11 @@ const DatesTimeInputRoute = DatesTimeInputRouteImport.update({
 const DatesTimeRangePickerRoute = DatesTimeRangePickerRouteImport.update({
   id: '/time-range-picker',
   path: '/time-range-picker',
+  getParentRoute: () => DatesRouteRoute,
+} as any)
+const DatesYearCalendarRoute = DatesYearCalendarRouteImport.update({
+  id: '/year-calendar',
+  path: '/year-calendar',
   getParentRoute: () => DatesRouteRoute,
 } as any)
 const GuidesIndexRoute = GuidesIndexRouteImport.update({
@@ -755,6 +761,7 @@ export interface FileRoutesByFullPath {
   '/dates/range-date-picker': typeof DatesRangeDatePickerRoute
   '/dates/time-input': typeof DatesTimeInputRoute
   '/dates/time-range-picker': typeof DatesTimeRangePickerRoute
+  '/dates/year-calendar': typeof DatesYearCalendarRoute
   '/guides/upgrade-ui-3': typeof GuidesUpgradeUi3Route
   '/preview/$': typeof PreviewSplatRoute
   '/ui/ai': typeof UiAiRoute
@@ -873,6 +880,7 @@ export interface FileRoutesByTo {
   '/dates/range-date-picker': typeof DatesRangeDatePickerRoute
   '/dates/time-input': typeof DatesTimeInputRoute
   '/dates/time-range-picker': typeof DatesTimeRangePickerRoute
+  '/dates/year-calendar': typeof DatesYearCalendarRoute
   '/guides/upgrade-ui-3': typeof GuidesUpgradeUi3Route
   '/preview/$': typeof PreviewSplatRoute
   '/ui/ai': typeof UiAiRoute
@@ -996,6 +1004,7 @@ export interface FileRoutesById {
   '/dates/range-date-picker': typeof DatesRangeDatePickerRoute
   '/dates/time-input': typeof DatesTimeInputRoute
   '/dates/time-range-picker': typeof DatesTimeRangePickerRoute
+  '/dates/year-calendar': typeof DatesYearCalendarRoute
   '/guides/upgrade-ui-3': typeof GuidesUpgradeUi3Route
   '/preview/$': typeof PreviewSplatRoute
   '/ui/ai': typeof UiAiRoute
@@ -1120,6 +1129,7 @@ export interface FileRouteTypes {
     | '/dates/range-date-picker'
     | '/dates/time-input'
     | '/dates/time-range-picker'
+    | '/dates/year-calendar'
     | '/guides/upgrade-ui-3'
     | '/preview/$'
     | '/ui/ai'
@@ -1238,6 +1248,7 @@ export interface FileRouteTypes {
     | '/dates/range-date-picker'
     | '/dates/time-input'
     | '/dates/time-range-picker'
+    | '/dates/year-calendar'
     | '/guides/upgrade-ui-3'
     | '/preview/$'
     | '/ui/ai'
@@ -1360,6 +1371,7 @@ export interface FileRouteTypes {
     | '/dates/range-date-picker'
     | '/dates/time-input'
     | '/dates/time-range-picker'
+    | '/dates/year-calendar'
     | '/guides/upgrade-ui-3'
     | '/preview/$'
     | '/ui/ai'
@@ -1601,6 +1613,13 @@ declare module '@tanstack/react-router' {
       path: '/time-range-picker'
       fullPath: '/dates/time-range-picker'
       preLoaderRoute: typeof DatesTimeRangePickerRouteImport
+      parentRoute: typeof DatesRouteRoute
+    }
+    '/dates/year-calendar': {
+      id: '/dates/year-calendar'
+      path: '/year-calendar'
+      fullPath: '/dates/year-calendar'
+      preLoaderRoute: typeof DatesYearCalendarRouteImport
       parentRoute: typeof DatesRouteRoute
     }
     '/guides/': {
@@ -2348,6 +2367,7 @@ interface DatesRouteRouteChildren {
   DatesRangeDatePickerRoute: typeof DatesRangeDatePickerRoute
   DatesTimeInputRoute: typeof DatesTimeInputRoute
   DatesTimeRangePickerRoute: typeof DatesTimeRangePickerRoute
+  DatesYearCalendarRoute: typeof DatesYearCalendarRoute
   DatesIndexRoute: typeof DatesIndexRoute
 }
 
@@ -2359,6 +2379,7 @@ const DatesRouteRouteChildren: DatesRouteRouteChildren = {
   DatesRangeDatePickerRoute: DatesRangeDatePickerRoute,
   DatesTimeInputRoute: DatesTimeInputRoute,
   DatesTimeRangePickerRoute: DatesTimeRangePickerRoute,
+  DatesYearCalendarRoute: DatesYearCalendarRoute,
   DatesIndexRoute: DatesIndexRoute,
 }
 

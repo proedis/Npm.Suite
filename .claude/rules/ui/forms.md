@@ -181,6 +181,39 @@ weighed and left out: shortcut props, a `role="alert"` error, a state icon on th
   says in a warning. The ref of the group reaches the first part through a context of its own: inside the
   state the React Compiler's lint read every field as a ref.
 
+- **`YearCalendar` is a year of days, chosen or pressed** (Matteo, 2026-12-17, task C2, for the calendar of
+  execution of a service in CD Next, `Calendar` and `CalendarDay` of Orbit, `[Design-17]`). Twelve months in a
+  `Grid` that wraps by its own width (`minColWidth` 224, seven days of 32px), not by breakpoints: it sits in a
+  page as in a dialog. Each month six weeks, so a row of months lines up, its days of other months left empty.
+  Two uses, a union of the type (`YearCalendarValueProps`, named by its suffix in the strict check), since a
+  press with two meanings is a mistake: the days **chosen**, a `string[]` of ISO days in order, across years
+  (the year shown is a view), bound as `options` with `[]`, a press adding or taking a day and Shift every
+  day from the last one pressed, the way the pressed day goes, its count in the header (`labels.count`, of
+  the year shown, `aria-live`) and optionally per month; or the days **pressed** (Matteo: other sections will
+  want a press that opens a day), `onDayPress(day, event)`, nothing chosen and no count. Matteo asked for
+  both, and for the colour and the content of a day to be the caller's: `YearDayMeta` adds to the `DayMeta`
+  of the month grid a `tone` (the soft row of `TONE_CLASSES`) and a `color` from the data (`DATA_COLOR_CLASSES`
+  with `dataColorStyle`, winning over the tone), and `renderDay(day, state)` draws the content while the cell
+  (button, focus, keys, name, size) stays the calendar's, the shape of `renderOption`. A chosen day stays in
+  the primary over any colour; a coloured day keeps its fill under the pointer and takes a ring of its ink;
+  the quiet ink of a weekend or a muted day is for a day with no colour, or it would beat the ink of the
+  tone. The keyboard of the month grid runs across the twelve months and into the next year, one Tab stop,
+  Enter and Space pressing (with Shift, the stretch); the `ref` reaches the day holding that stop, which also
+  carries `data-field-control`. `min` and `max` stop the arrows at their years and clamp the keyboard. The rule
+  that generates days ("every Monday") is not a prop: the caller computes the value. The arrow of the
+  header is `calendar/ArrowGlyph`, private, shared with the month grid. Measured in a browser: a press adds
+  and takes, Shift added 3, 5 and 6 February around a chosen 4th (102 to 106), the arrows, Page Down and Home
+  moved across months and Shift Page Down into 2028, Shift Enter took 8 to 11 March out, a press of the
+  second example called the caller and chose nothing, read only changed nothing, light and dark read.
+  A drag across days marks a stretch (Matteo, the same day: proposed as a second step and asked for after),
+  as Shift does: chosen or taken out together the way the first day goes, or, with `onDayPress`, handed to
+  `onDaysPress(days)`, the days of the stretch that can be pressed, in order (Matteo: an array, abstract like
+  the rest). At once with a mouse or a pen, after a hold of 250ms under a finger, a move of 8px before it a
+  scroll; then a non passive `touchmove` keeps the page still. The day under the pointer is found with
+  `elementFromPoint`, since a touch captures its pointer to the first day; the listeners go with one
+  `AbortController`. The days crossed take `data-in-stretch`, Esc drops it, a press that never leaves its
+  day stays a click, the click that ends a drag on a day is swallowed.
+
 - **No long dash on screen, ever** (Matteo, 2026-12-01). An empty segment of TimeInput, TimeRangePicker
   and DurationInput is `--`, two `EMPTY_MARK`; the dash of a period (dates, times, a range slider) is
   `' - '`, the hyphen between two spaces. The spaces are load-bearing: a date may hold hyphens of its own

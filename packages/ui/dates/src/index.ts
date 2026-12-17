@@ -13,3 +13,5 @@ export * from './range-date-picker';
 export * from './time-input';
 
 export * from './time-range-picker';
+
+export * from './year-calendar';

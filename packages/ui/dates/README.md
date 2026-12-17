@@ -26,8 +26,9 @@ One subpath per control, like the components of `@proedis/ui`, and the root barr
 | `@proedis/dates/time-input` | `TimeInput`, a time of day as `"08:30"`, typed in two segments or picked from a list; `timeFromTimeSpan`, `timeToTimeSpan` |
 | `@proedis/dates/time-range-picker` | `TimeRangePicker`, a period of a day as `{ from, to }` in one field, the same two functions |
 | `@proedis/dates/duration-input` | `DurationInput`, a duration in hours, minutes and seconds, as seconds; `durationFromTimeSpan`, `durationToTimeSpan` |
+| `@proedis/dates/year-calendar` | `YearCalendar`, a whole year month by month, its days chosen as a `string[]` or pressed with `onDayPress`; `YearDayMeta`, `YearCalendarDayState` |
 
-They are the controls that lived under `@proedis/ui/forms` until `@proedis/ui` 2.x, moved as they were:
+All but `YearCalendar` are the controls that lived under `@proedis/ui/forms` until `@proedis/ui` 2.x, moved as they were:
 same props, same `data-slot`s, same look. Each one wears `FieldShell`, takes the three control sizes and
 binds to a form through the `binding` it declares, so `@proedis/form` binds them like any control of ui.
 
@@ -116,6 +117,12 @@ Forms. What is worth knowing before using them:
   the buttons at the end, like a text field: `<DatePicker block … />` for two dates on half a row each.
   In `DateTimePicker` and `DateTimeRangePicker` the date grows and the time keeps its width. Reported as
   `data-block`.
+- **A year of days, chosen or pressed.** `YearCalendar` shows twelve months, which wrap by its width.
+  Its days are chosen, a `string[]` of ISO days in order bound like a list (a press adds or takes one, a
+  drag across days or Shift a whole stretch), or pressed, `onDayPress` calling you and choosing nothing,
+  `onDaysPress` with the days of a stretch: one or the other, by its type. Under a finger a drag starts
+  after a short hold, so a swipe still scrolls. `dayMeta` gives a day a `tone` or a `color` from the data (its soft
+  fill), `muted` and a `hint`; `renderDay` draws its content, the cell staying the calendar's.
 - **No text inside.** Every visible string and every accessible name comes in as a prop, through
   `labels`. The one mark the controls write on their own is the hyphen of an empty segment, `--`.
 
