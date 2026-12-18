@@ -44,6 +44,8 @@ function OverviewPage(): React.ReactNode {
               <React.Fragment>
                 React 19 and Tailwind CSS 4.1.5 or later are required. <InlineCode>@base-ui/react</InlineCode> is an
                 optional peer: install it as soon as you use an interactive component, which is nearly always.
+                <InlineCode>react-markdown</InlineCode> and <InlineCode>remark-gfm</InlineCode> are optional too, for{' '}
+                <InlineCode>Markdown</InlineCode> alone.
                 The date controls come from <InlineCode>@proedis/dates</InlineCode>, with{' '}
                 <InlineCode>dayjs</InlineCode>; the filters bar from <InlineCode>@proedis/data-views</InlineCode>. Each
                 page says what it needs.
@@ -135,8 +137,8 @@ function OverviewPage(): React.ReactNode {
             </p>
             <p>
               <strong>Peers you only pay for when you use them.</strong> Base UI is optional, and only the
-              subpaths that need it import it; dayjs and TanStack Table belong to the packages of the dates and of
-              the views of data.
+              subpaths that need it import it, as do react-markdown and remark-gfm for Markdown; dayjs and
+              TanStack Table belong to the packages of the dates and of the views of data.
             </p>
           </Prose>
         </Section>

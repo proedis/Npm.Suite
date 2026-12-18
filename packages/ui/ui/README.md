@@ -33,7 +33,7 @@ import { Dialog } from '@proedis/ui/overlays/dialog';
 | **core** | `@proedis/ui/core` | the class machinery, the shared props, the responsive types, the tones. **No JSX** |
 | **layout** | `@proedis/ui/layout` | *where things are*: `Box` · `Stack` · `Cluster` · `Grid` · `Center` · `Container` · `Split` · `Spacer` · `Sticky` · `AspectRatio` · `Bleed` · `SafeArea` |
 | **primitives** | `@proedis/ui/primitives` | the small pieces with a look: `BusyVeil` · `Divider` · `Label` · `LoadingBar` · `ScrollArea` · `Skeleton` · `Spinner` · `VisuallyHidden` |
-| **display** | `@proedis/ui/display/<name>` | what things look like: `Badge` · `BadgeCounter` · `BadgeDot` · `Heading` · `IconBox` · `Item` · `LabeledContent` · `Surface`, and `Person` and `ImageBox` on Base UI |
+| **display** | `@proedis/ui/display/<name>` | what things look like: `Badge` · `BadgeCounter` · `BadgeDot` · `Heading` · `IconBox` · `Item` · `LabeledContent` · `Surface`, `Markdown` on react-markdown, and `Person` and `ImageBox` on Base UI |
 | **actions** | `@proedis/ui/actions/<name>` | what a user presses: `Accordion` · `Button` · `IconButton` · `CopyButton` · `Menu` · `SegmentedControl` · `Tabs` · `Toggle` · `Tooltip` |
 | **feedback** | `@proedis/ui/feedback/<name>` | what the interface says back: `Alert` · `EmptyState` · notifications |
 | **forms** | `@proedis/ui/forms/<name>` | `Form`, `Field` and every control |
@@ -89,6 +89,7 @@ One or the other, never both: the full sheet imports the narrow one itself. See
 | `react` | `>=19.0.0 <20.0.0` |
 | `tailwindcss` | `^4.1.5` |
 | `@base-ui/react` | `^1.7.0`, **optional**: for `display/person`, `display/image-box` and every subpath of actions, feedback, forms, overlays and data |
+| `react-markdown`, `remark-gfm` | `^10.1.0`, `^4.0.1`, **optional**: for `display/markdown` alone |
 
 ⚠️ The stylesheet uses Tailwind directives. Loaded as a plain `<link>` it does nothing — it has to be
 imported where Tailwind compiles.
@@ -706,6 +707,30 @@ spacing through `--space-*` and every radius through `--radius-scale`, so a proj
 one variable instead of enumerating components. Reach for the attribute when *one* component in *one*
 variant has to differ, and for a wrapper when your application simply has different defaults — that is
 a decision of your app, not a value of the theme.
+
+### `Markdown`, a text people wrote
+
+`@proedis/ui/display/markdown` draws Markdown in the look of the package: a message of a thread, a note,
+the description of a record. The extensions of GitHub are on (tables, task lists, strikethrough, bare
+links), `size` is `md` for a page and `sm` for a message:
+
+```tsx
+import { Markdown, mentionToken } from '@proedis/ui/display/markdown';
+
+<Markdown size={'sm'} mentions>{message.text}</Markdown>
+
+mentionToken('Mario Rossi');   // '@Mario⁠Rossi': the words joined by U+2060, one token
+```
+
+`mentions` draws that token as `@Mario Rossi`, bold in the primary colour, anywhere but in code and in the
+text of a link; an email address is not a mention. It is the token Orbit.Web writes, so a message
+written there reads the same. HTML in the text is shown as text, never run, an address that would run
+code (`javascript:`) is dropped with its text kept, and a link to the web opens in a new tab with
+`rel="noopener noreferrer"`. Static, so a Server Component renders it. 📦 It runs on `react-markdown` and
+`remark-gfm`, optional peers that only this subpath imports. Every element but the rows and sections of a
+table carries a slot (`markdown-paragraph`, `markdown-heading` with `data-level`, `markdown-link` with
+`data-external`, `markdown-task`, `markdown-table-cell`, `markdown-mention`…), so a product restyles one
+kind of element with one rule.
 
 ### `Box`, and hiding a group
 
@@ -1384,6 +1409,7 @@ on it; nothing else of their API changed. The rest of 3.0 is in the rows below.
 | TypeScript | `>=5.2.0`, the suite floor — the emitted declarations are compiled against it |
 | Runtime | ES2022. The package root is server-renderable; `/hooks`, `/display/person`, `/display/image-box` and every subpath of actions, feedback, forms, overlays and data are client-only |
 | Base UI | `^1.7.0`, optional, for those same client-only subpaths |
+| react-markdown | `^10.1.0` with remark-gfm `^4.0.1`, optional, for `/display/markdown`, which stays server-renderable. Both ship as ES modules only: the CommonJS build of the subpath `require`s them, which Node 22.12 and every bundler handle |
 
 ## 📄 License
 

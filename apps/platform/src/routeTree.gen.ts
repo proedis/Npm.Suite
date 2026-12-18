@@ -58,6 +58,7 @@ import { Route as UiDisplayIconBoxRouteImport } from './routes/ui/display/icon-b
 import { Route as UiDisplayImageBoxRouteImport } from './routes/ui/display/image-box'
 import { Route as UiDisplayItemRouteImport } from './routes/ui/display/item'
 import { Route as UiDisplayLabeledContentRouteImport } from './routes/ui/display/labeled-content'
+import { Route as UiDisplayMarkdownRouteImport } from './routes/ui/display/markdown'
 import { Route as UiDisplayPersonRouteImport } from './routes/ui/display/person'
 import { Route as UiDisplaySurfaceRouteImport } from './routes/ui/display/surface'
 import { Route as UiFeedbackAlertRouteImport } from './routes/ui/feedback/alert'
@@ -377,6 +378,11 @@ const UiDisplayItemRoute = UiDisplayItemRouteImport.update({
 const UiDisplayLabeledContentRoute = UiDisplayLabeledContentRouteImport.update({
   id: '/display/labeled-content',
   path: '/display/labeled-content',
+  getParentRoute: () => UiRouteRoute,
+} as any)
+const UiDisplayMarkdownRoute = UiDisplayMarkdownRouteImport.update({
+  id: '/display/markdown',
+  path: '/display/markdown',
   getParentRoute: () => UiRouteRoute,
 } as any)
 const UiDisplayPersonRoute = UiDisplayPersonRouteImport.update({
@@ -800,6 +806,7 @@ export interface FileRoutesByFullPath {
   '/ui/display/image-box': typeof UiDisplayImageBoxRoute
   '/ui/display/item': typeof UiDisplayItemRoute
   '/ui/display/labeled-content': typeof UiDisplayLabeledContentRoute
+  '/ui/display/markdown': typeof UiDisplayMarkdownRoute
   '/ui/display/person': typeof UiDisplayPersonRoute
   '/ui/display/surface': typeof UiDisplaySurfaceRoute
   '/ui/feedback/alert': typeof UiFeedbackAlertRoute
@@ -920,6 +927,7 @@ export interface FileRoutesByTo {
   '/ui/display/image-box': typeof UiDisplayImageBoxRoute
   '/ui/display/item': typeof UiDisplayItemRoute
   '/ui/display/labeled-content': typeof UiDisplayLabeledContentRoute
+  '/ui/display/markdown': typeof UiDisplayMarkdownRoute
   '/ui/display/person': typeof UiDisplayPersonRoute
   '/ui/display/surface': typeof UiDisplaySurfaceRoute
   '/ui/feedback/alert': typeof UiFeedbackAlertRoute
@@ -1045,6 +1053,7 @@ export interface FileRoutesById {
   '/ui/display/image-box': typeof UiDisplayImageBoxRoute
   '/ui/display/item': typeof UiDisplayItemRoute
   '/ui/display/labeled-content': typeof UiDisplayLabeledContentRoute
+  '/ui/display/markdown': typeof UiDisplayMarkdownRoute
   '/ui/display/person': typeof UiDisplayPersonRoute
   '/ui/display/surface': typeof UiDisplaySurfaceRoute
   '/ui/feedback/alert': typeof UiFeedbackAlertRoute
@@ -1171,6 +1180,7 @@ export interface FileRouteTypes {
     | '/ui/display/image-box'
     | '/ui/display/item'
     | '/ui/display/labeled-content'
+    | '/ui/display/markdown'
     | '/ui/display/person'
     | '/ui/display/surface'
     | '/ui/feedback/alert'
@@ -1291,6 +1301,7 @@ export interface FileRouteTypes {
     | '/ui/display/image-box'
     | '/ui/display/item'
     | '/ui/display/labeled-content'
+    | '/ui/display/markdown'
     | '/ui/display/person'
     | '/ui/display/surface'
     | '/ui/feedback/alert'
@@ -1415,6 +1426,7 @@ export interface FileRouteTypes {
     | '/ui/display/image-box'
     | '/ui/display/item'
     | '/ui/display/labeled-content'
+    | '/ui/display/markdown'
     | '/ui/display/person'
     | '/ui/display/surface'
     | '/ui/feedback/alert'
@@ -1842,6 +1854,13 @@ declare module '@tanstack/react-router' {
       path: '/display/labeled-content'
       fullPath: '/ui/display/labeled-content'
       preLoaderRoute: typeof UiDisplayLabeledContentRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
+    '/ui/display/markdown': {
+      id: '/ui/display/markdown'
+      path: '/display/markdown'
+      fullPath: '/ui/display/markdown'
+      preLoaderRoute: typeof UiDisplayMarkdownRouteImport
       parentRoute: typeof UiRouteRoute
     }
     '/ui/display/person': {
@@ -2448,6 +2467,7 @@ interface UiRouteRouteChildren {
   UiDisplayImageBoxRoute: typeof UiDisplayImageBoxRoute
   UiDisplayItemRoute: typeof UiDisplayItemRoute
   UiDisplayLabeledContentRoute: typeof UiDisplayLabeledContentRoute
+  UiDisplayMarkdownRoute: typeof UiDisplayMarkdownRoute
   UiDisplayPersonRoute: typeof UiDisplayPersonRoute
   UiDisplaySurfaceRoute: typeof UiDisplaySurfaceRoute
   UiFeedbackAlertRoute: typeof UiFeedbackAlertRoute
@@ -2551,6 +2571,7 @@ const UiRouteRouteChildren: UiRouteRouteChildren = {
   UiDisplayImageBoxRoute: UiDisplayImageBoxRoute,
   UiDisplayItemRoute: UiDisplayItemRoute,
   UiDisplayLabeledContentRoute: UiDisplayLabeledContentRoute,
+  UiDisplayMarkdownRoute: UiDisplayMarkdownRoute,
   UiDisplayPersonRoute: UiDisplayPersonRoute,
   UiDisplaySurfaceRoute: UiDisplaySurfaceRoute,
   UiFeedbackAlertRoute: UiFeedbackAlertRoute,

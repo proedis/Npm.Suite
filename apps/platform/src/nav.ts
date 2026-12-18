@@ -63,6 +63,7 @@ import {
   PanelRight,
   PanelsTopLeft,
   Paperclip,
+  Pilcrow,
   Pin,
   RectangleEllipsis,
   Rows3,
@@ -96,7 +97,7 @@ import type { LucideIcon } from 'lucide-react';
  * -------- */
 
 /** A peer an import of the subpath needs installed: optional for ui, whose subpaths each bring their own */
-export type Peer = '@base-ui/react' | '@tanstack/react-table' | 'dayjs';
+export type Peer = '@base-ui/react' | '@tanstack/react-table' | 'dayjs' | 'react-markdown' | 'remark-gfm';
 
 export interface NavItem {
   /** The name of the page: the component, or the topic */
@@ -135,6 +136,8 @@ export interface NavGroup {
  * -------- */
 
 const BASE_UI: readonly Peer[] = [ '@base-ui/react' ];
+
+const MARKDOWN: readonly Peer[] = [ 'react-markdown', 'remark-gfm' ];
 
 const BASE_UI_DAYJS: readonly Peer[] = [ '@base-ui/react', 'dayjs' ];
 
@@ -214,6 +217,7 @@ export const NAV: readonly NavGroup[] = [
       { title: 'ImageBox', to: '/ui/display/image-box', subpath: '@proedis/ui/display/image-box', peers: BASE_UI, description: 'The image of a record in the frame of an IconBox, and the IconBox when there is none.', icon: ImageIcon, ready: true },
       { title: 'Item', to: '/ui/display/item', subpath: '@proedis/ui/display/item', description: 'A row: media, a title that truncates, actions that stay.', icon: LayoutList, ready: true },
       { title: 'LabeledContent', to: '/ui/display/labeled-content', subpath: '@proedis/ui/display/labeled-content', description: 'A quiet name over a loud value.', icon: Tags, ready: true },
+      { title: 'Markdown', to: '/ui/display/markdown', subpath: '@proedis/ui/display/markdown', peers: MARKDOWN, description: 'A text written in Markdown, in the look of the package, with the mentions of a thread.', icon: Pilcrow, ready: true },
       { title: 'Person', to: '/ui/display/person', subpath: '@proedis/ui/display/person', peers: BASE_UI, description: 'An avatar with a name, its state and the card on hover.', icon: CircleUser, ready: true },
       { title: 'Surface', to: '/ui/display/surface', subpath: '@proedis/ui/display/surface', description: 'The card, with its header, sections, groups of sections and footer.', icon: SquareStack, ready: true }
     ]

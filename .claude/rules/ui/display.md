@@ -149,3 +149,23 @@ Choices in this section that look improvable and are not:
   `cn` knows those names, so `className={'text-2xl'}` on a part replaces it. Measured in the browser at
   the four sizes, `sm` identical to the sizes the parts had by default.
 
+- **`Markdown` is static and on its own subpath, with `react-markdown` and `remark-gfm` as optional peers**
+  (Matteo, 2026-12-17, the first piece of the thread of messages, WeWork task 3dc9f917, from the
+  `ThreadMarkdownPreview` of Orbit.Web). Not in the root barrel: the root stays within its budget of
+  `clsx`, `tailwind-merge` and `cva`, and `release:verify` fails if it reaches an optional peer. No
+  `'use client'`: the synchronous `Markdown` of react-markdown has no hook, so a Server Component renders
+  it. No `rehype-raw`: HTML in the text is text, and react-markdown drops an address that would run code
+  (`javascript:`), whose link is drawn as its text (`data-dropped`). Every element is one of `COMPONENTS`, a
+  constant of the module, each with its slot but the rows and sections of a table, and the plugins are two
+  constant arrays, so nothing is new at a render. A link to the web (`http`, `https`) opens in a new tab with
+  `noopener noreferrer` (`data-external`); `mailto:` and `tel:` stay, since a new tab for them is a blank one. A task is a native checkbox that cannot change
+  (`disabled`, `readOnly`), drawn as ours (`appearance-none`, the look of `CHECKBOX_BOX`, the tick of
+  `internal/glyphs`), so its state is still announced; the box sits 2px up (`-top-0.5`), measured centred on
+  the line. `mentions` is a remark plugin over mdast (`remarkMentions`), not a walk of the rendered
+  children as in Orbit.Web, so a mention is found in a heading, a bold run or a cell, and never in code or
+  in the text of a link: a text node is split and the mention becomes a `span` through `data.hName`, the
+  word joiner (U+2060, `MENTION_JOINER`) shown as a space. The pattern refuses an `@` after a letter, a digit
+  or another `@` (an email address) and ends a name on a letter or a digit (the comma after it is not
+  part of it); Orbit.Web's `/@\S+/` took both. Off by default: on, any word after an `@` is coloured.
+  `mentionToken(name)` writes the token, for the composer of the thread. The nodes are typed by a local
+  shape, so the package names no `@types/mdast`.

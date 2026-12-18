@@ -22,6 +22,7 @@ import type { FiltersBarLabels } from '@proedis/data-views/filters-bar';
 import { Badge, BadgeDot, Box, Container, Heading, IconBox, Item, Label, Spinner, Stack, Surface, VisuallyHidden } from './src';
 import { Avatar } from './src/display/person';
 import { ImageBox } from './src/display/image-box';
+import { Markdown } from './src/display/markdown';
 import { AlertDialog } from './src/overlays/alert-dialog';
 import { Button, IconButton } from './src/actions/button';
 import { Dialog } from './src/overlays/dialog';
@@ -223,6 +224,13 @@ const imageBoxNoSource = <ImageBox src={null} initials={'CO'} />;
 
 /** @ts-expect-error the halo of an empty state has no place around a record's image */
 const imageBoxHalo = <ImageBox src={'/logo.png'} halo><svg /></ImageBox>;
+
+/** A text in Markdown, read as it comes from the data: a string, or nothing yet */
+const markdown = <Markdown size={'sm'} mentions>{'**Round 14** ended, @Mario\u2060Rossi'}</Markdown>;
+const markdownEmpty = <Markdown>{null}</Markdown>;
+
+/** @ts-expect-error Markdown parses a text: an element is not one */
+const markdownElement = <Markdown><strong>Round 14</strong></Markdown>;
 
 const spinner = <Spinner size={'lg'} label={'Caricamento'} />;
 
@@ -1251,6 +1259,7 @@ export const CHECKED = [
   softMuted, solidDestructive, emptyState, iconBoxShape, iconBoxRadiusLength,
   wrongToneName, wrongFill, iconBoxColor, iconBoxNoColor, badgeColor, dotColor, iconBoxColorNumber,
   iconBoxInitials, iconBoxNoInitials, iconBoxInitialsNode, imageBox, imageBoxNoSource, imageBoxHalo,
+  markdown, markdownEmpty, markdownElement,
   spinner, wrongSpinnerLabel,
   anchorStack, sectionStack, plainStack, wrongAttribute, wrongAttributeToo,
   scaleRespected, outsideTheScale, outsideTheColumns, outsideTheScaleResponsive,
