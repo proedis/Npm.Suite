@@ -93,13 +93,25 @@ means npm refused the exchange for that package (no trusted publisher, or one th
 lerna logs only at `verbose`: hence `--loglevel verbose` on the publish step. `eslint-config-proedis@3.1.0`
 failed that way on 2026-12-15, the first time it went through the workflow.
 
-`yarn release:trust` (`scripts/check-trust.mjs`) catches the skipped second step before a release:
-anyone can read on the registry who published the latest version of a package, and one published by the
-workflow carries a `trustedPublisher`. A package that was never published by the workflow is flagged, with
-the `npm trust` command to run. It reads no trust itself (that takes an owner's login), so a trust removed
-after a release through the workflow goes unnoticed. `@proedis/dates` and `@proedis/data-views`, published
-by hand on 2026-12-15 and never configured, failed that way on 2026-12-18, and lerna stopped before
-`@proedis/mcp`. It stays out of `release:preflight`, which the workflow runs too.
+⚠️ **A configuration expires 48 hours after it is created unless a publish uses it** (npm, since
+2026-10-02). A successful publish through the workflow validates it, and a validated configuration never
+expires. One created for a package that waits days for its first release through the workflow is dead by
+then: `npm trust list` still prints it as if nothing happened, only the settings page of the package on
+npmjs.com says "Expired", and the workflow gets `OIDC token exchange error - package not found`.
+`@proedis/dates` and `@proedis/data-views` were configured on 2026-12-15 right after their first publish by
+hand, their first release through the workflow came on 2026-12-18, and lerna stopped there, before
+`@proedis/mcp`. An expired configuration cannot be edited: it is revoked by its id
+(`npx -y npm@11 trust revoke <package> --id=<id>`, the id from `trust list`) and created again, and the
+Publish workflow runs **within the next 48 hours**, best right away. So a new package is configured on the
+day of its first release through the workflow, not on the day of its first publish by hand.
+
+`yarn release:trust` (`scripts/check-trust.mjs`) flags the packages in that state before a release: anyone
+can read on the registry who published the latest version of a package, and one published by the workflow
+carries a `trustedPublisher`, so its configuration is validated. A package whose latest version came from a
+machine, or that is not on the registry, has a configuration that is missing or possibly expired, and is
+flagged with the commands to run. It reads no configuration itself (that takes an owner's login), so a
+configuration revoked after a release through the workflow goes unnoticed. It stays out of
+`release:preflight`, which the workflow runs too.
 
 With every package configured, "Require two-factor authentication and disallow tokens" in the settings of
 each package makes a stolen token useless for publishing.

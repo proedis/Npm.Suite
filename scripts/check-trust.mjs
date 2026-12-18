@@ -20,11 +20,16 @@ const REGISTRY = 'https://registry.npmjs.org';
  * skipped, the first run of the workflow that reaches the package fails with a bare `E404`, and lerna
  * stops there, leaving every package after it unpublished too.
  *
+ * And since 2026-10-02 npm expires a configuration 48 hours after its creation unless a publish uses it:
+ * configured on the day of the first publish by hand, it is dead by the time the first release through
+ * the workflow comes days later, while `npm trust list` still prints it as valid.
+ *
  * Reading the trust itself needs an `npm login` session of an owner. What the registry tells anyone is
  * who published the latest version: a version published by the workflow carries a `trustedPublisher`
- * on its `_npmUser`, one published from a machine does not. A package whose latest version came from a
- * machine has never been through the workflow, so its trust is unproven. That is a strong hint, not a
- * proof: a trust removed after a release through the workflow goes unnoticed here.
+ * on its `_npmUser`, which means a configuration validated by that publish, one that no longer expires.
+ * A package whose latest version came from a machine has a configuration missing or possibly expired.
+ * That is a strong hint, not a proof: a configuration revoked after a release through the workflow goes
+ * unnoticed here.
  */
 
 
@@ -112,12 +117,18 @@ for (const result of results) {
 
 if (flagged.length) {
   console.error('');
-  console.error('These packages have never been published by the workflow, so their trusted publisher is unproven.');
-  console.error('A package not on the registry is published by hand first. Then an owner, after `npm login`, runs:');
+  console.error('These packages have never been published by the workflow: their trusted publisher is missing,');
+  console.error('or expired, since npm drops a configuration no publish used within 48 hours of its creation.');
+  console.error('A package not on the registry is published by hand first. Then an owner, after `npm login`,');
+  console.error('revokes what `trust list` prints (expired entries look valid there), creates it again, and runs');
+  console.error('the Publish workflow within 48 hours:');
   console.error('');
 
   for (const { name } of flagged) {
+    console.error(`  npx -y npm@11 trust list ${name}`);
+    console.error(`  npx -y npm@11 trust revoke ${name} --id=<id from the list>`);
     console.error(`  npx -y npm@11 trust github ${name} --repo proedis/Npm.Suite --file publish.yml --env npm --allow-publish --yes`);
+    console.error('');
   }
 
   process.exitCode = 1;

@@ -40,10 +40,11 @@ yarn release:trust
 
 Read-only, over the network. It lists every public package with who published its latest version, and
 flags each one the Publish workflow has never published (absent from the registry, or last published from
-a machine): its trusted publisher is unproven, and the first run of the workflow that reaches it fails
-with `E404`, stopping lerna before the packages after it. A flagged package in this release is a blocker
-for the human: report it with the `npm trust` command the script prints, which only an owner of the
-package can run after `npm login`. It is not part of the preflight, which the workflow runs too.
+a machine): its trusted publisher is missing or expired (npm drops a configuration no publish used within 48
+hours), and the first run of the workflow that reaches it fails with `E404`, stopping lerna before the
+packages after it. A flagged package in this release is a blocker for the human: report it with the
+commands the script prints (revoke, create again, then Publish within 48 hours), which only an owner of
+the package can run after `npm login`. It is not part of the preflight, which the workflow runs too.
 
 ## 4. What would be bumped
 
