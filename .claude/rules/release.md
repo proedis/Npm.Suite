@@ -93,6 +93,14 @@ means npm refused the exchange for that package (no trusted publisher, or one th
 lerna logs only at `verbose`: hence `--loglevel verbose` on the publish step. `eslint-config-proedis@3.1.0`
 failed that way on 2026-12-15, the first time it went through the workflow.
 
+`yarn release:trust` (`scripts/check-trust.mjs`) catches the skipped second step before a release:
+anyone can read on the registry who published the latest version of a package, and one published by the
+workflow carries a `trustedPublisher`. A package that was never published by the workflow is flagged, with
+the `npm trust` command to run. It reads no trust itself (that takes an owner's login), so a trust removed
+after a release through the workflow goes unnoticed. `@proedis/dates` and `@proedis/data-views`, published
+by hand on 2026-12-15 and never configured, failed that way on 2026-12-18, and lerna stopped before
+`@proedis/mcp`. It stays out of `release:preflight`, which the workflow runs too.
+
 With every package configured, "Require two-factor authentication and disallow tokens" in the settings of
 each package makes a stolen token useless for publishing.
 

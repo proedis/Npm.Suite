@@ -91,6 +91,7 @@ working, since nx builds its own PATH.
 
 ```bash
 yarn release:preflight  # lint + build + verify, before anything is bumped
+yarn release:trust      # flags a package the Publish workflow has never published (trust unproven)
 yarn release:version    # lerna version, interactive per package: bumps, tags, pushes
 # then GitHub → Actions → Publish → Run workflow, on master (trusted publishing)
 ```

@@ -32,7 +32,20 @@ yarn release:preflight
 Lint, the whole build, `release:verify`. A red step stops the skill, with the output of the failing
 step. `release:verify` failing on a missing README or LICENSE is the gate doing its job.
 
-## 3. What would be bumped
+## 3. Who can publish
+
+```bash
+yarn release:trust
+```
+
+Read-only, over the network. It lists every public package with who published its latest version, and
+flags each one the Publish workflow has never published (absent from the registry, or last published from
+a machine): its trusted publisher is unproven, and the first run of the workflow that reaches it fails
+with `E404`, stopping lerna before the packages after it. A flagged package in this release is a blocker
+for the human: report it with the `npm trust` command the script prints, which only an owner of the
+package can run after `npm login`. It is not part of the preflight, which the workflow runs too.
+
+## 4. What would be bumped
 
 ```bash
 npx lerna changed --long
@@ -44,7 +57,7 @@ out the README ranges that go stale with the cascade: the in-suite peers (`@proe
 `@proedis/react`, `@proedis/react-client`) are published as a caret over the version built here, so a
 README stating one of them needs re-reading from the built manifest.
 
-## 4. Hand over
+## 5. Hand over
 
 End with the next steps for the human, verbatim, and nothing run:
 
