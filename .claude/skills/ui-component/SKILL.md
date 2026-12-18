@@ -12,7 +12,7 @@ Before the first line:
 - **Read the section's rule**, `.claude/rules/ui/<section>.md` (`layout` covers `primitives` too). It
   holds the choices of that section that look improvable and are not, and a new component usually
   meets one of them.
-- **A component with behaviour** (from `actions` on, and `display/person`) also does everything listed
+- **A component with behaviour** (from `actions` on, `display/person` and `display/image-box`) also does everything listed
   under "What every component with behaviour does" in `packages/ui/ui/CLAUDE.md`: no user-facing string,
   an icon-only control named by a tooltip, a native `<button>` only where a `Button` cannot be the
   element, a slot on every part, the ref and the spread on a trigger, the root and the control apart,

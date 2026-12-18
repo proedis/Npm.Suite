@@ -34,8 +34,13 @@ const twMerge = extendTailwindMerge<'scrollbar'>({
       animate    : [ { animate: [ 'loading-bar', 'nudge-x', 'nudge-y' ] } ],
       z          : [ { z: [ 'dialog', 'popover', 'toast', 'tooltip' ] } ],
 
-      /* The widths of the overlays, keys of `--width-*` and `--height-*` the theme adds per size */
-      w: [ { w: [ 'dialog-sm', 'dialog-md', 'dialog-lg', 'dialog-xl', 'dialog-full', 'drawer-sm', 'drawer-md', 'drawer-lg', 'drawer-xl', 'drawer-full' ] } ],
+      /* The widths of the overlays, keys of `--width-*` and `--height-*` the theme adds per size, and the AlertDialog's own */
+      w: [ {
+        w: [
+          'dialog-sm', 'dialog-md', 'dialog-lg', 'dialog-xl', 'dialog-full', 'drawer-sm', 'drawer-md', 'drawer-lg', 'drawer-xl', 'drawer-full',
+          'alert-dialog'
+        ]
+      } ],
       h: [ { h: [ 'dialog-full' ] } ]
     }
   }

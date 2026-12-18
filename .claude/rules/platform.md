@@ -91,6 +91,14 @@ package:
   sets that variable (2026-12-04, for the table). A functional utility that takes `--value(--color-*)`
   (`table-row-fill-*`) is followed to the colour key of the class, and a knob is filed by its name: `-width`,
   `-size` and `-indent` among the sizes, `-color` and `-background` among the colours, the rest under finish.
+  From the pre-release review (2026-12-18): a knob's fallback is read to its closing parenthesis, nested ones
+  included (`var(--x, var(--y))`, `var(--x, calc(var(--spacing) * 40))`); `-radius` is filed among the defaults,
+  `-height` among the sizes, `-weight` under typography, and a `--font-*` or `--text-*` a class reaches under
+  typography wherever it is found. A variable a functional utility sets (`tile-grid-columns-*`) is no knob, as
+  one a plain utility sets; a variable the component writes inline (a key of a `style` object, a
+  `style.setProperty`) is no knob either, whatever path found it (`--data-color`, `--tile-columns`). A colour
+  key that is no `var()` of its own (`color-mix(in oklab, var(--data-color) var(--data-color-soft-mix), …)`)
+  brings every variable it reads.
 
 **The slots of a component are inspected on a live example, never listed from memory.** Every slots
 section is a `SlotsInspector` (`src/docs/SlotsInspector.tsx`) over the example that shows the most of

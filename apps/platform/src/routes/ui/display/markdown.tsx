@@ -26,6 +26,9 @@ import { pageAt } from '@/nav';
 
 const PAGE = pageAt('/ui/display/markdown');
 
+/** A name whose words hold a bracket: one mention all the same */
+const TOKEN_WITH_BRACKETS = "mentionToken('Anna (HR)')";
+
 const PROPS = refineProps(markdownProps, {
   size    : { default: 'md' },
   mentions: { default: 'false' }
@@ -61,11 +64,22 @@ function MarkdownPage(): React.ReactNode {
             <React.Fragment>
               Tables, task lists, strikethrough and bare links are on, with quotes, images and code. A task is a box
               that cannot change: the text says what was done, it is not a form. <InlineCode>size</InlineCode> is{' '}
-              <InlineCode>md</InlineCode> for a page and <InlineCode>sm</InlineCode> for a message.
+              <InlineCode>md</InlineCode> for a page and <InlineCode>sm</InlineCode> for a message, and the headings
+              follow it: at <InlineCode>sm</InlineCode> the first two are a step above the text and the others its size,
+              the weight alone telling them apart, so a message never holds a heading larger than the page around it.
             </React.Fragment>
           )}
         >
           <Example of={github} />
+          <Prose>
+            <p>
+              Footnotes stay text. Left to the parser, <InlineCode>[^1]</InlineCode> would become a section at the end
+              of the text, with a heading and a link back named in English and ids that repeat in every message of a
+              thread. Here the call is drawn as its marker, <InlineCode>[1]</InlineCode>, and the definition stays where
+              it was written, a paragraph opened by the same marker: nothing of the text is lost, no word is added and
+              no id is written.
+            </p>
+          </Prose>
         </Section>
 
         <Section
@@ -76,14 +90,17 @@ function MarkdownPage(): React.ReactNode {
               invisible character that is not a space, so the name stays one token for the text and for the server.{' '}
               <InlineCode>mentionToken(name)</InlineCode> writes it; <InlineCode>mentions</InlineCode> draws it in the
               primary colour, the joiner shown as a space. Anywhere but in code and in the text of a link; an email
-              address is not a mention.
+              address is not a mention. A word of a name may hold any character but a space and an{' '}
+              <InlineCode>@</InlineCode>, so <InlineCode>{TOKEN_WITH_BRACKETS}</InlineCode> is one mention, while
+              the comma, the full stop or the bracket after a name is left to the sentence.
             </React.Fragment>
           )}
         >
           <Example of={mentions} />
           <Callout>
-            The token is the one Orbit.Web writes, so a message written there reads the same here. Who a mention
-            points at is not in the text: the composer of a thread keeps the ids beside it.
+            The token is the mention as the backend stores it, so a message written by another client reads the same
+            here. Who a mention points at is not in the text: the composer of a thread keeps the ids beside it, read by
+            the same pattern that draws them.
           </Callout>
         </Section>
 
@@ -119,6 +136,7 @@ function MarkdownPage(): React.ReactNode {
               { slot: 'markdown-heading', part: 'A heading', attributes: [ 'data-level' ] },
               { slot: 'markdown-link', part: 'A link, or the text of a dropped one', attributes: [ 'data-external', 'data-dropped' ] },
               { slot: 'markdown-strong', part: 'A bold run' },
+              { slot: 'markdown-emphasis', part: 'An italic run' },
               { slot: 'markdown-strikethrough', part: 'A struck run' },
               { slot: 'markdown-list', part: 'A list', attributes: [ 'data-ordered', 'data-tasks' ] },
               { slot: 'markdown-list-item', part: 'An item of a list', attributes: [ 'data-task' ] },

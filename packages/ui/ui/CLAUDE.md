@@ -309,10 +309,11 @@ narrower stylesheet is the one you have to ask for.
   identical.
 - **Every context comes from a builder of `@proedis/react`, never from `React.createContext`.**
   `optionalContextBuilder(name, default)` where the component works without the provider (a control
-  outside a `Field`, a dialog not nested, a `Checkbox` outside a group), and that is twenty of the
-  twenty-one: the default is part of the component's contract. `contextBuilder(name)` where a missing
-  provider is a mistake, and so far only `Notifications`: `JobsButton` outside its provider used to
-  render nothing, a failure nobody would see, and now throws with the provider's name. A new context
+  outside a `Field`, a dialog not nested, a `Checkbox` outside a group), and that is nearly all
+  of them: the default is part of the component's contract. `contextBuilder(name)` where a missing
+  provider is a mistake: `Notifications` (`JobsButton` outside its provider used to render nothing, a
+  failure nobody would see, and now throws with the provider's name), and the parts of `SortableList` and
+  `TileGrid`, which have no meaning outside their list (2026-12-18). A new context
   picks one of the two by that question, and the name it passes is what DevTools shows.
 
 - **The React Compiler memoises this package, at build time.** `proedisMetadata.reactCompiler` runs
@@ -350,7 +351,7 @@ narrower stylesheet is the one you have to ask for.
   the `aspect-ratio`, the `minHeight`/`maxWidth` of `Center`, the sticky edge, the minimum width of a
   swatch panel counted from its columns. And a value from the data, written as a **custom property**
   that literal classes read, never as the property itself: the `--data-color` of `IconBox`, `Badge`
-  and `BadgeDot` (`dataColorStyle` in `core/tone.ts`), so their `bg-data-color-*` classes still give way
+  and `BadgeDot` (`dataColorStyle` in `core/dataColor.ts`), so their `bg-data-color-*` classes still give way
   to a `className`.
 - **No arbitrary value in a class. Ever.** `size-[18px]`, `text-[13px]`, `max-w-[96rem]` were all
   here and all wrong: a length invented at the call site has no name, so it is invisible to a theme

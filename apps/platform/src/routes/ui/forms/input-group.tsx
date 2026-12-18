@@ -61,7 +61,10 @@ function InputGroupPage(): React.ReactNode {
               Any number of <InlineCode>InputGroup.Input</InlineCode>, with an <InlineCode>InputGroup.Separator</InlineCode>{' '}
               between two of them. The parts share the row equally; a short one says so in its class
               (<InlineCode>w-12 flex-none</InlineCode>). A part never typed is missing from the value, and reads as{' '}
-              <InlineCode>&quot;&quot;</InlineCode>.
+              <InlineCode>&quot;&quot;</InlineCode>. For digits a part takes{' '}
+              <InlineCode>inputMode=&quot;numeric&quot;</InlineCode>, not <InlineCode>type=&quot;number&quot;</InlineCode>:
+              a number input has no caret to read, so the arrows and the separator would not move from it. A part&apos;s own <InlineCode>disabled</InlineCode> and{' '}
+              <InlineCode>readOnly</InlineCode> add to the group&apos;s.
             </React.Fragment>
           )}
         >

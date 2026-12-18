@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-import { optionalContextBuilder, useEnhancedEffect, useForkRef } from '@proedis/react';
+import { contextBuilder, useEnhancedEffect, useForkRef } from '@proedis/react';
 
 import { splitBaseProps } from '../../core/base';
 import { cn } from '../../core/cn';
@@ -212,7 +212,8 @@ function nearestSize(
  * Context Definition
  * -------- */
 
-const [ TileGridContext, useTileGridContext ] = optionalContextBuilder<GridState | null>('TileGrid', null);
+/** A tile outside a grid is a mistake: the hook throws with the name of the provider */
+const [ TileGridContext, useTileGridContext ] = contextBuilder<GridState>('TileGrid');
 
 
 /* --------
@@ -257,10 +258,6 @@ function TileGridTile(props: TileGridTileProps): React.ReactNode {
   // Internal Hooks
   // ----
   const grid = useTileGridContext();
-
-  if (!grid) {
-    throw new Error('TileGrid.Tile must be rendered inside a TileGrid');
-  }
 
   const { register } = grid;
   const ownRef = (element: HTMLLIElement | null): void => register(id, element);
@@ -329,21 +326,21 @@ function TileGridTile(props: TileGridTileProps): React.ReactNode {
         event.preventDefault();
       }}
       className={cn(
-        'tile-span relative min-w-0 min-h-0 rounded-lg outline-none',
+        'tile-span relative min-w-0 min-h-0 rounded-surface outline-none',
         'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring',
         'data-editing:cursor-grab data-editing:select-none',
         'data-dragging:z-10 data-dragging:shadow-lg',
         /* While a tile moves, every place it can take is dotted: the other tiles, and the slot it will land in */
         'data-drop-target:outline-2 data-drop-target:outline-dotted data-drop-target:outline-offset-4',
-        'data-drop-target:outline-tile-grid-drop/40',
-        'data-dragging:before:absolute data-dragging:before:inset-0 data-dragging:before:-z-10 data-dragging:before:rounded-lg',
-        'data-dragging:before:border-2 data-dragging:before:border-dotted data-dragging:before:border-tile-grid-drop/40',
+        'data-drop-target:outline-tile-grid-drop',
+        'data-dragging:before:absolute data-dragging:before:inset-0 data-dragging:before:-z-10 data-dragging:before:rounded-surface',
+        'data-dragging:before:border-2 data-dragging:before:border-dotted data-dragging:before:border-tile-grid-drop',
         'data-dragging:before:translate-x-(--sortable-back-x) data-dragging:before:translate-y-(--sortable-back-y)',
         /* A tile pulled by its corner follows the pointer, over the dotted cells it will take */
         'data-resizing:z-10 data-resizing:w-(--tile-resize-width) data-resizing:h-(--tile-resize-height) data-resizing:shadow-lg',
         'data-resizing:before:absolute data-resizing:before:start-0 data-resizing:before:top-0 data-resizing:before:-z-10',
-        'data-resizing:before:w-(--tile-slot-width) data-resizing:before:h-(--tile-slot-height) data-resizing:before:rounded-lg',
-        'data-resizing:before:border-2 data-resizing:before:border-dotted data-resizing:before:border-tile-grid-drop/40',
+        'data-resizing:before:w-(--tile-slot-width) data-resizing:before:h-(--tile-slot-height) data-resizing:before:rounded-surface',
+        'data-resizing:before:border-2 data-resizing:before:border-dotted data-resizing:before:border-tile-grid-drop',
         baseClasses,
         className
       )}
@@ -769,8 +766,10 @@ TileGridBase.displayName = 'TileGrid';
  * menu of the bar, the corner being for a pointer. Every step is announced through `labels`; a removed
  * tile hands the focus to the next one.
  *
- * While a tile moves, every place it can take is dotted in `--tile-grid-drop-color`, light: the other
- * tiles, and the slot it will land in, under the tile that follows the pointer.
+ * While a tile moves, every place it can take is dotted in `--tile-grid-drop-color` (the quiet ink at 40%
+ * by default, the alpha in the colour, so a theme can choose full strength): the other tiles, and the slot
+ * it will land in, under the tile that follows the pointer. The corners of a tile and of its slots are the
+ * corner of a `Surface`, `--surface-radius`, the content a tile holds most often.
  *
  * Slots: `tile-grid` (the `<ul>`, with `data-editing`, `data-dragging`, `data-resizing`), `tile-grid-tile`
  * (the `<li>`, with `data-size`, `data-editing`, `data-dragging`, `data-resizing`, and `data-drop-target`

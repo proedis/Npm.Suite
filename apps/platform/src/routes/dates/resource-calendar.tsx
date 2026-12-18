@@ -65,8 +65,9 @@ function ResourceCalendarPage(): React.ReactNode {
         >
           <Prose>
             <p>
-              <InlineCode>renderResource</InlineCode> draws the head of a row, a person or a vehicle with its icon;{' '}
-              <InlineCode>resourceLabel</InlineCode> gives its name as text, which every day of the row is named by.
+              <InlineCode>resourceLabel</InlineCode> gives the name of a row as text, which every day of the row is named
+              by, and which is its head unless <InlineCode>renderResource</InlineCode> draws one: a person, a vehicle
+              with its icon.
               Filters, the order and the reading of the periods stay yours: the calendar draws what it is handed.
             </p>
             <p>
@@ -108,9 +109,12 @@ function ResourceCalendarPage(): React.ReactNode {
           <Prose>
             <p>
               Two periods of a row that share a day go into two lanes, and the row grows; the earlier and longer take
-              the top. <InlineCode>from</InlineCode> controls the first day shown, any day, and{' '}
-              <InlineCode>onRangeChange</InlineCode> tells you the days now shown, to read their periods from the
-              server. <InlineCode>dayMeta</InlineCode> marks a day for every row, a holiday{' '}
+              the top. <InlineCode>from</InlineCode> controls the first day shown, any day; one that is not a date shows
+              the span of today. <InlineCode>onRangeChange</InlineCode> tells you the days shown, once when the calendar
+              opens and after every move, a new <InlineCode>span</InlineCode> included, to read their periods from the
+              server; <InlineCode>resourceCalendarRange({'{ span, locale }'})</InlineCode> computes the first ones
+              before the calendar exists, to start reading sooner. A new kind of span shows the one holding the
+              first day shown, from its start. <InlineCode>dayMeta</InlineCode> marks a day for every row, a holiday{' '}
               <InlineCode>muted</InlineCode> with its name as <InlineCode>hint</InlineCode>, as on the month calendar.
             </p>
           </Prose>
@@ -182,6 +186,13 @@ function ResourceCalendarPage(): React.ReactNode {
               <InlineCode>min(12rem, 40vw)</InlineCode> by default, and <InlineCode>--resource-calendar-day-width</InlineCode>,
               a day, 2.5rem.
             </p>
+            <p>
+              The heads that stay in place paint the <InlineCode>--background</InlineCode> of the page, so the days
+              scroll under them: inside a card, declare the card’s colour as <InlineCode>--background</InlineCode> on{' '}
+              <InlineCode>[data-slot=resource-calendar]</InlineCode>. The height of a row comes from its bars and days,
+              reached through <InlineCode>[data-slot=resource-calendar-period]</InlineCode> and{' '}
+              <InlineCode>[data-slot=resource-calendar-cell]</InlineCode> for a denser grid.
+            </p>
           </Prose>
           <CodeBlock
             title={'app.css'}
@@ -219,7 +230,9 @@ function ResourceCalendarPage(): React.ReactNode {
               <InlineCode>resource-calendar-today</InlineCode>, <InlineCode>resource-calendar-next</InlineCode>,{' '}
               <InlineCode>resource-calendar-corner</InlineCode>, <InlineCode>resource-calendar-month-name</InlineCode>,{' '}
               <InlineCode>resource-calendar-weekday</InlineCode>, <InlineCode>resource-calendar-date</InlineCode>,{' '}
-              <InlineCode>resource-calendar-period-label</InlineCode> and <InlineCode>resource-calendar-skeleton</InlineCode>.
+              <InlineCode>resource-calendar-period-label</InlineCode>, <InlineCode>resource-calendar-skeleton</InlineCode> and{' '}
+              <InlineCode>resource-calendar-skeleton-head</InlineCode>, and <InlineCode>resource-calendar-resource-label</InlineCode>{' '}
+              in the head of a row when <InlineCode>renderResource</InlineCode> draws nothing.
             </p>
           </Prose>
         </Section>

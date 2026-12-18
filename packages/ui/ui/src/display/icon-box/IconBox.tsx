@@ -4,7 +4,8 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { splitBaseProps } from '../../core/base';
 import { cn } from '../../core/cn';
-import { DATA_COLOR_CLASSES, TONE_COMPOUNDS, dataColorStyle, hasDataColor } from '../../core/tone';
+import { DATA_COLOR_CLASSES, dataColorStyle, hasDataColor } from '../../core/dataColor';
+import { TONE_COMPOUNDS } from '../../core/tone';
 
 import { Stack } from '../../layout/Stack';
 
@@ -150,7 +151,7 @@ export interface StrictIconBoxProps extends BaseProps, VariantProps<typeof iconB
   halo?: boolean;
 
   /**
-   * Letters in place of the icon, for a thing that has none: the first two of a code (`'DE'` for DEV-UOT).
+   * Letters in place of the icon, for a thing that has none: the first two of a code (`'DE'` for DELIVERY).
    * Shown as given, neither cut nor capitalised, sized with the box, in the ink of the tone or of the
    * `color`. Hidden from a screen reader, as an icon is: the name the box stands beside says the same.
    * Empty, blank or `null`, the children show

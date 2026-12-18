@@ -274,7 +274,7 @@ function ComboboxPage(): React.ReactNode {
                 { slot: 'combobox-panel', part: 'The list, in a portal' },
                 { slot: 'combobox-current', part: 'The line that recalls the value while typing' },
                 { slot: 'combobox-message', part: 'The hint, the wait, the empty answer or the error' },
-                { slot: 'combobox-item', part: 'A result, or “Retry” after an error', attributes: [ 'data-highlighted' ] },
+                { slot: 'combobox-item', part: 'A result, or “Retry” after an error', attributes: [ 'data-highlighted', 'data-custom' ] },
                 { slot: 'combobox-item-text', part: 'Its two lines' },
                 { slot: 'combobox-too-many', part: 'The footer past the limit' },
                 { slot: 'combobox-status', part: 'The status region that announces each answer' }

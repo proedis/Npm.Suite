@@ -6,6 +6,8 @@ export * from './cn';
 
 export * from './control';
 
+export * from './dataColor';
+
 export * from './link';
 
 export * from './polymorphic';

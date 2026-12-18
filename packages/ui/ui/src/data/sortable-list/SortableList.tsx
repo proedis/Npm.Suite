@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-import { optionalContextBuilder, useEnhancedEffect, useForkRef } from '@proedis/react';
+import { contextBuilder, useEnhancedEffect, useForkRef } from '@proedis/react';
 
 import { splitBaseProps } from '../../core/base';
 import { cn } from '../../core/cn';
@@ -101,9 +101,10 @@ interface ListState extends Sortable {
   readonly disabled: boolean;
 }
 
-const [ SortableListContext, useSortableListContext ] = optionalContextBuilder<ListState | null>('SortableList', null);
+/** An item outside a list, or a handle outside an item, is a mistake: the hooks throw with the name of the provider */
+const [ SortableListContext, useSortableListContext ] = contextBuilder<ListState>('SortableList');
 
-const [ SortableItemContext, useSortableItemContext ] = optionalContextBuilder<ItemState | null>('SortableListItem', null);
+const [ SortableItemContext, useSortableItemContext ] = contextBuilder<ItemState>('SortableList.Item');
 
 
 /* --------
@@ -141,10 +142,6 @@ function SortableListItem(props: SortableListItemProps): React.ReactNode {
   // ----
   const list = useSortableListContext();
   const [ handled, setHandled ] = React.useState(false);
-
-  if (!list) {
-    throw new Error('SortableList.Item must be rendered inside a SortableList');
-  }
 
   const { register } = list;
   const ownRef = (element: HTMLLIElement | null): void => register(id, element);
@@ -233,10 +230,6 @@ function SortableListHandle(props: SortableListHandleProps): React.ReactNode {
   // ----
   const list = useSortableListContext();
   const item = useSortableItemContext();
-
-  if (!list || !item) {
-    throw new Error('SortableList.Handle must be rendered inside a SortableList.Item');
-  }
 
   const { id, setHandled } = item;
 

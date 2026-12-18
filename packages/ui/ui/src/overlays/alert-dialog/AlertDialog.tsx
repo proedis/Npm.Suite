@@ -313,7 +313,8 @@ export function AlertDialog(props: AlertDialogProps): React.ReactNode {
       <OverlayFrame
         placement={'dialog'}
         size={'sm'}
-        corner={'alert-dialog'}
+        width={'w-alert-dialog'}
+        corner={'overlay-corner-alert-dialog'}
         radius={radius}
         dataSlot={'alert-dialog'}
         dataAttributes={{ 'data-tone': tone }}

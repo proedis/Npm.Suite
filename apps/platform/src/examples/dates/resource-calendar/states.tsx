@@ -37,7 +37,6 @@ export default function Example(): React.ReactNode {
         locale={'en-GB'}
         resources={state === 'many' ? many : []}
         periods={state === 'many' ? ABSENCES.map((absence) => ({ ...absence, resourceId: `${absence.resourceId}-0` })) : []}
-        renderResource={(operator) => <span className={'truncate text-sm'}>{operator.name}</span>}
         resourceLabel={(operator) => operator.name}
         loading={state === 'loading'}
         loadingLabel={'Loading the absences'}

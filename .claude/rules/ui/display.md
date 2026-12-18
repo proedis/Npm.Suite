@@ -26,13 +26,21 @@ Choices in this section that look improvable and are not:
 - **A colour from the data is `color`, beside `tone`, never a tone** (Matteo, 2026-12-16, from CD Next
   `[M3-36]`: Orbit saves a hex on types and states). `IconBox`, `Badge` and `BadgeDot` take it; `tone`
   stays the closed vocabulary of seven. The component writes it inline as `--data-color` and appends
-  `DATA_COLOR_CLASSES` of `core/tone.ts` after the tone's, so `cn` replaces them and a `className` still
+  `DATA_COLOR_CLASSES` of `core/dataColor.ts` after the tone's, so `cn` replaces them and a `className` still
   wins: a value from the data cannot be a class, and an arbitrary value is refused by the lint. `soft` and
   `subtle` write with the colour mixed half and half with the foreground (`--data-color-ink-mix`,
   `50%`): measured, at 75% a light grey and a yellow fell to 2.2:1 and 2.6:1 on a light page, at 50% every
   colour tried reads at 4.4:1 at least, 6.7:1 on a dark page. `solid` takes a white or a dark ink from the
   WCAG luminance of the hex (`dataColorInk`), so a mid blue or red gets the dark one, being where the
   contrast is (5.4:1 against 3.7:1 for white). The halo of an `IconBox` stays the tone's: not asked for.
+  From the pre-release review (2026-12-18): the soft tint is `--data-color-soft-mix` (10%) beside the ink mix,
+  so the four knobs a product retunes are the two mixes and the two inks, documented on the IconBox and Badge
+  pages (a BadgeDot is the colour alone, none of them moves it). A solid fill writes its ink always, the
+  foreground for a colour that is not a hex: `--data-color-ink` inherits, and a solid box inside another took
+  the ink of the colour around it. The data colour left `core/tone.ts` for `core/dataColor.ts`: the theme reader
+  credits a page with every class of the modules it imports, and every component painting a tone listed the
+  data colour too. The halo and the initials are counted from `calc(var(--spacing) * 10)`, the side of a `md`
+  box, not a fixed 2.5rem, so a rescaled `--spacing` moves them with the box.
 
 - **Initials in an IconBox are a prop, `initials`, shown as given** (Matteo, 2026-12-16, from CD Next
   `[Design-14]`: a type with no icon shows the first two letters of its code, as the avatar of Orbit.Web).
@@ -169,3 +177,12 @@ Choices in this section that look improvable and are not:
   part of it); Orbit.Web's `/@\S+/` took both. Off by default: on, any word after an `@` is coloured.
   `mentionToken(name)` writes the token, for the composer of the thread. The nodes are typed by a local
   shape, so the package names no `@types/mdast`.
+  From the pre-release review (2026-12-18): a word of a name may hold any character but a space and an `@`,
+  the last one ending on a letter, a digit or a bracket it opened, so `mentionToken('Anna (HR)')` is drawn whole
+  and `(cc @Anna⁠(HR))` leaves the last bracket to the sentence; `findMentions` is the one source, and the
+  thread counts a person only when their token is one of the mentions drawn (a shorter name inside a longer
+  one is no longer counted). Footnotes are flattened by `remarkFootnotesAsText`: left to mdast-util-to-hast
+  they shipped an English heading ("Footnotes"), a link back named "Back to reference 1" and ids repeated in
+  every message; now a call is its marker `[1]` and a definition a paragraph where it was written, opened by
+  it. The headings follow `size` (`SIZE[size].headings`, a set of `COMPONENTS` per size, both built once), so a
+  message never holds a `text-xl` heading; `em` has its slot, `markdown-emphasis`.

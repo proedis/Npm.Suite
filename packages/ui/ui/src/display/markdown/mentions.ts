@@ -11,10 +11,23 @@ export const MENTION_JOINER = '\u2060';
 
 /**
  * A mention: an `@` that does not follow a letter, a digit or another `@` (so an email address is not
- * one), then a name made of letters, digits, `_`, `'`, `’`, `.`, `-` and the joiner, which starts and
- * ends on a letter or a digit (so the comma or the full stop after a name is not part of it)
+ * one), then a name that starts on a letter or a digit. The words of the name are joined by the joiner and
+ * may hold any character but a space and an `@`, so `@Anna⁠(HR)`, `@Ufficio⁠R&D` and `@Acme⁠/⁠Sales` are one
+ * mention each. The last word ends on a letter or a digit, so the comma, the full stop or the bracket after
+ * a name is not part of it, or on a bracket it opened itself: `(cc @Anna⁠(HR))` takes `(HR)` and leaves the
+ * last bracket to the sentence. The one source of a mention: Markdown draws what it finds, the thread
+ * counts the same (`findMentions`)
  */
-const MENTION_PATTERN = /(?<![\p{L}\p{N}_@])@[\p{L}\p{N}](?:[\p{L}\p{N}_'’.\-\u2060]*[\p{L}\p{N}])?/gu;
+const MENTION_PATTERN = new RegExp([
+  /** The `@`, not inside a word, before a letter or a digit */
+  String.raw`(?<![\p{L}\p{N}_@])@(?=[\p{L}\p{N}])`,
+
+  /** The words before the last one, each closed by the joiner */
+  String.raw`(?:[^\s@\u2060]+\u2060)*`,
+
+  /** The last word, ending on a letter or a digit, or on a bracket it opened */
+  String.raw`(?:[^\s@\u2060()[\]{}]*[\p{L}\p{N}]|[^\s@\u2060]*\([^\s@\u2060()]*\))`
+].join(''), 'gu');
 
 /** The nodes whose text is never a mention: the text of a link is the link's, code is code */
 const SKIPPED = new Set([ 'link', 'linkReference', 'inlineCode', 'code', 'html' ]);
@@ -27,8 +40,8 @@ const MENTION_CLASSES = [ 'font-semibold', 'text-primary' ];
  * Types Definition
  * -------- */
 
-/** The part of a node of mdast this plugin reads: declared here, so the package names no `@types/mdast` */
-interface MarkdownNode {
+/** The part of a node of mdast the plugins read: declared here, so the package names no `@types/mdast` */
+export interface MarkdownNode {
   type: string;
   value?: string;
   children?: MarkdownNode[];
@@ -50,6 +63,15 @@ interface MarkdownNode {
  */
 export function mentionToken(name: string): string {
   return `@${name.trim().replace(/\s+/g, MENTION_JOINER)}`;
+}
+
+
+/**
+ * The mentions of a text, as their tokens, in the order they are written: what `mentions` draws. A name
+ * whose token holds no mention (one starting with a bracket) is never found, so it is never drawn
+ */
+export function findMentions(text: string): string[] {
+  return Array.from(text.matchAll(MENTION_PATTERN), (match) => match[0]);
 }
 
 

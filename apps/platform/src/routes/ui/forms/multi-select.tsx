@@ -177,7 +177,7 @@ function MultiSelectPage(): React.ReactNode {
               { slot: 'multi-select-search', part: 'The search at the top of a long list' },
               { slot: 'multi-select-search-input', part: 'Its input' },
               { slot: 'multi-select-empty', part: 'The line that replaces a search with no result' },
-              { slot: 'multi-select-item', part: 'An option', attributes: [ 'data-selected', 'data-highlighted', 'data-disabled' ] },
+              { slot: 'multi-select-item', part: 'An option', attributes: [ 'data-selected', 'data-highlighted', 'data-disabled', 'data-custom' ] },
               { slot: 'multi-select-item-box', part: 'The box of an option' },
               { slot: 'multi-select-item-label', part: 'The label of an option, or what renderOption draws' },
               { slot: 'multi-select-footer', part: 'The footer of the list' },

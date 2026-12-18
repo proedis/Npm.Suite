@@ -56,7 +56,7 @@ export default function Example(): React.ReactNode {
         renderOption={(item) => (
           <Item gap={2} align={'center'}>
             <Item.Icon>
-              <IconBox size={'sm'} color={STATE_COLOR[item.state]} initials={initials(item.label)} />
+              <IconBox size={'sm'} color={STATE_COLOR[item.state]} initials={initials(item.label)} aria-hidden />
             </Item.Icon>
             <Item.Heading size={'sm'}>
               <Heading.Title>{item.label}</Heading.Title>

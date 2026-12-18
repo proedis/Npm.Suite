@@ -55,10 +55,11 @@ function TagsInputPage(): React.ReactNode {
           title={'Adding, refusing, announcing'}
           lead={(
             <React.Fragment>
-              Enter and the comma add the text; a paste with commas, lines or tabs adds a tag for each; leaving the field
-              adds what was left in it. A tag is trimmed, an empty one never added, a duplicate refused whatever its case:
-              the text stays in the input and the tag it repeats is marked. <InlineCode>max</InlineCode> refuses past it
-              the same way. Every change is announced through <InlineCode>labels</InlineCode>.
+              Enter and the comma add the text; a paste with commas, lines or tabs adds a tag for each, at the caret;
+              leaving the field adds what was left in it. A tag is trimmed, an empty one never added, a duplicate refused
+              whatever its case: the text stays in the input and the tag it repeats is marked.{' '}
+              <InlineCode>max</InlineCode> refuses past it the same way. Every text refused stays in the input, joined by
+              commas, so nothing typed is lost. Every change is announced through <InlineCode>labels</InlineCode>.
             </React.Fragment>
           )}
         >
@@ -71,7 +72,8 @@ function TagsInputPage(): React.ReactNode {
             <React.Fragment>
               Bound by name as a list, empty as <InlineCode>[]</InlineCode>: <InlineCode>.min(1)</InlineCode> or more
               makes it required, and the rules of one tag are the schema of the item. The schema checks on submit;{' '}
-              <InlineCode>max</InlineCode> on the control is the limit while typing.
+              <InlineCode>max</InlineCode> on the control is the limit while typing. In a native form,{' '}
+              <InlineCode>name</InlineCode> goes to one hidden input per tag; the text being typed is never sent.
             </React.Fragment>
           )}
         >

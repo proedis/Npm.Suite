@@ -76,7 +76,20 @@ export interface StrictInputGroupInputProps extends BaseProps {
    */
   label: string;
 
-  /** Classes for the input, last so they win: `w-16 flex-none` for a short part */
+  /**
+   * The type of the input, `text` by default. For digits prefer `inputMode={'numeric'}` to `type="number"`:
+   * a number input has no caret a script can read or place, so the arrows and the separator do not move
+   * from it to the next part (Backspace on an empty part still does)
+   */
+  type?: React.HTMLInputTypeAttribute;
+
+  /** This part alone. The group's `disabled` reaches every part: a part is disabled when either says so */
+  disabled?: boolean;
+
+  /** This part alone. The group's `readOnly` reaches every part: a part is read only when either says so */
+  readOnly?: boolean;
+
+  /** Classes for the input, last so they win: `w-12 flex-none` for a short part */
   className?: string;
 }
 
@@ -116,6 +129,9 @@ const EMPTY: InputGroupValue = {};
 const INPUT = '[data-slot=input-group-input]';
 const SEPARATOR = 'input-group-separator';
 
+/** The types of input with a caret: on the others (`number`, `email`…) `setSelectionRange` throws */
+const WITH_CARET = new Set([ 'text', 'search', 'url', 'tel', 'password' ]);
+
 
 /* --------
  * Context Definition
@@ -149,16 +165,19 @@ function separatorAfter(input: HTMLInputElement): string | undefined {
   return undefined;
 }
 
-/** Moves the focus to a part, with the caret at its start or its end */
+/** Moves the focus to a part, with the caret at its start or its end when the part has one */
 function focusPart(input: HTMLInputElement | undefined, at: 'start' | 'end'): boolean {
   if (!input) {
     return false;
   }
 
-  const position = at === 'start' ? 0 : input.value.length;
-
   input.focus();
-  input.setSelectionRange(position, position);
+
+  if (WITH_CARET.has(input.type)) {
+    const position = at === 'start' ? 0 : input.value.length;
+
+    input.setSelectionRange(position, position);
+  }
 
   return true;
 }
@@ -172,14 +191,15 @@ function focusPart(input: HTMLInputElement | undefined, at: 'start' | 'end'): bo
  * One part of the group, a text input without a frame of its own: the frame is the group's.
  *
  * Its value is `value[name]` of the group, `''` while missing. Equal parts share the row; a short one
- * says so in `className` (`w-16 flex-none`).
+ * says so in `className` (`w-12 flex-none`). Its own `onChange` and `onKeyDown` run before the group's;
+ * its `disabled` and `readOnly` add to the group's and never take them away.
  */
 function InputGroupInput(props: InputGroupInputProps): React.ReactNode {
 
   // ----
   // Props Deconstruct
   // ----
-  const { className, label, name, onKeyDown, ...others } = props;
+  const { className, disabled = false, label, name, onChange, onKeyDown, readOnly = false, ...others } = props;
 
   const { baseClasses, rest } = splitBaseProps(others);
 
@@ -206,6 +226,7 @@ function InputGroupInput(props: InputGroupInputProps): React.ReactNode {
   // Handlers
   // ----
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
+    onChange?.(event);
     group.setPart(name, event.currentTarget.value);
   };
 
@@ -252,8 +273,8 @@ function InputGroupInput(props: InputGroupInputProps): React.ReactNode {
     value               : group.value[name] ?? '',
     onChange            : handleChange,
     onKeyDown           : handleKeyDown,
-    disabled            : group.disabled,
-    readOnly            : group.readOnly,
+    disabled            : group.disabled || disabled,
+    readOnly            : group.readOnly || readOnly,
     'aria-invalid'      : group.invalid || undefined,
     'data-slot'         : 'input-group-input',
     'data-name'         : name,
@@ -443,7 +464,7 @@ InputGroupBase.displayName = 'InputGroup';
  *   <InputGroup value={streetNumber} onValueChange={setStreetNumber}>
  *     <InputGroup.Input name={'number'} label={'Number'} />
  *     <InputGroup.Separator>/</InputGroup.Separator>
- *     <InputGroup.Input name={'suffix'} label={'Suffix'} className={'w-16 flex-none'} />
+ *     <InputGroup.Input name={'suffix'} label={'Suffix'} className={'w-12 flex-none'} />
  *   </InputGroup>
  * </Field>
  * ```

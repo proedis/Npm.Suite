@@ -46,9 +46,9 @@ export interface DataTableCardsProps<Row> {
  * Constants Definition
  * -------- */
 
-/** The name of a card that opens it: text that is a button, with the focus of a control */
+/** The name of a card that opens it: text that is a button, with the focus of a control; disabled, no hand */
 const OPEN = [
-  'min-w-0 cursor-pointer truncate rounded-sm text-start font-medium',
+  'min-w-0 cursor-pointer truncate rounded-sm text-start font-medium data-disabled:cursor-default',
   'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring'
 ].join(' ');
 
@@ -119,24 +119,54 @@ function textOf<Row>(column: DataTableColumn<Row>, row: Row): string | undefined
 
 /**
  * The control that opens a row of the cards: a link when the row leads somewhere, through the router of the
- * `LinkProvider`, so Ctrl, Cmd and the middle button open it in a new tab; a button when the caller opens it
+ * `LinkProvider`, so Ctrl, Cmd and the middle button open it in a new tab; a button when the caller opens it.
+ * A disabled row opens nothing, as `Table.RowTrigger` does in the table: the button is disabled, the link
+ * points nowhere (no `href`, so neither a press nor a new tab can follow it), is announced as a disabled link
+ * and leaves the order of the keyboard
  */
 function OpenControl(props: {
   children: React.ReactNode;
   className: string;
+  disabled: boolean;
   onOpen?: () => void;
   slot: string;
   to?: LinkTarget;
 }): React.ReactNode {
-  const { children, className, onOpen, slot, to } = props;
+  const { children, className, disabled, onOpen, slot, to } = props;
 
   const navigate = useLinkNavigate();
 
   if (to !== undefined) {
-    return <a data-slot={slot} className={className} {...linkProps(to, navigate)}>{children}</a>;
+    const link = linkProps(to, navigate);
+
+    return (
+      <a
+        data-slot={slot}
+        data-disabled={disabled || undefined}
+        className={className}
+        href={disabled ? undefined : link.href}
+        role={disabled ? 'link' : undefined}
+        aria-disabled={disabled || undefined}
+        tabIndex={disabled ? -1 : undefined}
+        onClick={disabled ? undefined : link.onClick}
+      >
+        {children}
+      </a>
+    );
   }
 
-  return <button type={'button'} data-slot={slot} className={className} onClick={onOpen}>{children}</button>;
+  return (
+    <button
+      type={'button'}
+      data-slot={slot}
+      data-disabled={disabled || undefined}
+      className={className}
+      disabled={disabled}
+      onClick={onOpen}
+    >
+      {children}
+    </button>
+  );
 }
 
 
@@ -194,6 +224,7 @@ function ItemList<Row>(props: Omit<DataTableCardsProps<Row>, 'layout'>): React.R
                     <OpenControl
                       slot={'data-table-item-open'}
                       className={cn(OPEN, 'flex-1 font-normal')}
+                      disabled={row.state.disabled === true}
                       onOpen={onOpen === undefined ? undefined : () => onOpen(row.original)}
                       to={to?.(row.original)}
                     >
@@ -279,6 +310,7 @@ export function DataTableCards<Row>(props: DataTableCardsProps<Row>): React.Reac
                       <OpenControl
                         slot={'data-table-card-open'}
                         className={OPEN}
+                        disabled={row.state.disabled === true}
                         onOpen={onOpen === undefined ? undefined : () => onOpen(row.original)}
                         to={to?.(row.original)}
                       >

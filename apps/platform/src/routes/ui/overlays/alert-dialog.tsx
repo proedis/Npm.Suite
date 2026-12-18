@@ -180,6 +180,19 @@ function AlertDialogPage(): React.ReactNode {
           )}
         />
 
+        <Section
+          title={'Width'}
+          lead={(
+            <React.Fragment>
+              An alert dialog has one size, a question with its answers: <InlineCode>--alert-dialog-width</InlineCode>, which
+              falls back to the width of a small Dialog, <InlineCode>--dialog-width-sm</InlineCode>, then to{' '}
+              <InlineCode>--overlay-width-sm</InlineCode>, 400px when undeclared. Declare it on <InlineCode>:root</InlineCode>{' '}
+              for the alert dialogs alone; there is no <InlineCode>size</InlineCode> prop, and the panel reports{' '}
+              <InlineCode>data-size=&quot;sm&quot;</InlineCode>.
+            </React.Fragment>
+          )}
+        />
+
         <Section title={'Accessibility'}>
           <Prose>
             <p>

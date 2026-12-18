@@ -269,7 +269,11 @@ Choices in this section that look improvable and are not:
   (`data-drop-target`) and the slot it will land in with a `::before` of the dragged tile moved back by
   `--sortable-back-x` and `--sortable-back-y`, which the engine writes beside its transform, so the slot needs
   no element of its own. The colour is `--tile-grid-drop-color` (the quiet ink, at 40%); the bars of the tiles
-  step aside until the drop, since they floated over the tile being dragged.
+  step aside until the drop, since they floated over the tile being dragged. From the pre-release review
+  (2026-12-18): the 40% is in the default of `--color-tile-grid-drop` (a `color-mix`), not a `/40` in the
+  classes, so a theme that declares the variable draws it at the strength it declares; the tile and its dotted
+  slots take `rounded-surface`, the corner of the `Surface` a tile holds most often, not a fixed `rounded-lg`.
+  Its context and `SortableList`'s are `contextBuilder` (a part outside its parent is a mistake).
   Measured in the browser: a drag from a small tile onto the last moved it there, Space, Down, Up, Right and
   Enter moved and dropped with the focus kept, sizes from the menu announced, the corner pulled one column made
   a small tile wide (announced, no move of the order) and further a hero, Esc gave it back, a removal focused the
@@ -287,7 +291,11 @@ Choices in this section that look improvable and are not:
   and shares the row (`min-w-48 grow basis-0`), and the list scrolls. The last event loses its line and its room
   through a child combinator from the event (`[[data-slot=timeline-event]:last-child>…]`), never `group-last`,
   which a timeline nested in the last event would match. `loading` with `loadingLabel` (`TimelineLoadingProps`)
-  draws three events of skeleton in a status region; `empty` stands in for no child. An `<ol>`, named by the type
+  draws three events of skeleton in a status region; `empty` stands in for no child. From the pre-release review
+  (2026-12-18): a skeleton event is `timeline-skeleton` (not `timeline-event`, which a theme styles with its tone),
+  with its own last-child rules; the empty node is `timeline-empty` inside the root, as `thread-empty`; the box of
+  the mark, of its skeleton, the rail of the fold and the offset of the text are constants side by side
+  (`MARK_BOX`, `FOLD_RAIL`, `CONTENT_OFFSET`), one change moving all four. An `<ol>`, named by the type
   (`TimelineNameProps`). Measured on the platform: the title, the middle of the mark and the commands on one line
   (to the pixel), no line nor room after the last event, four events of 210px across 838px.
   `collapsible` (Matteo, same day) folds four events or more to the first and the last, with a `li` between them
@@ -332,6 +340,16 @@ Choices in this section that look improvable and are not:
   message, a send refused keeping the text and its error, an edit saved with "(edited)" and Esc giving the focus
   back, a delete, a drop of two files with the one over 10 MB refused, the commands always shown at 375px on a
   touch screen.
+  From the pre-release review (2026-12-18): `onEdit(message, edit)` takes a `ThreadEditRequest`, the text and the
+  `mentionIds` read at the save as `onSend` reads them, and the field of the change has the `@` of the composer:
+  both run `useThreadMentions`, one hook for the query, the list and its keys (private to the folder, not exported), the list drawn with
+  `LIST_PANEL_CHROME`, the look of `LIST_PANEL` without its positioner (no border of its own any more). The
+  change is a component of its own (`MessageEditor`), so its state lives only while a message is changed.
+  `disabled` takes reply, edit and delete away, not the reply alone. `labels.saving` is the busy name of Save,
+  `labels.remove` and `labels.added` have the shape of `FileUpload`'s, the second announced after a clip or a
+  drop. Enter and the arrows are left to an input method while it composes (`isComposing`). New slots:
+  `thread-day-label`, `thread-day-rule`, `thread-message-edit-field`, `thread-message-edit-actions`.
+  `onOpenAttachment` and `onDownloadAttachment` are optional, as `onOpen` and `onDownload` of `AttachmentList` became: without the first the name is plain text, without the second there is no download button.
 - **`Detail.Grid` is a grid of its own, not `Form.Section`.** It is a `<dl>`, and the spans are scoped to
   nothing: a `Detail.Item` is always in one. Same six columns, same `@max-lg` rule, same three tracks
   per row (the third empty), so a detail and its form line up; `DETAIL_SPAN` extends `FIELD_SPAN`
@@ -514,8 +532,8 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   it out on the inner side alone. ⚠️ Two shapes failed: a spread of minus the size shortened it at the top
   and the bottom of every row, a gap per row; an inset shade inside the cell was continuous but made the
   pinned column look sunk under the ones that scroll. Its colour is a key read through `table-pin-tint-*`:
-  the reader of the platform cannot follow a knob whose default holds nested parentheses, and teaching it
-  would have moved four variables of three other pages into the wrong group.
+  the reader of the platform could not follow a knob whose default holds nested parentheses then. It can
+  since the pre-release review (2026-12-18), which filed the weights and the sizes it reached by name.
 - **Pinned columns are released past a share of the width** (Marco's review, 2026-12-04): at 320px the
   three pinned columns of the scrolling example took 282px of a 270px scroller, so the table scrolled under
   them and looked frozen. The root sums the measured widths of the pinned headers with the offsets, and
@@ -566,7 +584,9 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   stop a Shift or middle press. A button trigger opens with any key held, and the middle button does
   nothing on it. `rowTo` of DataTable is the same on every row, and makes the name of a card or an item a
   link too; given with `onRowOpen` it wins, not a union of the type: one more union over the others ran
-  `tsc` out of memory on data-views (measured, 4GB).
+  `tsc` out of memory on data-views (measured, 4GB). In the cards and the items a disabled row opens nothing
+  either (2026-12-18, pre-release review): its link has no `href`, `role="link"`, `aria-disabled` and
+  `tabIndex={-1}`, its button `disabled`; tested in `DataTable.test.tsx`.
 - **`Table.ActionIconButton` brings Base UI into `data/table`** (Marco, 2026-12-04, reversing piece 8b):
   an `IconButton` whose fill is `ghost` unless it says another, for the actions of a row and the toggle
   of a row that opens. `IconButton` carries the Tooltip of Base UI, which the rule on icon-only controls

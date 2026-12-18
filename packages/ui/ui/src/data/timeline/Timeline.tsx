@@ -6,7 +6,7 @@ import { optionalContextBuilder } from '@proedis/react';
 
 import { splitBaseProps } from '../../core/base';
 import { cn } from '../../core/cn';
-import { hasDataColor } from '../../core/tone';
+import { hasDataColor } from '../../core/dataColor';
 
 import { Stack } from '../../layout/Stack';
 
@@ -193,12 +193,20 @@ const MIN_HIDDEN = 2;
 const HORIZONTAL_EVENT = 'min-w-48 grow basis-0';
 
 /*
- * The last event reached through child combinators from the event, never a `group-last` variant: a group
- * variant matches any ancestor, so a timeline nested in the last event of another would lose every line
+ * The geometry of the mark, which four places keep equal: the box of the mark (`MARK_BOX`) and of its
+ * skeleton, the rail of the fold (`FOLD_RAIL`, as wide as the box down the side, as tall across) and the
+ * offset of the text (`CONTENT_OFFSET`), half the box less half the line of the title, so the title sits on
+ * the middle of the mark. A change to one is a change to all four, here
  */
 
-/** The line from one mark to the next. The last event has none */
-const CONNECTOR = 'shrink-0 grow bg-border [[data-slot=timeline-event]:last-child>[data-slot=timeline-rail]>&]:hidden';
+/** The box of a mark, the side of a small `IconBox`, whatever it holds */
+const MARK_BOX = 'size-8';
+
+/** The rail of the fold, as wide as a mark down the side and as tall across, so the line stays straight */
+const FOLD_RAIL: Readonly<Record<TimelineOrientation, string>> = {
+  vertical  : 'w-8',
+  horizontal: 'h-8'
+};
 
 /**
  * Down the side, the text starts half a line lower, so the title sits on the middle of the mark; across,
@@ -209,10 +217,29 @@ const CONTENT_OFFSET: Readonly<Record<TimelineOrientation, string>> = {
   horizontal: ''
 };
 
+/*
+ * The last event reached through child combinators from the event, never a `group-last` variant: a group
+ * variant matches any ancestor, so a timeline nested in the last event of another would lose every line.
+ * An event of skeleton has a slot of its own, so it reads the same rules from its own
+ */
+
+/** The line from one mark to the next. The last event has none */
+const CONNECTOR = 'shrink-0 grow bg-border [[data-slot=timeline-event]:last-child>[data-slot=timeline-rail]>&]:hidden';
+
+/** The line of an event of skeleton. The last has none */
+const SKELETON_CONNECTOR =
+  'shrink-0 grow bg-border [[data-slot=timeline-skeleton]:last-child>[data-slot=timeline-rail]>&]:hidden';
+
 /** The room under an event, or after it across. The last event has none */
 const BODY_ROOM: Readonly<Record<TimelineOrientation, string>> = {
   vertical  : 'pb-6 [[data-slot=timeline-event]:last-child>&]:pb-0',
   horizontal: 'pe-6 [[data-slot=timeline-event]:last-child>&]:pe-0'
+};
+
+/** The room under an event of skeleton, or after it across. The last has none */
+const SKELETON_ROOM: Readonly<Record<TimelineOrientation, string>> = {
+  vertical  : 'pb-6 [[data-slot=timeline-skeleton]:last-child>&]:pb-0',
+  horizontal: 'pe-6 [[data-slot=timeline-skeleton]:last-child>&]:pe-0'
 };
 
 
@@ -246,7 +273,7 @@ function EventMark(props: Pick<StrictTimelineEventProps, 'color' | 'current' | '
       align={'center'}
       justify={'center'}
       gap={0}
-      className={'size-8 shrink-0'}
+      className={cn(MARK_BOX, 'shrink-0')}
     >
       {mark}
     </Stack>
@@ -305,7 +332,7 @@ function EventsFold(props: {
         direction={vertical ? 'vertical' : 'horizontal'}
         align={'center'}
         gap={0}
-        className={cn('shrink-0', vertical ? 'w-8' : 'h-8')}
+        className={cn('shrink-0', FOLD_RAIL[orientation])}
       >
         <span
           aria-hidden
@@ -344,20 +371,26 @@ function EventsFold(props: {
 
 /** One event of skeleton, in the shape of a real one */
 function SkeletonEvent(props: { orientation: TimelineOrientation }): React.ReactNode {
-  const vertical = props.orientation === 'vertical';
+  const { orientation } = props;
+
+  const vertical = orientation === 'vertical';
 
   return (
     <Stack
-      data-slot={'timeline-event'}
+      data-slot={'timeline-skeleton'}
       direction={vertical ? 'horizontal' : 'vertical'}
       gap={3}
       className={cn(!vertical && HORIZONTAL_EVENT)}
     >
       <Stack data-slot={'timeline-rail'} direction={vertical ? 'vertical' : 'horizontal'} align={'center'} gap={1}>
-        <Skeleton shape={'block'} className={'size-8 shrink-0 rounded-full'} />
-        <span aria-hidden className={cn(CONNECTOR, vertical ? 'w-px' : 'h-px')} />
+        <Skeleton shape={'block'} className={cn(MARK_BOX, 'shrink-0 rounded-full')} />
+        <span aria-hidden data-slot={'timeline-connector'} className={cn(SKELETON_CONNECTOR, vertical ? 'w-px' : 'h-px')} />
       </Stack>
-      <Stack gap={1.5} className={cn('min-w-0 grow', CONTENT_OFFSET[props.orientation], BODY_ROOM[props.orientation])}>
+      <Stack
+        data-slot={'timeline-skeleton-content'}
+        gap={1.5}
+        className={cn('min-w-0 grow', CONTENT_OFFSET[orientation], SKELETON_ROOM[orientation])}
+      >
         <Skeleton size={'sm'} className={'w-1/2'} />
         <Skeleton size={'xs'} className={'w-1/3'} />
       </Stack>
@@ -554,6 +587,12 @@ TimelineDescription.displayName = 'Timeline.Description';
  * caller renders. `vertical` runs the events down a line on the side; `horizontal` lays them across a line
  * on top, a few filling the row and many scrolling. `collapsible` folds a long one to its first and last
  * event, with a button between them that shows the rest and folds it again.
+ *
+ * Slots: `timeline` (with `data-orientation`, `data-collapsed`, `data-loading`), `timeline-event` (with
+ * `data-tone`, `data-color`, `data-current`), `timeline-rail`, `timeline-marker`, `timeline-connector`,
+ * `timeline-body`, `timeline-content`, `timeline-actions`, `timeline-title`, `timeline-meta`, `timeline-time`,
+ * `timeline-description`, `timeline-fold` (with `data-expanded`), `timeline-fold-toggle`, `timeline-skeleton`
+ * with `timeline-skeleton-content`, while loading, and `timeline-empty`, in place of the events.
  */
 export function Timeline(props: TimelineProps): React.ReactNode {
 
@@ -640,17 +679,17 @@ export function Timeline(props: TimelineProps): React.ReactNode {
   // ----
   // Empty
   // ----
-  if (empty !== undefined && React.Children.toArray(children).length === 0) {
+  if (empty !== undefined && events.length === 0) {
     return (
-      <div
+      <Stack
         data-slot={'timeline'}
         data-orientation={orientation}
-        data-empty
+        gap={0}
         className={cn(baseClasses, className)}
         {...(shell as React.ComponentProps<'div'>)}
       >
-        {empty}
-      </div>
+        <Stack gap={0} data-slot={'timeline-empty'}>{empty}</Stack>
+      </Stack>
     );
   }
 

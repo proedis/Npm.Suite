@@ -48,10 +48,13 @@ export const LIST_POSITIONER = 'z-popover outline-none';
 
 export const LIST_SIDE_OFFSET = 4;
 
+/** The look of a panel alone, its corner, surface, padding, text and shadow: for a list placed by its own field */
+export const LIST_PANEL_CHROME = 'rounded-list-panel bg-popover p-1 text-sm text-popover-foreground shadow-md outline-none';
+
 /** The panel: as wide as the field, never under 160px, never taller than the room there is. A column, through Stack */
 export const LIST_PANEL = [
   'max-h-(--available-height) w-(--anchor-width) min-w-40',
-  'rounded-list-panel bg-popover p-1 text-sm text-popover-foreground shadow-md outline-none',
+  LIST_PANEL_CHROME,
   'transition-opacity duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0',
   'motion-reduce:transition-none'
 ].join(' ');
@@ -100,6 +103,9 @@ export const LIST_OPTION_BOX = [
 
 /** A chosen value inside a multiple field. An inline row, centred, with a gap of 0.5 */
 export const LIST_CHIP = 'h-5 max-w-full shrink-0 rounded-sm bg-secondary ps-1.5 text-xs font-medium text-secondary-foreground';
+
+/** The x of a chip: an `IconButton` of size `sm` shrunk to the height of the chip, its glyph with it */
+export const LIST_CHIP_REMOVE = 'size-5 rounded-sm [&_svg]:size-3.5';
 
 /** Values listed by name in a tooltip, at most; past it, one line says how many more */
 export const TOOLTIP_LIST_LIMIT = 10;

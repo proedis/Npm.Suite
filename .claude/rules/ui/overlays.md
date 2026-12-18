@@ -43,8 +43,15 @@ Choices in this section that look improvable and are not:
   scrolls and the panel does not change size from page to page. No `width` prop with a free value: Orbit.Web
   took a percentage per screen and every screen chose another one; a product retunes a size in the theme.
   A dialog and a drawer show the index of their `sections` from `lg` up: the widest sizes are where an
-  index fits best, settings with their groups first of all. `cn` knows the ten widths and the height
-  (`w` and `h` in its classGroups), or a `className` such as `w-96` would no longer replace the size.
+  index fits best, settings with their groups first of all. `cn` knows the eleven widths (the AlertDialog's
+  too) and the height (`w` and `h` in its classGroups), or a `className` such as `w-96` would no longer replace the size.
+  From the pre-release review (2026-12-18): each component holds its own map of widths and passes the class to
+  `OverlayFrame`, as it passes the class of its corner (`overlay-corner-dialog`): the theme reader of the
+  platform credits a page with every class of the modules it imports, and one map in the shell listed the
+  drawer's variables on the Dialog page and all of them on AlertDialog. `AlertDialog` has one width of its
+  own, `--alert-dialog-width` (`w-alert-dialog`), falling back to `--dialog-width-sm`, then
+  `--overlay-width-sm`. `--dialog-height-full` falls back to 90vh alone: an `--overlay-height-full` read by
+  one component only was a knob nobody documented. `showsSectionIndex` says from which size the index shows.
 
 - **The footer is 24px from the bottom, as from the sides** (Matteo, 2026-12-16, from a graphic review of
   CD Next): `px-6 pb-6` on `OverlayFooter`, so the last button sits square in the corner. At `pb-4` it was

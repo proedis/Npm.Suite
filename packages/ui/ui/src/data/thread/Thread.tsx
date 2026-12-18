@@ -24,7 +24,7 @@ import type { FileLimits } from '../../forms/file-upload/fileRules';
 
 import type { ThreadSendRequest } from './ThreadComposer';
 import type { ThreadLabels } from './threadLabels';
-import type { ThreadMessageShared } from './ThreadMessageView';
+import type { ThreadEditRequest, ThreadMessageShared } from './ThreadMessageView';
 import type { ThreadMessage, ThreadPerson } from './threadModel';
 
 
@@ -51,14 +51,17 @@ export interface StrictThreadProps extends BaseProps, FileLimits {
   /** Defaults to `bottom`, under the messages, the oldest first. `top` puts it over them, the newest first */
   composer?: ThreadComposerPosition;
 
-  /** Who a mention can name: `@` in the composer opens them. Without them, an `@` is text */
+  /** Who a mention can name: `@` in the composer and in a message being changed opens them. Without them, an `@` is text */
   people?: readonly ThreadPerson[];
 
   /** Shows the reply command on every message, when there is a composer. Defaults to `true` */
   canReply?: boolean;
 
-  /** Changes the text of a message; a rejection keeps the text being changed and shows `labels.editError` */
-  onEdit?: (message: ThreadMessage, text: string) => Promise<void>;
+  /**
+   * Changes the text of a message, with the ids of the people the new text mentions, read from it at the save.
+   * A rejection keeps the text being changed and shows `labels.editError`
+   */
+  onEdit?: (message: ThreadMessage, edit: ThreadEditRequest) => Promise<void>;
 
   /** Which messages the person may change, their own. Defaults to every one, when `onEdit` is given */
   canEdit?: (message: ThreadMessage) => boolean;
@@ -72,16 +75,19 @@ export interface StrictThreadProps extends BaseProps, FileLimits {
   /** The clip and the drop of files on the composer, within `accept`, `maxSize` and `maxFiles` */
   allowFiles?: boolean;
 
-  /** Opens an attachment of a message, with the token of the application */
-  onOpenAttachment: (item: AttachmentItem, message: ThreadMessage) => void;
+  /** Opens an attachment of a message, with the token of the application. Left out, its name is plain text */
+  onOpenAttachment?: (item: AttachmentItem, message: ThreadMessage) => void;
 
-  /** Downloads an attachment of a message */
-  onDownloadAttachment: (item: AttachmentItem, message: ThreadMessage) => void;
+  /** Downloads an attachment of a message. Left out, no download button */
+  onDownloadAttachment?: (item: AttachmentItem, message: ThreadMessage) => void;
 
   /** Shown in place of the messages when there are none */
   empty?: React.ReactNode;
 
-  /** The composer cannot be used: the messages can still be read */
+  /**
+   * Nothing can be written: the composer cannot be used and no message shows reply, edit or delete. The
+   * messages can still be read
+   */
   disabled?: boolean;
 
   className?: string;
@@ -157,7 +163,7 @@ function SkeletonGroup(): React.ReactNode {
  *   messages={comments}
  *   people={team}
  *   onSend={({ text, mentionIds, files, replyTo }) => send.mutateAsync({ … })}
- *   onEdit={(message, text) => edit.mutateAsync({ id: message.id, text })}
+ *   onEdit={(message, { text, mentionIds }) => edit.mutateAsync({ id: message.id, text, mentionIds })}
  *   canEdit={(message) => message.author.id === me.id}
  *   onDelete={confirmDelete}
  *   canDelete={(message) => message.author.id === me.id}
@@ -172,20 +178,23 @@ function SkeletonGroup(): React.ReactNode {
  * The messages fall into days, and into groups under the name of their author: one author, close in time
  * (30 minutes), with no files before. Their text is `Markdown`, the mentions drawn. Replies hang one level
  * under the message they answer, oldest first. The commands of a message (reply, edit, delete) stand on its
- * corner under the pointer or the focus, always on a touch screen; editing happens in place, Ctrl or Cmd and
- * Enter saving, Esc leaving. The composer writes in Markdown: Enter is a new line, Ctrl or Cmd and Enter
+ * corner under the pointer or the focus, always on a touch screen; editing happens in place, with the same `@`,
+ * Ctrl or Cmd and Enter saving, Esc leaving. `disabled` takes every command away. The composer writes in
+ * Markdown: Enter is a new line, Ctrl or Cmd and Enter
  * sends, `@` opens the people a mention can name (arrows, Enter or Tab, Esc). Files come from the clip or by
  * dropping them on the composer, checked against the limits as in `FileUpload`. A message sent is brought
  * into view once it is among the messages. Loading the messages and their realtime updates are the caller's.
  *
  * Parts with a slot: `thread` (with `data-composer`, `data-loading`, `data-disabled`), `thread-list`,
- * `thread-day`, `thread-day-separator`, `thread-group`, `thread-message-head`, `thread-message-author`,
- * `thread-message-time`, `thread-message` (`data-editing`, `data-edited`), `thread-message-edit`,
- * `thread-message-edit-error`, `thread-message-edited`, `thread-message-actions`, `thread-replies`,
+ * `thread-day`, `thread-day-separator`, `thread-day-label`, `thread-day-rule`, `thread-group`,
+ * `thread-message-head`, `thread-message-author`, `thread-message-time`, `thread-message` (`data-editing`,
+ * `data-edited`), `thread-message-edit`, `thread-message-edit-field`, `thread-message-edit-error`,
+ * `thread-message-edit-actions`, `thread-message-edited`, `thread-message-actions`, `thread-replies`,
  * `thread-reply`, `thread-empty`, `thread-skeleton`, `thread-composer` (`data-dragging`, `data-sending`,
  * `data-disabled`), `thread-composer-reply`, `thread-composer-field`, `thread-composer-input`,
- * `thread-mention-list`, `thread-mention-option` (`data-highlighted`), `thread-composer-files`,
- * `thread-composer-file` (`data-rejected`), `thread-composer-error`, `thread-composer-actions`.
+ * `thread-mention-list`, `thread-mention-option` (`data-highlighted`), the same two under a message being
+ * changed, `thread-composer-files`,
+ * `thread-composer-file` (`data-rejected`), `thread-composer-error`, `thread-composer-actions`, `thread-composer-status`.
  * The attachments of a message keep the slots of `AttachmentList`.
  */
 export function Thread(props: ThreadProps): React.ReactNode {
@@ -297,13 +306,15 @@ export function Thread(props: ThreadProps): React.ReactNode {
   // ----
   // Component Render
   // ----
+  /** Disabled, nothing is written: no reply, no change, no removal */
   const shared: ThreadMessageShared = {
     labels,
+    people,
     canReply: !!onSend && canReply && !disabled,
     canEdit,
     canDelete,
-    onEdit,
-    onDelete,
+    onEdit  : disabled ? undefined : onEdit,
+    onDelete: disabled ? undefined : onDelete,
     onReply : handleReply,
     onOpenAttachment,
     onDownloadAttachment
@@ -346,9 +357,11 @@ export function Thread(props: ThreadProps): React.ReactNode {
         {days.map((day) => (
           <Stack as={'section'} key={day.key} gap={'sm'} data-slot={'thread-day'} aria-labelledby={`${dayId}-${day.key}`}>
             <Stack direction={'horizontal'} align={'center'} gap={'sm'} data-slot={'thread-day-separator'}>
-              <span aria-hidden={'true'} className={'h-px grow bg-border'} />
-              <h3 id={`${dayId}-${day.key}`} className={'shrink-0 text-xs font-medium text-muted-foreground'}>{labels.day(day.at)}</h3>
-              <span aria-hidden={'true'} className={'h-px grow bg-border'} />
+              <span aria-hidden={'true'} data-slot={'thread-day-rule'} className={'h-px grow bg-border'} />
+              <h3 id={`${dayId}-${day.key}`} data-slot={'thread-day-label'} className={'shrink-0 text-xs font-medium text-muted-foreground'}>
+                {labels.day(day.at)}
+              </h3>
+              <span aria-hidden={'true'} data-slot={'thread-day-rule'} className={'h-px grow bg-border'} />
             </Stack>
 
             {day.groups.map((group) => (

@@ -1,7 +1,7 @@
 {
   "name": "@proedis/dates",
   "version": "0.1.0",
-  "description": "The date and time controls of the Proedis interface, on @proedis/ui: calendar, date and time pickers, ranges and durations",
+  "description": "The date and time controls of the Proedis interface, on @proedis/ui: calendar, date and time pickers, ranges, durations, a year of days and the periods of many resources",
   "keywords": [
     "proedis",
     "react",

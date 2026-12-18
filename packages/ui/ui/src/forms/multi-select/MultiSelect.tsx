@@ -165,9 +165,10 @@ const DEFAULT_THRESHOLD = 8;
  * typed, and draws the row beside its box. The chips keep the label.
  *
  * Slots: `multi-select` (the frame), `multi-select-chips`, `multi-select-chip`, `multi-select-chip-remove`,
- * `multi-select-more`, `multi-select-trigger`, `multi-select-panel`, `multi-select-item` (with
- * `data-custom` when `renderOption` draws it), `multi-select-item-box`, `multi-select-item-label`,
- * `multi-select-footer`.
+ * `multi-select-more`, `multi-select-trigger`, `multi-select-panel`, `multi-select-search`,
+ * `multi-select-search-input`, `multi-select-empty`, `multi-select-item` (with `data-custom` when
+ * `renderOption` draws it), `multi-select-item-box`, `multi-select-item-label`, `multi-select-footer`,
+ * `multi-select-select-all`, `multi-select-clear-all`.
  */
 function MultiSelectBase<TOption extends SelectOption = SelectOption>(
   props: MultiSelectProps<TOption> & { ref?: React.Ref<HTMLButtonElement> }

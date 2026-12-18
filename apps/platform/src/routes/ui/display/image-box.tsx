@@ -94,7 +94,7 @@ function ImageBoxPage(): React.ReactNode {
             rows={[
               { slot: 'image-box', part: 'The frame, the side and corner of an IconBox', attributes: [ 'data-size', 'data-radius', 'data-status' ] },
               { slot: 'image-box-image', part: 'The image, once loaded', attributes: [] },
-              { slot: 'icon-box', part: 'The IconBox drawn when there is no image', attributes: [ 'data-fill', 'data-tone', 'data-color', 'data-content' ] }
+              { slot: 'icon-box', part: 'The IconBox drawn when there is no image', attributes: [ 'data-fill', 'data-tone', 'data-color', 'data-content', 'data-size', 'data-radius' ] }
             ]}
           />
         </Section>

@@ -51,12 +51,13 @@ export interface StrictAttachmentListProps extends BaseProps {
 
   /**
    * Opens the file in a new tab. A function, not a link: behind it is a hook of the application that
-   * asks for the file with the client's token, which a plain link would not carry.
+   * asks for the file with the client's token, which a plain link would not carry. Left out, the name is
+   * plain text
    */
-  onOpen: (item: AttachmentItem) => void;
+  onOpen?: (item: AttachmentItem) => void;
 
-  /** Downloads the file, by the same route as `onOpen` */
-  onDownload: (item: AttachmentItem) => void;
+  /** Downloads the file, by the same route as `onOpen`. Left out, no download button */
+  onDownload?: (item: AttachmentItem) => void;
 
   onRetry?: (item: AttachmentItem) => void;
 
@@ -161,7 +162,7 @@ export const AttachmentList = React.forwardRef<HTMLUListElement, AttachmentListP
             status={item.status}
             thumbnail={<FileThumbnail url={item.previewUrl} />}
             nameText={item.name}
-            name={item.status === 'done'
+            name={item.status === 'done' && onOpen !== undefined
               ? (
                 <button
                   type={'button'}
@@ -181,7 +182,7 @@ export const AttachmentList = React.forwardRef<HTMLUListElement, AttachmentListP
                 {item.status === 'failed' && onRetry && (
                   <Button size={'sm'} fill={'subtle'} tone={'primary'} onClick={() => onRetry(item)}>{labels.retry}</Button>
                 )}
-                {item.status === 'done' && (
+                {item.status === 'done' && onDownload !== undefined && (
                   <IconButton label={labels.download(item.name)} icon={<DownloadGlyph />} size={'sm'} onClick={() => onDownload(item)} />
                 )}
                 {!readOnly && renderActions?.(item)}

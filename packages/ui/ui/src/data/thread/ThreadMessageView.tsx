@@ -20,7 +20,8 @@ import { Textarea } from '../../forms/textarea/Textarea';
 
 import { DeleteGlyph, EditGlyph, ReplyGlyph } from './threadGlyphs';
 import { identityOf } from './threadIdentity';
-import { sortedReplies } from './threadModel';
+import { mentionedIds, sortedReplies } from './threadModel';
+import { useThreadMentions } from './useThreadMentions';
 
 import type { AttachmentItem } from '../../forms/file-upload/AttachmentList';
 
@@ -32,17 +33,27 @@ import type { ThreadMessage, ThreadPerson } from './threadModel';
  * Types Definition
  * -------- */
 
-/** What every message of a thread shares: the words, and what may be done with it */
+/** What a change of a message hands to `onEdit`, beside the message */
+export interface ThreadEditRequest {
+  /** The new text, in Markdown, the mentions as their tokens */
+  readonly text: string;
+
+  /** The ids of the people the new text mentions, read from it when it is saved, as `onSend` reads them */
+  readonly mentionIds: readonly string[];
+}
+
+/** What every message of a thread shares: the words, who a mention can name, and what may be done with it */
 export interface ThreadMessageShared {
   labels: ThreadLabels;
+  people: readonly ThreadPerson[];
   canReply: boolean;
   canEdit: (message: ThreadMessage) => boolean;
   canDelete: (message: ThreadMessage) => boolean;
-  onEdit?: (message: ThreadMessage, text: string) => Promise<void>;
+  onEdit?: (message: ThreadMessage, edit: ThreadEditRequest) => Promise<void>;
   onDelete?: (message: ThreadMessage) => void;
   onReply: (message: ThreadMessage) => void;
-  onOpenAttachment: (item: AttachmentItem, message: ThreadMessage) => void;
-  onDownloadAttachment: (item: AttachmentItem, message: ThreadMessage) => void;
+  onOpenAttachment?: (item: AttachmentItem, message: ThreadMessage) => void;
+  onDownloadAttachment?: (item: AttachmentItem, message: ThreadMessage) => void;
 }
 
 
@@ -63,6 +74,141 @@ export function MessageHead(props: { author: ThreadPerson; at: string; labels: T
       </Tooltip>
     </Stack>
   );
+}
+
+
+/* --------
+ * The text of a message being changed
+ * -------- */
+
+interface MessageEditorProps {
+  message: ThreadMessage;
+  shared: ThreadMessageShared;
+
+  /** The change is over, saved or not: the message is drawn again */
+  onLeave: () => void;
+}
+
+/** The text of a message in a field, with the `@` of the composer: Ctrl or Cmd and Enter saves, Esc leaves */
+function MessageEditor(props: MessageEditorProps): React.ReactNode {
+
+  // ----
+  // Props Deconstruct
+  // ----
+  const { message, onLeave, shared } = props;
+  const { labels } = shared;
+
+
+  // ----
+  // Internal State
+  // ----
+  const [ draft, setDraft ] = React.useState(message.text);
+  const [ saving, setSaving ] = React.useState(false);
+  const [ failed, setFailed ] = React.useState(false);
+
+  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+
+
+  // ----
+  // Internal Hooks
+  // ----
+
+  /** The same `@` as the composer, the list opening under the text being changed */
+  const mentions = useThreadMentions({
+    value        : draft,
+    onValueChange: setDraft,
+    people       : shared.people,
+    textareaRef,
+    label        : labels.mentions,
+    side         : 'bottom'
+  });
+
+
+  // ----
+  // Handlers
+  // ----
+
+  /** A chain rather than `try` and `finally`, which the React Compiler does not lower */
+  const handleSave = (): void => {
+    if (!shared.onEdit || saving) {
+      return;
+    }
+
+    if (draft.trim() === message.text.trim()) {
+      onLeave();
+      return;
+    }
+
+    setSaving(true);
+    setFailed(false);
+
+    /** The ids are read from the text at the save, as the composer reads them at the send */
+    shared.onEdit(message, { text: draft.trim(), mentionIds: mentionedIds(draft, shared.people) }).then(
+      () => {
+        setSaving(false);
+        onLeave();
+      },
+      () => {
+        setFailed(true);
+        setSaving(false);
+      }
+    );
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>): void => {
+    if (mentions.handleKeyDown(event)) {
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      onLeave();
+    }
+    else if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      handleSave();
+    }
+  };
+
+
+  // ----
+  // Component Render
+  // ----
+  return (
+    <Stack gap={'sm'} data-slot={'thread-message-edit'}>
+      <Stack gap={0} data-slot={'thread-message-edit-field'} className={'relative'}>
+        <Textarea
+          ref={textareaRef}
+          aria-label={labels.message}
+          value={draft}
+          rows={2}
+          maxRows={10}
+          autoFocus
+          disabled={saving}
+          invalid={failed}
+          {...mentions.fieldProps}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            setFailed(false);
+            mentions.read(event.target);
+          }}
+          onKeyDown={handleKeyDown}
+        />
+
+        {mentions.list}
+      </Stack>
+
+      {failed && (
+        <span role={'alert'} data-slot={'thread-message-edit-error'} className={'text-xs text-destructive'}>{labels.editError}</span>
+      )}
+
+      <Stack direction={'horizontal'} justify={'end'} gap={'xs'} data-slot={'thread-message-edit-actions'}>
+        <Button size={'sm'} fill={'ghost'} tone={'muted'} onClick={onLeave} disabled={saving}>{labels.cancel}</Button>
+        <Button size={'sm'} loading={saving} loadingLabel={labels.saving} onClick={() => handleSave()}>{labels.save}</Button>
+      </Stack>
+    </Stack>
+  );
+
 }
 
 
@@ -88,20 +234,17 @@ function MessageItem(props: MessageItemProps): React.ReactNode {
   // Props Deconstruct
   // ----
   const { head, message, replyTarget, shared } = props;
-  const { labels } = shared;
+  const { labels, onDownloadAttachment: downloadAttachment, onOpenAttachment: openAttachment } = shared;
 
 
   // ----
   // Internal State
   // ----
-  const [ draft, setDraft ] = React.useState<string | null>(null);
-  const [ saving, setSaving ] = React.useState(false);
-  const [ failed, setFailed ] = React.useState(false);
+  const [ editing, setEditing ] = React.useState(false);
 
   /** The edit command takes the focus back when the text being changed leaves, saved or not */
   const editButton = React.useRef<HTMLButtonElement>(null);
 
-  const editing = draft !== null;
   const editable = !!shared.onEdit && shared.canEdit(message);
   const deletable = !!shared.onDelete && shared.canDelete(message);
 
@@ -109,47 +252,9 @@ function MessageItem(props: MessageItemProps): React.ReactNode {
   // ----
   // Handlers
   // ----
-  /** A chain rather than `try` and `finally`, which the React Compiler does not lower */
   const leaveEditing = (): void => {
-    setDraft(null);
-    setFailed(false);
+    setEditing(false);
     requestAnimationFrame(() => editButton.current?.focus());
-  };
-
-  const handleSave = (): void => {
-    if (draft === null || !shared.onEdit || saving) {
-      return;
-    }
-
-    if (draft.trim() === message.text.trim()) {
-      leaveEditing();
-      return;
-    }
-
-    setSaving(true);
-    setFailed(false);
-
-    shared.onEdit(message, draft).then(
-      () => {
-        setSaving(false);
-        leaveEditing();
-      },
-      () => {
-        setFailed(true);
-        setSaving(false);
-      }
-    );
-  };
-
-  const handleEditKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>): void => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      leaveEditing();
-    }
-    else if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
-      event.preventDefault();
-      handleSave();
-    }
   };
 
 
@@ -175,28 +280,7 @@ function MessageItem(props: MessageItemProps): React.ReactNode {
       )}
 
       {editing
-        ? (
-          <Stack gap={'sm'} data-slot={'thread-message-edit'}>
-            <Textarea
-              aria-label={labels.message}
-              value={draft}
-              rows={2}
-              maxRows={10}
-              autoFocus
-              disabled={saving}
-              invalid={failed}
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={handleEditKeyDown}
-            />
-            {failed && (
-              <span role={'alert'} data-slot={'thread-message-edit-error'} className={'text-xs text-destructive'}>{labels.editError}</span>
-            )}
-            <Stack direction={'horizontal'} justify={'end'} gap={'xs'}>
-              <Button size={'sm'} fill={'ghost'} tone={'muted'} onClick={leaveEditing} disabled={saving}>{labels.cancel}</Button>
-              <Button size={'sm'} loading={saving} loadingLabel={labels.save} onClick={() => handleSave()}>{labels.save}</Button>
-            </Stack>
-          </Stack>
-        )
+        ? <MessageEditor message={message} shared={shared} onLeave={leaveEditing} />
         : (
           <Markdown size={'sm'} mentions>{message.text}</Markdown>
         )}
@@ -212,8 +296,8 @@ function MessageItem(props: MessageItemProps): React.ReactNode {
           items={message.attachments}
           readOnly
           labels={labels.attachments}
-          onOpen={(item) => shared.onOpenAttachment(item, message)}
-          onDownload={(item) => shared.onDownloadAttachment(item, message)}
+          onOpen={openAttachment === undefined ? undefined : (item) => openAttachment(item, message)}
+          onDownload={downloadAttachment === undefined ? undefined : (item) => downloadAttachment(item, message)}
           className={'max-w-md'}
         />
       )}
@@ -239,7 +323,7 @@ function MessageItem(props: MessageItemProps): React.ReactNode {
               tone={'muted'}
               label={labels.edit}
               icon={<EditGlyph />}
-              onClick={() => setDraft(message.text)}
+              onClick={() => setEditing(true)}
             />
           )}
           {deletable && (

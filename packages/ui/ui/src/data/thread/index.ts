@@ -12,4 +12,6 @@ export type { ThreadSendRequest } from './ThreadComposer';
 
 export type { ThreadLabels } from './threadLabels';
 
+export type { ThreadEditRequest } from './ThreadMessageView';
+
 export type { ThreadMessage, ThreadPerson } from './threadModel';

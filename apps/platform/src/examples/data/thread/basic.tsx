@@ -2,7 +2,7 @@ import * as React from 'react';
 
 import { Thread } from '@proedis/ui/data/thread';
 
-import type { ThreadMessage, ThreadSendRequest } from '@proedis/ui/data/thread';
+import type { ThreadEditRequest, ThreadMessage, ThreadSendRequest } from '@proedis/ui/data/thread';
 import type { AttachmentItem } from '@proedis/ui/forms/file-upload';
 import labels from './labels';
 import { MESSAGES, ME, PEOPLE } from './people';
@@ -76,9 +76,11 @@ export default function Example(): React.ReactNode {
     }));
   };
 
-  const handleEdit = async (message: ThreadMessage, text: string): Promise<void> => {
+  /** The ids of the people the new text mentions arrive with it, as they do with a message sent */
+  const handleEdit = async (message: ThreadMessage, edit: ThreadEditRequest): Promise<void> => {
     await server();
-    update(message.id, (item) => ({ ...item, text, editedAt: new Date().toISOString() }));
+    update(message.id, (item) => ({ ...item, text: edit.text, editedAt: new Date().toISOString() }));
+    setNote(`Saved, ${edit.mentionIds.length} mentioned`);
   };
 
   /** An application asks first, in an AlertDialog: the thread only says which message */

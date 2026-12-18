@@ -33,7 +33,8 @@ function DatesOverviewPage(): React.ReactNode {
         lead={(
           <React.Fragment>
             <InlineCode>@proedis/dates</InlineCode> holds the date and time controls of the Proedis interface: a day, a
-            period, an instant, a time of day, a slot of a day, a duration. They are controls of{' '}
+            period, an instant, a time of day, a slot of a day, a duration, and two calendars, a year of days and the
+            periods of many resources. The controls are controls of{' '}
             <Link to={'/ui'} className={LINK}>Proedis UI</Link>, built on it: the same frame, the same three sizes, the
             same <InlineCode>Field</InlineCode> around them, and a form binds them like any other control.
           </React.Fragment>

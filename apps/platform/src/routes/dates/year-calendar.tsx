@@ -11,7 +11,7 @@ import { Example } from '@/docs/Example';
 import { Guidance, GuidanceGrid } from '@/docs/Guidance';
 import { InlineCode } from '@/docs/InlineCode';
 import { PageBody, PageHeader, Prose, Section, SubSection } from '@/docs/Page';
-import { tsx } from '@/docs/snippet';
+import { css, tsx } from '@/docs/snippet';
 import { SlotsInspector } from '@/docs/SlotsInspector';
 import { DocTable, PropsTable } from '@/docs/Tables';
 import basic from '@/examples/dates/year-calendar/basic.tsx?example';
@@ -123,7 +123,7 @@ function YearCalendarPage(): React.ReactNode {
             head={[ 'In dayMeta', 'What it does', 'Reported as' ]}
             rows={[
               [ <InlineCode key={'k'}>tone</InlineCode>, 'the soft fill of a tone of the package: success, warning, info…', <InlineCode key={'a'}>data-tone</InlineCode> ],
-              [ <InlineCode key={'k'}>color</InlineCode>, 'the soft fill of a colour from the data, a hex, its ink mixed to stay readable; it wins over the tone', <InlineCode key={'a'}>data-color</InlineCode> ],
+              [ <InlineCode key={'k'}>color</InlineCode>, 'the soft fill of a colour from the data, a hex, its ink mixed to stay readable; it wins over the tone', <React.Fragment key={'a'}><InlineCode>data-tone=&quot;color&quot;</InlineCode> and <InlineCode>data-color</InlineCode></React.Fragment> ],
               [ <InlineCode key={'k'}>muted</InlineCode>, 'the quiet ink, as a holiday', <InlineCode key={'a'}>data-muted</InlineCode> ],
               [ <InlineCode key={'k'}>hint</InlineCode>, 'a name, shown under the pointer and added to the name of the day', '' ]
             ]}
@@ -173,7 +173,23 @@ function YearCalendarPage(): React.ReactNode {
           />
         </Section>
 
-        <Customization theme={themeDoc} name={PAGE.title} />
+        <Customization theme={themeDoc} name={PAGE.title}>
+          <Prose>
+            <p>
+              The months wrap by the width of the calendar: a month is at least{' '}
+              <InlineCode>--year-calendar-month-width</InlineCode> wide, 14rem by default, seven days of 32px. Widen it
+              with the days, when a theme makes them larger through <InlineCode>[data-slot=year-calendar-day]</InlineCode>.
+            </p>
+          </Prose>
+          <CodeBlock
+            title={'app.css'}
+            snippet={css`
+              :root {
+                --year-calendar-month-width: 16rem;
+              }
+            `}
+          />
+        </Customization>
 
         <Section title={'Slots and data attributes'}>
           <SlotsInspector of={basic}

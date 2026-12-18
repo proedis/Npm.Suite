@@ -75,7 +75,12 @@ function BadgeDotPage(): React.ReactNode {
           lead={(
             <React.Fragment>
               The colour an application saved on a state, in place of the tone: <InlineCode>{'color={state.color}'}</InlineCode>.
-              The dot and its pulse are the colour itself. Empty or <InlineCode>null</InlineCode>, the tone paints.
+              The dot and its pulse are the colour itself. Empty or <InlineCode>null</InlineCode>, the tone paints. A dot has
+              no ink and no tint, so the variables that retune a colour from the data (<InlineCode>--data-color-soft-mix</InlineCode>,{' '}
+              <InlineCode>--data-color-ink-mix</InlineCode> and the two inks of a solid fill, listed under Customization) leave it
+              as it is: they move the{' '}
+              <Link to={'/ui/display/icon-box'} className={'font-medium text-foreground underline underline-offset-2'}>IconBox</Link>{' '}
+              and the Badge beside it.
             </React.Fragment>
           )}
         >

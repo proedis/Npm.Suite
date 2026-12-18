@@ -29,8 +29,9 @@ export interface ThreadLabels {
   readonly edit: string;
   readonly delete: string;
 
-  /** The buttons of the text being changed, and the line shown when the change fails */
+  /** The buttons of the text being changed, what Save says while the change is on its way, and the line shown when it fails */
   readonly save: string;
+  readonly saving: string;
   readonly cancel: string;
   readonly editError: string;
 
@@ -52,9 +53,16 @@ export interface ThreadLabels {
   /** The list of the people a mention can name */
   readonly mentions: string;
 
-  /** The clip of the composer, a file waiting to be sent, and why one was refused */
+  /** The clip of the composer */
   readonly attach: string;
-  readonly removeFile: (name: string) => string;
+
+  /** Name and tooltip of the x of a file waiting to be sent: "Remove photo.jpg". The label of `FileUpload` fits */
+  readonly remove: (name: string, duplicateIndex?: number) => string;
+
+  /** Announced after a clip or a drop: "2 files added, 1 rejected". The label of `FileUpload` fits */
+  readonly added: (added: number, rejected: number) => string;
+
+  /** Why a file was refused, and the size of one accepted */
   readonly rejection: (rejection: FileRejection) => string;
   readonly formatSize: (bytes: number) => string;
 

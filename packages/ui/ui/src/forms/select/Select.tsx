@@ -213,8 +213,8 @@ function firstStartingWith<TOption extends SelectOption>(options: readonly TOpti
  * ```
  *
  * Slots: `select` (the frame, with `data-size` and the states), `select-trigger`, `select-value`,
- * `select-clear`, `list-field-end`, `list-chevron`, `select-panel`, `select-search`, `select-item`
- * (with `data-custom` when `renderOption` draws it), `select-item-label`, `select-item-tick`,
+ * `select-clear`, `list-field-end`, `list-chevron`, `select-panel`, `select-search`, `select-search-input`,
+ * `select-item` (with `data-custom` when `renderOption` draws it), `select-item-label`, `select-item-tick`,
  * `select-empty`.
  */
 function SelectBase<TOption extends SelectOption = SelectOption>(

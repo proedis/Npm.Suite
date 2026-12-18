@@ -13,7 +13,7 @@ import { Stack } from '../../layout/Stack';
 import { ClearGlyph } from '../../internal/glyphs';
 
 import { IconButton } from '../../actions/button/IconButton';
-import { LIST_CHIP } from '../../actions/list-panel/listPanel';
+import { LIST_CHIP, LIST_CHIP_REMOVE } from '../../actions/list-panel/listPanel';
 import { Tooltip } from '../../actions/tooltip/Tooltip';
 
 import { useFieldControl } from '../field/fieldContext';
@@ -75,7 +75,11 @@ export interface StrictTagsInputProps extends BaseProps {
   /** Told when the focus leaves the whole field, after the text left in it was added */
   onBlur?: (event: React.FocusEvent<HTMLDivElement>) => void;
 
+  /** The texts announced to a screen reader and the name of the x of a tag: no visible string ships here */
   labels: TagsInputLabels;
+
+  /** The name in a form: one hidden input per tag carries it, never the input being typed in */
+  name?: string;
 
   /** The input, the element a form focuses on an error */
   ref?: React.Ref<HTMLInputElement>;
@@ -108,6 +112,9 @@ const FRAME_HEIGHT: Readonly<Record<TagsInputSize, string>> = {
 /** What separates two tags in a paste: a comma, a line, a tab from a spreadsheet */
 const SEPARATORS = /[,\n\r\t]/;
 
+/** What joins the texts refused and kept in the input: the comma, the one separator a line of text can hold */
+const JOINER = ', ';
+
 
 /* --------
  * Helpers
@@ -115,6 +122,23 @@ const SEPARATORS = /[,\n\r\t]/;
 
 function sameTag(a: string, b: string): boolean {
   return a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+}
+
+/**
+ * The text input with no name: Base UI gives it the `name` of the `Field` around it, and the half typed
+ * text would reach the form beside the hidden inputs that carry the tags
+ */
+function renderUnnamedInput(props: React.ComponentProps<'input'>): React.ReactElement {
+  return <input {...props} name={undefined} />;
+}
+
+function countCommas(text: string): number {
+  return text.split(',').length - 1;
+}
+
+/** The text left in the input: the texts refused, then what was being typed after them */
+function leftText(refused: readonly string[], tail = ''): string {
+  return [ ...refused, tail.trimStart() ].filter((piece) => piece !== '').join(JOINER);
 }
 
 
@@ -134,6 +158,7 @@ function TagsInputBase(props: TagsInputProps): React.ReactNode {
     invalid = false,
     labels,
     max,
+    name,
     onBlur,
     onValueChange,
     readOnly = false,
@@ -200,13 +225,13 @@ function TagsInputBase(props: TagsInputProps): React.ReactNode {
 
   /**
    * Adds the texts it is given, in order: trimmed, the empty ones skipped, a duplicate or a text past
-   * `max` refused. Returns what is left to keep in the input: the first refused text, so nothing typed
-   * is lost
+   * `max` refused. Returns every refused text, in order, to keep in the input: nothing typed is lost
    */
-  const add = (texts: readonly string[]): string => {
+  const add = (texts: readonly string[]): string[] => {
     const next = [ ...tags ];
     const said: string[] = [];
-    let left = '';
+    const refused: string[] = [];
+    let saidFull = false;
 
     for (const raw of texts) {
       const tag = raw.trim();
@@ -220,14 +245,19 @@ function TagsInputBase(props: TagsInputProps): React.ReactNode {
       if (existing !== undefined) {
         setDuplicateOf(existing);
         said.push(labels.duplicate(existing));
-        left = left === '' ? tag : left;
+        refused.push(tag);
         continue;
       }
 
+      /* Past `max` every text is kept, and the limit said once */
       if (max !== undefined && next.length >= max) {
-        said.push(labels.full(max));
-        left = left === '' ? tag : left;
-        break;
+        if (!saidFull) {
+          said.push(labels.full(max));
+          saidFull = true;
+        }
+
+        refused.push(tag);
+        continue;
       }
 
       next.push(tag);
@@ -242,7 +272,7 @@ function TagsInputBase(props: TagsInputProps): React.ReactNode {
       announce(said.join('. '));
     }
 
-    return left;
+    return refused;
   };
 
   const remove = (index: number, focusAfter: number): void => {
@@ -258,25 +288,28 @@ function TagsInputBase(props: TagsInputProps): React.ReactNode {
     focusAt(focusAfter);
   };
 
-  /* A comma typed, or one a phone keyboard inserts without a key event, closes the tag before it */
+  /*
+   * A comma typed, or one a phone keyboard inserts without a key event, closes the tags before it. Only a
+   * new comma does: editing the texts refused before, kept with their commas, adds nothing until one is typed
+   */
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
     const typed = event.currentTarget.value;
+    const composing = event.nativeEvent instanceof InputEvent && event.nativeEvent.isComposing;
 
     setDuplicateOf(null);
 
-    if (!typed.includes(',')) {
+    if (composing || countCommas(typed) <= countCommas(text)) {
       setText(typed);
       return;
     }
 
     const pieces = typed.split(',');
     const last = pieces.pop() ?? '';
-    const left = add(pieces);
 
-    setText(left === '' ? last.trimStart() : left);
+    setText(leftText(add(pieces), last));
   };
 
-  /* A paste of several lines or a list with commas becomes as many tags */
+  /* A paste of several lines or a list with commas becomes as many tags, the text around the caret with them */
   const handlePaste = (event: React.ClipboardEvent<HTMLInputElement>): void => {
     rest.onPaste?.(event);
 
@@ -287,7 +320,12 @@ function TagsInputBase(props: TagsInputProps): React.ReactNode {
     }
 
     event.preventDefault();
-    setText(add(`${text}${pasted}`.split(SEPARATORS)));
+
+    const input = event.currentTarget;
+    const start = input.selectionStart ?? text.length;
+    const end = input.selectionEnd ?? start;
+
+    setText(leftText(add(`${text.slice(0, start)}${pasted}${text.slice(end)}`.split(SEPARATORS))));
   };
 
   const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
@@ -303,7 +341,7 @@ function TagsInputBase(props: TagsInputProps): React.ReactNode {
     /* With text, Enter adds it; an empty Enter is left to the form, which submits */
     if (event.key === 'Enter' && text.trim() !== '') {
       event.preventDefault();
-      setText(add([ text ]));
+      setText(leftText(add(text.split(SEPARATORS))));
       return;
     }
 
@@ -354,7 +392,7 @@ function TagsInputBase(props: TagsInputProps): React.ReactNode {
     }
 
     if (!inert && text.trim() !== '') {
-      setText(add([ text ]));
+      setText(leftText(add(text.split(SEPARATORS))));
     }
 
     onBlur?.(event);
@@ -389,7 +427,7 @@ function TagsInputBase(props: TagsInputProps): React.ReactNode {
             {tags.map((tag, index) => (
               <Stack
                 as={'li'}
-                key={`${index}:${tag}`}
+                key={tag}
                 data-slot={'tags-input-tag'}
                 data-duplicate={duplicateOf === tag || undefined}
                 tabIndex={inert ? undefined : -1}
@@ -417,7 +455,7 @@ function TagsInputBase(props: TagsInputProps): React.ReactNode {
                     tabIndex={-1}
                     size={'sm'}
                     data-slot={'tags-input-tag-remove'}
-                    className={'size-5 rounded-sm [&_svg]:size-3.5'}
+                    className={LIST_CHIP_REMOVE}
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => remove(index, index)}
                   />
@@ -429,6 +467,7 @@ function TagsInputBase(props: TagsInputProps): React.ReactNode {
 
         {/* Base UI's Input, the control of the field: the label, the description and the message are tied to it */}
         <Input
+          autoComplete={'off'}
           {...rest}
           ref={ref}
           type={'text'}
@@ -443,8 +482,12 @@ function TagsInputBase(props: TagsInputProps): React.ReactNode {
           onPaste={handlePaste}
           onKeyDown={handleInputKeyDown}
           className={cn('h-lh min-w-16 flex-1 bg-transparent outline-none', TEXT_CONTROL_TEXT)}
+          render={renderUnnamedInput}
         />
       </Stack>
+
+      {/* The value in a form: one hidden input per tag, as in a MultiSelect, never the text being typed */}
+      {name && tags.map((tag) => <input key={tag} type={'hidden'} name={name} value={tag} />)}
 
       <span data-slot={'tags-input-status'} role={'status'} className={'sr-only'}>
         {announcement.message === '' ? '' : `${announcement.message}${announcement.count % 2 === 0 ? ' ' : ''}`}
@@ -471,9 +514,13 @@ TagsInputBase.displayName = 'TagsInput';
  * empty one never added, a duplicate refused whatever its case: the text stays in the input, the tag it
  * repeats is marked, and a screen reader hears why. `max` refuses past it the same way.
  *
- * Enter and the comma add the text; a paste with commas, lines or tabs adds a tag for each; leaving the
- * field adds what was left in it, so nothing typed is lost. An empty Enter is left to the form. The
- * tags wrap and the frame grows with them: they are being edited, so all of them are in view.
+ * Enter and the comma add the text; a paste with commas, lines or tabs adds a tag for each, at the caret;
+ * leaving the field adds what was left in it, so nothing typed is lost. Every text refused stays in the
+ * input, joined by commas, and editing it adds nothing until a comma, Enter or a blur. An empty Enter is
+ * left to the form. The tags wrap and the frame grows with them: they are being edited, so all of them
+ * are in view.
+ *
+ * In a form, `name` goes to one hidden input per tag; the text input is never submitted.
  *
  * From the keyboard: Backspace or ← at the start of the input moves to the last tag, the arrows, Home
  * and End move between the tags and back to the input, Backspace and Delete remove the tag in focus.

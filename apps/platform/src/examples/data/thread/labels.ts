@@ -35,6 +35,7 @@ const labels: ThreadLabels = {
   edit       : 'Edit',
   delete     : 'Delete',
   save       : 'Save',
+  saving     : 'Saving',
   cancel     : 'Cancel',
   editError  : 'The change was not saved. Try again.',
   message    : 'Message',
@@ -46,7 +47,8 @@ const labels: ThreadLabels = {
   cancelReply: 'Do not reply',
   mentions   : 'People',
   attach     : 'Attach files',
-  removeFile : (name) => `Remove ${name}`,
+  remove     : fileLabels.remove,
+  added      : fileLabels.added,
   rejection  : fileLabels.rejection,
   formatSize : fileLabels.formatSize,
   attachments: {

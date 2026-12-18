@@ -107,7 +107,8 @@ function ThreadPage(): React.ReactNode {
             <React.Fragment>
               <InlineCode>loading</InlineCode> draws three messages of skeleton and announces{' '}
               <InlineCode>loadingLabel</InlineCode>, which the type asks for with it; <InlineCode>empty</InlineCode> stands
-              in for no message.
+              in for no message. <InlineCode>disabled</InlineCode> keeps the messages readable and takes everything that
+              writes away: the composer cannot be used, and no message shows reply, edit or delete.
             </React.Fragment>
           )}
         >
@@ -122,8 +123,15 @@ function ThreadPage(): React.ReactNode {
               answered. It returns a promise: while it is pending the composer waits; resolved, it empties; rejected, it
               keeps the text and the files and shows <InlineCode>labels.sendError</InlineCode>. Once the new message is
               among the <InlineCode>messages</InlineCode>, before or after the promise resolves, the thread brings it into
-              view. <InlineCode>onEdit</InlineCode> works the same way for a change; <InlineCode>onDelete</InlineCode>{' '}
-              only says which message, and the confirmation is the caller’s.
+              view. <InlineCode>onEdit</InlineCode> works the same way for a change: it receives the message and a{' '}
+              <InlineCode>ThreadEditRequest</InlineCode>, the new text with the ids of the people it mentions, read at the
+              save. <InlineCode>onDelete</InlineCode> only says which message, and the confirmation is the caller’s.
+            </p>
+            <p>
+              Each file clipped or dropped is checked against <InlineCode>accept</InlineCode>,{' '}
+              <InlineCode>maxSize</InlineCode> and <InlineCode>maxFiles</InlineCode> as in FileUpload, and the result is
+              announced through <InlineCode>labels.added</InlineCode>; <InlineCode>labels.remove</InlineCode> names the x of
+              a file. Both have the shape of the labels of FileUpload, so an application hands the same functions to both.
             </p>
           </Prose>
           <Callout tone={'warning'}>
@@ -138,7 +146,22 @@ function ThreadPage(): React.ReactNode {
               With <InlineCode>people</InlineCode>, an <InlineCode>@</InlineCode> at the start of the text or after a space
               opens the people whose name holds what follows, accents and case aside, eight at most. The arrows move,
               Enter or Tab writes the token of <InlineCode>mentionToken</InlineCode>, Esc closes the list and leaves the
-              text as it is. The field is a combobox while the list is open.
+              text as it is. The field is a combobox while the list is open. The text of a message being changed has
+              the same list, opening under it. The ids sent with a message or a change are the people whose token is
+              among the mentions Markdown draws in the text, by the same pattern, so a mention deleted is not counted
+              and what is counted is what is coloured.
+            </p>
+          </Prose>
+        </Section>
+
+        <Section title={'The height of the composer'}>
+          <Prose>
+            <p>
+              The composer starts at two rows and grows to ten, then scrolls. The rows are written on the field itself,
+              so they are not the lever: an unlayered rule on{' '}
+              <InlineCode>[data-slot=thread-composer-field] textarea</InlineCode> sets its{' '}
+              <InlineCode>min-height</InlineCode> and <InlineCode>max-height</InlineCode>, and beats the classes of the
+              package as every rule on a slot does.
             </p>
           </Prose>
         </Section>
@@ -150,7 +173,9 @@ function ThreadPage(): React.ReactNode {
               <InlineCode>aria-labelledby</InlineCode>), its messages a log, each day a section named by its heading. A
               message under the head of its group says its author and time to a screen reader. The commands of a message
               stand on its corner under the pointer and the focus, and always on a touch screen, each named by its
-              tooltip. Esc in the list of a mention closes the list, not the dialog around the thread.
+              tooltip. Esc in the list of a mention closes the list, not the dialog around the thread nor the text being
+              changed. While an input method composes a word, Enter and the arrows are its own: they neither send, save
+              nor choose a person.
             </p>
           </Prose>
         </Section>
@@ -164,6 +189,8 @@ function ThreadPage(): React.ReactNode {
               { slot: 'thread-list', part: 'The messages, a log' },
               { slot: 'thread-day', part: 'A day' },
               { slot: 'thread-day-separator', part: 'The name of a day between two rules' },
+              { slot: 'thread-day-label', part: 'The name of a day, the heading of its section' },
+              { slot: 'thread-day-rule', part: 'One of the two rules around it' },
               { slot: 'thread-group', part: 'The messages of one author, under their head' },
               { slot: 'thread-message-head', part: 'Avatar aside, the name and the time' },
               { slot: 'thread-message-author', part: 'The name of the author' },
@@ -172,7 +199,9 @@ function ThreadPage(): React.ReactNode {
               { slot: 'thread-message-edited', part: 'The word of a changed message' },
               { slot: 'thread-message-actions', part: 'Reply, edit, delete' },
               { slot: 'thread-message-edit', part: 'The text being changed' },
+              { slot: 'thread-message-edit-field', part: 'Its field and the list of a mention' },
               { slot: 'thread-message-edit-error', part: 'The line of a change not saved' },
+              { slot: 'thread-message-edit-actions', part: 'Cancel and Save' },
               { slot: 'thread-replies', part: 'The replies of a message' },
               { slot: 'thread-reply', part: 'A reply' },
               { slot: 'attachment-list', part: 'The attachments of a message, an AttachmentList' },
@@ -182,12 +211,13 @@ function ThreadPage(): React.ReactNode {
               { slot: 'thread-composer-reply', part: 'The bar of the message answered' },
               { slot: 'thread-composer-field', part: 'The field and the list of a mention' },
               { slot: 'thread-composer-input', part: 'The field' },
-              { slot: 'thread-mention-list', part: 'The people a mention can name' },
+              { slot: 'thread-mention-list', part: 'The people a mention can name, in the composer or a message being changed' },
               { slot: 'thread-mention-option', part: 'A person', attributes: [ 'data-highlighted' ] },
               { slot: 'thread-composer-files', part: 'The files to send' },
               { slot: 'thread-composer-file', part: 'A file', attributes: [ 'data-rejected' ] },
               { slot: 'thread-composer-error', part: 'The line of a message not sent' },
-              { slot: 'thread-composer-actions', part: 'The clip and the send button' }
+              { slot: 'thread-composer-actions', part: 'The clip and the send button' },
+              { slot: 'thread-composer-status', part: 'What a screen reader hears of the files added (hidden)' }
             ]}
           />
         </Section>

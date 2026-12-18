@@ -181,8 +181,11 @@ const GRID_DAYS = 42;
 
 const HEAD_BUTTON = 'size-7 rounded-sm [&_svg]:size-4';
 
-/** How narrow a month may get before the months wrap: seven days of 32px */
-const MONTH_WIDTH = 224;
+/**
+ * How narrow a month may get before the months wrap: seven days of 32px, 14rem, retuned by a theme with
+ * `--year-calendar-month-width`. Inline, as the template of a `Grid` always is, with the variable read there
+ */
+const MONTHS_TEMPLATE = 'repeat(auto-fill, minmax(min(var(--year-calendar-month-width, 14rem), 100%), 1fr))';
 
 /** A day: a button centring its content, as a Stack (`as={'button'}`) */
 const DAY = [
@@ -666,7 +669,7 @@ function YearCalendarBase(props: YearCalendarProps): React.ReactNode {
         )}
       </Stack>
 
-      <Grid minColWidth={MONTH_WIDTH} gap={'lg'} data-slot={'year-calendar-months'}>
+      <Grid gap={'lg'} data-slot={'year-calendar-months'} style={{ gridTemplateColumns: MONTHS_TEMPLATE }}>
         {Array.from({ length: 12 }, (_, index) => firstOfYear.month(index)).map((month) => {
           const monthId = `${baseId}-month-${month.month()}`;
           const offset = (month.day() - weekStart + 7) % 7;
@@ -677,6 +680,9 @@ function YearCalendarBase(props: YearCalendarProps): React.ReactNode {
           const weeks = Array.from({ length: 6 }, (_, row) => cells.slice(row * 7, row * 7 + 7));
           const monthPrefix = month.format('YYYY-MM-');
           const monthChosen = chosen.filter((day) => day.startsWith(monthPrefix)).length;
+
+          /** An empty count, the way a caller says nothing for a month with no day, draws no slot at all */
+          const monthCountText = selectionLabels?.monthCount?.(monthChosen) ?? '';
 
           return (
             <Stack gap={1} key={month.month()} data-slot={'year-calendar-month'} data-month={month.month() + 1}>
@@ -691,9 +697,9 @@ function YearCalendarBase(props: YearCalendarProps): React.ReactNode {
                 <span id={monthId} data-slot={'year-calendar-month-name'} className={'text-sm font-semibold'}>
                   {capitalize(monthName.format(month.toDate()))}
                 </span>
-                {selectionLabels?.monthCount !== undefined && (
+                {monthCountText !== '' && (
                   <span data-slot={'year-calendar-month-count'} className={'text-xs text-muted-foreground'}>
-                    {selectionLabels.monthCount(monthChosen)}
+                    {monthCountText}
                   </span>
                 )}
               </Stack>
@@ -784,7 +790,7 @@ function YearCalendarBase(props: YearCalendarProps): React.ReactNode {
                             data-weekend={weekend || undefined}
                             data-muted={meta?.muted || undefined}
                             data-unavailable={unavailable || undefined}
-                            data-tone={!colored ? meta?.tone : undefined}
+                            data-tone={colored ? 'color' : meta?.tone}
                             data-color={colored ? meta?.color : undefined}
                             data-custom={renderDay !== undefined || undefined}
                             data-in-stretch={inStretch || undefined}
@@ -862,12 +868,16 @@ YearCalendarBase.displayName = 'YearCalendar';
  * Shift to reach from the last day pressed. Each month is a `grid` named by its month.
  *
  * Bound as `options`, with `[]` as the empty value, as `TagsInput`: a schema with `.min(1)` makes it
- * required. Slots: `year-calendar` (with `data-mode`, `data-year`), `year-calendar-header`,
+ * required. A month is at least `--year-calendar-month-width` wide (14rem) before the months wrap. Slots:
+ * `year-calendar` (with `data-mode`, `data-year`, `data-readonly`, `data-disabled`, `data-invalid`,
+ * `data-stretching`), `year-calendar-header`,
  * `year-calendar-nav`, `year-calendar-previous`, `year-calendar-title`, `year-calendar-next`,
  * `year-calendar-count`, `year-calendar-months`, `year-calendar-month` (with `data-month`),
  * `year-calendar-month-header`, `year-calendar-month-name`, `year-calendar-month-count`,
  * `year-calendar-grid`, `year-calendar-weekdays`, `year-calendar-weekday`, `year-calendar-week`,
- * `year-calendar-cell` and `year-calendar-day`.
+ * `year-calendar-cell` and `year-calendar-day` (with `data-day`, `data-selected`, `data-today`,
+ * `data-weekend`, `data-muted`, `data-unavailable`, `data-tone`, `data-color`, `data-custom`,
+ * `data-in-stretch`).
  */
 export const YearCalendar = bindable(YearCalendarBase, {
   kind: 'options',

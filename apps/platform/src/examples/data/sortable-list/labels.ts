@@ -6,7 +6,7 @@ const labels: SortableListLabels = {
   grabbed     : (position, count) => `Picked up, position ${position} of ${count}`,
   moved       : (position, count) => `Position ${position} of ${count}`,
   dropped     : (position, count) => `Dropped at position ${position} of ${count}`,
-  canceled    : (position, count) => `Move cancelled, back to position ${position} of ${count}`
+  cancelled   : (position, count) => `Move cancelled, back to position ${position} of ${count}`
 };
 
 export default labels;

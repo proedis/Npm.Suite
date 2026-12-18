@@ -900,7 +900,7 @@ const sortLabels = {
   grabbed     : (position: number, count: number) => `${position} of ${count}`,
   moved       : (position: number, count: number) => `${position} of ${count}`,
   dropped     : (position: number, count: number) => `${position} of ${count}`,
-  canceled    : (position: number, count: number) => `${position} of ${count}`
+  cancelled   : (position: number, count: number) => `${position} of ${count}`
 };
 
 const sortedStates = (

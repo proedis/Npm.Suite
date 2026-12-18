@@ -2,6 +2,8 @@
 
 import * as React from 'react';
 
+import { useAnnouncer } from '@proedis/react';
+
 import { cn } from '../../core/cn';
 
 import { Stack } from '../../layout/Stack';
@@ -9,23 +11,19 @@ import { Stack } from '../../layout/Stack';
 import { ClearGlyph } from '../../internal/glyphs';
 
 import { IconButton } from '../../actions/button/IconButton';
-import { LIST_ITEM, LIST_ITEMS } from '../../actions/list-panel/listPanel';
-
-import { Avatar } from '../../display/person/Person';
 
 import { FileRow, FileThumbnail } from '../../forms/file-upload/FileRow';
 import { guardDocumentDrop, validateFiles } from '../../forms/file-upload/fileRules';
 import { Textarea } from '../../forms/textarea/Textarea';
 
-
 import { AttachGlyph, SendGlyph } from './threadGlyphs';
-import { identityOf } from './threadIdentity';
-import { insertMention, mentionCandidates, mentionedIds, mentionQueryAt } from './threadModel';
+import { mentionedIds } from './threadModel';
+import { useThreadMentions } from './useThreadMentions';
 
 import type { FileEntry, FileLimits } from '../../forms/file-upload/fileRules';
 
 import type { ThreadLabels } from './threadLabels';
-import type { MentionQuery, ThreadMessage, ThreadPerson } from './threadModel';
+import type { ThreadMessage, ThreadPerson } from './threadModel';
 
 
 /* --------
@@ -99,25 +97,29 @@ export function ThreadComposer(props: ThreadComposerProps): React.ReactNode {
   const [ sending, setSending ] = React.useState(false);
   const [ failed, setFailed ] = React.useState(false);
   const [ dragging, setDragging ] = React.useState(false);
-
-  /** The mention being typed, and the one the person closed with Esc, which stays closed */
-  const [ query, setQuery ] = React.useState<MentionQuery | null>(null);
-  const [ dismissed, setDismissed ] = React.useState<number | null>(null);
-  const [ highlight, setHighlight ] = React.useState({ search: '', index: 0 });
+  const [ announcement, announce ] = useAnnouncer();
 
   const inputRef = React.useRef<HTMLInputElement>(null);
 
-  const listId = React.useId();
   const errorId = React.useId();
+
+
+  // ----
+  // Internal Hooks
+  // ----
+  const mentions = useThreadMentions({
+    value        : text,
+    onValueChange: setText,
+    people,
+    textareaRef,
+    label        : labels.mentions,
+    side         : listSide
+  });
 
 
   // ----
   // Derived State
   // ----
-  const candidates = query && query.start !== dismissed && people.length ? mentionCandidates(people, query.search) : [];
-  const listOpen = candidates.length > 0;
-  const highlighted = listOpen ? Math.min(highlight.search === query?.search ? highlight.index : 0, candidates.length - 1) : -1;
-
   const ready = files.filter((entry) => entry.status === 'ready');
   const canSend = !disabled && !sending && (text.trim().length > 0 || ready.length > 0);
 
@@ -133,41 +135,18 @@ export function ThreadComposer(props: ThreadComposerProps): React.ReactNode {
   // ----
   // Handlers
   // ----
-  const readQuery = (element: HTMLTextAreaElement): void => {
-    const next = mentionQueryAt(element.value, element.selectionStart);
 
-    setQuery(next);
-
-    if (!next) {
-      setDismissed(null);
-    }
-  };
-
-  const choose = (person: ThreadPerson): void => {
-    const element = textareaRef.current;
-
-    if (!query || !element) {
-      return;
-    }
-
-    const inserted = insertMention(text, query, person);
-
-    setText(inserted.text);
-    setQuery(null);
-
-    /** The caret goes after the token once the new value is in the field */
-    requestAnimationFrame(() => {
-      element.focus();
-      element.setSelectionRange(inserted.caret, inserted.caret);
-    });
-  };
-
+  /** Checked against the files already waiting, and announced as `FileUpload` announces them */
   const addFiles = (incoming: readonly File[]): void => {
     if (!incoming.length) {
       return;
     }
 
-    setFiles((current) => [ ...current, ...validateFiles(incoming, current, limits) ]);
+    const entries = validateFiles(incoming, files, limits);
+    const rejected = entries.filter((entry) => entry.status === 'rejected').length;
+
+    setFiles([ ...files, ...entries ]);
+    announce(labels.added(entries.length - rejected, rejected));
   };
 
   /** A chain rather than `try` and `finally`, which the React Compiler does not lower */
@@ -188,7 +167,7 @@ export function ThreadComposer(props: ThreadComposerProps): React.ReactNode {
       () => {
         setText('');
         setFiles([]);
-        setQuery(null);
+        mentions.close();
         setSending(false);
         onSent();
       },
@@ -200,29 +179,8 @@ export function ThreadComposer(props: ThreadComposerProps): React.ReactNode {
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>): void => {
-    if (listOpen) {
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        event.preventDefault();
-
-        const step = event.key === 'ArrowDown' ? 1 : -1;
-
-        setHighlight({ search: query?.search ?? '', index: (highlighted + step + candidates.length) % candidates.length });
-        return;
-      }
-
-      if ((event.key === 'Enter' && !event.metaKey && !event.ctrlKey) || event.key === 'Tab') {
-        event.preventDefault();
-        choose(candidates[highlighted]);
-        return;
-      }
-
-      if (event.key === 'Escape') {
-        /** The list closes, the overlay around the thread stays open */
-        event.preventDefault();
-        event.stopPropagation();
-        setDismissed(query?.start ?? null);
-        return;
-      }
+    if (mentions.handleKeyDown(event)) {
+      return;
     }
 
     if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
@@ -300,59 +258,17 @@ export function ThreadComposer(props: ThreadComposerProps): React.ReactNode {
           disabled={disabled}
           readOnly={sending}
           invalid={failed}
-          role={people.length ? 'combobox' : undefined}
-          aria-autocomplete={people.length ? 'list' : undefined}
-          aria-expanded={people.length ? listOpen : undefined}
-          aria-controls={listOpen ? listId : undefined}
-          aria-activedescendant={listOpen ? `${listId}-${highlighted}` : undefined}
+          {...mentions.fieldProps}
           aria-describedby={failed ? errorId : undefined}
           onChange={(event) => {
             setText(event.target.value);
             setFailed(false);
-            readQuery(event.target);
+            mentions.read(event.target);
           }}
-          onSelect={(event) => readQuery(event.currentTarget)}
           onKeyDown={handleKeyDown}
-          onBlur={() => setQuery(null)}
         />
 
-        {listOpen && (
-          <Stack
-            as={'ul'}
-            gap={0}
-            id={listId}
-            role={'listbox'}
-            aria-label={labels.mentions}
-            data-slot={'thread-mention-list'}
-            className={cn(
-              'absolute inset-x-0 z-popover rounded-list-panel border border-border bg-popover p-1 text-sm text-popover-foreground shadow-md',
-              LIST_ITEMS,
-              listSide === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'
-            )}
-          >
-            {candidates.map((person, index) => (
-              <Stack
-                as={'li'}
-                key={person.id}
-                id={`${listId}-${index}`}
-                role={'option'}
-                aria-selected={index === highlighted}
-                data-slot={'thread-mention-option'}
-                data-highlighted={index === highlighted || undefined}
-                direction={'horizontal'}
-                align={'center'}
-                gap={'sm'}
-                className={LIST_ITEM}
-                onMouseDown={(event) => event.preventDefault()}
-                onMouseMove={() => setHighlight({ search: query?.search ?? '', index })}
-                onClick={() => choose(person)}
-              >
-                <Avatar {...identityOf(person)} size={24} decorative />
-                <span className={'min-w-0 truncate'}>{person.name}</span>
-              </Stack>
-            ))}
-          </Stack>
-        )}
+        {mentions.list}
       </Stack>
 
       {files.length > 0 && (
@@ -371,7 +287,7 @@ export function ThreadComposer(props: ThreadComposerProps): React.ReactNode {
                   size={'sm'}
                   fill={'ghost'}
                   tone={'muted'}
-                  label={labels.removeFile(entry.file.name)}
+                  label={labels.remove(entry.file.name, entry.duplicateIndex)}
                   icon={<ClearGlyph />}
                   disabled={sending}
                   onClick={() => setFiles((current) => current.filter((item) => item.id !== entry.id))}
@@ -381,6 +297,8 @@ export function ThreadComposer(props: ThreadComposerProps): React.ReactNode {
           ))}
         </Stack>
       )}
+
+      <span role={'status'} data-slot={'thread-composer-status'} className={'sr-only'}>{announcement}</span>
 
       {failed && (
         <span id={errorId} role={'alert'} data-slot={'thread-composer-error'} className={'px-1 text-xs text-destructive'}>{labels.sendError}</span>

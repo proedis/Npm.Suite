@@ -78,8 +78,12 @@ interface Sheets {
   /** Every variable declared on `:root` or `.dark`, with its two values */
   readonly variables: ReadonlyMap<string, SheetVariable>;
 
-  /** A colour utility name (`primary-soft`) and the variable it reads, with the fallback when it has one */
-  readonly colours: ReadonlyMap<string, { variable: string; fallback?: string }>;
+  /**
+   * A colour utility name (`primary-soft`) and the variable it reads, with the fallback when it has one. A colour
+   * that is no `var()` of its own (a `color-mix` of `--data-color` by `--data-color-soft-mix`) reads its first
+   * variable and `also` the others
+   */
+  readonly colours: ReadonlyMap<string, Colour>;
 
   /** A custom utility (`z-dialog`) and the variables it reads */
   readonly utilities: ReadonlyMap<string, readonly string[]>;
@@ -103,6 +107,12 @@ interface Sheets {
   readonly colourUtilities: readonly string[];
 }
 
+interface Colour {
+  readonly variable: string;
+  readonly fallback?: string;
+  readonly also?: readonly string[];
+}
+
 interface NamedVariable {
   readonly variable: string;
   readonly fallback: string;
@@ -110,19 +120,37 @@ interface NamedVariable {
 }
 
 /**
- * The group of a knob, by what its name says it moves: a width, a size, an indent or a limit is a size, a case or a
- * tracking is typography, a colour or a background a colour, anything else the finish of a fill
+ * The group of a knob, by what its name says it moves: a radius is the default of a `radius` prop (`--dialog-radius`),
+ * a width, a height, a size, an indent or a limit is a size, a case, a tracking or a weight is typography, a colour or a
+ * background a colour, anything else the finish of a fill
  */
 function knobGroup(variable: string): ThemeVariableGroup {
-  if (/-(?:width|size|indent|limit)$/.test(variable)) {
+  if (/-radius$/.test(variable)) {
+    return 'Default';
+  }
+
+  if (/-(?:width|height|size|indent|limit)$/.test(variable)) {
     return 'Size';
   }
 
-  if (/-(?:case|tracking)$/.test(variable)) {
+  if (/-(?:case|tracking|weight)$/.test(variable)) {
     return 'Typography';
   }
 
   return /-(?:color|background)$/.test(variable) ? 'Colour' : 'Finish';
+}
+
+/**
+ * The group of a variable declared on `:root` (or a font of Tailwind) that a class reaches: a layer, a family or a
+ * weight of the type, else a colour. A weight a utility reads as its fallback (`--font-weight-semibold` behind the
+ * initials of an IconBox) used to be filed among the colours
+ */
+function sheetGroup(variable: string): ThemeVariableGroup {
+  if (/^--z-/.test(variable)) {
+    return 'Layer';
+  }
+
+  return /^--(?:font|text)-/.test(variable) ? 'Typography' : 'Colour';
 }
 
 /** The utilities that take a step of the spacing namespace, for a name the theme adds to it */
@@ -175,20 +203,51 @@ function readVar(value: string): { variable: string; fallback?: string } | undef
   return match ? { variable: match[1], fallback: match[2] } : undefined;
 }
 
+/**
+ * Every `var(--x, fallback)` of a text, nested ones included, with its fallback read to the parenthesis that
+ * closes it: `var(--x, var(--y))` and `var(--x, calc(var(--spacing) * 40))` are knobs as much as `var(--x, 0)`
+ */
+function varsWithFallback(text: string): { variable: string; fallback: string }[] {
+  const found: { variable: string; fallback: string }[] = [];
+
+  for (const match of text.matchAll(/var\((--[\w-]+)\s*,/g)) {
+    const start = (match.index ?? 0) + match[0].length;
+    let depth = 1;
+    let index = start;
+
+    for (; index < text.length && depth > 0; index += 1) {
+      depth += text[index] === '(' ? 1 : text[index] === ')' ? -1 : 0;
+    }
+
+    if (depth === 0) {
+      found.push({ variable: match[1], fallback: text.slice(start, index - 1).trim() });
+    }
+  }
+
+  return found;
+}
+
 /** A value of the theme as a reader writes it: a step of the scale by name, a colour of the palette by name */
 export function readableValue(value: string | undefined): string | undefined {
   if (value === undefined) {
     return undefined;
   }
 
-  return value
+  let readable = value
     .replace(/calc\(var\(--spacing\) \* ([\d.]+)\)/g, (_, steps: string) => `${Number(steps) * 0.25}rem`)
     .replace(/var\(--space-([\w]+)\)/g, '$1')
     .replace(/var\(--color-([\w-]+)\)/g, '$1')
     .replace(/color-mix\(in oklab, var\((--[\w-]+)\) (\d+)%, transparent\)/g, '$1 at $2%')
     .replace(/color-mix\(in oklab, ([\w-]+) (\d+)%, transparent\)/g, '$1 at $2%')
-    .replace(/var\((--[\w-]+)\)/g, '$1')
-    .replace(/var\((--[\w-]+),\s*([^()]+)\)/g, '$1, else $2');
+    .replace(/var\((--[\w-]+)\)/g, '$1');
+
+  /* A fallback inside a fallback, from the innermost out: `--a, else --b, else 25rem` */
+  for (let previous = ''; previous !== readable;) {
+    previous = readable;
+    readable = readable.replace(/var\((--[\w-]+),\s*([^()]+)\)/g, '$1, else $2');
+  }
+
+  return readable;
 }
 
 /**
@@ -218,6 +277,37 @@ function stringsOf(file: string): string[] {
     }
     else if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'DEFAULT_GAP_CLASS') {
       out.push(`gap-${node.name.text}`);
+    }
+
+    ts.forEachChild(node, visit);
+  };
+
+  visit(source);
+  return out;
+}
+
+/**
+ * The variables a source file writes on an element itself: a key of an inline style (`'--data-color': color`)
+ * or the first argument of `style.setProperty`. A variable written inline on the element that reads it is the
+ * component's, from its data or its measures (`--data-color`, `--tile-columns`, `--drawer-inset`): a product
+ * declaring it on `:root` changes nothing, so it is no knob. Reading one (`getPropertyValue`) does not count
+ */
+function inlineVariablesOf(file: string): string[] {
+  const source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const out: string[] = [];
+
+  const visit = (node: ts.Node): void => {
+    if (ts.isPropertyAssignment(node) && ts.isStringLiteral(node.name) && node.name.text.startsWith('--')) {
+      out.push(node.name.text);
+    }
+    else if (
+      ts.isCallExpression(node)
+      && ts.isPropertyAccessExpression(node.expression)
+      && node.expression.name.text === 'setProperty'
+      && node.arguments[0]
+      && ts.isStringLiteral(node.arguments[0])
+    ) {
+      out.push(node.arguments[0].text);
     }
 
     ts.forEachChild(node, visit);
@@ -443,11 +533,12 @@ class ThemeReader {
     }
 
     const variables = new Map<string, SheetVariable>();
-    const colours = new Map<string, { variable: string; fallback?: string }>();
+    const colours = new Map<string, Colour>();
     const utilities = new Map<string, string[]>();
     const defaults = new Map<string, { variable: string; fallback: string }>();
     const knobs = new Map<string, string>();
     const setByUtilities = new Set<string>();
+    const setByFunctional = new Set<string>();
     const named = new Map<string, NamedVariable[]>();
     const colourUtilities: string[] = [];
 
@@ -479,8 +570,13 @@ class ThemeReader {
           const colour = /^--color-([\w-]+)$/.exec(name);
           const defaultClass = /^--(gap|height|radius|width)-([a-z-]+)$/.exec(name);
 
+          const reads = [ ...value.matchAll(/var\((--[\w-]+)/g) ].map((m) => m[1]);
+
           if (colour && read) {
             colours.set(colour[1], read);
+          }
+          else if (colour && reads.length) {
+            colours.set(colour[1], { variable: reads[0], also: reads.slice(1) });
           }
           else if (defaultClass && read?.fallback && !SPACE_STEPS.includes(defaultClass[2])) {
             const utility = { gap: 'gap', height: 'h', radius: 'rounded', width: 'w' }[defaultClass[1] as 'gap' | 'height' | 'radius' | 'width'];
@@ -515,6 +611,15 @@ class ThemeReader {
         if (body.includes('--value(--color-*)')) {
           colourUtilities.push(match[1]);
         }
+
+        /*
+         * A variable a functional utility sets, when a utility reads it with a fallback of its own, is the
+         * component's to choose too (`tile-grid-columns-*`, `icon-box-halo-*`). Kept apart from the others: a
+         * key of the theme that one instance overrides (`list-panel-radius-*`) is still the product's default
+         */
+        for (const set of body.matchAll(/(--[\w-]+)\s*:/g)) {
+          setByFunctional.add(set[1]);
+        }
       }
 
       for (const match of css.matchAll(/@utility\s+([\w-]+)\s*\{/g)) {
@@ -526,9 +631,9 @@ class ThemeReader {
           setByUtilities.add(set[1]);
         }
 
-        for (const knob of body.matchAll(/var\((--[\w-]+),\s*([^()]+?)\)/g)) {
-          if (!knob[1].startsWith('--tw-')) {
-            knobs.set(knob[1], knob[2].trim());
+        for (const knob of varsWithFallback(body)) {
+          if (!knob.variable.startsWith('--tw-')) {
+            knobs.set(knob.variable, knob.fallback);
           }
         }
       }
@@ -545,7 +650,7 @@ class ThemeReader {
       }
     }
 
-    for (const name of setByUtilities) {
+    for (const name of [ ...setByUtilities, ...setByFunctional ]) {
       knobs.delete(name);
     }
 
@@ -614,6 +719,12 @@ class ThemeReader {
 
         if (colour) {
           add(colour.variable, 'Colour', `${match[1]}-${match[2]}`);
+
+          for (const variable of colour.also ?? []) {
+            if (sheets.variables.has(variable)) {
+              add(variable, sheetGroup(variable), `${match[1]}-${match[2]}`);
+            }
+          }
         }
       }
 
@@ -638,7 +749,7 @@ class ThemeReader {
 
         for (const variable of utility ?? []) {
           if (sheets.variables.has(variable)) {
-            add(variable, /^--z-/.test(variable) ? 'Layer' : 'Colour', bare);
+            add(variable, sheetGroup(variable), bare);
           }
           else if (sheets.knobs.has(variable)) {
             add(variable, knobGroup(variable), bare);
@@ -678,7 +789,7 @@ class ThemeReader {
         const variable = match[1].replace(/^--color-/, '--');
 
         if (sheets.variables.has(variable) && !variable.startsWith('--spacing') && !variable.startsWith('--space-')) {
-          add(variable, /^--z-/.test(variable) ? 'Layer' : 'Colour', 'var()');
+          add(variable, sheetGroup(variable), 'var()');
         }
       }
     }
@@ -701,7 +812,11 @@ class ThemeReader {
       }
     }
 
-    return [ ...found ].map(([ variable, { group, via } ]) => this.describe(variable, group, [ ...via ]))
+    /* What the component writes inline itself is no knob of the theme, whatever path found it */
+    const inline = new Set(all.flatMap(inlineVariablesOf));
+
+    return [ ...found ].filter(([ variable ]) => !inline.has(variable))
+      .map(([ variable, { group, via } ]) => this.describe(variable, group, [ ...via ]))
       .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || a.variable.localeCompare(b.variable, 'en', { numeric: true }));
   }
 

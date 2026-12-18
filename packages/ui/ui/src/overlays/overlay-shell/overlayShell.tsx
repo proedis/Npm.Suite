@@ -43,9 +43,6 @@ export type OverlayBusy = false | 'load' | 'submit';
  */
 export type OverlayRadius = 'default' | 'none' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 
-/** Which of the three variables of the theme a panel reads when its `radius` is `default` */
-export type OverlayCorner = 'dialog' | 'drawer' | 'alert-dialog';
-
 /** One section of the index of a large dialog or drawer */
 export interface OverlaySection {
   readonly id: string;
@@ -60,13 +57,7 @@ export interface OverlaySection {
  * Constants Definition
  * -------- */
 
-/** The variable a panel sets for `rounded-overlay`: its component's, or a step of the scale */
-const OVERLAY_CORNER: Readonly<Record<OverlayCorner, string>> = {
-  dialog        : 'overlay-corner-dialog',
-  drawer        : 'overlay-corner-drawer',
-  'alert-dialog': 'overlay-corner-alert-dialog'
-};
-
+/** The variable a panel sets for `rounded-overlay` from a step of its `radius`; `default` is the component's own */
 const OVERLAY_RADIUS: Readonly<Record<Exclude<OverlayRadius, 'default'>, string>> = {
   none : 'overlay-corner-none',
   sm   : 'overlay-corner-sm',
@@ -95,6 +86,11 @@ export const [ OverlayLevelContext, useOverlayLevelContext ] = optionalContextBu
 /* --------
  * Helpers
  * -------- */
+
+/** Whether a panel of that size shows the index of its sections: from `lg` up, where an index fits */
+export function showsSectionIndex(size: OverlaySize): boolean {
+  return size === 'lg' || size === 'xl' || size === 'full';
+}
 
 /** The first field inside, then the first focusable element */
 export function firstField(container: HTMLElement | null): HTMLElement | null {
@@ -251,8 +247,18 @@ interface OverlayFrameProps {
   placement: 'dialog' | 'drawer';
   size: OverlaySize;
 
-  /** The variable of the theme for `radius="default"` */
-  corner: OverlayCorner;
+  /**
+   * The width of the panel, a class of the component's own map (`w-dialog-md`, `w-drawer-xl`,
+   * `w-alert-dialog`). Held by each component rather than here: the theme reader credits a page with the
+   * classes its modules write, and one map of both placements listed the drawer's variables on the Dialog
+   */
+  width: string;
+
+  /**
+   * The class of the component's own corner, for `radius="default"` (`overlay-corner-dialog`): held by each
+   * component, as `width`, so a page lists the variable of its own corner and not the other two
+   */
+  corner: string;
   radius: OverlayRadius;
 
   /** A drawer stuck to the edges of the window, with no corner: `radius` does not apply */
@@ -278,16 +284,6 @@ interface OverlayFrameProps {
   className?: string;
   children: React.ReactNode;
 }
-
-/**
- * The width of each size, a variable of the theme per component (`--dialog-width-xl`, falling back to
- * `--overlay-width-xl`): 400, 560, 800, 1200px, and nearly the whole window. A full dialog also has a
- * height of its own, so its body scrolls instead of the panel following its content.
- */
-const WIDTHS: Readonly<Record<'dialog' | 'drawer', Readonly<Record<OverlaySize, string>>>> = {
-  dialog: { sm: 'w-dialog-sm', md: 'w-dialog-md', lg: 'w-dialog-lg', xl: 'w-dialog-xl', full: 'w-dialog-full h-dialog-full' },
-  drawer: { sm: 'w-drawer-sm', md: 'w-drawer-md', lg: 'w-drawer-lg', xl: 'w-drawer-xl', full: 'w-drawer-full' }
-};
 
 /** 64px from the top, 120 over another dialog, 176 for the discard prompt over a nested one; less when the window is short */
 const DIALOG_TOP = [
@@ -322,7 +318,8 @@ export function OverlayFrame(props: OverlayFrameProps): React.ReactNode {
     placement,
     popupRef,
     radius,
-    size
+    size,
+    width
   } = props;
 
 
@@ -374,9 +371,9 @@ export function OverlayFrame(props: OverlayFrameProps): React.ReactNode {
           render={<Stack gap={0} />}
           className={cn(
             'relative min-w-0 rounded-overlay bg-popover text-sm text-popover-foreground shadow-lg outline-none',
-            attached ? 'overlay-corner-none' : (radius === 'default' ? OVERLAY_CORNER[corner] : OVERLAY_RADIUS[radius]),
+            attached ? 'overlay-corner-none' : (radius === 'default' ? corner : OVERLAY_RADIUS[radius]),
             'tabular-nums wrap-anywhere',
-            WIDTHS[isDrawer ? 'drawer' : 'dialog'][size],
+            width,
             isDrawer
               ? [
                 'h-full shrink ms-14 max-sm:ms-0',

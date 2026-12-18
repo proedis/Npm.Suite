@@ -9,7 +9,7 @@ import { VisuallyHidden } from '../../primitives/VisuallyHidden';
 import { ClearGlyph, ErrorGlyph } from '../../internal/glyphs';
 
 import { IconButton } from '../../actions/button/IconButton';
-import { LIST_CHIP, OverflowTooltipList } from '../../actions/list-panel/listPanel';
+import { LIST_CHIP, LIST_CHIP_REMOVE, OverflowTooltipList } from '../../actions/list-panel/listPanel';
 import { Tooltip } from '../../actions/tooltip/Tooltip';
 
 import type { ComboboxItem } from '../combobox/comboboxTypes';
@@ -216,7 +216,7 @@ export function ListChips(props: ListChipsProps): React.ReactNode {
                 tabIndex={-1}
                 size={'sm'}
                 data-slot={`${slot}-chip-remove`}
-                className={'size-5 rounded-sm [&_svg]:size-3.5'}
+                className={LIST_CHIP_REMOVE}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => onRemove(item)}
               />

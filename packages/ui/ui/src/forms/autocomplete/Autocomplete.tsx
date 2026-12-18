@@ -75,8 +75,8 @@ export interface StrictAutocompleteProps extends BaseProps {
   /** Under this many characters nothing is suggested. Defaults to `1` */
   minChars?: number;
 
-  /** Suggestions shown at most. Without it, all of them */
-  limit?: number;
+  /** The suggestions shown at most, the rest reached by typing more. Absent: all of them */
+  maxResults?: number;
 
   /** A search is on its way: debouncing or travelling */
   searching?: boolean;
@@ -96,6 +96,7 @@ export interface StrictAutocompleteProps extends BaseProps {
   readOnly?: boolean;
   disabled?: boolean;
 
+  /** The texts of the list and of a screen reader, searching, the count, the failure: no visible string ships here */
   labels: AutocompleteLabels;
 
   /** The input, the element a form focuses on an error */
@@ -137,7 +138,7 @@ function AutocompleteBase(props: AutocompleteProps): React.ReactNode {
     invalid = false,
     labels,
     leading,
-    limit,
+    maxResults,
     minChars = 1,
     onValueChange,
     readOnly = false,
@@ -188,8 +189,8 @@ function AutocompleteBase(props: AutocompleteProps): React.ReactNode {
       !sameText(suggestion, term) && (filter === 'none' || matchesSearch(suggestion, term))
     ));
 
-    if (limit !== undefined) {
-      shown = shown.slice(0, limit);
+    if (maxResults !== undefined) {
+      shown = shown.slice(0, maxResults);
     }
   }
 
@@ -287,7 +288,7 @@ function AutocompleteBase(props: AutocompleteProps): React.ReactNode {
                   render={LIST_ITEM_LAYOUT}
                   className={LIST_ITEM}
                 >
-                  <span className={'min-w-0 flex-1'}>{suggestion}</span>
+                  <span data-slot={'autocomplete-item-label'} className={'min-w-0 flex-1'}>{suggestion}</span>
                 </AutocompletePrimitive.Item>
               )}
             </AutocompletePrimitive.List>
@@ -331,8 +332,9 @@ AutocompleteBase.displayName = 'Autocomplete';
  * Needs `@base-ui/react`, an optional peer of this package.
  *
  * Slots: `autocomplete` (the frame, with `data-size`, `data-invalid`, `data-status`, `data-readonly`,
- * `data-disabled`), `autocomplete-input`, `autocomplete-leading`, `autocomplete-spinner`,
- * `autocomplete-status`, `autocomplete-panel`, `autocomplete-message`, `autocomplete-item`.
+ * `data-disabled`), `autocomplete-input`, `autocomplete-leading`, `autocomplete-trailing` (around the
+ * spinner), `autocomplete-spinner`, `autocomplete-status`, `autocomplete-panel`, `autocomplete-message`,
+ * `autocomplete-item`, `autocomplete-item-label`.
  */
 export const Autocomplete = bindable(AutocompleteBase, {
   kind: 'text',

@@ -180,10 +180,14 @@ weighed and left out: shortcut props, a `role="alert"` error, a state icon on th
   frame, no submit): the parts are optional and the rule a `refine` on the object, which the documentation
   says in a warning. The ref of the group reaches the first part through a context of its own: inside the
   state the React Compiler's lint read every field as a ref.
+  The review before the release (2026-12-18): a part calls its own `onChange` before the group's (it was
+  dropped), and its `disabled` and `readOnly` add to the group's, as the states of a field do. A part of
+  `type="number"` has no caret: `setSelectionRange` threw on it, so the caret is placed only on the types that
+  have one, and the prop says to prefer `inputMode="numeric"`, since from a number part only Backspace moves.
 
 - **`YearCalendar` is a year of days, chosen or pressed** (Matteo, 2026-12-17, task C2, for the calendar of
   execution of a service in CD Next, `Calendar` and `CalendarDay` of Orbit, `[Design-17]`). Twelve months in a
-  `Grid` that wraps by its own width (`minColWidth` 224, seven days of 32px), not by breakpoints: it sits in a
+  `Grid` that wraps by its own width (14rem, seven days of 32px, `--year-calendar-month-width` since the review of 2026-12-18, inline in the template of the grid so a theme reaches it), not by breakpoints: it sits in a
   page as in a dialog. Each month six weeks, so a row of months lines up, its days of other months left empty.
   Two uses, a union of the type (`YearCalendarValueProps`, named by its suffix in the strict check), since a
   press with two meanings is a mistake: the days **chosen**, a `string[]` of ISO days in order, across years
@@ -245,6 +249,16 @@ weighed and left out: shortcut props, a `role="alert"` error, a state icon on th
   `ResourceCalendarLoadingProps`), proved with a throwaway file, since `types.check.tsx` lives in ui and ui
   does not depend on this package. A drag across empty days to create a stretch was proposed as a second step,
   as on `YearCalendar`.
+  The review before the release (2026-12-18) changed five things. An empty lane of a covered day presses the
+  top period, never `onDayPress`: in a row of two lanes the lower half of a day covered only on top created an
+  absence over it. `onRangeChange` also reports the first days, once the calendar opens (an effect, deduplicated
+  with the last days reported, while a press of the arrows still reports in its handler, since with `from`
+  controlled that report is the request to move), and `resourceCalendarRange({ span, locale, from })` computes
+  them beforehand; a new kind of `span` aligns the days kept again (a week shown from the first of a month
+  started on any day). A `from` dayjs cannot read shows the span of today, and a span counts one at least: `""`
+  looped forever and `{ weeks: 0 }` threw. The loading label is text inside the live region, which announces
+  its text and not its name. `renderResource` is optional, the label being the head. `YearCalendar` reports a
+  coloured day as `data-tone="color"`, as `IconBox` and this calendar do.
 
 - **No long dash on screen, ever** (Matteo, 2026-12-01). An empty segment of TimeInput, TimeRangePicker
   and DurationInput is `--`, two `EMPTY_MARK`; the dash of a period (dates, times, a range slider) is
@@ -314,6 +328,13 @@ engine while a list is open.
   input together. Reordering by dragging waits for C6, as a prop that breaks nothing. ⚠️ The React Compiler
   does not lower `||=` (`BuildHIR::lowerExpression`): the build skipped the whole component until it was
   written as a plain assignment.
+  The review before the release (2026-12-18): `name` goes to one hidden input per tag, as in MultiSelect,
+  where it sat on the text input and a form sent the half typed text; that input is `autoComplete="off"` and
+  renders through a function that drops `name`, since Base UI hands its `Input` the `name` of the `Field`.
+  Every text refused (a duplicate, past `max`) stays in the input joined by `, `, where a paste past `max`
+  kept the first and lost the rest, and a comma kept the refused text and lost the one after it; only a new
+  comma adds again, so editing the refused text does not re-announce it at each key. A paste goes in at the
+  caret, replacing the selection, and a tag's key is its text, so removing one no longer remounts the others.
 
 - **A letter typed while the list closes goes to the trigger.** Escape closes the list, but Base UI keeps
   it mounted for its exit with the focus on the highlighted option, so a letter right after Escape reached

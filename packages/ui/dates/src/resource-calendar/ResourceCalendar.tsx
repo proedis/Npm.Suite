@@ -7,7 +7,7 @@ import dayjs from 'dayjs';
 import { cn, DATA_COLOR_CLASSES, dataColorStyle, hasDataColor, splitBaseProps, TONE_CLASSES } from '@proedis/ui/core';
 
 import { Grid, Stack } from '@proedis/ui/layout';
-import { Skeleton } from '@proedis/ui/primitives';
+import { Skeleton, VisuallyHidden } from '@proedis/ui/primitives';
 
 import { Button, IconButton } from '@proedis/ui/actions/button';
 
@@ -21,6 +21,8 @@ import {
   ISO,
   placeRow,
   shiftedStart,
+  shownSpan,
+  shownStart,
   spanEnd
 } from './resourceCalendarModel';
 
@@ -88,10 +90,10 @@ export interface StrictResourceCalendarProps<
   /** The periods of every row, matched to their row by `resourceId`, in any order */
   periods: readonly TPeriod[];
 
-  /** Draws the head of a row: a `Person`, an `Item` with the icon of a vehicle */
-  renderResource: (resource: TResource) => React.ReactNode;
+  /** Draws the head of a row: a `Person`, an `Item` with the icon of a vehicle. Left out, the `resourceLabel` */
+  renderResource?: (resource: TResource) => React.ReactNode;
 
-  /** The name of a row as text, for the name of each of its days */
+  /** The name of a row as text, for the name of each of its days, and its head when nothing draws it */
   resourceLabel: (resource: TResource) => string;
 
   /** Draws the content of a bar in place of its label: the bar stays the calendar's */
@@ -103,7 +105,10 @@ export interface StrictResourceCalendarProps<
    */
   locale?: string;
 
-  /** How much is shown at a time, and how far the arrows move: `{ weeks: 1 }`, `{ months: 3 }`. Defaults to a month */
+  /**
+   * How much is shown at a time, and how far the arrows move: `{ weeks: 1 }`, `{ months: 3 }`, a whole count of
+   * one at least. Defaults to a month. A new kind of span shows the one holding the first day shown, from its start
+   */
   span?: ResourceCalendarSpan;
 
   /** The first day shown, `"2027-01-01"`, controlled. Left out, the calendar keeps its own */
@@ -112,7 +117,10 @@ export interface StrictResourceCalendarProps<
   /** The first day shown first. Left out, the start of the week or of the month of today, by the `span` */
   defaultFrom?: string;
 
-  /** Called when the arrows, Today or the keyboard show other days, with the days now shown */
+  /**
+   * Called with the days shown: once when the calendar opens, then whenever the arrows, Today, the keyboard,
+   * a new `span` or a new `from` show other days. The same days are never reported twice in a row
+   */
   onRangeChange?: (range: ResourceCalendarRange) => void;
 
   /** What a day says besides its date, the same for every row: a holiday `muted`, with its name as `hint` */
@@ -211,7 +219,9 @@ function cellSelector(resourceId: string, day: string): string {
 function SkeletonRows(): React.ReactNode {
   return Array.from({ length: SKELETON_ROWS }, (_, index) => (
     <Stack key={index} direction={'horizontal'} align={'center'} gap={'sm'} data-slot={'resource-calendar-skeleton'}>
-      <Skeleton shape={'block'} className={'h-8 w-40 shrink-0'} />
+      <Stack gap={0} data-slot={'resource-calendar-skeleton-head'} className={'shrink-0'} style={{ width: HEAD_WIDTH }}>
+        <Skeleton shape={'block'} className={'h-8'} />
+      </Stack>
       <Skeleton shape={'block'} className={'h-8 flex-1'} />
     </Stack>
   ));
@@ -233,8 +243,8 @@ function SkeletonRows(): React.ReactNode {
  *     id: absence.id, resourceId: absence.operatorId, start: absence.start, end: absence.end,
  *     label: absence.type.name, color: absence.type.color
  *   }))}
- *   renderResource={(operator) => operator.fullName}
  *   resourceLabel={(operator) => operator.fullName}
+ *   onRangeChange={setRange}
  *   onPeriodPress={(period) => openAbsence(period.id)}
  *   onDayPress={({ resource, day }) => createAbsence(resource.id, day)}
  *   labels={{ previous: 'Previous month', next: 'Next month', today: 'Today', resources: 'Operators' }}
@@ -242,30 +252,36 @@ function SkeletonRows(): React.ReactNode {
  * ```
  *
  * `span` sets what is shown at a time and how far the arrows move, `{ months: 1 }` by default or
- * `{ weeks: 1 }`; Today shows the span holding today, from the start of its week or month. The head of the
- * rows and the days stay in place while the grid scrolls inside its frame: give the root a height to keep
- * many rows in view. A period covers every local day it touches; periods sharing a day go into lanes and the
- * row grows. An open period runs to the last day shown and fades; one cut by the edges of the days shown
- * loses its corner there. The colour is a `tone` or a `color` from the data, the soft fill of `IconBox`.
+ * `{ weeks: 1 }`; Today shows the span holding today, from the start of its week or month.
+ * `onRangeChange` reports the days shown when the calendar opens and after every move, the days to read
+ * from the server; `resourceCalendarRange` computes the first ones beforehand. The head of the rows and the
+ * days stay in place while the grid scrolls inside its frame: give the root a height to keep many rows in
+ * view. A period covers every local day it touches; periods sharing a day go into lanes and the row grows.
+ * An open period runs to the last day shown and fades; one cut by the edges of the days shown loses its
+ * corner there. The colour is a `tone` or a `color` from the data, the soft fill of `IconBox`.
  *
  * The bars let the pointer through: a press lands on a day, and the lane under the pointer says which
- * period it meant; a day no period covers calls `onDayPress`. The keyboard of a grid, one Tab stop: the
- * arrows by day and row, into the span before or after at the edges, Home and End to the ends of the row
- * (with Ctrl, of the grid), Page Up and Down by a span, Enter and Space to press the first period of the day
- * or the day. Each day of a row is named by the resource, its date, its hint and its periods.
+ * period it meant, an empty lane the period on top; a day no period covers calls `onDayPress`. The keyboard
+ * of a grid, one Tab stop: the arrows by day and row, into the span before or after at the edges, Home and
+ * End to the ends of the row (with Ctrl, of the grid), Page Up and Down by a span, Enter and Space to press
+ * the first period of the day or the day. Each day of a row is named by the resource, its date, its hint and
+ * its periods.
  *
  * The widths read `--resource-calendar-header-width` (`min(12rem, 40vw)`) and
  * `--resource-calendar-day-width` (2.5rem). Slots: `resource-calendar` (with `data-span`, `data-from`,
  * `data-loading`), `resource-calendar-toolbar`, `resource-calendar-nav`, `resource-calendar-previous`,
  * `resource-calendar-today`, `resource-calendar-next`, `resource-calendar-title`,
- * `resource-calendar-loading`, `resource-calendar-skeleton`, `resource-calendar-empty`,
+ * `resource-calendar-loading`, `resource-calendar-skeleton`, `resource-calendar-skeleton-head`,
+ * `resource-calendar-empty`,
  * `resource-calendar-scroller`, `resource-calendar-grid`, `resource-calendar-head`,
- * `resource-calendar-corner`, `resource-calendar-month`, `resource-calendar-month-name`, `resource-calendar-day`,
- * `resource-calendar-weekday`, `resource-calendar-date`,
- * `resource-calendar-row` (with `data-resource`, `data-lanes`), `resource-calendar-resource`,
- * `resource-calendar-cell` (with `data-day`, `data-today`, `data-weekend`, `data-muted`, `data-covered`,
- * `data-pressable`) and `resource-calendar-period` (with `data-tone`, `data-color`, `data-open`,
- * `data-clipped-start`, `data-clipped-end`, `data-custom`), with `resource-calendar-period-label`.
+ * `resource-calendar-corner`, `resource-calendar-month` (with `data-month`), `resource-calendar-month-name`,
+ * `resource-calendar-day` (with `data-day`, `data-today`, `data-weekend`, `data-muted`),
+ * `resource-calendar-weekday`, `resource-calendar-date`, `resource-calendar-row` (with `data-resource`,
+ * `data-lanes`), `resource-calendar-resource` (holding `resource-calendar-resource-label` when nothing draws
+ * it), `resource-calendar-cell` (with `data-day`, `data-today`,
+ * `data-weekend`, `data-muted`, `data-covered`, `data-pressable`) and `resource-calendar-period` (with
+ * `data-period`, `data-tone`, `data-color`, `data-open`, `data-clipped-start`, `data-clipped-end`,
+ * `data-custom`), with `resource-calendar-period-label`.
  */
 export function ResourceCalendar<
   TResource extends ResourceCalendarResource,
@@ -295,7 +311,7 @@ export function ResourceCalendar<
     renderResource,
     resourceLabel,
     resources,
-    span = DEFAULT_SPAN,
+    span: ownSpan = DEFAULT_SPAN,
     ...others
   } = props;
 
@@ -306,11 +322,21 @@ export function ResourceCalendar<
   // Internal State
   // ----
   const intlLocale = locale ?? dayjs.locale();
+  const span = shownSpan(ownSpan);
+  const spanKind = 'weeks' in span ? 'weeks' : 'months';
 
-  const [ ownFrom, setOwnFrom ] = React.useState<string>(() => (
-    defaultFrom ?? alignedStart(dayjs(), span, intlLocale).format(ISO)
-  ));
-  const shownFrom = from ?? ownFrom;
+  const [ ownFrom, setOwnFrom ] = React.useState<string>(() => shownStart(defaultFrom, span, intlLocale).format(ISO));
+
+  /**
+   * The kind of span the days kept here were aligned to: a week shown from the first of a month would start
+   * on any day, and a month from a Monday would end on the 13th. A new kind aligns them again, at once
+   */
+  const [ alignedTo, setAlignedTo ] = React.useState(spanKind);
+
+  if (alignedTo !== spanKind) {
+    setAlignedTo(spanKind);
+    setOwnFrom(alignedStart(dayjs(ownFrom), span, intlLocale).format(ISO));
+  }
 
   /** The cell last reached, by its row and its day: the one stop of Tab while it is shown */
   const [ focused, setFocused ] = React.useState<{ resourceId: string; day: string } | null>(null);
@@ -318,11 +344,14 @@ export function ResourceCalendar<
   const gridRef = React.useRef<HTMLDivElement>(null);
   const moveFocusRef = React.useRef(false);
 
+  /** The days last reported to `onRangeChange`, so the same days are never reported twice in a row */
+  const reportedRef = React.useRef<string | null>(null);
+
 
   // ----
   // Computed Values
   // ----
-  const firstDay = dayjs(shownFrom);
+  const firstDay = shownStart(from ?? ownFrom, span, intlLocale);
   const lastDay = spanEnd(firstDay, span);
   const days = daysOf(firstDay, lastDay);
   const firstIso = days[0].iso;
@@ -374,13 +403,29 @@ export function ResourceCalendar<
   });
 
 
+  /** The days shown, reported when the calendar opens and after any change the handlers below did not report */
+  React.useEffect(() => {
+    const key = `${firstIso}/${lastIso}`;
+
+    if (reportedRef.current !== key) {
+      reportedRef.current = key;
+      onRangeChange?.({ from: firstIso, to: lastIso });
+    }
+  }, [ firstIso, lastIso, onRangeChange ]);
+
+
   // ----
   // Handlers
   // ----
+  /**
+   * Shows the span starting at `next`. The caller hears of it here, not after the render: with `from`
+   * controlled, this report is the request to move
+   */
   const showFrom = (next: Dayjs): void => {
     const nextIso = next.format(ISO);
+    const nextTo = spanEnd(next, span).format(ISO);
 
-    if (nextIso === shownFrom) {
+    if (nextIso === firstIso) {
       return;
     }
 
@@ -388,7 +433,8 @@ export function ResourceCalendar<
       setOwnFrom(nextIso);
     }
 
-    onRangeChange?.({ from: nextIso, to: spanEnd(next, span).format(ISO) });
+    reportedRef.current = `${nextIso}/${nextTo}`;
+    onRangeChange?.({ from: nextIso, to: nextTo });
   };
 
   /** Reaches a day of a row, showing the span that holds it when it is out of the days shown */
@@ -438,7 +484,8 @@ export function ResourceCalendar<
     /** A click with no point of its own (from a script, from assistive technology) reads as the top lane */
     const lane = Math.max(0, Math.min(lanes - 1, Math.floor(((event.clientY - box.top) / box.height) * lanes)));
 
-    pressCell(resource, day, covering.find((each) => each.lane === lane), event);
+    /** An empty lane of a day some period covers is a press on its top period: `onDayPress` is for an empty day */
+    pressCell(resource, day, covering.find((each) => each.lane === lane) ?? covering[0], event);
   };
 
   /** The keys of a grid: a day, a row, the ends of the row and of the grid, a span with Page Up and Down */
@@ -507,7 +554,7 @@ export function ResourceCalendar<
     }
 
     if (wholeMonths) {
-      return `${capitalize(shortMonthYear.format(firstDay.toDate()))} - ${shortMonthYear.format(lastDay.toDate())}`;
+      return `${capitalize(shortMonthYear.format(firstDay.toDate()))} - ${capitalize(shortMonthYear.format(lastDay.toDate()))}`;
     }
 
     return `${dayMonthYear.format(firstDay.toDate())} - ${dayMonthYear.format(lastDay.toDate())}`;
@@ -587,7 +634,9 @@ export function ResourceCalendar<
       {toolbar}
 
       {loading && (
-        <Stack gap={'sm'} role={'status'} aria-label={loadingLabel} data-slot={'resource-calendar-loading'}>
+        <Stack gap={'sm'} role={'status'} aria-busy={'true'} data-slot={'resource-calendar-loading'}>
+          {/* A live region announces its text, not its name */}
+          <VisuallyHidden>{loadingLabel}</VisuallyHidden>
           <SkeletonRows />
         </Stack>
       )}
@@ -710,7 +759,9 @@ export function ResourceCalendar<
                     className={'sticky start-0 z-3 min-w-0 border-e border-border bg-background px-3 py-1'}
                     style={{ gridColumn: 1, gridRow: `1 / ${row.lanes + 1}` }}
                   >
-                    {renderResource(row.resource)}
+                    {renderResource === undefined
+                      ? <span data-slot={'resource-calendar-resource-label'} className={'truncate text-sm'}>{name}</span>
+                      : renderResource(row.resource)}
                   </Stack>
 
                   {days.map((day, index) => {

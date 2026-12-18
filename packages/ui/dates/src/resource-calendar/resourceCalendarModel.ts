@@ -106,6 +106,26 @@ export function alignedStart(day: Dayjs, span: ResourceCalendarSpan, locale: str
   return day.startOf('month');
 }
 
+/**
+ * A span that can be shown: a whole count of weeks or months, one at least. `{ weeks: 0 }`, a negative or a
+ * fractional count, would show no day at all, or never stop adding them
+ */
+export function shownSpan(span: ResourceCalendarSpan): ResourceCalendarSpan {
+  const count = (value: number): number => Math.max(1, Math.floor(Number.isFinite(value) ? value : 1));
+
+  return 'weeks' in span ? { weeks: count(span.weeks) } : { months: count(span.months) };
+}
+
+/**
+ * The first day shown: `from` when dayjs reads it, else the start of the span holding today. A `from` that is
+ * not a date (an empty string from an address) would leave every day invalid, and the days endless
+ */
+export function shownStart(from: string | undefined, span: ResourceCalendarSpan, locale: string): Dayjs {
+  const day = from === undefined || from === '' ? null : dayjs(from);
+
+  return day !== null && day.isValid() ? day.startOf('day') : alignedStart(dayjs(), span, locale);
+}
+
 /** The first day of the span before or after the one starting at `from` */
 export function shiftedStart(from: Dayjs, span: ResourceCalendarSpan, direction: -1 | 1): Dayjs {
   return 'weeks' in span
@@ -116,6 +136,28 @@ export function shiftedStart(from: Dayjs, span: ResourceCalendarSpan, direction:
 /** The last day of the span starting at `from`, included */
 export function spanEnd(from: Dayjs, span: ResourceCalendarSpan): Dayjs {
   return shiftedStart(from, span, 1).subtract(1, 'day');
+}
+
+/**
+ * The days a calendar shows first, as ISO days, both included: what to read from the server before the first
+ * `onRangeChange`. With no `from`, the start of the week (in the first day of `locale`) or of the month of
+ * today, as the calendar does.
+ *
+ * ```ts
+ * // on Friday 18 December 2026
+ * resourceCalendarRange({ span: { weeks: 1 }, locale: 'it' }); // { from: '2026-12-14', to: '2026-12-20' }
+ * resourceCalendarRange({});                                    // { from: '2026-12-01', to: '2026-12-31' }
+ * ```
+ */
+export function resourceCalendarRange(options: {
+  readonly span?: ResourceCalendarSpan;
+  readonly locale?: string;
+  readonly from?: string;
+}): { from: string; to: string } {
+  const span = shownSpan(options.span ?? DEFAULT_SPAN);
+  const start = shownStart(options.from, span, options.locale ?? dayjs.locale());
+
+  return { from: start.format(ISO), to: spanEnd(start, span).format(ISO) };
 }
 
 /** Every day from `from` to `to`, both included, with what each row reads of it */

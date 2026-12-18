@@ -4,7 +4,8 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { splitBaseProps } from '../../core/base';
 import { cn } from '../../core/cn';
-import { DATA_COLOR_CLASSES, TONE_COMPOUNDS, dataColorStyle, hasDataColor } from '../../core/tone';
+import { DATA_COLOR_CLASSES, dataColorStyle, hasDataColor } from '../../core/dataColor';
+import { TONE_COMPOUNDS } from '../../core/tone';
 
 import { Stack } from '../../layout/Stack';
 

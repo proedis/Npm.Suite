@@ -2,7 +2,7 @@ import * as React from 'react';
 
 import { splitBaseProps } from '../../core/base';
 import { cn } from '../../core/cn';
-import { dataColorStyle, hasDataColor } from '../../core/tone';
+import { dataColorStyle, hasDataColor } from '../../core/dataColor';
 
 import type { BaseProps } from '../../core/base';
 import type { Tone } from '../../core/tone';

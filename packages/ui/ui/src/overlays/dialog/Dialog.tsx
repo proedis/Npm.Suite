@@ -23,6 +23,7 @@ import {
   OverlayHeader,
   OverlaySectionBlock,
   OverlayVeil,
+  showsSectionIndex,
   SUBMIT_TIMEOUT,
   useFocusOffVeil,
   useFocusWhenSet,
@@ -168,6 +169,19 @@ interface DialogCloseContextValue {
  * -------- */
 
 const [ DialogCloseContext, useDialogCloseContext ] = optionalContextBuilder<DialogCloseContextValue>('DialogClose', { requestClose: () => undefined });
+
+/**
+ * The width of each size, a variable of the theme (`--dialog-width-xl`, falling back to
+ * `--overlay-width-xl`): 400, 560, 800, 1200px, and nearly the whole window. A full dialog also has a
+ * height of its own, so its body scrolls instead of the panel following its content.
+ */
+const WIDTHS: Readonly<Record<OverlaySize, string>> = {
+  sm  : 'w-dialog-sm',
+  md  : 'w-dialog-md',
+  lg  : 'w-dialog-lg',
+  xl  : 'w-dialog-xl',
+  full: 'w-dialog-full h-dialog-full'
+};
 
 
 /* --------
@@ -360,7 +374,8 @@ function DialogRoot(props: DialogProps): React.ReactNode {
           <OverlayFrame
             placement={'dialog'}
             size={size}
-            corner={'dialog'}
+            width={WIDTHS[size]}
+            corner={'overlay-corner-dialog'}
             radius={radius}
             dataSlot={'dialog'}
             popupRef={popupRef}
@@ -392,7 +407,7 @@ function DialogRoot(props: DialogProps): React.ReactNode {
                 focusable={!hasFooter}
                 hasFooter={hasFooter}
                 inert={wait.inert}
-                sections={size === 'lg' || size === 'xl' || size === 'full' ? sections : undefined}
+                sections={showsSectionIndex(size) ? sections : undefined}
                 sectionsLabel={labels.sections}
                 sectionErrors={labels.sectionErrors}
               >

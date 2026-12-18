@@ -1,6 +1,6 @@
 import { normalizeForSearch } from '../../actions/list-panel/listPanel';
 
-import { mentionToken } from '../../display/markdown/mentions';
+import { findMentions, mentionToken } from '../../display/markdown/mentions';
 
 import type { AvatarIdentity } from '../../display/person/Person';
 
@@ -174,26 +174,21 @@ export function insertMention(text: string, query: MentionQuery, person: ThreadP
 
 
 /**
- * The people the text mentions: a token still in the text, not followed by a letter or a digit, so a
- * longer name is not counted
+ * The people the text mentions: those whose token is one of the mentions `Markdown` finds in it, by the same
+ * pattern, so what is counted is what is drawn. A mention deleted is not counted, and neither is a shorter
+ * name inside a longer one: `@Mario` is not in `@Mario⁠Rossi`
  */
 export function mentionedIds(text: string, people: readonly ThreadPerson[]): string[] {
+  const found = new Set(findMentions(text));
+
   return people
     .filter((person) => {
       const token = mentionToken(person.name);
-      let index = text.indexOf(token);
 
-      while (index >= 0) {
-        const next = text[index + token.length];
+      /** The part of the token a mention covers: all of it, but for a name ending on a full stop */
+      const [ drawn ] = findMentions(token);
 
-        if (next === undefined || !/[\p{L}\p{N}]/u.test(next)) {
-          return true;
-        }
-
-        index = text.indexOf(token, index + 1);
-      }
-
-      return false;
+      return drawn !== undefined && token.startsWith(drawn) && found.has(drawn);
     })
     .map((person) => person.id);
 }

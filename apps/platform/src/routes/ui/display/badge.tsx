@@ -84,11 +84,24 @@ function BadgePage(): React.ReactNode {
             <React.Fragment>
               The colour an application saved on a state, as a hex, in place of the tone:{' '}
               <InlineCode>{'color={state.color}'}</InlineCode>, painted exactly as an <InlineCode>IconBox</InlineCode>{' '}
-              paints it. Empty or <InlineCode>null</InlineCode>, the tone paints.
+              paints it. Empty or <InlineCode>null</InlineCode>, the tone paints. The same four variables retune both: the
+              tint of the soft fill, how much of the colour the soft and subtle ink keeps, and the two inks of the solid
+              fill, picked from the luminance of the hex.
             </React.Fragment>
           )}
         >
           <Example of={dataColor} />
+          <CodeBlock
+            title={'app.css'}
+            snippet={css`
+              :root {
+                --data-color-soft-mix: 15%;                    /* the tint of a soft fill, 10% undeclared */
+                --data-color-ink-mix: 60%;                     /* the colour in the soft and subtle ink, 50% undeclared */
+                --data-color-ink-light: var(--color-white);    /* the ink on a dark solid colour */
+                --data-color-ink-dark: var(--color-zinc-900);  /* the ink on a light solid colour */
+              }
+            `}
+          />
         </Section>
 
         <Section title={'Sizes'} lead={'sm in a dense table row, md everywhere else, lg next to a large title.'}>

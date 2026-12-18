@@ -5,11 +5,13 @@ import { Markdown, mentionToken } from '@proedis/ui/display/markdown';
 
 const CHECKLIST = `#### Vehicle check, FT-234-KL
 
-Checked by ${mentionToken('Giulia Ferraris')}: **two items** to repeat.
+Checked by ${mentionToken('Giulia Ferraris')}: **two items** to repeat, *before the next round*.
 
 - [x] Tyres and pressure
 - [x] Lights and indicators
-- [ ] Hydraulic lift, ~~booked for Monday~~ moved to Wednesday
+- [ ] Hydraulic lift, ~~booked for Monday~~ moved to Wednesday[^1]
+
+[^1]: The garage has no slot before then.
 
 | Item | Outcome | Km |
 | :--- | :--- | ---: |

@@ -80,11 +80,14 @@ function count(value: number, one: string, many: string): string {
   return `${value} ${value === 1 ? one : many}`;
 }
 
-/** The base token of a colour variable: `--primary-soft-foreground` belongs to `primary`, the variables of a component to it */
+/**
+ * The base token of a colour variable: `--primary-soft-foreground` belongs to `primary`, the variables of a component
+ * to it, the knobs of a colour from the data (`--data-color-ink-mix`) to `data-color`
+ */
 function familyOf(variable: string): string {
   return variable
     .replace(/^--/, '')
-    .replace(/^(accordion)-.+$/, '$1')
+    .replace(/^(accordion|data-color)-.+$/, '$1')
     .replace(/-(soft-foreground|soft|muted-foreground|foreground|hover|pressed|nested)$/, '');
 }
 

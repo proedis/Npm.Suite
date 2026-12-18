@@ -38,7 +38,7 @@ import { Dialog } from '@proedis/ui/overlays/dialog';
 | **feedback** | `@proedis/ui/feedback/<name>` | what the interface says back: `Alert` · `EmptyState` · notifications |
 | **forms** | `@proedis/ui/forms/<name>` | `Form`, `Field` and every control |
 | **overlays** | `@proedis/ui/overlays/<name>` | `Dialog` · `Drawer` · `AlertDialog` · `Popover` |
-| **data** | `@proedis/ui/data/<name>` | `Detail`, the read-only content of a record, the parts of a `Table`, `Pagination`, `SelectionBar` and `ColumnsMenu` |
+| **data** | `@proedis/ui/data/<name>` | `Detail`, the read-only content of a record, the parts of a `Table`, `Pagination`, `SelectionBar`, `ColumnsMenu`, `SortableList`, `TileGrid`, `Timeline` and `Thread` |
 | **kit** | `@proedis/ui/kit` | the building blocks of the packages built on this one, named one by one |
 | **hooks** | `@proedis/ui/hooks` | `useBreakpoint`, `useIsMobile`, client-only; the generic ones (`useMediaQuery`, `useDelayedBusy`, `useOverflowItems`…) are in `@proedis/react` |
 | **tokens** | `@proedis/ui` (CSS) | the full vocabulary, or the five tokens of the layout through `ui.css` |
@@ -671,13 +671,14 @@ A type or a state an application saved often carries a colour of its own, chosen
 <BadgeDot color={state.color} label={state.name} />
 ```
 
-`soft` is a tenth of the colour behind an ink made half of the colour and half of the foreground
+`soft` is a tenth of the colour (`--data-color-soft-mix`, `10%`) behind an ink made half of the colour and half of the foreground
 (`--data-color-ink-mix`, `50%`), so a pale colour still reads, darker on a light page and lighter on a dark one; `subtle` is that ink alone;
 `solid` is the colour itself, with a white or a dark ink, whichever contrasts more (WCAG luminance). The
 colour travels as a variable written inline (`--data-color`), read by classes like `bg-data-color-soft`,
 so a `className` still overrides it. Empty or `null`, the tone paints, so `color={type.color}` needs no
 guard. The element reports `data-tone="color"` and the value in `data-color`; the two inks of a solid
-fill are `--data-color-ink-light` and `--data-color-ink-dark`, both on `:root` with the mix. ⚠️ `solid` needs a hex to pick
+fill are `--data-color-ink-light` and `--data-color-ink-dark`, on `:root` with the two mixes: those four are what a
+product retunes. ⚠️ `solid` needs a hex to pick
 its ink: any other CSS colour works on the two quiet fills, and on a solid one gets the foreground.
 
 `halo` draws two rings around the box in its tone, for an empty state: a quarter and a half of the side
@@ -712,7 +713,7 @@ a decision of your app, not a value of the theme.
 
 `@proedis/ui/display/markdown` draws Markdown in the look of the package: a message of a thread, a note,
 the description of a record. The extensions of GitHub are on (tables, task lists, strikethrough, bare
-links), `size` is `md` for a page and `sm` for a message:
+links, footnotes kept as text), `size` is `md` for a page and `sm` for a message, its headings with it:
 
 ```tsx
 import { Markdown, mentionToken } from '@proedis/ui/display/markdown';
@@ -723,12 +724,15 @@ mentionToken('Mario Rossi');   // '@Mario⁠Rossi': the words joined by U+2060, 
 ```
 
 `mentions` draws that token as `@Mario Rossi`, bold in the primary colour, anywhere but in code and in the
-text of a link; an email address is not a mention. It is the token Orbit.Web writes, so a message
-written there reads the same. HTML in the text is shown as text, never run, an address that would run
+text of a link; an email address is not a mention, and a word of a name may hold any character but a space
+and an `@` (`@Anna⁠(HR)` is one mention, the comma after it is not part of it). The token is the mention as
+the backend stores it, so a message written by another client reads the same. A footnote (`[^1]`) is drawn
+as its marker, `[1]`, its definition a paragraph where it was written: no heading in English, no link back,
+no id repeated across the messages of a thread. HTML in the text is shown as text, never run, an address that would run
 code (`javascript:`) is dropped with its text kept, and a link to the web opens in a new tab with
 `rel="noopener noreferrer"`. Static, so a Server Component renders it. 📦 It runs on `react-markdown` and
 `remark-gfm`, optional peers that only this subpath and `data/thread` import. Every element but the rows and sections of a
-table carries a slot (`markdown-paragraph`, `markdown-heading` with `data-level`, `markdown-link` with
+table carries a slot (`markdown-paragraph`, `markdown-heading` with `data-level`, `markdown-emphasis`, `markdown-link` with
 `data-external`, `markdown-task`, `markdown-table-cell`, `markdown-mention`…), so a product restyles one
 kind of element with one rule.
 
@@ -895,7 +899,7 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | `data/columns-menu` | `ColumnsMenu`, controlled: a button that opens a panel of every column with its box, a handle that moves it with `onMove` (dragged, or Alt and an arrow) and a pin with `onPin`, the count of the columns changed, `Reset` with `onReset`; a column may be kept (`hideable: false`), or be out of reach for a table too narrow for it (`available: false`, with `labels.unavailable`); `changedColumns` counts the columns off their default. Needs `@base-ui/react` |
 | `data/selection-bar` | `SelectionBar`, controlled, floating at the bottom of the view after the table: how many rows are chosen, the x that empties the choice, the button of every row (`total` with `onSelectAll`), the actions on them (two as buttons, the others in a menu). Needs `@base-ui/react` |
 | `data/sortable-list` | `SortableList` (`.Item`, `.Handle`), a list the user puts in order, dragged by the row or a handle and moved from the keyboard, told once per move with `{ key, from, to }`; `moveItem`; the types `SortableListLabels` and `SortableListMove` |
-| `data/thread` | `Thread`, the messages of a record with the composer that adds one: days, groups by author (30 minutes, no files before), text in `Markdown` with the mentions, replies one level deep, reply, edit in place and delete on the corner of a message, a composer in Markdown with `@` mentions, files by clip or drop within the limits of `FileUpload`, sends through a promise and brings the message sent into view; the composer under the messages or over them, the newest first; it sorts by `createdAt` and formats dates through its labels; also needs `react-markdown` and `remark-gfm`; the types `ThreadMessage`, `ThreadPerson`, `ThreadLabels`, `ThreadSendRequest` and `ThreadComposerPosition` |
+| `data/thread` | `Thread`, the messages of a record with the composer that adds one: days, groups by author (30 minutes, no files before), text in `Markdown` with the mentions, replies one level deep, reply, edit in place and delete on the corner of a message, a composer in Markdown with `@` mentions, the same `@` in a message being changed, files by clip or drop within the limits of `FileUpload` and announced with its labels, sends and changes through a promise with the ids of the people mentioned and brings the message sent into view; the composer under the messages or over them, the newest first; it sorts by `createdAt` and formats dates through its labels; also needs `react-markdown` and `remark-gfm`; `disabled` takes the composer and every command away; the types `ThreadMessage`, `ThreadPerson`, `ThreadLabels`, `ThreadSendRequest`, `ThreadEditRequest` and `ThreadComposerPosition` |
 | `data/tile-grid` | `TileGrid` (`.Tile`), tiles laid out with no holes, each of a size from a catalogue the caller gives (1 to 6 columns or the row, by 1 to 4 rows), which the user moves, resizes (a menu, or pulling a corner) and removes while `editing`; told with `{ key, from, to }`, `{ key, size }` and the key removed; `moveItem`; the types `TileGridLabels`, `TileGridSizes`, `TileGridSize`, `TileGridMove`, `TileGridResize`, `TileGridColumns`, `TileGridSpan` and `TileGridRows` |
 | `data/timeline` | `Timeline` (`.Event`, `.Title`, `.Meta`, `.Time`, `.Description`), events in time on a line, down the side or across the top: a mark drawn from an icon, a tone or a colour of the data (or one of the caller's), the event that holds now, the commands the caller allows, three events of skeleton while loading and a node when empty, a long one folded to its first and last event with `collapsible`, a button that shows the rest and folds it again (`expandLabel`, `collapseLabel`, `expanded`); it sorts and formats nothing; the type `TimelineOrientation` |
 | `data/pagination` | `Pagination`, controlled: the size of a page (a menu, with `pageSizes` and `onPageSizeChange`), the position in the words of `labels.range`, four arrows; `total`, or `hasNextPage` for a list read by a cursor. Needs `@base-ui/react`, for the menu and the tooltips |
@@ -1320,7 +1324,7 @@ prevented it. So the vocabulary is named once, in a second stylesheet:
 | Tooltip | `--tooltip`, `--tooltip-foreground`, `--tooltip-muted-foreground` |
 | Stacking | `--z-dialog`, `--z-popover`, `--z-toast`, `--z-tooltip`, read by the `z-dialog` … `z-tooltip` utilities |
 | Switch | `--switch-off`, the track of a switch that is off: a surface, not a line |
-| Overlays | `--overlay`, `--overlay-nested` (the veils under a dialog and under a dialog opened from it), `--scroll-shade` (the inner shadow of a body that scrolls), `--busy-veil` (what covers a panel that waits). The widths of the five sizes, `--overlay-width-sm` … `--overlay-width-full` (400, 560, 800, 1200px, and 95vw for a dialog, the window for a drawer), which `--dialog-width-<size>` and `--drawer-width-<size>` refine for one of the two, and `--dialog-height-full` (90vh), the fixed height of a `full` dialog whose body scrolls. Each has a default, so declaring them is optional |
+| Overlays | `--overlay`, `--overlay-nested` (the veils under a dialog and under a dialog opened from it), `--scroll-shade` (the inner shadow of a body that scrolls), `--busy-veil` (what covers a panel that waits). The widths of the five sizes, `--overlay-width-sm` … `--overlay-width-full` (400, 560, 800, 1200px, and 95vw for a dialog, the window for a drawer), which `--dialog-width-<size>` and `--drawer-width-<size>` refine for one of the two, `--dialog-height-full` (90vh), the fixed height of a `full` dialog whose body scrolls, and `--alert-dialog-width`, the one width of an `AlertDialog`, which falls back to `--dialog-width-sm`. Each has a default, so declaring them is optional |
 | Positions written at run time | `--drawer-inset` (the room an open drawer takes, for the notifications) and `--avatar-ring` (the ring of a grouped avatar, `card` unless a container sets it) |
 
 Every family is a **pair**, a surface and the ink that is legible on it, and both halves are always

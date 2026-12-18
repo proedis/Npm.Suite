@@ -93,7 +93,8 @@ function TileGridPage(): React.ReactNode {
           <Prose>
             <p>
               A size spans 1 to 6 columns or the whole row (<InlineCode>full</InlineCode>), by 1 to 4 rows. Every row
-              is <InlineCode>--tile-grid-row-height</InlineCode> tall, so a tile two rows tall is twice a small one.{' '}
+              is <InlineCode>--tile-grid-row-height</InlineCode> tall, 10rem by default, so a tile two rows tall is twice a
+              small one.{' '}
               <InlineCode>columns</InlineCode> sets the count per breakpoint, two at least, and a size wider than the
               grid takes the whole row: on a phone a hero of three columns is two. A tile offers only the sizes in its own{' '}
               <InlineCode>sizes</InlineCode>, and without <InlineCode>onResize</InlineCode> or{' '}
@@ -119,6 +120,16 @@ function TileGridPage(): React.ReactNode {
             A small tile after a large one may be drawn before it, in a hole the large one left. Tab and a screen reader
             follow the order of the list, and every move is announced with its position in it.
           </Callout>
+          <Prose>
+            <p>
+              While a tile moves, the other tiles and the slot it will land in are dotted in{' '}
+              <InlineCode>--tile-grid-drop-color</InlineCode>: by default the quiet ink,{' '}
+              <InlineCode>--muted-foreground</InlineCode>, at 40%. The strength is in the colour, so a theme that declares
+              the variable draws it as declared, at full strength or with an alpha of its own. The corners of a tile and of
+              the dotted slots are those of a <InlineCode>Surface</InlineCode>, <InlineCode>--surface-radius</InlineCode>,
+              so the outline follows the content a tile holds most often.
+            </p>
+          </Prose>
         </Section>
 
         <Section title={'Accessibility'}>

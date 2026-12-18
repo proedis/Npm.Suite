@@ -182,9 +182,9 @@ function TimelinePage(): React.ReactNode {
         <Customization theme={themeDoc} name={PAGE.title} />
 
         <Section title={'Slots and data attributes'}>
-          <SlotsInspector of={states}
+          <SlotsInspector of={collapsed}
             rows={[
-              { slot: 'timeline', part: 'The list, an <ol>', attributes: [ 'data-orientation', 'data-loading', 'data-empty', 'data-collapsed' ] },
+              { slot: 'timeline', part: 'The list, an <ol>', attributes: [ 'data-orientation', 'data-collapsed', 'data-loading' ] },
               { slot: 'timeline-event', part: 'An event, a <li>', attributes: [ 'data-tone', 'data-color', 'data-current' ] },
               { slot: 'timeline-rail', part: 'The mark and the line to the next event' },
               { slot: 'timeline-marker', part: 'The box of the mark' },
@@ -197,7 +197,10 @@ function TimelinePage(): React.ReactNode {
               { slot: 'timeline-time', part: 'The <time>' },
               { slot: 'timeline-description', part: 'The notes' },
               { slot: 'timeline-fold', part: 'The fold of a collapsible timeline, a <li>', attributes: [ 'data-expanded' ] },
-              { slot: 'timeline-fold-toggle', part: 'The button that shows or hides the events' }
+              { slot: 'timeline-fold-toggle', part: 'The button that shows or hides the events' },
+              { slot: 'timeline-skeleton', part: 'An event of skeleton, while loading (the loading and empty example)' },
+              { slot: 'timeline-skeleton-content', part: 'The lines of an event of skeleton (the loading and empty example)' },
+              { slot: 'timeline-empty', part: 'What stands in place of no event (the loading and empty example)' }
             ]}
           />
         </Section>

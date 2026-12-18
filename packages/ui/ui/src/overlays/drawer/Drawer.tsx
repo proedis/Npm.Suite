@@ -25,6 +25,7 @@ import {
   OverlaySectionBlock,
   OverlayStatus,
   OverlayVeil,
+  showsSectionIndex,
   SUBMIT_TIMEOUT,
   useFocusOffVeil,
   useFocusWhenSet,
@@ -149,6 +150,18 @@ interface DrawerGateValue {
  * -------- */
 
 const [ DrawerGateContext, useDrawerGateContext ] = optionalContextBuilder<DrawerGateValue>('DrawerGate', { requestCancel: () => undefined });
+
+/**
+ * The width of each size, a variable of the theme (`--drawer-width-xl`, falling back to
+ * `--overlay-width-xl`): 400, 560, 800, 1200px, and the whole window less the strip of page it keeps
+ */
+const WIDTHS: Readonly<Record<OverlaySize, string>> = {
+  sm  : 'w-drawer-sm',
+  md  : 'w-drawer-md',
+  lg  : 'w-drawer-lg',
+  xl  : 'w-drawer-xl',
+  full: 'w-drawer-full'
+};
 
 
 /* --------
@@ -471,7 +484,8 @@ function DrawerRoot(props: DrawerProps): React.ReactNode {
           <OverlayFrame
             placement={'drawer'}
             size={size}
-            corner={'drawer'}
+            width={WIDTHS[size]}
+            corner={'overlay-corner-drawer'}
             radius={radius}
             attached={variant === 'attached'}
             dataSlot={'drawer'}
@@ -511,7 +525,7 @@ function DrawerRoot(props: DrawerProps): React.ReactNode {
                 focusable={isDetail}
                 hasFooter={hasFooter}
                 inert={wait.inert}
-                sections={size === 'lg' || size === 'xl' || size === 'full' ? sections : undefined}
+                sections={showsSectionIndex(size) ? sections : undefined}
                 sectionsLabel={labels.sections}
                 sectionErrors={labels.sectionErrors}
               >

@@ -193,8 +193,8 @@
    * (a hex), which IconBox, Badge and BadgeDot write inline as `--data-color` when they get `color`.
    * Mapped here, like the soft register of the tones, so it is resolved where the component is.
    *
-   * The soft fill is a tenth of it, as a tone's. Its ink is not the colour itself but the colour mixed
-   * with the foreground, half and half by default (`--data-color-ink-mix`, Matteo, 2026-12-16): a colour
+   * The soft fill is a tenth of it, as a tone's (`--data-color-soft-mix`, `10%`). Its ink is not the
+   * colour itself but the colour mixed with the foreground, half and half by default (`--data-color-ink-mix`, Matteo, 2026-12-16): a colour
    * is chosen by a user, and a pale one as its own ink on its own tint did not read. Measured with the
    * default palette: at 75% of the colour a light grey and a yellow fell to 2.2:1 and 2.6:1 on a light
    * page; at 50% every colour tried reads at 4.4:1 at least on a light page and 6.7:1 on a dark one,
@@ -205,7 +205,7 @@
    */
   --color-data-color: var(--data-color);
   --color-data-color-foreground: var(--data-color-ink, var(--foreground));
-  --color-data-color-soft: color-mix(in oklab, var(--data-color) 10%, transparent);
+  --color-data-color-soft: color-mix(in oklab, var(--data-color) var(--data-color-soft-mix), transparent);
   --color-data-color-soft-foreground: color-mix(in oklab, var(--data-color) var(--data-color-ink-mix), var(--foreground));
 
   /*
@@ -220,8 +220,11 @@
   --color-selection-bar: var(--selection-bar-background, var(--tooltip));
   --color-selection-bar-foreground: var(--selection-bar-foreground, var(--tooltip-foreground));
 
-  /* The places a dragged tile can take: a dotted line, light, around every tile and where it will land */
-  --color-tile-grid-drop: var(--tile-grid-drop-color, var(--muted-foreground));
+  /*
+   * The places a dragged tile can take: a dotted line around every tile and where it will land. Light by
+   * default, the quiet ink at 40%; a theme that declares the variable chooses the strength as well
+   */
+  --color-tile-grid-drop: var(--tile-grid-drop-color, color-mix(in oklab, var(--muted-foreground) 40%, transparent));
 
   /* What covers a dialog or a drawer while it loads or saves: the card, see-through */
   --color-busy-veil: var(--busy-veil, color-mix(in oklab, var(--card) 75%, transparent));
@@ -473,6 +476,9 @@
  * A `full` dialog has a height of its own, `--dialog-height-full` (90vh undeclared), and its body
  * scrolls: in a dialog that moves between pages the panel must not change size at every page. Every
  * other dialog is as tall as its content, up to the window.
+ *
+ * An AlertDialog has one width, `--alert-dialog-width`, falling back to the width of a small dialog
+ * (`--dialog-width-sm`, then `--overlay-width-sm`): a question with two answers, never wider.
  */
 @theme inline {
   --width-dialog-sm: var(--dialog-width-sm, var(--overlay-width-sm, 25rem));
@@ -480,13 +486,15 @@
   --width-dialog-lg: var(--dialog-width-lg, var(--overlay-width-lg, 50rem));
   --width-dialog-xl: var(--dialog-width-xl, var(--overlay-width-xl, 75rem));
   --width-dialog-full: var(--dialog-width-full, var(--overlay-width-full, 95vw));
-  --height-dialog-full: var(--dialog-height-full, var(--overlay-height-full, 90vh));
+  --height-dialog-full: var(--dialog-height-full, 90vh);
 
   --width-drawer-sm: var(--drawer-width-sm, var(--overlay-width-sm, 25rem));
   --width-drawer-md: var(--drawer-width-md, var(--overlay-width-md, 35rem));
   --width-drawer-lg: var(--drawer-width-lg, var(--overlay-width-lg, 50rem));
   --width-drawer-xl: var(--drawer-width-xl, var(--overlay-width-xl, 75rem));
   --width-drawer-full: var(--drawer-width-full, var(--overlay-width-full, 100vw));
+
+  --width-alert-dialog: var(--alert-dialog-width, var(--dialog-width-sm, var(--overlay-width-sm, 25rem)));
 }
 
 /*
@@ -768,9 +776,10 @@
 
 /*
  * The proportions of an IconBox, from one number. Every size sets `--icon-box-scale` (`md` is 1, a box of
- * 2.5rem); the corner is the radius step times that number, so a box, its glyph (half the box, a step of
- * the spacing scale), its corner and its halo keep the same proportions at every size. The step is what a
- * `md` box would show: `--icon-box-radius` for the theme, `icon-box-corner-*` for one box.
+ * `size-10`, ten steps of `--spacing`, which the halo and the initials read too); the corner is the radius
+ * step times that number, so a box, its glyph (half the box, a step of the spacing scale), its corner and
+ * its halo keep the same proportions at every size. The step is what a `md` box would show:
+ * `--icon-box-radius` for the theme, `icon-box-corner-*` for one box.
  */
 @theme inline {
   --radius-icon-box: calc(var(--icon-box-corner, var(--icon-box-radius, var(--radius-2xl))) * var(--icon-box-scale, 1));
@@ -833,8 +842,8 @@
  */
 @utility icon-box-halo {
   box-shadow:
-    0 0 0 calc(2.5rem * var(--icon-box-scale, 1) * 0.25) color-mix(in oklab, var(--icon-box-halo-color, currentColor) 15%, transparent),
-    0 0 0 calc(2.5rem * var(--icon-box-scale, 1) * 0.5) color-mix(in oklab, var(--icon-box-halo-color, currentColor) 5%, transparent);
+    0 0 0 calc(var(--spacing) * 10 * var(--icon-box-scale, 1) * 0.25) color-mix(in oklab, var(--icon-box-halo-color, currentColor) 15%, transparent),
+    0 0 0 calc(var(--spacing) * 10 * var(--icon-box-scale, 1) * 0.5) color-mix(in oklab, var(--icon-box-halo-color, currentColor) 5%, transparent);
 }
 
 @utility icon-box-halo-* {
@@ -849,7 +858,7 @@
  * the initials of an Avatar.
  */
 @utility icon-box-initials {
-  font-size: calc(2.5rem * var(--icon-box-scale, 1) * var(--icon-box-initials-size, 0.4));
+  font-size: calc(var(--spacing) * 10 * var(--icon-box-scale, 1) * var(--icon-box-initials-size, 0.4));
   font-weight: var(--icon-box-initials-weight, var(--font-weight-semibold));
   line-height: 1;
 }
@@ -1134,14 +1143,16 @@
   --info-foreground: var(--color-white);
 
   /*
-   * A colour from the data: the two inks of its solid fill, picked from its luminance, and how much of
-   * the colour its soft and subtle ink keeps, the rest being the foreground. The two inks have no reader
-   * in this stylesheet: the component names one of them in the `--data-color-ink` it writes inline
-   * (`dataColorStyle` in `core/tone.ts`), which `text-data-color-foreground` reads
+   * A colour from the data: the two inks of its solid fill, picked from its luminance, how much of the
+   * colour its soft and subtle ink keeps, the rest being the foreground, and how much of it tints its soft
+   * fill. The two inks have no reader in this stylesheet: the component names one of them in the
+   * `--data-color-ink` it writes inline (`dataColorStyle` in `core/dataColor.ts`), which
+   * `text-data-color-foreground` reads
    */
   --data-color-ink-light: var(--color-white);
   --data-color-ink-dark: var(--color-zinc-950);
   --data-color-ink-mix: 50%;
+  --data-color-soft-mix: 10%;
 
   /* Follows the line colour unless a project wants a control to read stronger than a divider */
   --input: var(--border);

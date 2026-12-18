@@ -7,8 +7,8 @@ import { useEnhancedEffect, useSyncedRef } from '@proedis/react';
 
 /*
  * The engine of a list the user reorders: by dragging, with a mouse, a pen or a finger, and from the
- * keyboard. Private to the package: `data/sortable-list` and `data/tile-grid` read it, the tags of
- * `forms/tags-input` are the next ones.
+ * keyboard. Private to the package: `data/sortable-list` and `data/tile-grid` read it. It knows no layout,
+ * so any list the user reorders could read it too, the tags of `forms/tags-input` one day, if they ask.
  *
  * It knows nothing of the layout. The order is a list of keys, and while an item is dragged the list is
  * drawn in a draft order: hovering another item moves the dragged one to its place, and the browser lays
@@ -53,7 +53,7 @@ export interface SortableLabels {
   readonly dropped: (position: number, count: number) => string;
 
   /** A move given up: "Move cancelled, back to position 2 of 8" */
-  readonly canceled: (position: number, count: number) => string;
+  readonly cancelled: (position: number, count: number) => string;
 }
 
 export type SortableGrip = 'item' | 'handle';
@@ -491,7 +491,7 @@ export function useSortable(options: SortableOptions): Sortable {
         onReorder?.({ key, from, to });
       }
 
-      announce(commit ? labels.dropped(to + 1, keys.length) : labels.canceled(from + 1, keys.length));
+      announce(commit ? labels.dropped(to + 1, keys.length) : labels.cancelled(from + 1, keys.length));
     }
 
     draftRef.current = null;
@@ -678,7 +678,7 @@ export function useSortable(options: SortableOptions): Sortable {
         onReorder?.({ key, from, to });
       }
 
-      announce(commit ? labels.dropped(to + 1, keys.length) : labels.canceled(from + 1, keys.length));
+      announce(commit ? labels.dropped(to + 1, keys.length) : labels.cancelled(from + 1, keys.length));
     }
 
     draftRef.current = null;

@@ -126,11 +126,13 @@ function AutocompletePage(): React.ReactNode {
               { slot: 'autocomplete', part: 'The frame', attributes: [ 'data-size', 'data-invalid', 'data-status', 'data-readonly', 'data-disabled' ] },
               { slot: 'autocomplete-input', part: 'The text' },
               { slot: 'autocomplete-leading', part: 'The icon before the text' },
+              { slot: 'autocomplete-trailing', part: 'The place after the text, around the spinner' },
               { slot: 'autocomplete-spinner', part: 'The spinner of a slow search' },
               { slot: 'autocomplete-status', part: 'The announcement of the suggestions, for a screen reader' },
               { slot: 'autocomplete-panel', part: 'The list, while open' },
               { slot: 'autocomplete-message', part: 'Searching, or a failed search' },
-              { slot: 'autocomplete-item', part: 'A suggestion' }
+              { slot: 'autocomplete-item', part: 'A suggestion' },
+              { slot: 'autocomplete-item-label', part: 'The text of a suggestion' }
             ]}
           />
         </Section>
