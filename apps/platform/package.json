@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/llms.mjs --out build && tsc -p tsconfig.json",
+    "build": "yarn site && tsc -p tsconfig.json",
+    "site": "vite build && node scripts/llms.mjs --out build",
     "llms": "node scripts/llms.mjs --out build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json"

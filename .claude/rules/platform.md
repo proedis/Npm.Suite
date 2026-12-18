@@ -47,7 +47,9 @@ at it may read it, while the header still keeps it out of every index.
 
 **Deployed on CapRover from the repository.** `apps/platform/Dockerfile` builds from the root of the
 monorepo (the site compiles the source of the workspace packages, so the context is the whole repository,
-which `.dockerignore` trims) in a Node 22 stage with Yarn through corepack, and serves `build/` with
+which `.dockerignore` trims) in a Node 22 stage with Yarn through corepack, runs `site` (`vite build` and the text for language models,
+without the `tsc` that `build` adds: it takes about 2.4 GB of heap on 2,287 files, over Node's default in the
+container, and failed the deploy of 2026-12-18; CI and the preflight run the full `build`), and serves `build/` with
 nginx (`apps/platform/nginx.conf`: the fallback of a single page application, the hashed assets cached for
 a year, the page never). **One definition per app, at the root of the repository: `<app>.captain-definition`** (Marco,
 2026-11-25), so a second app deployed from this repository adds its own file beside it. CapRover resolves

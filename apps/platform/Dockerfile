@@ -18,7 +18,10 @@ COPY . .
 
 RUN yarn install --immutable
 
-RUN yarn workspace @proedis/platform build
+# The site alone, without the typecheck of `build`: tsc over the source of every package the site documents
+# takes about 2.4 GB of heap, over what Node allows in this container, and CI already runs it (`release:build`
+# builds the platform too), so the image only renders what CI has checked.
+RUN yarn workspace @proedis/platform site
 
 
 # ---- Serve -------------------------------------------------------------------------------------------
