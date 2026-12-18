@@ -25,6 +25,7 @@ import { Route as DatesDateTimePickerRouteImport } from './routes/dates/date-tim
 import { Route as DatesDateTimeRangePickerRouteImport } from './routes/dates/date-time-range-picker'
 import { Route as DatesDurationInputRouteImport } from './routes/dates/duration-input'
 import { Route as DatesRangeDatePickerRouteImport } from './routes/dates/range-date-picker'
+import { Route as DatesResourceCalendarRouteImport } from './routes/dates/resource-calendar'
 import { Route as DatesTimeInputRouteImport } from './routes/dates/time-input'
 import { Route as DatesTimeRangePickerRouteImport } from './routes/dates/time-range-picker'
 import { Route as DatesYearCalendarRouteImport } from './routes/dates/year-calendar'
@@ -213,6 +214,11 @@ const DatesDurationInputRoute = DatesDurationInputRouteImport.update({
 const DatesRangeDatePickerRoute = DatesRangeDatePickerRouteImport.update({
   id: '/range-date-picker',
   path: '/range-date-picker',
+  getParentRoute: () => DatesRouteRoute,
+} as any)
+const DatesResourceCalendarRoute = DatesResourceCalendarRouteImport.update({
+  id: '/resource-calendar',
+  path: '/resource-calendar',
   getParentRoute: () => DatesRouteRoute,
 } as any)
 const DatesTimeInputRoute = DatesTimeInputRouteImport.update({
@@ -777,6 +783,7 @@ export interface FileRoutesByFullPath {
   '/dates/date-time-range-picker': typeof DatesDateTimeRangePickerRoute
   '/dates/duration-input': typeof DatesDurationInputRoute
   '/dates/range-date-picker': typeof DatesRangeDatePickerRoute
+  '/dates/resource-calendar': typeof DatesResourceCalendarRoute
   '/dates/time-input': typeof DatesTimeInputRoute
   '/dates/time-range-picker': typeof DatesTimeRangePickerRoute
   '/dates/year-calendar': typeof DatesYearCalendarRoute
@@ -899,6 +906,7 @@ export interface FileRoutesByTo {
   '/dates/date-time-range-picker': typeof DatesDateTimeRangePickerRoute
   '/dates/duration-input': typeof DatesDurationInputRoute
   '/dates/range-date-picker': typeof DatesRangeDatePickerRoute
+  '/dates/resource-calendar': typeof DatesResourceCalendarRoute
   '/dates/time-input': typeof DatesTimeInputRoute
   '/dates/time-range-picker': typeof DatesTimeRangePickerRoute
   '/dates/year-calendar': typeof DatesYearCalendarRoute
@@ -1026,6 +1034,7 @@ export interface FileRoutesById {
   '/dates/date-time-range-picker': typeof DatesDateTimeRangePickerRoute
   '/dates/duration-input': typeof DatesDurationInputRoute
   '/dates/range-date-picker': typeof DatesRangeDatePickerRoute
+  '/dates/resource-calendar': typeof DatesResourceCalendarRoute
   '/dates/time-input': typeof DatesTimeInputRoute
   '/dates/time-range-picker': typeof DatesTimeRangePickerRoute
   '/dates/year-calendar': typeof DatesYearCalendarRoute
@@ -1154,6 +1163,7 @@ export interface FileRouteTypes {
     | '/dates/date-time-range-picker'
     | '/dates/duration-input'
     | '/dates/range-date-picker'
+    | '/dates/resource-calendar'
     | '/dates/time-input'
     | '/dates/time-range-picker'
     | '/dates/year-calendar'
@@ -1276,6 +1286,7 @@ export interface FileRouteTypes {
     | '/dates/date-time-range-picker'
     | '/dates/duration-input'
     | '/dates/range-date-picker'
+    | '/dates/resource-calendar'
     | '/dates/time-input'
     | '/dates/time-range-picker'
     | '/dates/year-calendar'
@@ -1402,6 +1413,7 @@ export interface FileRouteTypes {
     | '/dates/date-time-range-picker'
     | '/dates/duration-input'
     | '/dates/range-date-picker'
+    | '/dates/resource-calendar'
     | '/dates/time-input'
     | '/dates/time-range-picker'
     | '/dates/year-calendar'
@@ -1635,6 +1647,13 @@ declare module '@tanstack/react-router' {
       path: '/range-date-picker'
       fullPath: '/dates/range-date-picker'
       preLoaderRoute: typeof DatesRangeDatePickerRouteImport
+      parentRoute: typeof DatesRouteRoute
+    }
+    '/dates/resource-calendar': {
+      id: '/dates/resource-calendar'
+      path: '/resource-calendar'
+      fullPath: '/dates/resource-calendar'
+      preLoaderRoute: typeof DatesResourceCalendarRouteImport
       parentRoute: typeof DatesRouteRoute
     }
     '/dates/time-input': {
@@ -2422,6 +2441,7 @@ interface DatesRouteRouteChildren {
   DatesDateTimeRangePickerRoute: typeof DatesDateTimeRangePickerRoute
   DatesDurationInputRoute: typeof DatesDurationInputRoute
   DatesRangeDatePickerRoute: typeof DatesRangeDatePickerRoute
+  DatesResourceCalendarRoute: typeof DatesResourceCalendarRoute
   DatesTimeInputRoute: typeof DatesTimeInputRoute
   DatesTimeRangePickerRoute: typeof DatesTimeRangePickerRoute
   DatesYearCalendarRoute: typeof DatesYearCalendarRoute
@@ -2434,6 +2454,7 @@ const DatesRouteRouteChildren: DatesRouteRouteChildren = {
   DatesDateTimeRangePickerRoute: DatesDateTimeRangePickerRoute,
   DatesDurationInputRoute: DatesDurationInputRoute,
   DatesRangeDatePickerRoute: DatesRangeDatePickerRoute,
+  DatesResourceCalendarRoute: DatesResourceCalendarRoute,
   DatesTimeInputRoute: DatesTimeInputRoute,
   DatesTimeRangePickerRoute: DatesTimeRangePickerRoute,
   DatesYearCalendarRoute: DatesYearCalendarRoute,

@@ -27,8 +27,9 @@ One subpath per control, like the components of `@proedis/ui`, and the root barr
 | `@proedis/dates/time-range-picker` | `TimeRangePicker`, a period of a day as `{ from, to }` in one field, the same two functions |
 | `@proedis/dates/duration-input` | `DurationInput`, a duration in hours, minutes and seconds, as seconds; `durationFromTimeSpan`, `durationToTimeSpan` |
 | `@proedis/dates/year-calendar` | `YearCalendar`, a whole year month by month, its days chosen as a `string[]` or pressed with `onDayPress`; `YearDayMeta`, `YearCalendarDayState` |
+| `@proedis/dates/resource-calendar` | `ResourceCalendar`, the periods of many resources across weeks or months, a row each; `ResourceCalendarPeriod`, `ResourceCalendarSpan`, `ResourceCalendarLabels` |
 
-All but `YearCalendar` are the controls that lived under `@proedis/ui/forms` until `@proedis/ui` 2.x, moved as they were:
+All but `YearCalendar` and `ResourceCalendar` are the controls that lived under `@proedis/ui/forms` until `@proedis/ui` 2.x, moved as they were:
 same props, same `data-slot`s, same look. Each one wears `FieldShell`, takes the three control sizes and
 binds to a form through the `binding` it declares, so `@proedis/form` binds them like any control of ui.
 
@@ -123,6 +124,12 @@ Forms. What is worth knowing before using them:
   `onDaysPress` with the days of a stretch: one or the other, by its type. Under a finger a drag starts
   after a short hold, so a swipe still scrolls. `dayMeta` gives a day a `tone` or a `color` from the data (its soft
   fill), `muted` and a `hint`; `renderDay` draws its content, the cell staying the calendar's.
+- **Periods of many resources.** `ResourceCalendar` draws a row per resource (your records, your
+  `renderResource`) and a column per day, a month by default or `span={{ weeks: 1 }}`, the arrows moving a
+  span. A period is `{ id, resourceId, start, end, label }`, a day or an instant read in local time,
+  covering every day it touches; no `end` is still open and fades at the last day shown. Periods that share
+  a day go into lanes. `onPeriodPress` and `onDayPress` (an empty day of a resource) are the presses, the
+  keyboard of a grid reaches every day, and the heads stay in place while the grid scrolls in its frame.
 - **No text inside.** Every visible string and every accessible name comes in as a prop, through
   `labels`. The one mark the controls write on their own is the hyphen of an empty segment, `--`.
 

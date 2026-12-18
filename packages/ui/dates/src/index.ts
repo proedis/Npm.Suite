@@ -10,6 +10,8 @@ export * from './duration-input';
 
 export * from './range-date-picker';
 
+export * from './resource-calendar';
+
 export * from './time-input';
 
 export * from './time-range-picker';

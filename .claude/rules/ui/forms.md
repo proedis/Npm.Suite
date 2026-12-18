@@ -214,6 +214,38 @@ weighed and left out: shortcut props, a `role="alert"` error, a state icon on th
   `AbortController`. The days crossed take `data-in-stretch`, Esc drops it, a press that never leaves its
   day stays a click, the click that ends a drag on a day is swallowed.
 
+- **`ResourceCalendar` is the periods of many resources, a row each and a column per day** (Matteo,
+  2026-12-18, task "Calendario a righe", for the calendar of the absences of Risorse Umane in CD Next,
+  `[RisorseUmane-13]`, and the week of Planning). Not a control: no field, no binding, no value; it draws
+  what it is handed and reports presses. Generic in its resource (`{ id }`, drawn by `renderResource`, named
+  as text by `resourceLabel`) and its period (`{ id, resourceId, start, end, label, tone, color }`), the
+  shape of `renderOption`. A day is the unit (Matteo: hours and half days left out of the first version):
+  `start` and `end` are a day or an instant read in local time, a period covers every local day it touches,
+  and an instant at midnight sharp closes the day before, or an absence up to `T00:00` would fill a day it
+  never reaches. No `end` is open, drawn to the last day shown and faded (`mask-r-from-75%`); cut by the
+  days shown it loses its corner there. Periods sharing a day of a row go into lanes, the earlier and longer
+  on top, and the row grows (Orbit.Api forbids overlapping absences, Planning does not). `span` is
+  `{ weeks }` or `{ months }`, not a count of days as first proposed: a month of 31 days moved by 31 drifts
+  off the first of the month by March; Today shows the span holding today from the start of its week or
+  month, `from` controlled can be any day. One `role="grid"`, a `Grid` per row with the tracks inline (the
+  count of days is the data's): the heads `min(12rem, 40vw)` and a day `minmax(2.5rem, 1fr)`, so a week fills
+  its frame and a month scrolls; the grid's own `min-width` is the sum, since `w-max` with `1fr` tracks
+  widened every day of a month (measured, 57px). Both widths are variables with their defaults inline
+  (`--resource-calendar-header-width`, `--resource-calendar-day-width`), since `dates.css` declares nothing;
+  the page names them in its Customization, where the reader of the theme cannot find an inline variable.
+  The heads stick to the top and the start of the frame, and the name of a month and the default label of a
+  bar stick beside the heads while they scroll (the bar is `overflow-clip`, not hidden: a hidden overflow is
+  a scroll container, and the label stopped sticking). The bars are `aria-hidden` and let the pointer
+  through: a press always lands on a day, the lane under the pointer says which period (measured on one
+  Thursday of three lanes: Market, Stadium, Old town), an empty day is `onDayPress({ resource, day })`; a
+  click without a point (from a script) reads as the top lane, where it read as lane -1 and created an
+  absence over a holiday. The keyboard of a grid, one Tab stop on a cell named "resource, date, hint,
+  periods", the arrows crossing into the span before or after, Page Up and Down by a span, Enter the period
+  of the top lane or the day. Name and loading are required by the type (`ResourceCalendarNameProps`,
+  `ResourceCalendarLoadingProps`), proved with a throwaway file, since `types.check.tsx` lives in ui and ui
+  does not depend on this package. A drag across empty days to create a stretch was proposed as a second step,
+  as on `YearCalendar`.
+
 - **No long dash on screen, ever** (Matteo, 2026-12-01). An empty segment of TimeInput, TimeRangePicker
   and DurationInput is `--`, two `EMPTY_MARK`; the dash of a period (dates, times, a range slider) is
   `' - '`, the hyphen between two spaces. The spaces are load-bearing: a date may hold hyphens of its own
