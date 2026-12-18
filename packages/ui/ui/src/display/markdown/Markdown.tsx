@@ -220,7 +220,7 @@ const COMPONENTS: Components = {
  * as `@Mario Rossi` in the primary colour, in any text but code and links.
  *
  * Static: no state, no effect, so a Server Component renders it. `react-markdown` and `remark-gfm` are
- * optional peers of the package, which only this subpath brings.
+ * optional peers of the package, which only this subpath and `data/thread` bring.
  *
  * Parts with a slot: `markdown` (with `data-size`, `data-mentions`), `markdown-paragraph`,
  * `markdown-heading` (`data-level`), `markdown-link` (`data-external`, `data-dropped`), `markdown-strong`,

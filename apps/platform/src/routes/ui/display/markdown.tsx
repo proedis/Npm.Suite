@@ -104,7 +104,7 @@ function MarkdownPage(): React.ReactNode {
             <p>
               Static: no state, no effect, so a Server Component renders it, and a long text is parsed where it is
               rendered. <InlineCode>react-markdown</InlineCode> and <InlineCode>remark-gfm</InlineCode> are optional
-              peers of the package, which only this subpath brings.
+              peers of the package, which only this subpath and Thread bring.
             </p>
           </Prose>
         </Section>

@@ -89,7 +89,7 @@ One or the other, never both: the full sheet imports the narrow one itself. See
 | `react` | `>=19.0.0 <20.0.0` |
 | `tailwindcss` | `^4.1.5` |
 | `@base-ui/react` | `^1.7.0`, **optional**: for `display/person`, `display/image-box` and every subpath of actions, feedback, forms, overlays and data |
-| `react-markdown`, `remark-gfm` | `^10.1.0`, `^4.0.1`, **optional**: for `display/markdown` alone |
+| `react-markdown`, `remark-gfm` | `^10.1.0`, `^4.0.1`, **optional**: for `display/markdown` and `data/thread` |
 
 ⚠️ The stylesheet uses Tailwind directives. Loaded as a plain `<link>` it does nothing — it has to be
 imported where Tailwind compiles.
@@ -727,7 +727,7 @@ text of a link; an email address is not a mention. It is the token Orbit.Web wri
 written there reads the same. HTML in the text is shown as text, never run, an address that would run
 code (`javascript:`) is dropped with its text kept, and a link to the web opens in a new tab with
 `rel="noopener noreferrer"`. Static, so a Server Component renders it. 📦 It runs on `react-markdown` and
-`remark-gfm`, optional peers that only this subpath imports. Every element but the rows and sections of a
+`remark-gfm`, optional peers that only this subpath and `data/thread` import. Every element but the rows and sections of a
 table carries a slot (`markdown-paragraph`, `markdown-heading` with `data-level`, `markdown-link` with
 `data-external`, `markdown-task`, `markdown-table-cell`, `markdown-mention`…), so a product restyles one
 kind of element with one rule.
@@ -895,6 +895,7 @@ as well, so a wrapper of yours extends the first without inheriting every native
 | `data/columns-menu` | `ColumnsMenu`, controlled: a button that opens a panel of every column with its box, a handle that moves it with `onMove` (dragged, or Alt and an arrow) and a pin with `onPin`, the count of the columns changed, `Reset` with `onReset`; a column may be kept (`hideable: false`), or be out of reach for a table too narrow for it (`available: false`, with `labels.unavailable`); `changedColumns` counts the columns off their default. Needs `@base-ui/react` |
 | `data/selection-bar` | `SelectionBar`, controlled, floating at the bottom of the view after the table: how many rows are chosen, the x that empties the choice, the button of every row (`total` with `onSelectAll`), the actions on them (two as buttons, the others in a menu). Needs `@base-ui/react` |
 | `data/sortable-list` | `SortableList` (`.Item`, `.Handle`), a list the user puts in order, dragged by the row or a handle and moved from the keyboard, told once per move with `{ key, from, to }`; `moveItem`; the types `SortableListLabels` and `SortableListMove` |
+| `data/thread` | `Thread`, the messages of a record with the composer that adds one: days, groups by author (30 minutes, no files before), text in `Markdown` with the mentions, replies one level deep, reply, edit in place and delete on the corner of a message, a composer in Markdown with `@` mentions, files by clip or drop within the limits of `FileUpload`, sends through a promise and brings the message sent into view; the composer under the messages or over them, the newest first; it sorts by `createdAt` and formats dates through its labels; also needs `react-markdown` and `remark-gfm`; the types `ThreadMessage`, `ThreadPerson`, `ThreadLabels`, `ThreadSendRequest` and `ThreadComposerPosition` |
 | `data/tile-grid` | `TileGrid` (`.Tile`), tiles laid out with no holes, each of a size from a catalogue the caller gives (1 to 6 columns or the row, by 1 to 4 rows), which the user moves, resizes (a menu, or pulling a corner) and removes while `editing`; told with `{ key, from, to }`, `{ key, size }` and the key removed; `moveItem`; the types `TileGridLabels`, `TileGridSizes`, `TileGridSize`, `TileGridMove`, `TileGridResize`, `TileGridColumns`, `TileGridSpan` and `TileGridRows` |
 | `data/timeline` | `Timeline` (`.Event`, `.Title`, `.Meta`, `.Time`, `.Description`), events in time on a line, down the side or across the top: a mark drawn from an icon, a tone or a colour of the data (or one of the caller's), the event that holds now, the commands the caller allows, three events of skeleton while loading and a node when empty, a long one folded to its first and last event with `collapsible`, a button that shows the rest and folds it again (`expandLabel`, `collapseLabel`, `expanded`); it sorts and formats nothing; the type `TimelineOrientation` |
 | `data/pagination` | `Pagination`, controlled: the size of a page (a menu, with `pageSizes` and `onPageSizeChange`), the position in the words of `labels.range`, four arrows; `total`, or `hasNextPage` for a list read by a cursor. Needs `@base-ui/react`, for the menu and the tooltips |
@@ -1409,7 +1410,7 @@ on it; nothing else of their API changed. The rest of 3.0 is in the rows below.
 | TypeScript | `>=5.2.0`, the suite floor — the emitted declarations are compiled against it |
 | Runtime | ES2022. The package root is server-renderable; `/hooks`, `/display/person`, `/display/image-box` and every subpath of actions, feedback, forms, overlays and data are client-only |
 | Base UI | `^1.7.0`, optional, for those same client-only subpaths |
-| react-markdown | `^10.1.0` with remark-gfm `^4.0.1`, optional, for `/display/markdown`, which stays server-renderable. Both ship as ES modules only: the CommonJS build of the subpath `require`s them, which Node 22.12 and every bundler handle |
+| react-markdown | `^10.1.0` with remark-gfm `^4.0.1`, optional, for `/display/markdown`, which stays server-renderable, and `/data/thread`. Both ship as ES modules only: the CommonJS build of the subpath `require`s them, which Node 22.12 and every bundler handle |
 
 ## 📄 License
 

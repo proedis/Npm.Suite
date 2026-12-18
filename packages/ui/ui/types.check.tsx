@@ -55,6 +55,7 @@ import { SelectionBar } from './src/data/selection-bar';
 import { Table, TableCell, TableColumn, TableRow } from './src/data/table';
 import { Tabs } from './src/actions/tabs';
 import { Timeline } from './src/data/timeline';
+import { Thread } from './src/data/thread';
 import { Toggle, ToggleGroup } from './src/actions/toggle';
 
 import type { StackProps } from './src';
@@ -1245,6 +1246,38 @@ const collapsedTimeline = (
 const mutedCollapseTimeline = <Timeline aria-label={'States'} collapsible />;
 
 /* --------
+ * Thread: a region with a name, a word while it loads
+ * -------- */
+declare const threadLabels: React.ComponentProps<typeof Thread>['labels'];
+declare const openAttachment: React.ComponentProps<typeof Thread>['onOpenAttachment'];
+
+const namedThread = (
+  <Thread aria-label={'Comments'} messages={[]} labels={threadLabels} onOpenAttachment={openAttachment} onDownloadAttachment={openAttachment} />
+);
+
+const namelessThread = (
+  // @ts-expect-error — a thread is a region, and a region has a name
+  <Thread messages={[]} labels={threadLabels} onOpenAttachment={openAttachment} onDownloadAttachment={openAttachment} />
+);
+
+const loadingThread = (
+  <Thread
+    aria-labelledby={'title'}
+    loading
+    loadingLabel={'Loading the comments'}
+    messages={[]}
+    labels={threadLabels}
+    onOpenAttachment={openAttachment}
+    onDownloadAttachment={openAttachment}
+  />
+);
+
+const silentThread = (
+  // @ts-expect-error — while it loads, the thread says so
+  <Thread aria-label={'Comments'} loading messages={[]} labels={threadLabels} onOpenAttachment={openAttachment} onDownloadAttachment={openAttachment} />
+);
+
+/* --------
  * Keep the compiler from pruning the assertions
  * -------- */
 export const CHECKED = [
@@ -1301,5 +1334,6 @@ export const CHECKED = [
   countedPager, cursorPager, blindPager, deafSizes, sizedPager, namelessSizes,
   plainBar, wholeBar, countlessAll, silentAll, plainColumns, resetColumns, silentReset, arrangedColumns, silentMove, silentPin,
   namedTimeline, namelessTimeline, loadingTimeline, silentTimeline, diagonalTimeline,
-  collapsedTimeline, mutedCollapseTimeline
+  collapsedTimeline, mutedCollapseTimeline,
+  namedThread, namelessThread, loadingThread, silentThread
 ];

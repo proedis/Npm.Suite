@@ -301,6 +301,37 @@ Choices in this section that look improvable and are not:
   event marked `current` among the hidden is hidden too: in a history it is the first or the last. It counts
   direct children (`Children.toArray`), so a `Fragment` around several events folds as one; both branches
   render one array keyed alike, so no event and not the fold is mounted again by a toggle.
+- **`Thread` holds no messages and formats no date** (Matteo, 2026-12-18, WeWork task 3dc9f917, from the
+  `ThreadManager` of Orbit.Web, for the comments of CD Next `[M3-42]`). The messages are the caller's, top level
+  with their `replies`, sorted here by `createdAt`; every change goes back through a promise (`onSend`,
+  `onEdit`) or a call (`onDelete`, whose confirmation is the caller's), and every date through `labels` (`day`,
+  `time`, `dateTime`), since ui has no dayjs. The groups are Orbit.Web's rules (`groupMessages`, pure): one author,
+  one local day, 30 minutes from the message before, none with files before; `composer="top"` reverses days,
+  groups and messages alike, the newest first. A reply hangs one level under its message, oldest first, and a
+  reply to a reply answers the same message. An author is `ThreadPerson`, the `AvatarIdentity` of `Person`
+  with an id (`identityOf` drops the id before an `Avatar`, where it would become an `id` of the DOM). The text is
+  `Markdown` with `mentions`, so the subpath brings `react-markdown` and `remark-gfm` too. The commands of a message
+  sit on its corner, `pointer-fine:opacity-0` and shown by a child combinator from the message on hover and
+  `focus-within`, so a touch screen sees them always; the replies are a sibling of the message, not a child, or
+  hovering a reply would show the commands of its parent. The edit is in place, Esc and Ctrl or Cmd and Enter,
+  the focus back on the edit command after it. The composer is the `Textarea` of the package (2 to 10 rows),
+  Enter a new line and Ctrl or Cmd and Enter sending; `@` after a space or at the start opens up to eight
+  `people` (accents and case aside, `normalizeForSearch` of the list panel), above the field when the composer
+  is under the thread, the field a combobox with `aria-activedescendant` while it is open, Esc closing it and not
+  the overlay around. The ids sent are read from the text at the send (`mentionedIds`, a token not followed by a
+  letter), so a mention deleted is not counted. Files come from a clip or a drop, checked by `validateFiles` and
+  drawn with the private `FileRow` of `forms/file-upload`; a rejected file shows its reason and is not sent. A
+  message sent is brought into view once it is among the messages, before or after its promise resolves: the ids
+  before the send are kept in a ref and the first id not among them is scrolled to. The glyphs (reply, edit,
+  delete, clip, send) are drawn in `threadGlyphs.tsx`: the package imports no icon library. ⚠️ The three
+  handlers that wait are chains of `then`, not `try` and `finally`: the React Compiler skipped all three
+  (`TryStatement with a finalizer`, and optional chaining inside a `try`), measured, 3 skipped, then 0. The
+  message has no negative margin: a `-mx-2` for its hover made the thread 8px wider than its box at 375px,
+  measured; the head carries the same `px-2` instead. Measured in a browser: a mention found without accents and
+  inserted with the joiner, a send with Cmd and Enter brought into view with the focus kept, a reply under its
+  message, a send refused keeping the text and its error, an edit saved with "(edited)" and Esc giving the focus
+  back, a delete, a drop of two files with the one over 10 MB refused, the commands always shown at 375px on a
+  touch screen.
 - **`Detail.Grid` is a grid of its own, not `Form.Section`.** It is a `<dl>`, and the spans are scoped to
   nothing: a `Detail.Item` is always in one. Same six columns, same `@max-lg` rule, same three tracks
   per row (the third empty), so a detail and its form line up; `DETAIL_SPAN` extends `FIELD_SPAN`

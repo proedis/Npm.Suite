@@ -115,6 +115,7 @@
       "data/selection-bar",
       "data/sortable-list",
       "data/tile-grid",
+      "data/thread",
       "data/timeline",
       "data/table",
       "kit"

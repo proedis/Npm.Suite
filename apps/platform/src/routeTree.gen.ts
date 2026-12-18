@@ -47,6 +47,7 @@ import { Route as UiDataPaginationRouteImport } from './routes/ui/data/paginatio
 import { Route as UiDataSelectionBarRouteImport } from './routes/ui/data/selection-bar'
 import { Route as UiDataSortableListRouteImport } from './routes/ui/data/sortable-list'
 import { Route as UiDataTablePartsRouteImport } from './routes/ui/data/table-parts'
+import { Route as UiDataThreadRouteImport } from './routes/ui/data/thread'
 import { Route as UiDataTileGridRouteImport } from './routes/ui/data/tile-grid'
 import { Route as UiDataTimelineRouteImport } from './routes/ui/data/timeline'
 import { Route as UiDisplayAvatarRouteImport } from './routes/ui/display/avatar'
@@ -323,6 +324,11 @@ const UiDataSortableListRoute = UiDataSortableListRouteImport.update({
 const UiDataTablePartsRoute = UiDataTablePartsRouteImport.update({
   id: '/data/table-parts',
   path: '/data/table-parts',
+  getParentRoute: () => UiRouteRoute,
+} as any)
+const UiDataThreadRoute = UiDataThreadRouteImport.update({
+  id: '/data/thread',
+  path: '/data/thread',
   getParentRoute: () => UiRouteRoute,
 } as any)
 const UiDataTileGridRoute = UiDataTileGridRouteImport.update({
@@ -795,6 +801,7 @@ export interface FileRoutesByFullPath {
   '/ui/data/selection-bar': typeof UiDataSelectionBarRoute
   '/ui/data/sortable-list': typeof UiDataSortableListRoute
   '/ui/data/table-parts': typeof UiDataTablePartsRoute
+  '/ui/data/thread': typeof UiDataThreadRoute
   '/ui/data/tile-grid': typeof UiDataTileGridRoute
   '/ui/data/timeline': typeof UiDataTimelineRoute
   '/ui/display/avatar': typeof UiDisplayAvatarRoute
@@ -916,6 +923,7 @@ export interface FileRoutesByTo {
   '/ui/data/selection-bar': typeof UiDataSelectionBarRoute
   '/ui/data/sortable-list': typeof UiDataSortableListRoute
   '/ui/data/table-parts': typeof UiDataTablePartsRoute
+  '/ui/data/thread': typeof UiDataThreadRoute
   '/ui/data/tile-grid': typeof UiDataTileGridRoute
   '/ui/data/timeline': typeof UiDataTimelineRoute
   '/ui/display/avatar': typeof UiDisplayAvatarRoute
@@ -1042,6 +1050,7 @@ export interface FileRoutesById {
   '/ui/data/selection-bar': typeof UiDataSelectionBarRoute
   '/ui/data/sortable-list': typeof UiDataSortableListRoute
   '/ui/data/table-parts': typeof UiDataTablePartsRoute
+  '/ui/data/thread': typeof UiDataThreadRoute
   '/ui/data/tile-grid': typeof UiDataTileGridRoute
   '/ui/data/timeline': typeof UiDataTimelineRoute
   '/ui/display/avatar': typeof UiDisplayAvatarRoute
@@ -1169,6 +1178,7 @@ export interface FileRouteTypes {
     | '/ui/data/selection-bar'
     | '/ui/data/sortable-list'
     | '/ui/data/table-parts'
+    | '/ui/data/thread'
     | '/ui/data/tile-grid'
     | '/ui/data/timeline'
     | '/ui/display/avatar'
@@ -1290,6 +1300,7 @@ export interface FileRouteTypes {
     | '/ui/data/selection-bar'
     | '/ui/data/sortable-list'
     | '/ui/data/table-parts'
+    | '/ui/data/thread'
     | '/ui/data/tile-grid'
     | '/ui/data/timeline'
     | '/ui/display/avatar'
@@ -1415,6 +1426,7 @@ export interface FileRouteTypes {
     | '/ui/data/selection-bar'
     | '/ui/data/sortable-list'
     | '/ui/data/table-parts'
+    | '/ui/data/thread'
     | '/ui/data/tile-grid'
     | '/ui/data/timeline'
     | '/ui/display/avatar'
@@ -1777,6 +1789,13 @@ declare module '@tanstack/react-router' {
       path: '/data/table-parts'
       fullPath: '/ui/data/table-parts'
       preLoaderRoute: typeof UiDataTablePartsRouteImport
+      parentRoute: typeof UiRouteRoute
+    }
+    '/ui/data/thread': {
+      id: '/ui/data/thread'
+      path: '/data/thread'
+      fullPath: '/ui/data/thread'
+      preLoaderRoute: typeof UiDataThreadRouteImport
       parentRoute: typeof UiRouteRoute
     }
     '/ui/data/tile-grid': {
@@ -2456,6 +2475,7 @@ interface UiRouteRouteChildren {
   UiDataSelectionBarRoute: typeof UiDataSelectionBarRoute
   UiDataSortableListRoute: typeof UiDataSortableListRoute
   UiDataTablePartsRoute: typeof UiDataTablePartsRoute
+  UiDataThreadRoute: typeof UiDataThreadRoute
   UiDataTileGridRoute: typeof UiDataTileGridRoute
   UiDataTimelineRoute: typeof UiDataTimelineRoute
   UiDisplayAvatarRoute: typeof UiDisplayAvatarRoute
@@ -2560,6 +2580,7 @@ const UiRouteRouteChildren: UiRouteRouteChildren = {
   UiDataSelectionBarRoute: UiDataSelectionBarRoute,
   UiDataSortableListRoute: UiDataSortableListRoute,
   UiDataTablePartsRoute: UiDataTablePartsRoute,
+  UiDataThreadRoute: UiDataThreadRoute,
   UiDataTileGridRoute: UiDataTileGridRoute,
   UiDataTimelineRoute: UiDataTimelineRoute,
   UiDisplayAvatarRoute: UiDisplayAvatarRoute,
