@@ -1,6 +1,6 @@
 {
   "name": "@proedis/mcp",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "MCP server for the documentation of @proedis/ui and @proedis/form: search, pages, props and theme variables, for the version the project installs",
   "keywords": [
     "proedis",
@@ -22,11 +22,11 @@
     "zod": "^4.2.0"
   },
   "devDependencies": {
-    "@proedis/data-views": "^0.2.0",
-    "@proedis/dates": "^0.2.0",
-    "@proedis/form": "^1.3.1",
+    "@proedis/data-views": "^0.3.0",
+    "@proedis/dates": "^0.3.0",
+    "@proedis/form": "^1.4.0",
     "@proedis/tsconfig": "^2.1.1",
-    "@proedis/ui": "^3.1.0",
+    "@proedis/ui": "^3.2.0",
     "@types/node": "26.6.6",
     "rollup": "^4.62.4"
   },

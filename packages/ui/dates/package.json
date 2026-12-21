@@ -1,6 +1,6 @@
 {
   "name": "@proedis/dates",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The date and time controls of the Proedis interface, on @proedis/ui: calendar, date and time pickers, ranges, durations, a year of days and the periods of many resources",
   "keywords": [
     "proedis",
@@ -22,7 +22,7 @@
   "devDependencies": {
     "@base-ui/react": "1.7.0",
     "@proedis/tsconfig": "^2.1.1",
-    "@proedis/ui": "^3.1.0",
+    "@proedis/ui": "^3.2.0",
     "cpy-cli": "5.0.0",
     "dayjs": "1.11.12",
     "rollup": "^4.62.4"

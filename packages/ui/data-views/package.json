@@ -1,6 +1,6 @@
 {
   "name": "@proedis/data-views",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The views of data in the Proedis interface, on @proedis/ui: the table run by its engine, the filters bar of a list",
   "keywords": [
     "proedis",
@@ -21,10 +21,10 @@
   },
   "devDependencies": {
     "@base-ui/react": "1.7.0",
-    "@proedis/dates": "^0.2.0",
+    "@proedis/dates": "^0.3.0",
     "@proedis/react-query": "^2.0.0",
     "@proedis/tsconfig": "^2.1.1",
-    "@proedis/ui": "^3.1.0",
+    "@proedis/ui": "^3.2.0",
     "@tanstack/react-query": "5.101.4",
     "@tanstack/react-table": "9.3.1",
     "cpy-cli": "5.0.0",
