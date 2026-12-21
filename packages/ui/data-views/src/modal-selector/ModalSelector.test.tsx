@@ -194,6 +194,24 @@ describe('ModalSelector, many rows', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  it('ticks and unticks a row pressed anywhere, its box still ticking it once', () => {
+    render(multiple());
+    pressRow('T-2');
+
+    expect(boxOf('T-2').getAttribute('aria-checked')).toBe('true');
+    expect(count()).toBe('1 chosen');
+
+    click(boxOf('T-2'));
+
+    expect(boxOf('T-2').getAttribute('aria-checked')).toBe('false');
+    expect(count()).toBe('0 chosen');
+
+    pressRow('T-2');
+    pressRow('T-2');
+
+    expect(count()).toBe('0 chosen');
+  });
+
   it('cannot confirm an empty choice', () => {
     render(multiple());
 
@@ -361,6 +379,7 @@ describe('ModalSelector, rows that cannot be chosen', () => {
     expect(boxOf('T-2').hasAttribute('data-disabled')).toBe(true);
 
     click(boxOf('T-2'));
+    pressRow('T-2');
 
     expect(count()).toBe('0 chosen');
 

@@ -28,6 +28,7 @@ export interface ModalSelectorChosenLabels {
   readonly all: string;
 }
 
+/** Every word of the selector, those of its dialog and of its table among them: the package ships none */
 export interface ModalSelectorLabels {
   /** What the table is, for assistive technology: its `caption` */
   readonly caption: string;
@@ -128,8 +129,11 @@ export interface StrictSingleModalSelectorProps<Row> extends StrictModalSelector
   /** The row chosen when the dialog opens, or none */
   value: Row | null;
 
-  /** The row confirmed. A promise keeps the dialog open under its veil until it settles */
-  onConfirm: (row: Row) => void | Promise<unknown>;
+  /**
+   * The row confirmed. A promise keeps the dialog open under its veil until it settles; anything else
+   * returned closes it at once
+   */
+  onConfirm: (row: Row) => unknown;
 }
 
 /** Many rows, chosen with their boxes across the pages */
@@ -139,8 +143,11 @@ export interface StrictMultipleModalSelectorProps<Row> extends StrictModalSelect
   /** The rows chosen when the dialog opens */
   value: readonly Row[];
 
-  /** The rows confirmed, in the order they were chosen. A promise keeps the dialog open until it settles */
-  onConfirm: (rows: readonly Row[]) => void | Promise<unknown>;
+  /**
+   * The rows confirmed, in the order they were chosen. A promise keeps the dialog open under its veil until it
+   * settles; anything else returned closes it at once
+   */
+  onConfirm: (rows: readonly Row[]) => unknown;
 
   /** The texts of "Discard changes?", asked before closing on a choice that differs from `value` */
   discard: DialogDiscard;
@@ -169,10 +176,14 @@ export type ModalSelectorModeProps =
     onStateChange: (state: DataTableState, change: DataTableStateChange) => void;
   };
 
+/** One row or many: `multiple` tells them apart */
 export type StrictModalSelectorProps<Row> = StrictSingleModalSelectorProps<Row> | StrictMultipleModalSelectorProps<Row>;
 
+/** The choice of one row, in memory or from a server */
 export type SingleModalSelectorProps<Row> = StrictSingleModalSelectorProps<Row> & ModalSelectorModeProps;
 
+/** The choice of many rows, in memory or from a server */
 export type MultipleModalSelectorProps<Row> = StrictMultipleModalSelectorProps<Row> & ModalSelectorModeProps;
 
+/** Every prop of the selector: one row or many, in memory or from a server */
 export type ModalSelectorProps<Row> = SingleModalSelectorProps<Row> | MultipleModalSelectorProps<Row>;

@@ -21,7 +21,12 @@ import type { DataTableProps } from '../data-table/DataTable';
 import type { DataTableColumn, DataTableRowState, DataTableState, DataTableStateChange } from '../data-table/dataTableTypes';
 
 import type { ModalSelectorDraft } from './modalSelectorDraft';
-import type { ModalSelectorProps, ModalSelectorUnavailable } from './modalSelectorTypes';
+import type {
+  ModalSelectorProps,
+  ModalSelectorUnavailable,
+  MultipleModalSelectorProps,
+  SingleModalSelectorProps
+} from './modalSelectorTypes';
 
 
 /* --------
@@ -52,7 +57,7 @@ function notedColumn<Row>(
     const note = (
       <React.Fragment>
         <Badge size={'sm'} aria-hidden={'true'} className={'shrink-0'} data-slot={'modal-selector-note'}>{reason.note}</Badge>
-        <VisuallyHidden>{reason.reason}</VisuallyHidden>
+        <VisuallyHidden data-slot={'modal-selector-reason'}>{reason.reason}</VisuallyHidden>
       </React.Fragment>
     );
 
@@ -61,8 +66,8 @@ function notedColumn<Row>(
     }
 
     return (
-      <Stack as={'span'} direction={'horizontal'} align={'center'} gap={'xs'} className={'min-w-0'}>
-        <span className={'min-w-0 truncate'}>{drawn}</span>
+      <Stack as={'span'} direction={'horizontal'} align={'center'} gap={'xs'} className={'min-w-0'} data-slot={'modal-selector-noted'}>
+        <span className={'min-w-0 truncate'} data-slot={'modal-selector-value'}>{drawn}</span>
         {note}
       </Stack>
     );
@@ -102,16 +107,24 @@ function notedColumn<Row>(
  *
  * The choice is a draft, started again from `value` at every opening and handed to `onConfirm` as rows:
  * a row chosen on a page stays chosen on the next. `multiple` puts a box on every row, the box of the
- * header choosing the page, and asks before closing on a draft that differs from `value` (`discard`);
- * without it a press on a row chooses it, marked. `mode="server"` hands the request to the caller's
- * `state`, which never receives the choice. `unavailable` keeps a row out of the choice with its note.
- * `onConfirm` may return a promise: the dialog waits under its veil, closes when it resolves, and keeps
- * the draft with `labels.confirmError` when it rejects. `labels.chosen` shows the rows chosen alone.
+ * header choosing the page, a press anywhere on the row ticking it too, and asks before closing on a
+ * draft that differs from `value` (`discard`); without it a press on a row chooses it, marked.
+ * `mode="server"` hands the request to the caller's `state`, which never receives the choice.
+ * `unavailable` keeps a row out of the choice with its note. `onConfirm` may return a promise: the dialog
+ * waits under its veil, closes when it resolves, and keeps the draft with `labels.confirmError` when it
+ * rejects. `labels.chosen` shows the rows chosen alone.
  *
- * Parts with a slot: `modal-selector` (the body, with `data-mode`), `modal-selector-count`,
- * `modal-selector-show-chosen`, `modal-selector-confirm`, `modal-selector-note`, and those of `Dialog`
+ * Parts with a slot: `modal-selector` (the body, with `data-mode` and `data-chosen-only`),
+ * `modal-selector-summary` (the start of the footer), `modal-selector-count`, `modal-selector-show-chosen`,
+ * `modal-selector-confirm`, and on a row that cannot be chosen `modal-selector-noted` (its first value with
+ * the note), `modal-selector-value`, `modal-selector-note` and `modal-selector-reason`; and those of `Dialog`
  * and `DataTable` around and inside. No text ships: every word is in `labels`, `empty` and the props.
+ *
+ * Two signatures, many rows first: on a union of props the type of the rows was inferred from the
+ * `onConfirm` of the other choice, an array taken for a row (measured on the platform).
  */
+export function ModalSelector<Row>(props: MultipleModalSelectorProps<Row>): React.ReactNode;
+export function ModalSelector<Row>(props: SingleModalSelectorProps<Row>): React.ReactNode;
 export function ModalSelector<Row>(props: ModalSelectorProps<Row>): React.ReactNode {
 
   // ----
@@ -212,10 +225,32 @@ export function ModalSelector<Row>(props: ModalSelectorProps<Row>): React.ReactN
     }
   };
 
-  /** A press on a row chooses it, in a choice of one */
+  /**
+   * A press anywhere on a row: in a choice of one it chooses the row, in a choice of many it ticks or unticks
+   * it, as its box does. The box keeps its own press, which the row does not forward
+   */
   const handleRowOpen = (row: Row): void => {
-    if (blocked(row) === undefined) {
-      setDraft(new Map([ [ rowKey(row), row ] ]));
+    const key = rowKey(row);
+
+    if (blocked(row) !== undefined) {
+      return;
+    }
+
+    if (!multiple) {
+      setDraft(new Map([ [ key, row ] ]));
+      return;
+    }
+
+    const next = new Map(draft);
+
+    if (!next.delete(key)) {
+      next.set(key, row);
+    }
+
+    setDraft(next);
+
+    if (next.size === 0) {
+      setChosenOnly(false);
     }
   };
 
@@ -296,7 +331,7 @@ export function ModalSelector<Row>(props: ModalSelectorProps<Row>): React.ReactN
     mode         : server && !showingChosen ? 'server' : 'client',
     total        : server && !showingChosen ? props.total : undefined,
     selectable   : multiple,
-    onRowOpen    : multiple ? undefined : handleRowOpen,
+    onRowOpen    : handleRowOpen,
     labels       : { ...tableLabels, selection: multiple && labels.selection !== undefined ? labels.selection : undefined }
   } as DataTableProps<Row>;
 
@@ -325,7 +360,7 @@ export function ModalSelector<Row>(props: ModalSelectorProps<Row>): React.ReactN
       className={className}
       {...dirty}
       footerStart={(
-        <Stack direction={'horizontal'} align={'center'} gap={'sm'} wrap>
+        <Stack direction={'horizontal'} align={'center'} gap={'sm'} wrap data-slot={'modal-selector-summary'}>
           <span data-slot={'modal-selector-count'} aria-live={'polite'} className={'text-sm text-muted-foreground'}>
             {labels.selected(count)}
           </span>
@@ -352,7 +387,12 @@ export function ModalSelector<Row>(props: ModalSelectorProps<Row>): React.ReactN
         </React.Fragment>
       )}
     >
-      <Stack gap={'sm'} data-slot={'modal-selector'} data-mode={multiple ? 'multiple' : 'single'}>
+      <Stack
+        gap={'sm'}
+        data-slot={'modal-selector'}
+        data-mode={multiple ? 'multiple' : 'single'}
+        data-chosen-only={showingChosen || undefined}
+      >
         <DataTable {...table} />
       </Stack>
     </Dialog>
