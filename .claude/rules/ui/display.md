@@ -34,13 +34,22 @@ Choices in this section that look improvable and are not:
   WCAG luminance of the hex (`dataColorInk`), so a mid blue or red gets the dark one, being where the
   contrast is (5.4:1 against 3.7:1 for white). The halo of an `IconBox` stays the tone's: not asked for.
   From the pre-release review (2026-12-18): the soft tint is `--data-color-soft-mix` (10%) beside the ink mix,
-  so the four knobs a product retunes are the two mixes and the two inks, documented on the IconBox and Badge
+  so the knobs a product retunes are the two mixes, the two inks and the contrast between them, documented on the IconBox and Badge
   pages (a BadgeDot is the colour alone, none of them moves it). A solid fill writes its ink always, the
   foreground for a colour that is not a hex: `--data-color-ink` inherits, and a solid box inside another took
   the ink of the colour around it. The data colour left `core/tone.ts` for `core/dataColor.ts`: the theme reader
   credits a page with every class of the modules it imports, and every component painting a tone listed the
   data colour too. The halo and the initials are counted from `calc(var(--spacing) * 10)`, the side of a `md`
   box, not a fixed 2.5rem, so a rescaled `--spacing` moves them with the box.
+  The rule of the solid ink is the theme's (Matteo, 2026-12-21, from CD Next, which wants white down to 1.8:1):
+  the component writes `--data-color-ink` as a `color-mix` of the two inks whose share of the light one is a step,
+  `clamp(0, (contrast - var(--data-color-ink-light-min-contrast)) * 10000 + 1, 1)`, the contrast of white with the
+  hex counted in JS (`lightInkContrast`). A provider was weighed and left: IconBox and Badge are in the root
+  barrel, which a Server Component renders, and a context is not read there; a global configuration would have to
+  run on the server too. One number covers both preferences, since the two contrasts multiply to 21: the default is
+  √21 (4.5826), the WCAG rule `dataColorInk` still applies, and a product preferring the dark ink down to C declares
+  21 / C. Measured on the IconBox page: the default gives the inks of before, 1.8 white on all but a yellow 400 and
+  a grey 200, each ink pure, never a mix.
 
 - **Initials in an IconBox are a prop, `initials`, shown as given** (Matteo, 2026-12-16, from CD Next
   `[Design-14]`: a type with no icon shows the first two letters of its code, as the avatar of Orbit.Web).

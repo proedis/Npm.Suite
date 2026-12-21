@@ -84,9 +84,9 @@ function BadgePage(): React.ReactNode {
             <React.Fragment>
               The colour an application saved on a state, as a hex, in place of the tone:{' '}
               <InlineCode>{'color={state.color}'}</InlineCode>, painted exactly as an <InlineCode>IconBox</InlineCode>{' '}
-              paints it. Empty or <InlineCode>null</InlineCode>, the tone paints. The same four variables retune both: the
-              tint of the soft fill, how much of the colour the soft and subtle ink keeps, and the two inks of the solid
-              fill, picked from the luminance of the hex.
+              paints it. Empty or <InlineCode>null</InlineCode>, the tone paints. The same five variables retune both: the
+              tint of the soft fill, how much of the colour the soft and subtle ink keeps, the two inks of the solid
+              fill and the contrast below which the light one gives way to the dark.
             </React.Fragment>
           )}
         >
@@ -99,6 +99,7 @@ function BadgePage(): React.ReactNode {
                 --data-color-ink-mix: 60%;                     /* the colour in the soft and subtle ink, 50% undeclared */
                 --data-color-ink-light: var(--color-white);    /* the ink on a dark solid colour */
                 --data-color-ink-dark: var(--color-zinc-900);  /* the ink on a light solid colour */
+                --data-color-ink-light-min-contrast: 1.8;      /* white down to 1.8:1, the ink that contrasts more undeclared */
               }
             `}
           />

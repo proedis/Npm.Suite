@@ -25,15 +25,12 @@ export const DATA_COLOR_CLASSES: Readonly<Record<ToneFill, string>> = {
 
 
 /**
- * The ink of a solid fill, as the variable it names: the two inks are declared on `:root`
- * (`--data-color-ink-light`, `--data-color-ink-dark`), and a colour that is not a hex writes with the
- * foreground. Written out whole, so each name is a literal a reader of the source can find.
+ * The contrast of white with a colour at which white and black contrast alike: their product is always 21,
+ * so they meet at its root. It is the default of `--data-color-ink-light-min-contrast` in `theme.css`, where
+ * the light ink is kept while it contrasts at least this much, which is the rule of WCAG: the ink that
+ * contrasts more.
  */
-const SOLID_INK: Readonly<Record<'light' | 'dark' | 'none', string>> = {
-  light: 'var(--data-color-ink-light)',
-  dark : 'var(--data-color-ink-dark)',
-  none : 'var(--foreground)'
-};
+const EVEN_CONTRAST = Math.sqrt(21);
 
 
 /** `#RGB`, `#RGBA`, `#RRGGBB` or `#RRGGBBAA`: the alpha is read and ignored */
@@ -53,16 +50,15 @@ function linear(channel: number): number {
 
 
 /**
- * The ink that reads on a solid fill of `color`: `light` or `dark`, whichever contrasts more with it by
- * the WCAG formula, white and black as the two ends. `undefined` when the colour is not a hex: the fill
- * then writes with the foreground.
+ * The contrast of white with `color` by the WCAG formula, from 1 (white) to 21 (black). `undefined` when
+ * the colour is not a hex.
  *
  * ```ts
- * dataColorInk('#FACC15'); // 'dark'
- * dataColorInk('#1E3A8A'); // 'light'
+ * lightInkContrast('#FFFFFF'); // 1
+ * lightInkContrast('#3B82F6'); // 3.68…
  * ```
  */
-export function dataColorInk(color: string): 'light' | 'dark' | undefined {
+export function lightInkContrast(color: string): number | undefined {
   if (!HEX.test(color)) {
     return undefined;
   }
@@ -72,8 +68,46 @@ export function dataColorInk(color: string): 'light' | 'dark' | undefined {
   const [ red, green, blue ] = [ 0, 2, 4 ].map((start) => linear(Number.parseInt(long.slice(start, start + 2), 16)));
   const luminance = (0.2126 * red) + (0.7152 * green) + (0.0722 * blue);
 
-  /** Contrast with black is (L + 0.05) / 0.05, with white 1.05 / (L + 0.05): equal at L ≈ 0.179 */
-  return (luminance + 0.05) / 0.05 > 1.05 / (luminance + 0.05) ? 'dark' : 'light';
+  return 1.05 / (luminance + 0.05);
+}
+
+
+/**
+ * The ink that reads on a solid fill of `color` by the default rule, WCAG's: `light` or `dark`, whichever
+ * contrasts more with it, white and black as the two ends. `undefined` when the colour is not a hex: the
+ * fill then writes with the foreground.
+ *
+ * ⚠️ The components do not ask it: they hand the choice to the theme (`dataColorStyle`), so a product that
+ * declares `--data-color-ink-light-min-contrast` gets its own rule. This function knows only the default.
+ *
+ * ```ts
+ * dataColorInk('#FACC15'); // 'dark'
+ * dataColorInk('#1E3A8A'); // 'light'
+ * ```
+ */
+export function dataColorInk(color: string): 'light' | 'dark' | undefined {
+  const contrast = lightInkContrast(color);
+
+  if (contrast === undefined) {
+    return undefined;
+  }
+
+  return contrast >= EVEN_CONTRAST ? 'light' : 'dark';
+}
+
+
+/**
+ * The ink of a solid fill, chosen by the theme: the light ink while its contrast with the colour is at
+ * least `--data-color-ink-light-min-contrast`, the dark one below. A step written as a mix of the two, all
+ * of one or all of the other: the share of the light ink is the difference, scaled up and clamped to 0..1,
+ * so one ten-thousandth under the threshold is already the dark ink. The contrast is a number counted
+ * here, since CSS cannot read the luminance of a colour; the threshold is read where the fill is, so a
+ * region of the page may declare its own.
+ */
+function solidInk(contrast: number): string {
+  const share = `clamp(0, (${contrast.toFixed(4)} - var(--data-color-ink-light-min-contrast)) * 10000 + 1, 1)`;
+
+  return `color-mix(in srgb, var(--data-color-ink-light) calc(${share} * 100%), var(--data-color-ink-dark))`;
 }
 
 
@@ -94,7 +128,11 @@ export function hasDataColor(color: string | null | undefined): color is string 
  * inherits, and a solid box inside another would otherwise take the ink of the colour around it.
  */
 export function dataColorStyle(color: string, fill?: ToneFill): Record<`--${string}`, string> {
-  return fill === 'solid'
-    ? { '--data-color': color, '--data-color-ink': SOLID_INK[dataColorInk(color) ?? 'none'] }
-    : { '--data-color': color };
+  if (fill !== 'solid') {
+    return { '--data-color': color };
+  }
+
+  const contrast = lightInkContrast(color);
+
+  return { '--data-color': color, '--data-color-ink': contrast === undefined ? 'var(--foreground)' : solidInk(contrast) };
 }

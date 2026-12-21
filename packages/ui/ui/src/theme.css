@@ -199,8 +199,8 @@
    * default palette: at 75% of the colour a light grey and a yellow fell to 2.2:1 and 2.6:1 on a light
    * page; at 50% every colour tried reads at 4.4:1 at least on a light page and 6.7:1 on a dark one,
    * darker on the first and lighter on the second. On a
-   * solid fill the component picks one of two inks from the luminance of the hex and writes it as
-   * `--data-color-ink`, `--data-color-ink-light` or `--data-color-ink-dark` (declared on `:root`); a
+   * solid fill the component writes `--data-color-ink`, `--data-color-ink-light` or `--data-color-ink-dark`
+   * (declared on `:root`) by the contrast of the hex and `--data-color-ink-light-min-contrast`; a
    * colour that is not a hex gets the foreground.
    */
   --color-data-color: var(--data-color);
@@ -1143,14 +1143,23 @@
   --info-foreground: var(--color-white);
 
   /*
-   * A colour from the data: the two inks of its solid fill, picked from its luminance, how much of the
+   * A colour from the data: the two inks of its solid fill and the rule between them, how much of the
    * colour its soft and subtle ink keeps, the rest being the foreground, and how much of it tints its soft
-   * fill. The two inks have no reader in this stylesheet: the component names one of them in the
-   * `--data-color-ink` it writes inline (`dataColorStyle` in `core/dataColor.ts`), which
-   * `text-data-color-foreground` reads
+   * fill. The inks and the rule have no reader in this stylesheet: the component writes `--data-color-ink`
+   * inline (`dataColorStyle` in `core/dataColor.ts`), a mix of the two that is all of one or all of the
+   * other, which `text-data-color-foreground` reads.
+   *
+   * The rule is one number: the light ink is kept while its contrast with the colour is at least
+   * `--data-color-ink-light-min-contrast`. The default, the square root of 21, is where white and black
+   * contrast alike, so it picks the ink that contrasts more, the rule of WCAG: on the 500 shades of
+   * Tailwind, dark on all but the grey. A product that wants white on its palette declares less (1.8 keeps
+   * white on every 500 and turns dark on a light colour, a 200 or a 300); one that wants the dark ink unless
+   * it falls under a contrast C declares 21 / C, since the two contrasts multiply to 21 (Matteo, 2026-12-21,
+   * from CD Next).
    */
   --data-color-ink-light: var(--color-white);
   --data-color-ink-dark: var(--color-zinc-950);
+  --data-color-ink-light-min-contrast: 4.5826;
   --data-color-ink-mix: 50%;
   --data-color-soft-mix: 10%;
 

@@ -673,12 +673,20 @@ A type or a state an application saved often carries a colour of its own, chosen
 
 `soft` is a tenth of the colour (`--data-color-soft-mix`, `10%`) behind an ink made half of the colour and half of the foreground
 (`--data-color-ink-mix`, `50%`), so a pale colour still reads, darker on a light page and lighter on a dark one; `subtle` is that ink alone;
-`solid` is the colour itself, with a white or a dark ink, whichever contrasts more (WCAG luminance). The
+`solid` is the colour itself, with a white or a dark ink, by default whichever contrasts more (WCAG). The
 colour travels as a variable written inline (`--data-color`), read by classes like `bg-data-color-soft`,
 so a `className` still overrides it. Empty or `null`, the tone paints, so `color={type.color}` needs no
 guard. The element reports `data-tone="color"` and the value in `data-color`; the two inks of a solid
-fill are `--data-color-ink-light` and `--data-color-ink-dark`, on `:root` with the two mixes: those four are what a
-product retunes. ⚠️ `solid` needs a hex to pick
+fill are `--data-color-ink-light` and `--data-color-ink-dark`, on `:root` with the two mixes and
+`--data-color-ink-light-min-contrast`, the contrast below which the light ink gives way to the dark one: those five are
+what a product retunes. The rule is the theme's, computed in CSS from a contrast the component writes inline, so it holds
+in a Server Component too:
+
+```css
+:root {
+  --data-color-ink-light-min-contrast: 1.8;   /* white on every 500 shade; undeclared 4.5826, √21, the WCAG rule */
+}
+``` ⚠️ `solid` needs a hex to pick
 its ink: any other CSS colour works on the two quiet fills, and on a solid one gets the foreground.
 
 `halo` draws two rings around the box in its tone, for an empty state: a quarter and a half of the side

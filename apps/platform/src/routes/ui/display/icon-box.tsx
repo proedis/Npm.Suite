@@ -86,10 +86,10 @@ function IconBoxPage(): React.ReactNode {
               the colour itself with a white or a dark ink, whichever contrasts more; <InlineCode>subtle</InlineCode> the
               ink alone. Empty or <InlineCode>null</InlineCode>, the tone paints. It is written inline as{' '}
               <InlineCode>--data-color</InlineCode>, reported as <InlineCode>data-tone=&quot;color&quot;</InlineCode> and{' '}
-              <InlineCode>data-color</InlineCode>. Four variables of the theme retune how every colour from the data is
-              painted, in IconBox and Badge alike: the tint of the soft fill, how much of the colour its ink keeps, and the
-              two inks of the solid fill. Raise the ink mix and a pale colour reads less: 50% is where every colour tried
-              keeps 4.4:1 on a light page.
+              <InlineCode>data-color</InlineCode>. Five variables of the theme retune how every colour from the data is
+              painted, in IconBox and Badge alike: the tint of the soft fill, how much of the colour its ink keeps, the
+              two inks of the solid fill and the contrast below which the light one gives way to the dark. Raise the ink
+              mix and a pale colour reads less: 50% is where every colour tried keeps 4.4:1 on a light page.
             </React.Fragment>
           )}
         >
@@ -102,6 +102,7 @@ function IconBoxPage(): React.ReactNode {
                 --data-color-ink-mix: 60%;                     /* the colour in the soft and subtle ink, 50% undeclared */
                 --data-color-ink-light: var(--color-white);    /* the ink on a dark solid colour */
                 --data-color-ink-dark: var(--color-zinc-900);  /* the ink on a light solid colour */
+                --data-color-ink-light-min-contrast: 1.8;      /* white down to 1.8:1, the ink that contrasts more undeclared */
               }
             `}
           />
