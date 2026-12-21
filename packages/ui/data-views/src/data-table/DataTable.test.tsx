@@ -256,3 +256,57 @@ describe('DataTable, rowTo in the cards', () => {
     expect(opened.mock.calls).toEqual([ [ ROUNDS[2] ] ]);
   });
 });
+
+
+describe('DataTable, the actions of a row', () => {
+  const LABELS = { actions: { column: 'Actions', more: 'More', menu: (name: string) => `Actions on ${name}` } };
+
+  /** The fill and the tone of each action of the first row */
+  function firstRowActions(): string[] {
+    const row = container.querySelector('tbody [data-slot=table-row]');
+
+    return [ ...(row?.querySelectorAll('[data-slot=table-action]') ?? []) ]
+      .map((button) => `${button.getAttribute('data-fill')} ${button.getAttribute('data-tone')}`);
+  }
+
+  it('takes the fill of the table, the tone of each action, and the fill an action says', () => {
+    render(
+      <DataTable
+        caption={'Rounds'}
+        columns={COLUMNS}
+        rows={ROUNDS}
+        rowKey={(round) => round.id}
+        rowName={(round) => round.code}
+        paginate={false}
+        rowActions={() => [
+          { key: 'edit', label: 'Edit', icon: null, tone: 'primary', onSelect: () => undefined },
+          { key: 'open', label: 'Open', icon: null, fill: 'ghost', onSelect: () => undefined },
+          { key: 'delete', label: 'Delete', icon: null, tone: 'destructive', onSelect: () => undefined }
+        ]}
+        rowActionsFill={'soft'}
+        empty={'None'}
+        labels={LABELS}
+      />
+    );
+
+    expect(firstRowActions()).toEqual([ 'soft primary', 'ghost muted', 'soft destructive' ]);
+  });
+
+  it('keeps ghost and the quiet ink when nothing is said', () => {
+    render(
+      <DataTable
+        caption={'Rounds'}
+        columns={COLUMNS}
+        rows={ROUNDS}
+        rowKey={(round) => round.id}
+        rowName={(round) => round.code}
+        paginate={false}
+        rowActions={() => [ { key: 'edit', label: 'Edit', icon: null, onSelect: () => undefined } ]}
+        empty={'None'}
+        labels={LABELS}
+      />
+    );
+
+    expect(firstRowActions()).toEqual([ 'ghost muted' ]);
+  });
+});

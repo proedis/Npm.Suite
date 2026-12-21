@@ -599,6 +599,11 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   It is not square (Marco, 2026-12-10: the actions took a giant room): a ghost draws no box, so the square
   was room nobody saw. `aspect-auto px-1`, 24px wide at `sm` with its border, the size a target needs, the
   height the control's. Measured: three actions in 112px instead of 136, the icons 14px apart instead of 22.
+  A filled action is square again (Matteo, 2026-12-21, from CD Next, which wants the actions light as in
+  Orbit.Web): the narrow width is the ghost's alone, since a fill draws the box. `DataTableRowAction` takes a
+  `tone` (the seven, or `default`, the muted ink) and a `fill`, and `rowActionsFill` on `DataTable` the fill of
+  every action and of the button of the menu. The menu keeps its items: only a destructive one is red there.
+  Measured: `soft` 32 by 32 at `sm`, ghost still 24 by 32.
 - **`Table.RowDetail` is one cell across every column, its content sticky at the start and `100cqi`
   wide**: the root is a container (`@container`), so the content is as wide as the nearest table shows and
   stays in view while the columns scroll (measured at 168px with the rows scrolled by 60). It is not a

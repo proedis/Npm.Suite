@@ -1,6 +1,7 @@
 import type * as React from 'react';
 
-import type { MediaBreakpoint } from '@proedis/ui/core';
+import type { MediaBreakpoint, Tone } from '@proedis/ui/core';
+import type { ButtonFill } from '@proedis/ui/actions/button';
 import type {
   TableColumnAlign,
   TableColumnOverflow,
@@ -278,8 +279,14 @@ export interface DataTableRowAction {
   /** Its glyph, as a node: the package imports no icon library */
   readonly icon: React.ReactNode;
 
-  /** A destructive action is red. Defaults to `default` */
-  readonly tone?: 'default' | 'destructive';
+  /**
+   * Its colour: one of the seven tones, or `default`, the quiet ink of the row (`muted`). A `destructive` one is
+   * red in the menu too, where the others keep the ink of the menu. Defaults to `default`
+   */
+  readonly tone?: 'default' | Tone;
+
+  /** Its fill, as a button. Defaults to the `rowActionsFill` of the table, `ghost` undeclared */
+  readonly fill?: ButtonFill;
 
   /** Out of reach on this row */
   readonly disabled?: boolean;

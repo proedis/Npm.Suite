@@ -24,6 +24,7 @@ import { Table } from '@proedis/ui/data/table';
 import { createSharedMenuHandle } from '@proedis/ui/kit';
 
 import type { BaseProps, LinkTarget, MediaBreakpoint } from '@proedis/ui/core';
+import type { ButtonFill } from '@proedis/ui/actions/button';
 import type { ColumnsMenuProps, ColumnsMenuResetLabels } from '@proedis/ui/data/columns-menu';
 import type { PaginationLabels } from '@proedis/ui/data/pagination';
 import type { SelectionBarAction, SelectionBarLabels } from '@proedis/ui/data/selection-bar';
@@ -270,6 +271,12 @@ export interface StrictDataTableProps<Row> extends BaseProps {
 
   /** The actions of a row: up to three buttons at its end, or two and a menu of the others */
   rowActions?: (row: Row) => readonly DataTableRowAction[];
+
+  /**
+   * The fill of every action of a row and of the button of their menu, unless an action says its own: `soft`
+   * for square buttons on the light ground of their tone. Defaults to `ghost`
+   */
+  rowActionsFill?: ButtonFill;
 
   /** Open a row: its first value becomes the trigger, and a press anywhere on the row reaches it */
   onRowOpen?: (row: Row) => void;
@@ -622,6 +629,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
     onRowOpen,
     persistence,
     rowActions,
+    rowActionsFill = 'ghost',
     rowKey,
     rowName,
     rowState,
@@ -851,6 +859,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
         <Table.Cell>
           <RowActions
             actions={rowActions(row.original)}
+            fill={rowActionsFill}
             handle={menuHandle}
             id={`${baseId}-more-${row.id}`}
             moreLabel={labels.actions.more}
@@ -1000,6 +1009,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
                       {detailed && detailToggle(row)}
                       <RowActions
                         actions={rowActions(row.original)}
+                        fill={rowActionsFill}
                         handle={menuHandle}
                         id={`${baseId}-more-${row.id}`}
                         moreLabel={labels.actions?.more ?? ''}

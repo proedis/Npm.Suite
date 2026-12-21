@@ -23,6 +23,7 @@ import { PageBody, PageHeader, Prose, Section, SubSection } from '@/docs/Page';
 import { tsx } from '@/docs/snippet';
 import { SlotsInspector } from '@/docs/SlotsInspector';
 import { DocTable, PropsTable } from '@/docs/Tables';
+import actionsFill from '@/examples/data-views/data-table/actions-fill.tsx?example';
 import basic from '@/examples/data-views/data-table/basic.tsx?example';
 import cards from '@/examples/data-views/data-table/cards.tsx?example';
 import engine from '@/examples/data-views/data-table/engine.tsx?example';
@@ -328,7 +329,8 @@ function DataTablePage(): React.ReactNode {
             head={[ 'Prop', 'What it does' ]}
             rows={[
               [ 'rowState', 'a tone of the row, a mark, or disabled: muted and out of the choice, its actions still there' ],
-              [ 'rowActions', 'up to three ghost buttons at the end of the row, named by their tooltips; past three, two and a menu' ],
+              [ 'rowActions', 'up to three buttons at the end of the row, named by their tooltips; past three, two and a menu' ],
+              [ 'rowActionsFill', 'the fill of every action and of the button of the menu: ghost undeclared, soft for squares in the tone of each action' ],
               [ 'onRowOpen', 'the first value of the row becomes its trigger, and a press anywhere on the row reaches it, a control excepted' ],
               [ 'rowTo', 'the first value of the row becomes a link to it: a press on the row opens it here, Ctrl, Cmd or the middle button in a new tab' ],
               [ 'rowName', 'what a row is called, in the names of its box and of its menu' ]
@@ -342,6 +344,16 @@ function DataTablePage(): React.ReactNode {
               of the menu that is disabled leaves the menu, as any item of a <InlineCode>Menu</InlineCode> with no
               reason does. The two columns the table adds are named <InlineCode>row-selection</InlineCode> and{' '}
               <InlineCode>row-actions</InlineCode>, so a column of the caller must not take those names.
+            </p>
+          </Prose>
+          <Example of={actionsFill} align={'stretch'} />
+          <Prose>
+            <p>
+              An action takes a <InlineCode>tone</InlineCode>, one of the seven, and a <InlineCode>fill</InlineCode>;{' '}
+              <InlineCode>rowActionsFill</InlineCode> gives every action of the table the same fill without repeating
+              it. A ghost is as wide as its icon, since it draws no box; with a fill the button is a square. The quiet
+              ink of the row is the default tone, red for a destructive action. The menu of the others keeps its
+              items as they are: only a destructive one is red there.
             </p>
           </Prose>
           <Example of={links} align={'stretch'} />

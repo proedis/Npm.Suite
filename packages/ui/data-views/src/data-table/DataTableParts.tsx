@@ -11,6 +11,7 @@ import { SearchInput } from '@proedis/ui/forms/search-input';
 import { Table } from '@proedis/ui/data/table';
 
 import type { LinkTarget } from '@proedis/ui/core';
+import type { ButtonFill } from '@proedis/ui/actions/button';
 import type { createSharedMenuHandle } from '@proedis/ui/kit';
 import { SharedMenu, SharedMenuTrigger } from '@proedis/ui/kit';
 
@@ -109,17 +110,19 @@ DataTableCell.displayName = 'DataTableCell';
  * -------- */
 
 /**
- * The actions of a row: up to three ghost buttons, each named by its tooltip, or the first two and a
- * button that opens the menu every row shares with the others.
+ * The actions of a row: up to three buttons, each named by its tooltip, or the first two and a button that
+ * opens the menu every row shares with the others. Each takes its own fill and tone, or the fill of the table
+ * (`ghost` undeclared) and the quiet ink of the row; the button of the menu takes the fill of the table.
  */
 export function RowActions(props: {
   actions: readonly DataTableRowAction[];
+  fill: ButtonFill;
   handle: RowActionsHandle;
   id: string;
   moreLabel: string;
   name: string;
 }): React.ReactNode {
-  const { actions, handle, id, moreLabel, name } = props;
+  const { actions, fill, handle, id, moreLabel, name } = props;
 
   const { more, shown } = rowActionLayout(actions);
 
@@ -131,7 +134,8 @@ export function RowActions(props: {
           size={'sm'}
           label={action.label}
           icon={action.icon}
-          tone={action.tone === 'destructive' ? 'destructive' : undefined}
+          fill={action.fill ?? fill}
+          tone={action.tone === 'default' ? undefined : action.tone}
           disabled={action.disabled}
           onClick={action.onSelect}
         />
@@ -141,7 +145,7 @@ export function RowActions(props: {
           handle={handle}
           id={id}
           payload={{ name, actions: more }}
-          render={<Table.ActionIconButton size={'sm'} label={moreLabel} icon={<MoreGlyph />} />}
+          render={<Table.ActionIconButton size={'sm'} fill={fill} label={moreLabel} icon={<MoreGlyph />} />}
         />
       )}
     </React.Fragment>
@@ -160,7 +164,7 @@ export function RowActionsMenu(props: { handle: RowActionsHandle; label: (name: 
         <Menu.Item
           key={action.key}
           icon={action.icon}
-          tone={action.tone}
+          tone={action.tone === 'destructive' ? 'destructive' : 'default'}
           disabled={action.disabled}
           onSelect={action.onSelect}
         >

@@ -1893,11 +1893,12 @@ TableSpacer.displayName = 'Table.Spacer';
  * -------- */
 
 /**
- * An action of a row is as wide as its icon and a little room, not a square: a ghost draws no box, so the
+ * A ghost action of a row is as wide as its icon and a little room, not a square: a ghost draws no box, so the
  * square was room nobody saw between the icons of a row. 24px wide at `sm` (the icon, its room, the border),
- * the size a target needs, the centres 28px apart with the gap of the cell. The height stays the control's
+ * the size a target needs, the centres 28px apart with the gap of the cell. The height stays the control's.
+ * An action with a fill draws its box, and keeps the square of an `IconButton`
  */
-const ACTION_ICON_BUTTON = 'aspect-auto px-1';
+const GHOST_ACTION_ICON_BUTTON = 'aspect-auto px-1';
 
 /** The action is an `IconButton`: the props are its own */
 export type StrictTableActionIconButtonProps = StrictIconButtonProps;
@@ -1913,7 +1914,14 @@ export type TableActionIconButtonProps = IconButtonProps & { ref?: React.Ref<HTM
 export function TableActionIconButton(props: TableActionIconButtonProps): React.ReactNode {
   const { className, fill = 'ghost', ...rest } = props;
 
-  return <IconButton data-slot={'table-action'} fill={fill} className={cn(ACTION_ICON_BUTTON, className)} {...rest} />;
+  return (
+    <IconButton
+      data-slot={'table-action'}
+      fill={fill}
+      className={cn(fill === 'ghost' && GHOST_ACTION_ICON_BUTTON, className)}
+      {...rest}
+    />
+  );
 }
 
 

@@ -144,7 +144,8 @@ Proedis Data views. What is worth knowing before using it:
   row but three" holds on a server that never sent them all. The actions of the bar receive the choice,
   its count and the rows in memory it reaches.
 - **The look and the actions of a row are functions of the row**: `rowState` (a tone, a mark, disabled),
-  `rowActions` (three buttons, or two and a menu every row shares), `onRowOpen` (its first value becomes
+  `rowActions` (three buttons, or two and a menu every row shares, each with a `tone` and a `fill`, and
+  `rowActionsFill` for all of them: `soft` draws squares in the tone of each), `onRowOpen` (its first value becomes
   the trigger) or `rowTo` (it becomes a link: a press on the row opens it here, Ctrl, Cmd or the middle
   button in a new tab, Shift in a new window). A disabled row is out of the choice, opens nothing (its link
   points nowhere, its button is disabled, in the table and in the cards) and keeps its actions.
