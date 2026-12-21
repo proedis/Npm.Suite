@@ -380,3 +380,44 @@ describe('DataTable, the actions of a row', () => {
     expect(firstRowActions()).toEqual([ 'ghost muted' ]);
   });
 });
+
+
+describe('DataTable, the bar of the choice', () => {
+  /** The table of the rounds with boxes, the bar given its words or not, and the first box ticked */
+  function renderChosen(bar: boolean): void {
+    render(
+      <DataTable
+        caption={'Rounds'}
+        columns={COLUMNS}
+        rows={ROUNDS}
+        rowKey={(round) => round.id}
+        rowName={(round) => round.code}
+        paginate={false}
+        selectable
+        defaultState={{ selection: { all: false, ids: [ '1' ] } }}
+        empty={'None'}
+        labels={{
+          selection: {
+            bar : bar ? { selection: 'Choice', count: (count) => `${count} chosen`, clear: 'Clear', more: 'More' } : undefined,
+            page: 'Choose the page',
+            row : (name) => `Choose ${name}`
+          }
+        }}
+      />
+    );
+  }
+
+  it('draws no bar without its words, the boxes still choosing', () => {
+    renderChosen(false);
+
+    expect(container.querySelector('[data-slot="selection-bar"]')).toBeNull();
+    expect(container.querySelector('[data-slot="selection-bar-anchor"]')).toBeNull();
+    expect(rowAt(0).querySelector('[role="checkbox"]')?.getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('draws the bar with its words', () => {
+    renderChosen(true);
+
+    expect(container.querySelector('[data-slot="selection-bar"]')).not.toBeNull();
+  });
+});

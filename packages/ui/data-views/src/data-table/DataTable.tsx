@@ -184,8 +184,11 @@ export interface DataTableSearchLabels {
 }
 
 export interface DataTableSelectionLabels {
-  /** The words of the bar under the table; with `selectAll`, its button that chooses every row */
-  readonly bar: SelectionBarLabels;
+  /**
+   * The words of the bar under the table; with `selectAll`, its button that chooses every row. Left out,
+   * no bar is drawn: a dialog that counts the choice in its own footer does without it
+   */
+  readonly bar?: SelectionBarLabels;
 
   /** The name of the box of the header, which chooses the rows of the page */
   readonly page: string;
@@ -1151,7 +1154,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
           </Table>
         )}
 
-        {choosing && selectionLabels !== undefined && (
+        {choosing && selectionLabels?.bar !== undefined && (
           selectionLabels.bar.selectAll === undefined
             ? (
               <SelectionBar
