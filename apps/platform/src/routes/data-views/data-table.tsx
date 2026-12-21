@@ -18,6 +18,7 @@ import themeDoc from 'virtual:ui-theme/data-views/data-table';
 
 import { Customization } from '@/docs/Customization';
 import { Example } from '@/docs/Example';
+import { Guidance, GuidanceGrid } from '@/docs/Guidance';
 import { InlineCode } from '@/docs/InlineCode';
 import { PageBody, PageHeader, Prose, Section, SubSection } from '@/docs/Page';
 import { tsx } from '@/docs/snippet';
@@ -290,11 +291,24 @@ function DataTablePage(): React.ReactNode {
             head={[ 'State', 'How', 'What the table shows' ]}
             rows={[
               [ 'First load', 'rows left undefined', 'rows of bars, as many as a page up to eight; the body is busy' ],
-              [ 'Refresh', 'busy', 'the rows on screen, the body busy and the pages still' ],
+              [ 'Refresh', 'busy, with labels.refreshing', 'the rows on screen under a veil with a spinner and the words, not pressable; the header, the tools and the pages still in use' ],
               [ 'No rows', 'an empty array', 'empty, across every column, and no pages' ],
               [ 'Error', 'error, with onRetry', 'the error in place of the rows, a button that asks again under it' ]
             ]}
           />
+          <Prose>
+            <p>
+              A refresh keeps the rows that were there until the new ones arrive, so the page does not jump; without a
+              sign they read as the answer to the filter just changed. With <InlineCode>labels.refreshing</InlineCode>{' '}
+              a <InlineCode>busy</InlineCode> table lays a veil over its rows: a press on a row is refused at once, so
+              nobody opens a record the new filters leave out, and the veil, its spinner and its words follow after
+              200ms, then stay 400ms at least, so a fast answer flashes nothing and a slow one never blinks. The words
+              are announced. The veil is the one of a dialog that loads, <InlineCode>--busy-veil</InlineCode>, and{' '}
+              <InlineCode>--table-busy-veil-background</InlineCode> retunes it for tables alone. Without the label
+              the table stays as it was, the body only <InlineCode>aria-busy</InlineCode>. Cards and lists wait the
+              same way.
+            </p>
+          </Prose>
         </Section>
 
         <Section
@@ -450,7 +464,7 @@ function DataTablePage(): React.ReactNode {
             rows={[
               [ 'The table', 'named by caption, with the roles of a table written out' ],
               [ 'A sortable header', 'a button, and aria-sort on the header' ],
-              [ 'A first load and a refresh', 'aria-busy on the body' ],
+              [ 'A first load and a refresh', 'aria-busy on the body; with labels.refreshing, the words of a refresh read out once its veil shows' ],
               [ 'The search', 'a field named by labels.search.field, its clear action named too' ],
               [ 'The count', 'read out when the search changes it (aria-live polite)' ],
               [ 'The boxes', 'a name for each, from labels.selection and rowName; the box of the header checked, mixed or not' ],
@@ -487,6 +501,27 @@ function DataTablePage(): React.ReactNode {
               <InlineCode>data-dividers</InlineCode> and the others of the parts.
             </p>
           </Prose>
+        </Section>
+
+        <Section title={'Guidelines'}>
+          <GuidanceGrid>
+            <Guidance kind={'do'} title={'Bars on the first load, a veil on a refresh'}>
+              Rows left undefined draw bars, since there is nothing yet to show; a refresh keeps the rows under the veil
+              of <InlineCode>labels.refreshing</InlineCode>, so the table holds still and says it is not the answer yet.
+            </Guidance>
+            <Guidance kind={'dont'} title={'A refresh with no sign'}>
+              A table from a server whose filter changes and nothing moves reads as a filter that did nothing: it is
+              pressed again, or the old rows are read as the new ones.
+            </Guidance>
+            <Guidance kind={'do'} title={'Ghost actions on a dense table'}>
+              On many rows and columns, quiet buttons keep the values in front; the actions come forward under the
+              pointer.
+            </Guidance>
+            <Guidance kind={'do'} title={'Soft actions where they are the point'}>
+              A list of records to edit or remove, a few columns: <InlineCode>rowActionsFill=&quot;soft&quot;</InlineCode>{' '}
+              and a tone per action, so edit and delete are told apart at a glance. One fill for the whole table.
+            </Guidance>
+          </GuidanceGrid>
         </Section>
 
         <Section title={'API'}>

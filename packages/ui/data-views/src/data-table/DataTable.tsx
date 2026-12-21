@@ -2,14 +2,14 @@
 
 import * as React from 'react';
 
-import { useMediaQuery } from '@proedis/react';
+import { useDelayedBusy, useMediaQuery } from '@proedis/react';
 
 import { BREAKPOINT_WIDTHS, splitBaseProps } from '@proedis/ui/core';
 import { cn } from '@proedis/ui/core';
 
 import { Stack } from '@proedis/ui/layout';
 
-import { Skeleton } from '@proedis/ui/primitives';
+import { BusyVeil, Skeleton } from '@proedis/ui/primitives';
 
 import { Button } from '@proedis/ui/actions/button';
 import { Menu } from '@proedis/ui/actions/menu';
@@ -109,6 +109,12 @@ export interface DataTableLabels {
 
   /** The words of the filters, with `filters`: those of the `FiltersBar` */
   readonly filters?: FiltersBarLabels;
+
+  /**
+   * What a refresh is doing, `Updating the rounds`: given, the rows of a `busy` table wait under a veil with a
+   * spinner and these words, shown and announced, and cannot be pressed until the new ones arrive
+   */
+  readonly refreshing?: string;
 }
 
 export interface DataTableSortLabels {
@@ -537,6 +543,9 @@ const ACTIONS_COLUMN = 'row-actions';
 
 const DETAIL_COLUMN = 'row-detail';
 
+/** The wait of a refresh: 200ms before the veil, 400ms at least once shown, as the body of a table waits */
+const REFRESH_WAIT = { delay: 200, minDuration: 400 } as const;
+
 /** A chevron, turned when what it opens is open */
 function ChevronGlyph(): React.ReactNode {
   return (
@@ -726,6 +735,14 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
     || labels.columns !== undefined;
 
   const failed = error !== undefined && error !== null && error !== false;
+
+  /*
+   * The cards wait for a refresh under the veil the body of the table draws for its rows (`Table.Body`), with
+   * the same timing: a press is refused at once, the veil comes after 200ms and stays 400ms at least
+   */
+  const refreshing = busy && !model.loading && labels.refreshing !== undefined;
+  const refreshWait = useDelayedBusy(refreshing && compact, REFRESH_WAIT);
+
   const { pagination } = labels;
   const sizeLabels = pagination?.pageSize !== undefined && pagination.pageSizeMenu !== undefined
     && model.pagination.pageSizes.length > 1
@@ -972,7 +989,12 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
 
       <Stack gap={0} data-slot={'data-table-frame'} ref={frameRef}>
         {compact && cards !== undefined && (
-          <Stack gap={'sm'} data-slot={'data-table-compact'} aria-busy={busy || model.loading || undefined}>
+          <Stack
+            gap={'sm'}
+            data-slot={'data-table-compact'}
+            aria-busy={busy || model.loading || undefined}
+            className={cn(labels.refreshing !== undefined && 'relative', refreshing && '*:pointer-events-none')}
+          >
             {failed && (
               <Stack gap={'sm'} align={'center'} data-slot={'data-table-error'} className={'py-md text-center'}>
                 {error}
@@ -1027,6 +1049,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
             {!failed && !model.loading && onEndReached !== undefined && (
               <EndSentinel count={model.rows.length} onEnd={onEndReached} />
             )}
+            {labels.refreshing !== undefined && <BusyVeil visible={refreshWait.visible} label={labels.refreshing} />}
           </Stack>
         )}
         {!(compact && cards !== undefined) && (
@@ -1078,7 +1101,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactNode {
               </Table.Row>
             </Table.Head>
 
-            <Table.Body busy={busy || model.loading}>
+            <Table.Body busy={busy || model.loading} busyLabel={model.loading ? undefined : labels.refreshing}>
               {failed && (
                 <Table.Empty>
                   <Stack gap={'sm'} align={'center'} data-slot={'data-table-error'}>

@@ -11,6 +11,7 @@ export const DATA_TABLE_LABELS = {
   pagination: SIZED_LABELS,
   columns   : { ...COLUMNS_LABELS, unavailable: 'Not enough room at this width' },
   retry     : 'Try again',
+  refreshing: 'Updating the rounds',
   resize    : (header) => `Width of ${header}`,
   filters   : filtersBarLabels,
   total     : 'Total',

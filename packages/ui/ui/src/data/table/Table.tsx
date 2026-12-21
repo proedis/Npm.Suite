@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-import { useEnhancedEffect, useForkRef } from '@proedis/react';
+import { useDelayedBusy, useEnhancedEffect, useForkRef } from '@proedis/react';
 
 import { splitBaseProps } from '../../core/base';
 import { cn } from '../../core/cn';
@@ -12,6 +12,7 @@ import { TONE_CLASSES } from '../../core/tone';
 
 import { Stack } from '../../layout/Stack';
 
+import { BusyVeil } from '../../primitives/BusyVeil';
 import { Skeleton } from '../../primitives/Skeleton';
 import { VisuallyHidden } from '../../primitives/VisuallyHidden';
 
@@ -835,14 +836,45 @@ export interface StrictTableBodyProps extends BaseProps {
    */
   busy?: boolean;
 
+  /**
+   * What a refresh is doing, already translated: "Updating the rounds". Given, a `busy` body keeps its rows
+   * under a veil that cannot be pressed through, with a spinner and these words, shown and announced
+   */
+  busyLabel?: string;
+
   children?: React.ReactNode;
 }
 
 export type TableBodyProps = StrictTableBodyProps & Omit<React.ComponentProps<'tbody'>, keyof StrictTableBodyProps>;
 
+/**
+ * The wait of a refresh, which nobody asked for with a press of their own: shown after 200ms, so a fast
+ * answer flashes nothing, and then for 400ms at least, so it never blinks
+ */
+const REFRESH_WAIT = { delay: 200, minDuration: 400 } as const;
+
+/**
+ * The veil over the rows of a refresh: a row out of the grid over the whole body, which paints the veil, over
+ * the pinned cells (`z-10`, later in the body) and under a sticky header (`z-20`). Its fade is `BusyVeil`'s
+ */
+const BUSY_ROW = [
+  'absolute inset-0 z-10 block bg-table-busy-veil',
+  'transition-opacity duration-150 motion-reduce:transition-none'
+].join(' ');
+
+/**
+ * The cell holds the spinner and the words in the first 20rem of the body, centred there: centred on a page of
+ * 25 rows they fell under the fold. A sticky centre cannot follow the page: the root is the scroller of the
+ * table, and nothing in it sticks to what is outside. The veil of the cell is transparent, the row paints it
+ */
+const BUSY_CELL = 'absolute inset-x-0 top-0 block h-full max-h-80';
+
 export function TableBody(props: TableBodyProps): React.ReactNode {
-  const { busy = false, className, ...others } = props;
+  const { busy = false, busyLabel, children, className, ...others } = props;
   const { baseClasses, rest } = splitBaseProps(others);
+
+  const veiled = busy && busyLabel !== undefined;
+  const wait = useDelayedBusy(veiled, REFRESH_WAIT);
 
   return (
     <tbody
@@ -850,9 +882,24 @@ export function TableBody(props: TableBodyProps): React.ReactNode {
       data-slot={'table-body'}
       data-busy={busy || undefined}
       aria-busy={busy || undefined}
-      className={cn(SECTION, baseClasses, className)}
+      /* The rows stop answering the pointer at once; the veil comes after the delay */
+      className={cn(SECTION, busyLabel !== undefined && 'relative', veiled && '*:pointer-events-none', baseClasses, className)}
       {...rest}
-    />
+    >
+      {children}
+      {busyLabel !== undefined && (
+        <tr
+          role={'presentation'}
+          data-slot={'table-busy-row'}
+          data-visible={wait.visible || undefined}
+          className={cn(BUSY_ROW, wait.visible ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0')}
+        >
+          <td role={'presentation'} className={BUSY_CELL}>
+            <BusyVeil visible={wait.visible} label={busyLabel} className={'bg-transparent'} />
+          </td>
+        </tr>
+      )}
+    </tbody>
   );
 }
 

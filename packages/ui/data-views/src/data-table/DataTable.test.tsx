@@ -258,6 +258,76 @@ describe('DataTable, rowTo in the cards', () => {
 });
 
 
+describe('DataTable, a refresh', () => {
+  const LABELS = { refreshing: 'Updating the rounds' };
+
+  it('veils the rows of a busy table after 200ms, and refuses a press on them at once', () => {
+    vi.useFakeTimers();
+
+    try {
+      render(<DataTable caption={'Rounds'} columns={COLUMNS} rows={ROUNDS} rowKey={(round) => round.id} paginate={false} busy empty={'None'} labels={LABELS} />);
+
+      const body = container.querySelector('[data-slot=table-body]');
+      const veil = container.querySelector('[data-slot=table-busy-row]');
+
+      expect(body?.getAttribute('aria-busy')).toBe('true');
+      expect(body?.className).toContain('*:pointer-events-none');
+      expect(veil?.hasAttribute('data-visible')).toBe(false);
+
+      act(() => vi.advanceTimersByTime(200));
+
+      expect(veil?.getAttribute('data-visible')).toBe('true');
+      expect(container.querySelector('[data-slot=busy-veil-label]')?.textContent).toBe('Updating the rounds');
+    }
+    finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('veils the cards of a busy list the same way', () => {
+    vi.useFakeTimers();
+
+    try {
+      render(
+        <DataTable
+          caption={'Rounds'}
+          columns={COLUMNS}
+          rows={ROUNDS}
+          rowKey={(round) => round.id}
+          paginate={false}
+          cards={{ below: 'always', layout: 'item' }}
+          busy
+          empty={'None'}
+          labels={LABELS}
+        />
+      );
+
+      const compact = container.querySelector('[data-slot=data-table-compact]');
+
+      expect(compact?.className).toContain('*:pointer-events-none');
+      expect(compact?.querySelector('[data-slot=busy-veil]')?.hasAttribute('data-visible')).toBe(false);
+
+      act(() => vi.advanceTimersByTime(200));
+
+      expect(compact?.querySelector('[data-slot=busy-veil]')?.getAttribute('data-visible')).toBe('true');
+    }
+    finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('draws no veil without labels.refreshing, nor over the bars of a first load', () => {
+    render(<DataTable caption={'Rounds'} columns={COLUMNS} rows={ROUNDS} rowKey={(round) => round.id} paginate={false} busy empty={'None'} labels={{}} />);
+
+    expect(container.querySelector('[data-slot=table-busy-row]')).toBeNull();
+
+    render(<DataTable caption={'Rounds'} columns={COLUMNS} rows={undefined} rowKey={(round) => round.id} paginate={false} empty={'None'} labels={LABELS} />);
+
+    expect(container.querySelector('[data-slot=table-busy-row]')).toBeNull();
+  });
+});
+
+
 describe('DataTable, the actions of a row', () => {
   const LABELS = { actions: { column: 'Actions', more: 'More', menu: (name: string) => `Actions on ${name}` } };
 

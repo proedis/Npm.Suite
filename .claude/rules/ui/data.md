@@ -604,6 +604,17 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   `tone` (the seven, or `default`, the muted ink) and a `fill`, and `rowActionsFill` on `DataTable` the fill of
   every action and of the button of the menu. The menu keeps its items: only a destructive one is red there.
   Measured: `soft` 32 by 32 at `sm`, ghost still 24 by 32.
+- **A refresh waits under a veil** (Matteo, 2026-12-21, from CD Next: every list of an area is a table from a
+  server, and a filter changed on a slow network left the old rows looking like the answer). `busyLabel` on
+  `Table.Body`, `labels.refreshing` on `DataTable`, given only past the first load, which keeps its bars. The
+  body refuses the pointer at once (`*:pointer-events-none`), so no record the new filters leave out is
+  opened, and the veil comes after 200ms and stays 400ms at least (`useDelayedBusy`): measured on the server
+  of the examples, which answers in 450ms, hidden at 150ms, shown at 300ms and 500ms, gone at 800ms. The veil
+  is a row out of the grid (`table-busy-row`, `absolute inset-0`, `z-10`, over the pinned cells and under a
+  sticky header), painting `--table-busy-veil-background`, the veil of an overlay undeclared; its cell holds
+  `BusyVeil` in the first 20rem of the body: centred on a page of 25 rows the spinner fell under the fold, and
+  a sticky one cannot follow the page out of the scroller of the table. The cards and the items wait the same
+  way, with the same timing. Without the label nothing changes: `aria-busy` alone.
 - **`Table.RowDetail` is one cell across every column, its content sticky at the start and `100cqi`
   wide**: the root is a container (`@container`), so the content is as wide as the nearest table shows and
   stays in view while the columns scroll (measured at 168px with the rows scrolled by 60). It is not a

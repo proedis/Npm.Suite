@@ -650,6 +650,8 @@
   --color-table-row-highlighted: var(--table-row-highlighted-background, color-mix(in oklab, var(--primary-soft, color-mix(in oklab, var(--primary) 10%, transparent)) 50%, transparent));
   --color-table-row-stripe: var(--table-row-stripe-background, color-mix(in oklab, var(--muted) 60%, transparent));
   --color-table-row-hover: var(--table-row-hover-background, var(--accent));
+  /* The veil over the rows of a refresh, the veil of an overlay undeclared: its default written again, an inlined key being no variable */
+  --color-table-busy-veil: var(--table-busy-veil-background, var(--busy-veil, color-mix(in oklab, var(--card) 75%, transparent)));
   --color-table-detail: var(--table-detail-background, var(--table-background, var(--card)));
   --color-table-row-mark: var(--table-row-mark-color, var(--primary));
   --color-table-pin-shade: var(--table-pin-shade-color, color-mix(in oklab, var(--foreground) 15%, transparent));

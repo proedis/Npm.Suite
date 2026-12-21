@@ -153,6 +153,9 @@ Proedis Data views. What is worth knowing before using it:
   `mode="server"` it takes the page a server sent and its `total`, and the state (order, page, size,
   search) is the request. The search reaches the state once typing stops, so a server is asked once per
   search.
+- **A refresh shows.** A `busy` table keeps its rows on screen; with `labels.refreshing` they wait under a
+  veil with a spinner and those words, shown after 200ms and kept 400ms at least, and cannot be pressed
+  until the new ones arrive. `--table-busy-veil-background` retunes the veil.
 - **The preferences are kept by the application.** `persistence` reads them once (`load`) and writes the
   order, the size of a page and the columns after each change (`save`); never the page, the search or
   the choice.
