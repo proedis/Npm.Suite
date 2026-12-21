@@ -10,7 +10,7 @@ paths:
 
 # `@proedis/ui` and `@proedis/data-views`: data
 
-Moved verbatim from `packages/ui/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there. FiltersBar lives in `@proedis/data-views` since ui 3.0 (2026-12-02); `Detail` and the parts of a table stay in ui. The tables and the selector of data-views are being designed again (2026-12-03) and are not in the repository.
+Moved verbatim from `packages/ui/ui/CLAUDE.md`, which holds the invariants of the whole package: an "above" or a "below" in the text points there. FiltersBar lives in `@proedis/data-views` since ui 3.0 (2026-12-02); `Detail` and the parts of a table stay in ui. The tables of data-views were designed again from 2026-12-03 and rebuilt from 2026-12-11; the selector followed on 2026-12-21.
 
 Choices in this section that look improvable and are not:
 
@@ -615,6 +615,32 @@ page as it lands. The plan of the pieces is in `.claude/plans/data-views.md`.
   `BusyVeil` in the first 20rem of the body: centred on a page of 25 rows the spinner fell under the fold, and
   a sticky one cannot follow the page out of the scroller of the table. The cards and the items wait the same
   way, with the same timing. Without the label nothing changes: `aria-busy` alone.
+- **`ModalSelector` is a `DataTable` in a `Dialog`, and its value is the rows** (Matteo, 2026-12-21, WeWork
+  d767646b, for the `.Modal` of every selector of CD Next; the 2.x one left with ui 3.0). Single (a press on a
+  row chooses it, marked with `highlighted`, no boxes) or `multiple` (the boxes, the header choosing the page, a press on the row ticking it too: Matteo, the same day;
+  `onRowOpen` toggles the row in the draft, and the box keeps its own press, which the row never forwards), a
+  union of the type with two signatures, many rows first: on the union alone an `onConfirm` typed by the caller
+  had the rows inferred as the row (measured on the platform, an array taken for a row). `onConfirm` returns
+  `unknown`, a promise being waited for: `void | Promise` refused a callback returning a value. The choice is a
+  draft (`modalSelectorDraft.ts`, pure, tested), a map by `rowKey` in the order chosen, started again from `value`
+  at every opening (a state adjusted during render, as the table corrects its page), so a row chosen on a page
+  stays when another page or search is on screen; the table is handed `selection` from the draft and the
+  change of the choice goes back to it, every other change to whoever keeps the request: the selector in
+  memory, the caller with `mode="server"`, whose `onStateChange` never receives the choice (its own
+  `selection` is handed back as it was). No "every row but": the value is rows, and the bar of the table, the
+  only way to choose every row, is left out by `DataTableSelectionLabels.bar` becoming optional, the footer
+  counting instead. `labels.chosen` shows the draft alone, in memory with a state of its own, asking nothing of
+  a server, and turns off when the draft empties. `unavailable` disables a row (out of the choice, its trigger
+  too) and wraps the `cell` of the first column with a quiet `Badge` (`aria-hidden`) and the reason in
+  `VisuallyHidden`, the caller's array untouched; an item cell takes it in `trailing`. A row of `value` is never
+  unavailable: a disabled row draws its box unticked, so a row given and blocked was counted and not shown.
+  `multiple` makes the Dialog `dirty` on a draft that differs from `value`, `discard` required; a promise from
+  `onConfirm` is the `submit` veil, closing on resolve and keeping the draft with `labels.confirmError` on
+  reject. Measured on the platform: thirty types in memory with three already there, two added under the veil
+  of 600ms; rounds of a server in pages of eight, one chosen on page 1 and one on page 2, both in the view of
+  the chosen ones and confirmed, the page of the caller kept; one type chosen by a press; the discard prompt on
+  Cancel; at 375px in dark no overflow. ⚠️ The dialog follows its content, so it grows and shrinks with a search
+  or the view of the chosen ones, and the footer moves with it.
 - **`Table.RowDetail` is one cell across every column, its content sticky at the start and `100cqi`
   wide**: the root is a container (`@container`), so the content is as wide as the nearest table shows and
   stays in view while the columns scroll (measured at 168px with the rows scrolled by 60). It is not a

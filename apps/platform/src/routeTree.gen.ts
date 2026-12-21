@@ -18,6 +18,7 @@ import { Route as DataViewsIndexRouteImport } from './routes/data-views/index'
 import { Route as DataViewsDataListRouteImport } from './routes/data-views/data-list'
 import { Route as DataViewsDataTableRouteImport } from './routes/data-views/data-table'
 import { Route as DataViewsFiltersBarRouteImport } from './routes/data-views/filters-bar'
+import { Route as DataViewsModalSelectorRouteImport } from './routes/data-views/modal-selector'
 import { Route as DataViewsQueryRouteImport } from './routes/data-views/query'
 import { Route as DatesIndexRouteImport } from './routes/dates/index'
 import { Route as DatesDatePickerRouteImport } from './routes/dates/date-picker'
@@ -178,6 +179,11 @@ const DataViewsDataTableRoute = DataViewsDataTableRouteImport.update({
 const DataViewsFiltersBarRoute = DataViewsFiltersBarRouteImport.update({
   id: '/filters-bar',
   path: '/filters-bar',
+  getParentRoute: () => DataViewsRouteRoute,
+} as any)
+const DataViewsModalSelectorRoute = DataViewsModalSelectorRouteImport.update({
+  id: '/modal-selector',
+  path: '/modal-selector',
   getParentRoute: () => DataViewsRouteRoute,
 } as any)
 const DataViewsQueryRoute = DataViewsQueryRouteImport.update({
@@ -777,6 +783,7 @@ export interface FileRoutesByFullPath {
   '/data-views/data-list': typeof DataViewsDataListRoute
   '/data-views/data-table': typeof DataViewsDataTableRoute
   '/data-views/filters-bar': typeof DataViewsFiltersBarRoute
+  '/data-views/modal-selector': typeof DataViewsModalSelectorRoute
   '/data-views/query': typeof DataViewsQueryRoute
   '/dates/date-picker': typeof DatesDatePickerRoute
   '/dates/date-time-picker': typeof DatesDateTimePickerRoute
@@ -900,6 +907,7 @@ export interface FileRoutesByTo {
   '/data-views/data-list': typeof DataViewsDataListRoute
   '/data-views/data-table': typeof DataViewsDataTableRoute
   '/data-views/filters-bar': typeof DataViewsFiltersBarRoute
+  '/data-views/modal-selector': typeof DataViewsModalSelectorRoute
   '/data-views/query': typeof DataViewsQueryRoute
   '/dates/date-picker': typeof DatesDatePickerRoute
   '/dates/date-time-picker': typeof DatesDateTimePickerRoute
@@ -1028,6 +1036,7 @@ export interface FileRoutesById {
   '/data-views/data-list': typeof DataViewsDataListRoute
   '/data-views/data-table': typeof DataViewsDataTableRoute
   '/data-views/filters-bar': typeof DataViewsFiltersBarRoute
+  '/data-views/modal-selector': typeof DataViewsModalSelectorRoute
   '/data-views/query': typeof DataViewsQueryRoute
   '/dates/date-picker': typeof DatesDatePickerRoute
   '/dates/date-time-picker': typeof DatesDateTimePickerRoute
@@ -1157,6 +1166,7 @@ export interface FileRouteTypes {
     | '/data-views/data-list'
     | '/data-views/data-table'
     | '/data-views/filters-bar'
+    | '/data-views/modal-selector'
     | '/data-views/query'
     | '/dates/date-picker'
     | '/dates/date-time-picker'
@@ -1280,6 +1290,7 @@ export interface FileRouteTypes {
     | '/data-views/data-list'
     | '/data-views/data-table'
     | '/data-views/filters-bar'
+    | '/data-views/modal-selector'
     | '/data-views/query'
     | '/dates/date-picker'
     | '/dates/date-time-picker'
@@ -1407,6 +1418,7 @@ export interface FileRouteTypes {
     | '/data-views/data-list'
     | '/data-views/data-table'
     | '/data-views/filters-bar'
+    | '/data-views/modal-selector'
     | '/data-views/query'
     | '/dates/date-picker'
     | '/dates/date-time-picker'
@@ -1598,6 +1610,13 @@ declare module '@tanstack/react-router' {
       path: '/filters-bar'
       fullPath: '/data-views/filters-bar'
       preLoaderRoute: typeof DataViewsFiltersBarRouteImport
+      parentRoute: typeof DataViewsRouteRoute
+    }
+    '/data-views/modal-selector': {
+      id: '/data-views/modal-selector'
+      path: '/modal-selector'
+      fullPath: '/data-views/modal-selector'
+      preLoaderRoute: typeof DataViewsModalSelectorRouteImport
       parentRoute: typeof DataViewsRouteRoute
     }
     '/data-views/query': {
@@ -2419,6 +2438,7 @@ interface DataViewsRouteRouteChildren {
   DataViewsDataListRoute: typeof DataViewsDataListRoute
   DataViewsDataTableRoute: typeof DataViewsDataTableRoute
   DataViewsFiltersBarRoute: typeof DataViewsFiltersBarRoute
+  DataViewsModalSelectorRoute: typeof DataViewsModalSelectorRoute
   DataViewsQueryRoute: typeof DataViewsQueryRoute
   DataViewsIndexRoute: typeof DataViewsIndexRoute
 }
@@ -2427,6 +2447,7 @@ const DataViewsRouteRouteChildren: DataViewsRouteRouteChildren = {
   DataViewsDataListRoute: DataViewsDataListRoute,
   DataViewsDataTableRoute: DataViewsDataTableRoute,
   DataViewsFiltersBarRoute: DataViewsFiltersBarRoute,
+  DataViewsModalSelectorRoute: DataViewsModalSelectorRoute,
   DataViewsQueryRoute: DataViewsQueryRoute,
   DataViewsIndexRoute: DataViewsIndexRoute,
 }

@@ -179,7 +179,7 @@ function AiPage(): React.ReactNode {
               ],
               [
                 <InlineCode key={'s'}>proedis-ui-data</InlineCode>,
-                'Records: DataTable, DataList, the views fed by a query or an Orbit endpoint, the request orbitParams writes'
+                'Records: DataTable, DataList, the views fed by a query or an Orbit endpoint, the request orbitParams writes, ModalSelector'
               ]
             ]}
           />

@@ -14,9 +14,9 @@ that leave a narrow table by priority, 4b.2 the virtualization on `@tanstack/vir
 same week: the order, the pins and the widths chosen by the reader, in the state and kept; 4d the totals,
 the groups and the detail of a row; 4e the cards of a narrow screen. Phases 5 to 7 (2026-12-15): the filters
 in the state, the tables and lists fed by a query, a page at a time or more as they scroll, and `DataList`.
-The choice of records from a list (the selector) comes after.
+The choice of records from a list, `ModalSelector`, came on 2026-12-21 (Matteo, WeWork d767646b, for CD Next).
 
-⚠️ 0.x on purpose, while the selector is missing and the card layout waits for Marco's choice.
+⚠️ 0.x on purpose, while the card layout waits for Marco's choice.
 
 ## How it is built
 
@@ -37,6 +37,7 @@ src/
   data-table/        # DataTable, useDataTable on TanStack Table, the pure functions of the state
   filters-bar/       # FiltersBar, on the calendar of @proedis/dates for its date filters
   data-list/         # DataList: DataTable drawn as items on every width, its columns the fields it reads
+  modal-selector/    # ModalSelector: a DataTable in a Dialog, the choice a draft of rows (pure, tested)
   query/             # the tables and lists of a query read by its shape, useTableState, orbitParams
   client/            # the same on @proedis/react-query, the only modules of the optional peers
 vitest.config.mjs    # the tests of the engine, in jsdom, the subpaths of ui and dates on their source

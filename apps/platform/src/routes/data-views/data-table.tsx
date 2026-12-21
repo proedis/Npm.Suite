@@ -331,6 +331,11 @@ function DataTablePage(): React.ReactNode {
               bar receives the choice, its count and, in memory, the rows it reaches. Every row taken back down to
               none is no choice at all.
             </p>
+            <p>
+              The bar is drawn with its words, <InlineCode>labels.selection.bar</InlineCode>: without them the boxes
+              still choose and nothing floats under the table, for a page that counts the choice elsewhere, as the
+              footer of <InlineCode>ModalSelector</InlineCode> does.
+            </p>
           </Prose>
         </Section>
 

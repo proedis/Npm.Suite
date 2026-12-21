@@ -19,6 +19,7 @@
 | `@proedis/data-views/filters-bar` | `FiltersBar`: search, a button per filter, "More filters", "Clear filters", and the `DateRange` of its date filters |
 | `@proedis/data-views/data-list` | `DataList`, a list of records on the engine of `DataTable`: the same state and words, drawn as the items of one list |
 | `@proedis/data-views/query` | `QueryTable`, a table on a query of any library, read by its shape; `InfiniteQueryTable`, the same on an infinite query, more rows as it scrolls; `QueryList` and `InfiniteQueryList`, the two drawn as a `DataList`; `useTableState`, the state kept by the page; `orbitParams`, `orbitOrder`, `orbitPeriod`, that state as the request of an Orbit endpoint of a list |
+| `@proedis/data-views/modal-selector` | `ModalSelector`, the choice of one row or of many from a `DataTable` in a `Dialog`, in memory or from a server: the value is the rows themselves, a row that cannot be chosen says why, the confirmation may be a promise |
 | `@proedis/data-views/client` | `PaginatedTable`, `InfiniteTable`, `PaginatedList` and `InfiniteList`, the same on `usePaginatedClientQuery` and `useInfiniteClientQuery` of `@proedis/react-query`: the only subpath that needs the two optional peers |
 
 `FiltersBar` is the component that lived under `@proedis/ui/data` until `@proedis/ui` 2.x. `DataTable`
@@ -142,7 +143,8 @@ Proedis Data views. What is worth knowing before using it:
   their default, kept by the table or by the caller (`state` and `onStateChange`, which gets what changed).
 - **The rows chosen are `{ all, ids }`**: the rows named, or every row but the ones named, so "every
   row but three" holds on a server that never sent them all. The actions of the bar receive the choice,
-  its count and the rows in memory it reaches.
+  its count and the rows in memory it reaches. The bar is drawn with its words (`labels.selection.bar`):
+  without them the boxes still choose, and the page counts the choice where it likes.
 - **The look and the actions of a row are functions of the row**: `rowState` (a tone, a mark, disabled),
   `rowActions` (three buttons, or two and a menu every row shares, each with a `tone` and a `fill`, and
   `rowActionsFill` for all of them: `soft` draws squares in the tone of each), `onRowOpen` (its first value becomes
@@ -191,6 +193,14 @@ Proedis Data views. What is worth knowing before using it:
   `trailing`, or a node), and keeps the rest of `DataTable`. `QueryList`, `InfiniteQueryList`,
   `PaginatedList` and `InfiniteList` are the four tables of a query, drawn so; a list loads more from a
   line after its last item, and is not virtualized.
+- **A choice of rows in a dialog.** `ModalSelector` is a `Dialog` with a `DataTable` in its body: one row
+  chosen by a press, or many (`multiple`) with their boxes or a press on the row, the box of the header choosing the page and the
+  footer counting the choice. The choice is a draft by `rowKey`, started again from `value` at every
+  opening, so a row chosen on a page stays chosen on the next; `onConfirm` receives the rows. With
+  `mode="server"` the request is the caller's `state`, which never receives the choice. `unavailable`
+  keeps a row out with a note beside its first value, `discard` asks before a changed choice is lost, and
+  an `onConfirm` that returns a promise keeps the dialog under its veil until it settles, with
+  `labels.confirmError` when it rejects.
 - **TanStack stays inside.** The model of `useDataTable` is the package's own, so a major of TanStack is
   not one of this package.
 - **No text inside.** Every visible string and every accessible name comes in through `labels`.
@@ -203,7 +213,7 @@ Proedis Data views. What is worth knowing before using it:
 | --- | --- |
 | `@proedis/ui/data/filters-bar` | `@proedis/data-views/filters-bar`, unchanged but for the import |
 | `@proedis/ui/data/table`, the table with its engine | `DataTable` and `useDataTable` of `@proedis/data-views/data-table`, rebuilt on the parts of `@proedis/ui/data/table`: the columns are definitions with the names of `Table.Column`, the state one plain object |
-| `@proedis/ui/data/modal-selector` | not in 0.1: being designed again |
+| `@proedis/ui/data/modal-selector` | `ModalSelector` of `@proedis/data-views/modal-selector`, on `DataTable`: the value is the rows (`Row \| null`, or `readonly Row[]` with `multiple`), no "every row but", no form field |
 | the classes, generated through the stylesheet of ui | `@import '@proedis/data-views'` after ui and dates |
 
 `@proedis/ui/data/detail` stays in ui: a detail reads a record, it does not list them.

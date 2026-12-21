@@ -1365,7 +1365,8 @@ on it; nothing else of their API changed. The rest of 3.0 is in the rows below.
 | --- | --- |
 | `@proedis/ui/forms/date-picker`, `range-date-picker`, `date-time-picker`, `date-time-range-picker`, `time-input`, `time-range-picker`, `duration-input` | the same name under `@proedis/dates/<name>`: install `@proedis/dates` and `@import '@proedis/dates'` after this stylesheet |
 | `@proedis/ui/data/filters-bar` | the same name under `@proedis/data-views/filters-bar`: install `@proedis/data-views` and `@import '@proedis/data-views'` after ui and dates |
-| `@proedis/ui/data/table` (the table with its engine), `@proedis/ui/data/modal-selector` | not in 3.0: being designed again, on the parts below |
+| `@proedis/ui/data/table` (the table with its engine) | not in 3.0: being designed again, on the parts below |
+| `@proedis/ui/data/modal-selector` | `ModalSelector` of `@proedis/data-views/modal-selector`, on the `DataTable` of that package |
 | `dayjs`, `@tanstack/react-table` as optional peers of this package | not peers of this package any more: `dayjs` is a peer of the two packages above |
 | | new: `@proedis/ui/data/table`, the parts a table is drawn with, with no data and no engine: the columns are declared once by the headers |
 | the building blocks of the components, private to this package | `@proedis/ui/kit` exports the ones the two packages above are made of, public API one name at a time |

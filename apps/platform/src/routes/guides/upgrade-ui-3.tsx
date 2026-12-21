@@ -106,7 +106,7 @@ function UpgradeUi3Page(): React.ReactNode {
               [ 'forms/date-picker, range-date-picker, date-time-picker, date-time-range-picker, time-input, time-range-picker, duration-input', 'the same name under @proedis/dates/<name>' ],
               [ 'data/filters-bar', '@proedis/data-views/filters-bar, unchanged but for the import' ],
               [ 'data/table, the table with its engine', 'DataTable of @proedis/data-views/data-table: the columns are data, the state one object' ],
-              [ 'data/modal-selector', 'not in this release: being designed again' ],
+              [ 'data/modal-selector', 'ModalSelector of @proedis/data-views/modal-selector: the value is the rows, single or multiple, on DataTable' ],
               [ 'fill="plain", data-fill="plain"', 'fill="subtle", data-fill="subtle"' ],
               [ 'dayjs, @tanstack/react-table as optional peers of ui', 'peers of dates and data-views' ]
             ]}

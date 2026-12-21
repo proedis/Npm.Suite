@@ -1,6 +1,6 @@
 ---
 name: proedis-ui-data
-description: "Show records with @proedis/data-views: DataTable (columns as data, one plain state for order, pages, search, filters, choice), DataList (the same engine drawn as items), and the views fed by a query, QueryTable and InfiniteQueryTable on any query, PaginatedTable, InfiniteTable, PaginatedList and InfiniteList on an Orbit endpoint through @proedis/react-query, with orbitParams for the request. Use it whenever you create or change a table, a list of records, its filters or the query behind it in a project that uses @proedis/ui."
+description: "Show records with @proedis/data-views: DataTable (columns as data, one plain state for order, pages, search, filters, choice), DataList (the same engine drawn as items), and the views fed by a query, QueryTable and InfiniteQueryTable on any query, PaginatedTable, InfiniteTable, PaginatedList and InfiniteList on an Orbit endpoint through @proedis/react-query, with orbitParams for the request, and ModalSelector, the choice of rows from a table in a dialog. Use it whenever you create or change a table, a list of records, its filters, the query behind it or a dialog that chooses records in a project that uses @proedis/ui."
 ---
 
 # Tables and lists with Proedis Data views
@@ -18,6 +18,7 @@ columns are definitions, the state is one plain object, every word comes in thro
 | An Orbit endpoint, more rows as it scrolls | `InfiniteTable` (`@proedis/data-views/client`) |
 | A query of your own (`useQuery`, `useInfiniteQuery`) | `QueryTable` or `InfiniteQueryTable` with `useTableState` (`@proedis/data-views/query`) |
 | The same records as a list of items | `DataList`, or `PaginatedList`, `InfiniteList`, `QueryList`, `InfiniteQueryList` |
+| An action that picks records from a long list ("Add vehicle types") | `ModalSelector` (`@proedis/data-views/modal-selector`) |
 | A table with no data and no engine (a summary, a static grid) | the parts of `@proedis/ui/data/table` |
 
 ```bash
@@ -134,6 +135,18 @@ export function Rounds(props: { labels: DataTablePagedLabels & { retry: string }
 (`{ leading, eyebrow, title, description, trailing }` or a node); every other prop is `DataTable`'s. The views of a
 query have their list too, with the same props as their table.
 
+## A choice in a dialog
+
+`ModalSelector` is a `Dialog` with a `DataTable` in its body: the same `columns`, `rows`, `rowKey`, `filters` and
+`mode="server"` (with `total`, `state`, `onStateChange`), and the words of the table in `labels.table`. Without
+`multiple` a press on a row chooses it (`value: Row | null`, `onConfirm(row)`); with it the boxes, or a press on a row, choose across
+the pages (`value: readonly Row[]`, `onConfirm(rows)`, `discard` and `labels.selection` required). The value is the rows
+themselves; the server's request never carries the choice. `unavailable(row)` returns `{ note, reason }` for a row
+that cannot be chosen: keep such rows in the list, with their note. An `onConfirm` that returns a promise keeps the
+dialog open under its veil until it settles, `labels.confirmError` when it rejects. Never build this by hand around a
+`DataTable` in a `Dialog`, and never use it for a field of a form with a dozen options: that is a `Select` or a
+`MultiSelect`.
+
 ## Rules that are easy to break
 
 - **No text inside.** Every visible string and accessible name is in `labels`: the package ships none.
@@ -147,5 +160,5 @@ query have their list too, with the same props as their table.
 ## Looking things up
 
 When the Proedis UI MCP server is connected (`@proedis/mcp`): `get_item_doc` on `DataTable`, `QueryTable`,
-`DataList`, `FiltersBar`, `get_item_props` for their props. Without it:
+`DataList`, `ModalSelector`, `FiltersBar`, `get_item_props` for their props. Without it:
 https://platform.container.proedis.com/llms.txt, the Proedis Data views group.
