@@ -151,13 +151,23 @@ const BOXED: ReadonlySet<AccordionVariant> = new Set([ 'contained', 'filled', 's
  * The hover is the header's, not the button's: the row runs edge to edge of the item, actions included,
  * while the button stops where the actions start. It is a layer over the background, never the background
  * itself, so a header given an opaque one keeps it: the sticky headers of a CheckboxGrid, over rows that
- * scroll under them.
+ * scroll under them. Its colour is `--accent`, the one of every other row under the pointer.
  */
 const HEADER_HOVER = [
   'has-[[data-slot=accordion-trigger]:not([data-disabled]):hover]:bg-linear-to-r',
-  'has-[[data-slot=accordion-trigger]:not([data-disabled]):hover]:from-foreground/5',
-  'has-[[data-slot=accordion-trigger]:not([data-disabled]):hover]:to-foreground/5'
+  'has-[[data-slot=accordion-trigger]:not([data-disabled]):hover]:from-accent',
+  'has-[[data-slot=accordion-trigger]:not([data-disabled]):hover]:to-accent'
 ].join(' ');
+
+/**
+ * The open item of `filled` sits on its own colour, `--muted` undeclared, darker than `--accent`: the layer
+ * above lit its header lighter than its body, a band across the item. Under the pointer the header of an
+ * open item keeps the colour of the item: the layer is taken away rather than painted in that colour,
+ * which a translucent one (the default in dark, white at 8%) would double. A closed item takes the hover
+ * above. Read from the item, the parent of the header, so a filled Accordion nested in the body is not
+ * reached.
+ */
+const FILLED_OPEN_HEADER_HOVER = '[[data-open]>&]:has-[[data-slot=accordion-trigger]:not([data-disabled]):hover]:bg-none';
 
 /**
  * What an item is, per variant: the rules of `default` and `contained` are the root's (`divided`). A rounded
@@ -269,6 +279,7 @@ function AccordionItem(props: AccordionItemProps): React.ReactNode {
    * around and the hover reaches past it evenly; a boxed item clips the row to its own corner.
    */
   const headerShape = !boxed && !inset ? '-mx-2 rounded-md' : undefined;
+  const filledHover = variant === 'filled' ? FILLED_OPEN_HEADER_HOVER : undefined;
 
   /*
    * The body lines up with the title, past the arrow when it is before it, and keeps a step from the header:
@@ -292,7 +303,7 @@ function AccordionItem(props: AccordionItemProps): React.ReactNode {
       data-slot={'accordion-item'}
       className={cn(ITEM[variant], rounded && radiusClass, baseClasses, className)}
     >
-      <Stack data-slot={'accordion-header'} direction={'horizontal'} align={'center'} gap={2} className={cn('min-h-10', HEADER_HOVER, headerShape)}>
+      <Stack data-slot={'accordion-header'} direction={'horizontal'} align={'center'} gap={2} className={cn('min-h-10', HEADER_HOVER, filledHover, headerShape)}>
         <AccordionPrimitive.Header render={<Title />} className={'m-0 min-w-0 flex-1 text-sm'}>
           <AccordionPrimitive.Trigger
             data-slot={'accordion-trigger'}

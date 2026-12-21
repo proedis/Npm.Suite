@@ -228,7 +228,11 @@ function PopoverRoot(props: PopoverProps): React.ReactNode {
           icon={<ClearGlyph />}
           size={'sm'}
           data-slot={'popover-close'}
-          className={hasTitle ? '-me-2 shrink-0' : 'float-end -me-2 -mt-1 ms-2'}
+          /*
+           * In the header the x keeps its 8px of padding: pulled into it, its layer under the pointer ran into the
+           * edge of the panel. In the body it floats 8px from the edge and the top, the same room
+           */
+          className={hasTitle ? 'shrink-0' : 'float-end -me-2 -mt-1 ms-2'}
         />
       )}
     />

@@ -54,6 +54,10 @@ Choices in this section that look improvable and are not:
   place let them show through. `default` bleeds the row by its padding on both sides; a rounded item
   (`filled`, `separated`) clips what it holds, like the root of `contained`, so the row follows the
   inner edge of the corner, a pixel tighter inside the border of `separated`, with no radius of its own.
+  The layer is `--accent`, the colour of every other row under the pointer (Matteo, 2026-12-21, from CD Next:
+  it was a `foreground/5` of its own). On an open item of `filled` there is no layer: the item sits on
+  `--muted`, darker than `--accent`, and the header lit lighter than its body. Taken away, not painted in the
+  item's colour, which in dark is white at 8% and would double (measured: a layer of 8% over a body of 8%).
 
 **A link is an address, and the router arrives once** (Marco, 2026-11-25: `{ href, go }` at every call
 site was verbose for what is a string nine times in ten). `LinkTarget` is `string | LinkDestination`;

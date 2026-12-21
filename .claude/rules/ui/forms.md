@@ -73,7 +73,9 @@ weighed and left out: shortcut props, a `role="alert"` error, a state icon on th
   date grows and the time keeps its width. A boolean, not `Responsive<boolean>` like `Button.block`: a
   class chosen per breakpoint has to be declared in a stylesheet, and `dates.css` declares nothing. A
   single-span field already takes the whole row below 32rem, which covered the case asked for; it can
-  become responsive later without breaking a caller. Tones like `primary` were asked
+  become responsive later without breaking a caller. `NumberInput` takes the same `block` (Matteo,
+  2026-12-21, from CD Next `[Design-15]`): its width step leaves and the frame fills the column, the value
+  still at the end beside its unit (measured: 287px in a cell of 287, 96px without). Tones like `primary` were asked
   for and left out on purpose: a field has a status, not a brand colour.
 - **The rule between two `Form.Section` sits halfway**, 24px above and 24 under (Matteo, 2026-12-16,
   from a graphic review of CD Next). Above it is the gap of the form, so the section carries no margin

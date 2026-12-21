@@ -193,11 +193,15 @@ function SortableListItem(props: SortableListItemProps): React.ReactNode {
           }
         }}
         onDragStart={(event: React.DragEvent<HTMLElement>) => event.preventDefault()}
+        /*
+         * The corner is the dragged row's alone, lifted as a card: in a `divided` list the line between two rows is
+         * the bottom border of the upper one, and a corner at rest bent it up at both ends
+         */
         className={cn(
-          'relative min-w-0 rounded-md outline-none',
+          'relative min-w-0 outline-none',
           'focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring',
           grip && 'cursor-grab',
-          'data-dragging:z-10 data-dragging:bg-card data-dragging:shadow-lg',
+          'data-dragging:z-10 data-dragging:rounded-md data-dragging:bg-card data-dragging:shadow-lg',
           baseClasses,
           className
         )}

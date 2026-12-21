@@ -15,6 +15,7 @@ import { tsx } from '@/docs/snippet';
 import { SlotsInspector } from '@/docs/SlotsInspector';
 import { DocTable, PropsTable } from '@/docs/Tables';
 import basic from '@/examples/forms/number-input/basic.tsx?example';
+import block from '@/examples/forms/number-input/block.tsx?example';
 import locales from '@/examples/forms/number-input/locales.tsx?example';
 import range from '@/examples/forms/number-input/range.tsx?example';
 import states from '@/examples/forms/number-input/states.tsx?example';
@@ -143,6 +144,20 @@ function NumberInputPage(): React.ReactNode {
         </Section>
 
         <Section
+          title={'Filling the column'}
+          lead={(
+            <React.Fragment>
+              In a form section a field takes whole columns, and a number as wide as its value leaves the rest of the
+              cell empty. <InlineCode>block</InlineCode> fills the column instead, the value still at the end beside its
+              unit, as the date and time controls of <InlineCode>@proedis/dates</InlineCode> do. Reported as{' '}
+              <InlineCode>data-block</InlineCode>.
+            </React.Fragment>
+          )}
+        >
+          <Example of={block} />
+        </Section>
+
+        <Section
           title={'States and sizes'}
           lead={(
             <React.Fragment>
@@ -183,7 +198,7 @@ function NumberInputPage(): React.ReactNode {
         <Section title={'Slots and data attributes'}>
           <SlotsInspector of={states}
             rows={[
-              { slot: 'number-input', part: 'The frame', attributes: [ 'data-size', 'data-loading', 'data-invalid', 'data-readonly', 'data-disabled' ] },
+              { slot: 'number-input', part: 'The frame', attributes: [ 'data-size', 'data-block', 'data-loading', 'data-invalid', 'data-readonly', 'data-disabled' ] },
               { slot: 'number-input-control', part: 'The text', attributes: [ 'data-field-control' ] },
               { slot: 'number-input-suffix', part: 'The unit' },
               { slot: 'number-input-spinner', part: 'The spinner, in place of the unit' }

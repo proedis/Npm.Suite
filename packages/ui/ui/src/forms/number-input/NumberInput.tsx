@@ -56,6 +56,12 @@ export interface StrictNumberInputProps extends BaseProps {
   /** The unit after the value: kg, €, %. A long one widens the field by a step */
   suffix?: React.ReactNode;
 
+  /**
+   * Fills its column, the value still at the end beside its unit; off, as wide as the largest number admitted.
+   * Defaults to `false`
+   */
+  block?: boolean;
+
   /** The same three heights as a TextInput. Defaults to `md` */
   size?: TextControlSize;
 
@@ -130,9 +136,10 @@ function insertText(input: HTMLInputElement, text: string): void {
  * - the wheel does not change the value, Home and End move the caret, Alt does not make a smaller
  *   step.
  *
- * The width follows the largest number admitted, from 96 to 160px: half a number is another number.
+ * The width follows the largest number admitted, from 96 to 160px: half a number is another number. With
+ * `block` it fills its column instead, the value still at the end beside its unit.
  *
- * Slots: `number-input` (the frame, with `data-size` and the states), `number-input-control`,
+ * Slots: `number-input` (the frame, with `data-size`, `data-block` and the states), `number-input-control`,
  * `number-input-suffix`, `number-input-spinner`.
  */
 const NumberInputBase = React.forwardRef<HTMLInputElement, NumberInputProps>((props, ref) => {
@@ -141,6 +148,7 @@ const NumberInputBase = React.forwardRef<HTMLInputElement, NumberInputProps>((pr
   // Props Deconstruct
   // ----
   const {
+    block = false,
     className,
     decimals = 0,
     defaultValue,
@@ -290,13 +298,14 @@ const NumberInputBase = React.forwardRef<HTMLInputElement, NumberInputProps>((pr
       allowWheelScrub={false}
       disabled={isDisabled}
       readOnly={readOnly}
-      /* The frame is `FieldShell`, sized by the longest value rather than by its row */
+      /* The frame is `FieldShell`, sized by the longest value rather than by its row, unless `block` */
       render={<FieldShell size={size} invalid={isInvalid} readOnly={readOnly} disabled={isDisabled} />}
       data-slot={'number-input'}
+      data-block={block || undefined}
       data-loading={loading || undefined}
       className={cn(
-        'min-w-auto cursor-text',
-        widthClass(max, decimals, locale, typeof unitText === 'string' && unitText.length > 2),
+        'cursor-text',
+        !block && cn('min-w-auto', widthClass(max, decimals, locale, typeof unitText === 'string' && unitText.length > 2)),
         baseClasses,
         className
       )}
